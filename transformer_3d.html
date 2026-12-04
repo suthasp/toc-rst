@@ -495,6 +495,7 @@ function highVoltage(p){
 //  SITE
 // ══════════════════════════════════════════════════
 const X0 = trX(0)-2.9, X1 = trX(5)+2.6, XM = trX(3)+2.05, FZ = 3.1, WZ = -8.4;
+const BZ = -6.6;                                             // แนวรั้วด้านหลัง: ระหว่างเสาไฟกับท่อดับเพลิง
 function site(p){
   // พื้น
   span(p, M.field, -170,170, -.5,-.06, -170,170);
@@ -537,13 +538,15 @@ function fence(p){
     g.moveTo(-8,-8); g.lineTo(w+8,h+8); g.moveTo(w+8,-8); g.lineTo(-8,h+8); g.stroke(); }), true);
   const m = new THREE.MeshStandardMaterial({map:link, transparent:true, side:THREE.DoubleSide, roughness:.7, depthWrite:false});
   m.userData = {uv:.105, noCast:true};
-  mesh(p, new THREE.PlaneGeometry(b-a,H-.25), m, (a+b)/2,.22+(H-.25)/2,FZ);
-  const n=Math.round((b-a)/3.1);
-  for(let i=0;i<=n;i++) cyl(p, M.rust, .038,H-.2, a+(b-a)*i/n,(H+.2)/2,FZ);
-  cyl(p, M.rust, .032,b-a, (a+b)/2,H,FZ,'x'); cyl(p, M.rust, .02,b-a, (a+b)/2,.28,FZ,'x');
-  for(const x of [a,b]){
-    const d=FZ-WZ; mesh(p, new THREE.PlaneGeometry(d,H-.25), m, x,.22+(H-.25)/2,(FZ+WZ)/2).rotation.y=Math.PI/2;
-    cyl(p, M.rust, .032,d, x,H,(FZ+WZ)/2,'z'); for(let k=1;k<4;k++) cyl(p, M.rust, .038,H, x,H/2,FZ-d*k/4);
+  const n=Math.round((b-a)/3.1), d=FZ-BZ;
+  for(const z of [FZ,BZ]){                                    // ด้านหน้า / ด้านหลัง
+    mesh(p, new THREE.PlaneGeometry(b-a,H-.25), m, (a+b)/2,.22+(H-.25)/2,z);
+    for(let i=0;i<=n;i++) cyl(p, M.rust, .038,H, a+(b-a)*i/n,H/2,z);
+    cyl(p, M.rust, .032,b-a, (a+b)/2,H,z,'x'); cyl(p, M.rust, .02,b-a, (a+b)/2,.28,z,'x');
+  }
+  for(const x of [a,b]){                                      // ด้านข้าง
+    mesh(p, new THREE.PlaneGeometry(d,H-.25), m, x,.22+(H-.25)/2,(FZ+BZ)/2).rotation.y=Math.PI/2;
+    cyl(p, M.rust, .032,d, x,H,(FZ+BZ)/2,'z'); for(let k=1;k<3;k++) cyl(p, M.rust, .038,H, x,H/2,FZ-d*k/3);
   }
   for(const x of [trX(0)+2.1, trX(2)+2.2, trX(4)+2.3]) decal(p, cWarn, .34,.5, x,1.35,FZ+.045);
 }
