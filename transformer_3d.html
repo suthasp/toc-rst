@@ -77,6 +77,7 @@ html,body{height:100%;overflow:hidden;background:#a9c4de;color:var(--ink);font-f
   <button id="bHome" type="button">ภาพรวม</button>
   <div class="trs" id="trs"></div>
   <button id="bFence" type="button" aria-pressed="true">แสดงรั้ว</button>
+  <button id="bGate" type="button">เปิดประตู</button>
 </nav>
 
 <div id="msg" hidden></div>
@@ -532,6 +533,7 @@ function site(p){
   for(let y=0;y<4;y++) for(let x=0;x<5;x++) for(let z=0;z<4;z++) if(y<3||rnd()>.35)
     box(g, M.brick, .36,.13,.25, -.78+x*.385+rnd(-.015,.015),.19+y*.138,-.42+z*.28+rnd(-.01,.01));
 }
+const GATE = {x:X1+.6, z:FZ-1.1, w:1.1};                      // ประตูรั้ว: ด้านข้างฝั่ง TR6 ชิดมุมถนน (x,z = บานพับ)
 
 function fence(p){
   const H=2.05, a=X0, b=X1+.6;
@@ -545,11 +547,23 @@ function fence(p){
     for(let i=0;i<=n;i++) cyl(p, M.rust, .038,H, a+(b-a)*i/n,H/2,z);
     cyl(p, M.rust, .032,b-a, (a+b)/2,H,z,'x'); cyl(p, M.rust, .02,b-a, (a+b)/2,.28,z,'x');
   }
-  for(const x of [a,b]){                                      // ด้านข้าง
-    mesh(p, new THREE.PlaneGeometry(d,H-.25), m, x,.22+(H-.25)/2,(FZ+BZ)/2).rotation.y=Math.PI/2;
-    cyl(p, M.rust, .032,d, x,H,(FZ+BZ)/2,'z'); for(let k=1;k<3;k++) cyl(p, M.rust, .038,H, x,H/2,FZ-d*k/3);
+  for(const x of [a,b]){                                      // ด้านข้าง (ฝั่ง b เว้นช่องประตู)
+    const z1=x===b?GATE.z:FZ, l=z1-BZ, c=(z1+BZ)/2;
+    mesh(p, new THREE.PlaneGeometry(l,H-.25), m, x,.22+(H-.25)/2,c).rotation.y=Math.PI/2;
+    cyl(p, M.rust, .032,l, x,H,c,'z'); for(let k=1;k<3;k++) cyl(p, M.rust, .038,H, x,H/2,FZ-d*k/3);
   }
+  cyl(p, M.rust, .045,H+.05, b,(H+.05)/2,GATE.z);
   for(const x of [trX(0)+2.1, trX(2)+2.2, trX(4)+2.3]) decal(p, cWarn, .34,.5, x,1.35,FZ+.045);
+  return m;
+}
+// บานประตู: สร้างที่จุดบานพับ ตัวบานยื่นไปทาง +z
+function gateLeaf(p, link){
+  const a=.07, b=GATE.w-.06, y0=.14, y1=1.98, c=(a+b)/2;
+  mesh(p, new THREE.PlaneGeometry(b-a,y1-y0), link, 0,(y0+y1)/2,c).rotation.y=Math.PI/2;
+  for(const z of [a,b]) cyl(p, M.rust, .028,y1-y0, 0,(y0+y1)/2,z);
+  for(const y of [y0,1.06,y1]) cyl(p, M.rust, .026,b-a, 0,y,c,'z');
+  for(const y of [.45,1.65]) box(p, M.galv, .05,.09,.12, 0,y,.04);
+  box(p, M.galv, .07,.05,.2, 0,1.14,b-.04); cyl(p, M.black, .014,.16, .06,1.2,b-.06);
 }
 
 // ต้นไม้: แผ่นใบไม้กระจายบนพุ่ม
@@ -594,8 +608,10 @@ function trees(){
 const root = new THREE.Group();
 TR.forEach((t,i) => { (i<4?trCabinet:trHouse)(root,i); meter(root, trX(i)-(i<4?1.35:1.75)); });
 highVoltage(root); site(root); bake(root);
-const fenceSrc = new THREE.Group(); fence(fenceSrc);
+const fenceSrc = new THREE.Group(); const linkMat = fence(fenceSrc);
 const fenceG = bake(fenceSrc);
+const gateSrc = new THREE.Group(); gateLeaf(gateSrc, linkMat);
+const gateG = bake(gateSrc); gateG.position.set(GATE.x,0,GATE.z); fenceG.add(gateG);
 trees();
 
 // กล่องล่องหนสำหรับคลิกเลือก
@@ -603,6 +619,9 @@ const hits = TR.map((t,i) => {
   const o = new THREE.Mesh(i<4 ? new THREE.BoxGeometry(2.5,2.7,2.5) : new THREE.BoxGeometry(3,3.5,4.3));
   o.position.set(trX(i), PLINTH+(i<4?1.35:1.75), i<4?.1:-.7); o.updateMatrixWorld(); o.userData.i = i; return o;
 });
+const GATE_HIT = TR.length;
+const gateHit = new THREE.Mesh(new THREE.BoxGeometry(.2,2,GATE.w));
+gateHit.position.set(0,1,GATE.w/2); gateHit.visible = false; gateHit.userData.i = GATE_HIT; gateG.add(gateHit);
 
 // ══════════════════════════════════════════════════
 //  CAMERA (ลาก=หมุน, คลิกขวา/Shift/สองนิ้ว=เลื่อน, ล้อ/บีบนิ้ว=ซูม)
@@ -631,7 +650,9 @@ const trView = i => ({x:trX(i), y:PLINTH+(i<4?1.35:1.6), z:i<4?.2:-.1, az:i<4?.5
 
 let sel = -1, touched = false;            // touched = ผู้ใช้ขยับกล้องเองแล้ว
 function setFence(on){ fenceG.visible = on; $('bFence').setAttribute('aria-pressed', on); dirty = true; renderer.shadowMap.needsUpdate = true; }
-function select(i, instant){
+let gateOpen = false;
+function toggleGate(){ gateOpen = !gateOpen; $('bGate').textContent = gateOpen ? 'ปิดประตู' : 'เปิดประตู'; }
+function select(i, instant, view){
   sel = i; touched = false;
   document.querySelectorAll('.tr').forEach((b,k) => b.setAttribute('aria-pressed', k===i));
   $('card').hidden = i < 0;
@@ -640,7 +661,7 @@ function select(i, instant){
     $('cName').textContent = t.name; $('cBrand').textContent = t.brand; $('cKva').textContent = f(t.kva)+' kVA'; $('cKw').textContent = f(t.kw)+' kW'; $('cMdb').textContent = t.mdb;
   }
   setFence(i < 0);                       // ดูใกล้ ๆ แล้วรั้วบัง จึงซ่อนให้อัตโนมัติ
-  go(i < 0 ? homeView() : trView(i), instant);
+  go(view || (i < 0 ? homeView() : trView(i)), instant);
 }
 TR.forEach((t,i) => {
   const b = document.createElement('button');
@@ -648,6 +669,10 @@ TR.forEach((t,i) => {
   b.onclick = () => select(i); $('trs').appendChild(b);
 });
 $('bHome').onclick = () => select(-1);
+$('bGate').onclick = () => {
+  select(-1, false, {x:GATE.x-.4, y:1.2, z:GATE.z+.3, az:1.0, el:.2, r:7.5*Math.max(1,1/camera.aspect)});
+  touched = true; toggleGate();
+};
 $('bFence').onclick = () => setFence(!fenceG.visible);
 addEventListener('keydown', e => {
   if(e.ctrlKey||e.metaKey||e.altKey) return;
@@ -665,7 +690,7 @@ const ray = new THREE.Raycaster();
 function pick(e){
   const b = canvas.getBoundingClientRect();
   ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1, y:1-(e.clientY-b.top)/b.height*2}, camera);
-  const h = ray.intersectObjects(hits)[0]; return h ? h.object.userData.i : -1;
+  const h = ray.intersectObjects(fenceG.visible ? [...hits, gateHit] : hits)[0]; return h ? h.object.userData.i : -1;
 }
 function pan(dx, dy){
   const k = goal.r*2*Math.tan(camera.fov*Math.PI/360)/canvas.clientHeight;
@@ -692,7 +717,7 @@ canvas.addEventListener('pointermove', e => {
 function up(e){
   if(!pts.delete(e.pointerId)) return;
   pinch = 0; if(!pts.size) canvas.classList.remove('drag');
-  if(e.type==='pointerup' && e.button===0 && moved<6){ const i=pick(e); if(i>=0) select(i); }
+  if(e.type==='pointerup' && e.button===0 && moved<6){ const i=pick(e); if(i===GATE_HIT) toggleGate(); else if(i>=0) select(i); }
 }
 canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
 canvas.addEventListener('contextmenu', e => e.preventDefault());
@@ -720,6 +745,8 @@ function frame(now){
     let d=0; KEYS.forEach(q => { const s=goal[q]-cam[q]; d+=Math.abs(s); cam[q]+=s*(still?1:.22); });
     if(d>.0005) dirty=true;
   }
+  const gd=(gateOpen?1.75:0)-gateG.rotation.y;                // บานประตูเปิดออกด้านนอก
+  if(gd){ gateG.rotation.y += Math.abs(gd)<.003||still ? gd : gd*.09; dirty=renderer.shadowMap.needsUpdate=true; }
   if(!dirty) return; dirty=false;
   const c=Math.cos(cam.el);
   camera.position.set(cam.x+cam.r*c*Math.sin(cam.az), Math.max(.3,cam.y+cam.r*Math.sin(cam.el)), cam.z+cam.r*c*Math.cos(cam.az));
