@@ -107,7 +107,7 @@ const TR = [
 const GAP = 4.4, PLINTH = 0.8, PZ = -4.8;
 const trX = i => (i - 2.5) * GAP + (i > 3 ? 0.4 : 0);
 // อาคาร 4 ชั้นฝั่งตรงข้ามถนน และ TR7/TR8 บนนั่งร้านข้างอาคาร
-const BLD = {x0:-36, x1:16, z0:24.2, z1:66, f:4.2, h:16.8, fin:32.2};
+const BLD = {x0:-20, x1:16, z0:24.2, z1:66, f:4.2, h:16.8, fin:32.2};
 const RACK = {x:20.2, y:5, z:i => i===6 ? 28.8 : 35.2};
 
 // ══════════════════════════════════════════════════
@@ -123,7 +123,7 @@ renderer.toneMappingExposure = .8;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0xc3d5e6, 60, 190);
+scene.fog = new THREE.Fog(0xc3d5e6, 80, 250);
 const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 500);
 const ANISO = renderer.capabilities.getMaxAnisotropy();
 
@@ -221,6 +221,7 @@ function std(color, rough, metal, map, uv, more){
   m.envMapIntensity = .8; m.userData.uv = uv || 0; return m;
 }
 const gLouv = tex(cv(64,128,(g,w,h)=>{ g.fillStyle='#2a2d30'; g.fillRect(0,0,w,h); for(let y=0;y<h;y+=32){ g.fillStyle='#8d9296'; g.fillRect(0,y,w,9); g.fillStyle='#54585c'; g.fillRect(0,y+9,w,7); } }), true);
+const gLouv2 = tex(cv(32,128,(g,w,h)=>{ g.fillStyle='#fff'; g.fillRect(0,0,w,h); for(let y=0;y<h;y+=8){ g.fillStyle='#b5b5b5'; g.fillRect(0,y,w,3); } }), true);
 const gRib = tex(cv(64,64,(g,w,h)=>{ g.fillStyle='#fff'; g.fillRect(0,0,w,h); for(let y=0;y<h;y+=16){ g.fillStyle='#8f8f8f'; g.fillRect(0,y,w,5); g.fillStyle='#cfcfcf'; g.fillRect(0,y+5,w,3); } }), true);
 const gRain = grime(.06, 70, (g,w,h)=>{ for(let i=0;i<70;i++){ const x=rnd(0,w), y=rnd(0,h*.6), l=rnd(h*.08,h*.35), q=g.createLinearGradient(0,y,0,y+l); q.addColorStop(0,`rgba(70,76,80,${rnd(.03,.13)})`); q.addColorStop(1,'rgba(70,76,80,0)'); g.fillStyle=q; g.fillRect(x,y,rnd(1,5),l); } });
 const M = {
@@ -254,6 +255,12 @@ const M = {
   bldgD: std(0x8e979b, .9, 0, gSoft, 5),
   roofB: std(0xbfb29c, .95, 0, gHard, 9),
   louv:  std(0x8b9094, .7, .1, gLouv, .6),
+  bldg2: std(0xb2bec6, .9, 0, gRain, 8),
+  blind: std(0x77747f, .35, .1, gLouv2, 1.2),
+  soi:   std(0xa8957b, .95, 0, gHard, 6),
+  lawn:  std(0x6f8f34, 1, 0, gHard, 9),
+  house1:std(0xc6c2b6, .9, 0), house2:std(0xaeaeac, .9, 0),
+  tileG: std(0x5d5b60, .8, 0, gSoft, 3), tileB: std(0x6b5750, .8, 0, gSoft, 3), tileR: std(0x8a5040, .8, 0, gSoft, 3),
   truss: std(0x858b8f, .55, .5, gSoft, 1.5),
   sheet: std(0xb4b3ab, .6, .25, gRib, .8, {side:THREE.DoubleSide}),
   steel: std(0xa5a39c, .35, .7, gSoft, 2),
@@ -522,7 +529,7 @@ const X0 = trX(0)-2.9, X1 = trX(5)+2.6, XM = trX(3)+2.05, FZ = 3.1, WZ = -8.4;
 const BZ = -6.6;                                             // แนวรั้วด้านหลัง: ระหว่างเสาไฟกับท่อดับเพลิง
 function site(p){
   // พื้น
-  span(p, M.field, -170,170, -.5,-.06, -170,170);
+  span(p, M.field, -300,300, -.5,-.06, -300,300);
   span(p, M.road, -60,60, -.4,0, 4.4,22);
   span(p, M.conc, -60,60, -.4,.14, 3.95,4.4);
   span(p, M.grass, X0-.3,60, -.4,.04, WZ,3.95);
@@ -733,7 +740,7 @@ function building(p){
   // ร่องแผ่นผนัง
   for(let y=2.1;y<H;y+=2.1){
     const g=[y-.014,y+.014];
-    span(p, M.bldgD, x0,nx, ...g, z0-o,z0); span(p, M.bldgD, x1,x1+o, ...g, nz,fin); span(p, M.bldgD, rx,rx+o, ...g, fin,s0);
+    span(p, M.bldgD, x1,x1+o, ...g, nz,fin); span(p, M.bldgD, rx,rx+o, ...g, fin,s0);
     span(p, M.bldgD, 13.9-o,x1+o, ...g, z0-o,z0+.3+o);
   }
   for(const z of [nz+1.6,nz+3.2]) span(p, M.bldgD, x1,x1+o, 0,H, z-.014,z+.014);
@@ -745,14 +752,39 @@ function building(p){
   for(let k=0;k<3;k++) cyl(p, M.white, .045,k===1?h:9, x1+.06,k===1?h/2:4.5,nz+.35+k*.2);
   span(p, M.white, x1,x1+.3, 1.5,2.5, nz+.95,nz+1.75); for(let k=0;k<5;k++) cyl(p, M.galv, .03,1.4, x1+.12,.8,nz+1.05+k*.14);
 
-  // ช่องเกล็ดระบายอากาศ: ด้านถนน
-  const n=8, w=(3-x0)/n;
-  for(let i=0;i<=n;i++) span(p, B, x0+i*w-.35,x0+i*w+.35, 0,H, z0-.45,z0);
-  for(let i=0;i<n;i++) for(let k=0;k<4;k++){
-    const a=x0+i*w+.6, b=a+w-1.2, y=k*f+(k?.9:.2);
-    span(p, M.louv, a,b, y,k*f+3.5, z0-.05,z0); span(p, B, (a+b)/2-.05,(a+b)/2+.05, y,k*f+3.5, z0-.09,z0);
-  }
-  for(let k=1;k<4;k++) for(const x of [4.6,7.6]) span(p, M.louv, x,x+1.3, k*f+.9,k*f+3.5, z0-.05,z0);
+  // ด้านถนน (หน้า TR1–TR6): แผ่นผนัง หน้าต่าง 3 ช่อง ช่องแสงใต้ขอบหลังคา
+  span(p, M.bldg2, x0,-12.6, 0,H, z0-.006,z0);
+  for(let y=1.15;y<H;y+=1.05) span(p, M.bldgD, x0,nx, y-.01,y+.01, z0-o,z0);
+  for(const x of [-16.3,-12.6,-9.1,5.0,8.9]) span(p, M.bldgD, x-.014,x+.014, 0,H, z0-o,z0);
+  for(let x=5.6,i=0;x>x0+1;x-=4.7,i++) for(let k=0;k<5;k++) if(x-k*.8-.74>x0+.2) span(p, M.blind, x-k*.8-.74,x-k*.8, 16.55,17.0, z0-.03,z0);
+  const pane = (a,b,y0,y1,m,sill) => {                          // หน้าต่าง 3 บาน มีคานแบ่งล่าง
+    span(p, m, a,b, y0,y1, z0-.04,z0);
+    for(let k=0;k<=3;k++){ const x=a+(b-a)*k/3; span(p, M.white, x-.04,x+.04, y0,y1, z0-.09,z0); }
+    for(const y of [y0,y0+(y1-y0)*.27,y1]) span(p, M.white, a-.04,b+.04, y-.04,y+.04, z0-.09,z0);
+    if(sill){ span(p, B, a-.12,b+.12, y1+.08,y1+.2, z0-.16,z0); span(p, B, a-.12,b+.12, y0-.14,y0-.04, z0-.14,z0); }
+  };
+  [2.9,-1.8,-6.5].forEach((cx,i) => {
+    const a=cx-1.6, b=cx+1.6;
+    for(const x of [a-.14,b+.14]) span(p, M.bldgD, x-.02,x+.02, 1.15,16.2, z0-.02,z0);
+    for(let k=1;k<4;k++) pane(a,b, k*f+.55,k*f+3.6, k<3?M.blind:M.glass, true);
+    for(const k of i===0?[0]:i===1?[0,2]:[1,2]){                // ชั้น 4: บานกระทุ้งเปิดค้าง
+      const q=box(p, M.black, 1.0,1.15,.04, a+.53+k*1.067,15.55,z0-.33); q.rotation.x=.5;
+    }
+  });
+  // ชั้นล่าง: ช่องแอร์ / ผนังทึบ / ประตูเปิดค้าง / ช่องลม
+  span(p, M.bldgD, 1.3,4.5, 1.15,4.25, z0-.03,z0); span(p, M.white, 2.9,3.7, 1.15,3.3, z0-.06,z0);
+  for(const [x,y] of [[1.85,1.2],[1.85,2.35],[4.0,1.2]]){ span(p, M.white, x-.42,x+.42, y,y+.62, z0-.4,z0-.05); const q=cyl(p, M.black, .24,.02, x-.1,y+.31,z0-.41,'z'); }
+  span(p, M.galv, 1.35,2.4, 2.28,2.34, z0-.42,z0);
+  pane(-7.9,-4.9, 1.2,4.3, M.glass); span(p, M.gap, -6.9,-5.95, 1.2,3.2, z0-.1,z0);
+  for(const x of [0,.9]) span(p, M.white, -4.85+x,-4.8+x, 1.2,3.2, z0-.14,z0-.1);
+  for(const y of [1.2,2.2,3.15]) span(p, M.white, -4.85,-3.9, y,y+.05, z0-.14,z0-.1);
+  span(p, M.white, -11.6,-10.2, 1.25,3.75, z0-.05,z0); span(p, M.louv, -11.5,-10.3, 1.35,3.65, z0-.07,z0);
+  // ชานยาวขอบแดงลอก ใต้ชานโล่ง และฐานทึบด้านขวา
+  span(p, M.conc, -9.9,3.6, .95,1.15, z0-1.5,z0); span(p, M.white, -9.9,3.6, .62,1.16, z0-1.56,z0-1.5);
+  for(let x=-9.2;x<3.5;){ const w=rnd(.15,.9); span(p, M.red, x,Math.min(3.55,x+w), rnd(.64,.76),rnd(.95,1.14), z0-1.568,z0-1.56); x+=w+rnd(.05,.35); }
+  span(p, M.gap, -9.9,3.6, 0,.95, z0-.1,z0); for(let x=-9.5;x<3.5;x+=3.2) span(p, M.conc, x,x+.3, 0,.95, z0-1.2,z0);
+  span(p, B, x0,-9.9, 0,1.15, z0-1.5,z0);
+  for(let k=1;k<4;k++) span(p, B, x0-.8,x0, k*f+.2,k*f+1.1, z0+2,z0+4);
 
   // ด้านข้างถัดจาก TR8: แนวเสา ชั้น 2–3 เป็นเกล็ด ชั้น 4 เป็นระเบียงเปิด
   const m=7, d=(z1-s0)/m, ex=x1+1.3;
@@ -812,6 +844,50 @@ function building(p){
   for(const x of [4.5,6.5,8.5,10.5]){ tube(p, M.rust, [V(x,4.2,z0),V(x,4.53,z0-2.1)], .04, 1); tube(p, M.rust, [V(x,5.0,z0),V(x,4.57,z0-2.1)], .04, 1); }
 }
 
+// หมู่บ้านจัดสรรหลังกำแพง: ถนน อาคารส่วนกลาง สนามหญ้า และบ้านสองชั้น
+function hip(p, m, w, d, h, x, y, z){                           // หลังคาปั้นหยา สันตามแนว x
+  const a=w/2, b=d/2, t=Math.max(0,a-b), g=new THREE.BufferGeometry();
+  const A=[-a,0,b], Q=[a,0,b], C=[a,0,-b], D=[-a,0,-b], E=[-t,h,0], F=[t,h,0];
+  g.setAttribute('position', new THREE.Float32BufferAttribute([A,Q,F,A,F,E,Q,C,F,C,D,E,C,E,F,D,A,E].flat(),3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(36),2)); g.computeVertexNormals();
+  return mesh(p, g, m, x, y, z);
+}
+function village(p){
+  // ถนนหมู่บ้าน
+  span(p, M.soi, -64,90, -.3,0, -18,-11.8); span(p, M.soi, -42,-34, -.3,0, -150,-18); span(p, M.soi, -64,-42, -.3,0, -25,-18);
+  for(const q of [[-34,90,-18.2,-18],[-34,-33.8,-150,-18]]) span(p, M.conc, q[0],q[1], -.3,.14, q[2],q[3]);
+  span(p, M.grass, -64,90, -.3,.04, -11.8,WZ-.2);
+  span(p, M.lawn, -33.8,14, -.3,.03, -92,-18.2);
+  for(const x of [-26,-4,18]){ cyl(p, M.white, .05,4.2, x,2.1,-11.2); mesh(p, new THREE.SphereGeometry(.24,12,8), M.white, x,4.35,-11.2); }
+  // อาคารส่วนกลางชั้นเดียว หลังคาซ่อนหลังขอบผนัง
+  const wing = (a,b,c,d,h,m) => {
+    span(p, M.house1, a,b, 0,h-.5, c,d);
+    for(const q of [[a,b,c,c+.22],[a,b,d-.22,d],[a,a+.22,c,d],[b-.22,b,c,d]]) span(p, M.house1, q[0],q[1], h-.5,h, q[2],q[3]);
+    const t=box(p, m, b-a-.5,.06,d-c-.5, (a+b)/2,h-.36,(c+d)/2); t.rotation.x=.03;
+  };
+  wing(-15,3,-27,-20.8,3.7,M.tileG); wing(-17,-10,-35,-27,4.9,M.tileG); wing(-28,-13,-43,-35,3.5,M.house2);
+  span(p, M.glass, -13,-4, 1.5,2.5, -20.82,-20.76); span(p, M.bldgD, 1.2,2.0, 0,2.1, -20.82,-20.75);
+  span(p, M.tileR, -5,3, 2.6,2.7, -35,-29); for(const x of [-4.8,2.8]) for(const z of [-34.8,-29.2]) span(p, M.white, x-.08,x+.08, 0,2.6, z-.08,z+.08);
+  // กำแพงหมู่บ้าน
+  span(p, M.wall, -44,-43.8, 0,2.2, -150,-30); span(p, M.wall, -110,-43.8, 0,2.2, -30,-29.8);
+  // บ้านสองชั้น
+  const house = (x,z,ry,k) => {
+    const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry; g.scale.setScalar(k); p.add(g);
+    const w=rnd()<.6?M.house1:M.house2, q=rnd(), t=q<.55?M.tileG:q<.8?M.tileB:M.tileR;
+    span(g, w, -4,4, 0,6, -3.4,3.4); hip(g, t, 9.2,8, 2.1, 0,5.95,0);
+    span(g, w, -3.6,.6, 0,5.6, 3.4,4.6); hip(g, t, 5,4, 1.4, -1.5,5.55,3.4);
+    span(g, M.house2, .6,4.2, 2.8,3, 3.4,6.4); for(const c of [.8,4]) span(g, M.house2, c-.1,c+.1, 0,2.8, 6.1,6.3);
+    for(const y of [.9,3.9]){
+      span(g, M.glass, -2.6,-.5, y,y+1.4, 4.6,4.64); span(g, M.glass, 1.4,3.2, y-.4,y+1.4, 3.4,3.44);
+      for(const s of [-1,1]) for(const c of [-1.8,1.2]) span(g, M.glass, s*4.02-.02,s*4.02+.02, y,y+1.2, c-.5,c+.6);
+      for(const c of [-2.4,1.2]) span(g, M.glass, c,c+1.2, y,y+1.2, -3.44,-3.4);
+    }
+  };
+  for(let r=0;r<8;r++) for(let c=0;c<8;c++) house(-51-c*10.5,-38-r*13.5,r%2?Math.PI:0,1);
+  for(let r=0;r<4;r++) for(let c=0;c<13;c++) house(-27+c*10.5,-100-r*14,r%2?Math.PI:0,1);
+  for(let r=0;r<3;r++) for(let c=0;c<5;c++) house(44+c*13+rnd(-1,1),-30-r*21,c%2?Math.PI/2:0,1.2);
+}
+
 // ต้นไม้: แผ่นใบไม้กระจายบนพุ่ม
 function trees(){
   const leaf = tex(cv(256,256,(g)=>{ for(let i=0;i<150;i++){ const a=rnd(0,6.28), r=Math.sqrt(rnd())*100;
@@ -820,28 +896,41 @@ function trees(){
     g.beginPath(); g.ellipse(0,0,rnd(12,21),rnd(5,9),0,0,6.3); g.fill(); g.restore(); } }));
   const P=[],N=[],U=[],C=[], trunk=new THREE.Group();
   const q=new THREE.Quaternion(), e=new THREE.Euler(), n=new THREE.Vector3(), v=new THREE.Vector3();
-  function tree(x,z,h,w){
-    const tone=rnd(.4,.72), warm=rnd(.85,1.15);
-    cyl(trunk, M.wood, .2,h*.6, x,h*.3,z);
-    const lobes=8;
-    for(let b=0;b<lobes;b++){
-      const a=b/lobes*6.28+rnd(0,.6), rr=b?w*rnd(.25,.55):0;
-      const cx=x+Math.cos(a)*rr, cz=z+Math.sin(a)*rr, cy=h*(b?rnd(.42,.74):.76), R=w*rnd(.36,.5);
-      for(let i=0;i<75;i++){
-        n.set(rnd(-1,1),rnd(-.8,1),rnd(-1,1)).normalize();
-        const s=rnd(.5,.85)*(.6+w*.12), px=cx+n.x*R, py=cy+n.y*R*.85, pz=cz+n.z*R;
-        e.set(rnd(-.9,.9),rnd(0,6.28),rnd(0,6.28)); q.setFromEuler(e);
-        const sh=tone*(.55+.45*(n.y*.5+.5));
-        for(const c of [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){
-          v.set(c[0]*s,c[1]*s,0).applyQuaternion(q);
-          P.push(px+v.x,py+v.y,pz+v.z); N.push(n.x*.7,n.y*.7+.4,n.z*.7); U.push(c[0]*.5+.5,c[1]*.5+.5); C.push(sh*warm,sh,sh*.8);
-        }
+  function puff(cx,cy,cz,R,count,leafS,col){
+    for(let i=0;i<count;i++){
+      n.set(rnd(-1,1),rnd(-.8,1),rnd(-1,1)).normalize();
+      const s=rnd(.5,.85)*leafS, px=cx+n.x*R, py=cy+n.y*R*.85, pz=cz+n.z*R;
+      e.set(rnd(-.9,.9),rnd(0,6.28),rnd(0,6.28)); q.setFromEuler(e);
+      const sh=.55+.45*(n.y*.5+.5);
+      for(const c of [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){
+        v.set(c[0]*s,c[1]*s,0).applyQuaternion(q);
+        P.push(px+v.x,py+v.y,pz+v.z); N.push(n.x*.7,n.y*.7+.4,n.z*.7); U.push(c[0]*.5+.5,c[1]*.5+.5); C.push(sh*col[0],sh*col[1],sh*col[2]);
       }
     }
   }
-  for(let x=-34;x<32;x+=rnd(2.6,4.2)) tree(x, rnd(-15.5,-12.8), x>-9&&x<-5?3.2:rnd(4.2,6.6), rnd(2.2,3.6));
+  function tree(x,z,h,w){
+    const t=rnd(.4,.72), warm=rnd(.85,1.15), lobes=8;
+    cyl(trunk, M.wood, .2,h*.6, x,h*.3,z);
+    for(let b=0;b<lobes;b++){
+      const a=b/lobes*6.28+rnd(0,.6), rr=b?w*rnd(.25,.55):0;
+      puff(x+Math.cos(a)*rr, h*(b?rnd(.42,.74):.76), z+Math.sin(a)*rr, w*rnd(.36,.5), 75, .6+w*.12, [t*warm,t,t*.8]);
+    }
+  }
+  const green = () => { const t=rnd(.45,.75); return [t,t,t*.75]; };
+  // เฟื่องฟ้าหลังกำแพง และแนวพุ่มไม้ริมถนนหมู่บ้าน
+  for(let x=-17;x<13;x+=.8){
+    const z=rnd(-10.9,-9.6), h=rnd(1.2,1.9);
+    puff(x,h*.6,z,h*.62,46,.36,green()); puff(x+rnd(-.3,.3),h*.75,z,h*.66,rnd(22,60)|0,.26,[6.5,1.1,9]);
+  }
+  for(let x=-34;x<60;x+=1.5) if(x<-18||x>14) puff(x,.6,rnd(-10.8,-9.8),rnd(.7,1.2),34,.4,green());
+  for(let x=-15;x<40;x+=.9) puff(x,.55,-19.2,.65,30,.34,green());
+  // ต้นไม้ใหญ่รอบอาคารส่วนกลาง
+  for(const t of [[-19,-23,5.5,4],[-23,-22,4.5,3.2],[-24,-28,5,3],[-30,-24,3.6,2],[-7,-31,4.2,2.8],[-27,-60,6.5,4.4],[-22,-96,8,5],[-12,-94,10,6]]) tree(...t);
+  for(let i=0;i<26;i++) tree(6+(i%6)*5+rnd(-1.5,1.5), -24-(i/6|0)*6+rnd(-2,2), rnd(6,10.5), rnd(4,6));
+  for(let i=0;i<16;i++) tree(38+rnd(0,62), -22-rnd(0,64), rnd(5,8), rnd(3,4.5));
+  for(const x of [-50,-57,-64]) tree(x,-27.5,rnd(5,8),rnd(3.5,5));
   for(let i=0;i<46;i++){ const a=i/46*6.283+rnd(-.05,.05), r=rnd(48,62), x=Math.cos(a)*r, z=Math.sin(a)*r;
-    if((z>-2&&z<27) || (z>0&&x>BLD.x0-8&&x<BLD.x1+20)) continue;   // เว้นถนนและอาคาร
+    if(z<27 || (x>BLD.x0-8&&x<BLD.x1+20)) continue;             // เว้นถนน อาคาร และหมู่บ้าน
     tree(x, z, rnd(6,10), rnd(4.5,6.5)); }
   const g=new THREE.BufferGeometry();
   [['position',P,3],['normal',N,3],['uv',U,2],['color',C,3]].forEach(k=>g.setAttribute(k[0],new THREE.Float32BufferAttribute(k[1],k[2])));
@@ -858,7 +947,7 @@ TR.forEach((t,i) => {
   if(i>5) return trRack(root,i);
   (i<4?trCabinet:trHouse)(root,i); meter(root, trX(i)-(i<4?1.35:1.75));
 });
-highVoltage(root); site(root); rackSite(root); cableBridge(root); bake(root);
+highVoltage(root); site(root); rackSite(root); cableBridge(root); village(root); bake(root);
 const bldSrc = new THREE.Group(); building(bldSrc);
 const bldG = bake(bldSrc);
 const bldBox = new THREE.Box3(V(BLD.x0,0,BLD.z0), V(BLD.x1,BLD.h+1.1,BLD.z1));
