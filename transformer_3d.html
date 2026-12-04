@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#1d211f;--paper:#f3f2ea;--plate:#f2d94a;--plate5:#f4f4ee;--plate6:#e9a23b;--line:rgba(29,33,31,.18);}
+:root{--ink:#1d211f;--paper:#f3f2ea;--plate:#f2d94a;--line:rgba(29,33,31,.18);}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;background:#a9c4de;color:var(--ink);font-family:'Noto Sans Thai','Segoe UI',Tahoma,sans-serif;}
 #view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}
@@ -36,8 +36,6 @@ html,body{height:100%;overflow:hidden;background:#a9c4de;color:var(--ink);font-f
 .bar button:hover{border-color:var(--ink)}
 .bar button:focus-visible{outline:3px solid #1769c2;outline-offset:2px}
 .bar .tr{font-weight:800;font-size:16px;padding:0 11px;background:var(--plate)}
-.bar .tr[data-i="4"]{background:var(--plate5)}
-.bar .tr[data-i="5"]{background:var(--plate6)}
 .bar button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--ink)}
 .trs{display:flex;gap:4px}
 
@@ -642,7 +640,7 @@ function select(i, instant){
 }
 TR.forEach((t,i) => {
   const b = document.createElement('button');
-  b.type='button'; b.className='tr'; b.dataset.i=i; b.textContent=t.name; b.setAttribute('aria-pressed','false');
+  b.type='button'; b.className='tr'; b.textContent=t.name; b.setAttribute('aria-pressed','false');
   b.onclick = () => select(i); $('trs').appendChild(b);
 });
 $('bHome').onclick = () => select(-1);
