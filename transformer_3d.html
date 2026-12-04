@@ -65,6 +65,7 @@ html,body{height:100%;overflow:hidden;background:#a9c4de;color:var(--ink);font-f
 <aside class="card" id="card" aria-live="polite" hidden>
   <h2 id="cName"></h2>
   <dl>
+    <dt>ยี่ห้อ</dt><dd id="cBrand"></dd>
     <dt>พิกัด</dt><dd id="cKva"></dd>
     <dt>กำลังสูงสุด</dt><dd id="cKw"></dd>
     <dt>แรงดัน</dt><dd>22 kV / 400 V</dd>
@@ -92,12 +93,12 @@ if(!window.THREE){ fail('โหลดไลบรารี 3 มิติ (three
 //  DATA
 // ══════════════════════════════════════════════════
 const TR = [
-  {name:'TR1', kva:1500, kw:1200, mdb:'MDB11A'},
-  {name:'TR2', kva:1500, kw:1200, mdb:'MDB11B'},
-  {name:'TR3', kva:1500, kw:1200, mdb:'MDB13A'},
-  {name:'TR4', kva:1500, kw:1200, mdb:'MDB13B'},
-  {name:'TR5', kva:2000, kw:1600, mdb:'MDB14A'},
-  {name:'TR6', kva:2000, kw:1600, mdb:'MDB14B'},
+  {name:'TR1', brand:'เจริญชัย', kva:1500, kw:1200, mdb:'MDB11A'},
+  {name:'TR2', brand:'เจริญชัย', kva:1500, kw:1200, mdb:'MDB11B'},
+  {name:'TR3', brand:'เจริญชัย', kva:1500, kw:1200, mdb:'MDB13A'},
+  {name:'TR4', brand:'เจริญชัย', kva:1500, kw:1200, mdb:'MDB13B'},
+  {name:'TR5', brand:'เจริญชัย', kva:2000, kw:1600, mdb:'MDB14A'},
+  {name:'TR6', brand:'เจริญชัย', kva:2000, kw:1600, mdb:'MDB14B'},
 ];
 // หน่วยเป็นเมตร: x = ตามแนวหม้อแปลง, y = สูง, z = เข้าหาถนน
 const GAP = 4.4, PLINTH = 0.8, PZ = -4.8;
@@ -636,7 +637,7 @@ function select(i, instant){
   $('card').hidden = i < 0;
   if(i >= 0){
     const t = TR[i], f = n => n.toLocaleString('en-US');
-    $('cName').textContent = t.name; $('cKva').textContent = f(t.kva)+' kVA'; $('cKw').textContent = f(t.kw)+' kW'; $('cMdb').textContent = t.mdb;
+    $('cName').textContent = t.name; $('cBrand').textContent = t.brand; $('cKva').textContent = f(t.kva)+' kVA'; $('cKw').textContent = f(t.kw)+' kW'; $('cMdb').textContent = t.mdb;
   }
   setFence(i < 0);                       // ดูใกล้ ๆ แล้วรั้วบัง จึงซ่อนให้อัตโนมัติ
   go(i < 0 ? homeView() : trView(i), instant);
