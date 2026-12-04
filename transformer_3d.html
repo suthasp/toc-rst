@@ -107,8 +107,8 @@ const TR = [
 const GAP = 4.4, PLINTH = 0.8, PZ = -4.8;
 const trX = i => (i - 2.5) * GAP + (i > 3 ? 0.4 : 0);
 // อาคาร 4 ชั้นฝั่งตรงข้ามถนน และ TR7/TR8 บนนั่งร้านข้างอาคาร
-const BLD = {x0:-36, x1:16, z0:24.2, z1:66, f:4.2, h:16.8};
-const RACK = {x:18.9, y:5, z:i => i===6 ? 28.8 : 35.2};
+const BLD = {x0:-36, x1:16, z0:24.2, z1:66, f:4.2, h:16.8, fin:32.2};
+const RACK = {x:20.2, y:5, z:i => i===6 ? 28.8 : 35.2};
 
 // ══════════════════════════════════════════════════
 //  RENDERER
@@ -221,6 +221,8 @@ function std(color, rough, metal, map, uv, more){
   m.envMapIntensity = .8; m.userData.uv = uv || 0; return m;
 }
 const gLouv = tex(cv(64,128,(g,w,h)=>{ g.fillStyle='#2a2d30'; g.fillRect(0,0,w,h); for(let y=0;y<h;y+=32){ g.fillStyle='#8d9296'; g.fillRect(0,y,w,9); g.fillStyle='#54585c'; g.fillRect(0,y+9,w,7); } }), true);
+const gRib = tex(cv(64,64,(g,w,h)=>{ g.fillStyle='#fff'; g.fillRect(0,0,w,h); for(let y=0;y<h;y+=16){ g.fillStyle='#8f8f8f'; g.fillRect(0,y,w,5); g.fillStyle='#cfcfcf'; g.fillRect(0,y+5,w,3); } }), true);
+const gRain = grime(.06, 70, (g,w,h)=>{ for(let i=0;i<70;i++){ const x=rnd(0,w), y=rnd(0,h*.6), l=rnd(h*.08,h*.35), q=g.createLinearGradient(0,y,0,y+l); q.addColorStop(0,`rgba(70,76,80,${rnd(.03,.13)})`); q.addColorStop(1,'rgba(70,76,80,0)'); g.fillStyle=q; g.fillRect(x,y,rnd(1,5),l); } });
 const M = {
   cab:   std(0x92938a, .55, .1, gSoft, 2.2),
   cabD:  std(0x7f8078, .55, .1, gSoft, 2.2),
@@ -248,10 +250,12 @@ const M = {
   rust:  std(0x86665c, .75, .2, gHard, 1.5),
   bollard: std(0xd98a78, .7, 0),
   red:   std(0x8e1f24, .5, .1, gSoft, 2),
-  bldg:  std(0xb9c2c6, .9, 0, gSoft, 7),
+  bldg:  std(0xb9c2c6, .9, 0, gRain, 8),
   bldgD: std(0x8e979b, .9, 0, gSoft, 5),
   roofB: std(0xbfb29c, .95, 0, gHard, 9),
   louv:  std(0x8b9094, .7, .1, gLouv, .6),
+  truss: std(0x858b8f, .55, .5, gSoft, 1.5),
+  sheet: std(0xb4b3ab, .6, .25, gRib, .8, {side:THREE.DoubleSide}),
   steel: std(0xa5a39c, .35, .7, gSoft, 2),
   qtc:   std(0xb3b1a6, .55, .1, gSoft, 2),
   brick: std(0xd9d3c4, .9, 0, gHard, 1),
@@ -280,6 +284,11 @@ function sagWire(p, a, b, sag, r){
   const pts=[]; for(let i=0;i<=8;i++){ const t=i/8, v=a.clone().lerp(b,t); v.y -= sag*4*t*(1-t); pts.push(v); }
   tube(p, M.wire, pts, r||.02, 16);
 }
+// แผ่นหนาตามรูปด้านข้าง (x,y) ยืดตามแนว z
+function prism(p, m, q, za, zb){
+  return mesh(p, new THREE.ExtrudeGeometry(new THREE.Shape(q.map(c=>new THREE.Vector2(c[0],c[1]))), {depth:zb-za, bevelEnabled:false}), m, 0,0,za);
+}
+const bar = (p,m,a,b,r) => tube(p, m, [a,b], r||.035, 1);
 // แผ่นป้าย
 function decal(p, c, w, h, x, y, z, ry){
   const m = new THREE.MeshStandardMaterial({map:tex(c), roughness:.6, transparent:true, polygonOffset:true, polygonOffsetFactor:-2});
@@ -654,45 +663,153 @@ function rackSite(p){
   });
 }
 
+// สะพานรางไฟ: จากลาน TR1–TR6 ข้ามถนน แล้วเดินรางหลัง TR7/TR8 เข้าอาคาร
+function cableBridge(p){
+  const xa=17.4, xb=18.8, xm=(xa+xb)/2, za=1.7, zb=27.2, yb=5.6, yt=7.1, T=M.truss;
+  function tower(z0,z1){
+    const n=6, dy=yb/n, c=[[xa,z0],[xb,z0],[xb,z1],[xa,z1]];
+    c.forEach(([x,z],k) => {
+      box(p, T, .1,yb,.1, x,yb/2,z); box(p, M.conc, .34,.3,.34, x,.1,z);
+      const [u,w] = c[(k+1)%4];
+      for(let i=0;i<n;i++){ bar(p,T,V(x,(i+1)*dy,z),V(u,(i+1)*dy,w),.028); bar(p,T,i%2?V(x,i*dy,z):V(u,i*dy,w),i%2?V(u,(i+1)*dy,w):V(x,(i+1)*dy,z),.028); }
+    });
+  }
+  tower(za,za+1.3); tower(zb-1.3,zb);
+  // โครงถักสองข้าง
+  const n=17, d=(zb-za)/n;
+  for(const x of [xa,xb]){
+    for(const y of [yb,yt]) span(p, T, x-.06,x+.06, y-.06,y+.06, za,zb);
+    for(let i=0;i<=n;i++){
+      const z=za+i*d; box(p, T, .07,yt-yb,.07, x,(yb+yt)/2,z);
+      if(i<n) bar(p, T, V(x,i%2?yt:yb,z), V(x,i%2?yb:yt,z+d), .035);
+    }
+  }
+  for(let i=0;i<=n;i++){ const z=za+i*d; box(p, T, xb-xa,.07,.07, xm,yb,z); box(p, T, xb-xa,.06,.06, xm,yt,z); }
+  // พื้นรางและสายไฟ
+  const tray = (x0,x1,y,z0,z1) => {
+    span(p, M.galv, x0,x1, y,y+.03, z0,z1);
+    for(const x of [x0,x1]) span(p, M.galv, x-.02,x+.02, y,y+.16, z0,z1);
+    for(let x=x0+.1;x<x1-.05;x+=.11) span(p, M.black, x,x+.07, y+.03,y+.1, z0,z1);
+  };
+  tray(xa+.12,xb-.12,yb+.08,za,zb);
+  // หลังคาเมทัลชีทโค้ง
+  const R=1.5, A=.72, roof = new THREE.CylinderGeometry(R,R,zb-za+.8,14,1,true,-A,2*A);
+  roof.rotateX(-Math.PI/2);
+  mesh(p, roof, M.sheet, xm,yt+.42-R+.12,(za+zb)/2);
+
+  // ลาน TR: สายขึ้นจากพื้นตามเสาโครง
+  span(p, M.galv, xa+.25,xb-.25, 0,yb+.1, za+.04,za+.08);
+  for(let x=xa+.32;x<xb-.3;x+=.12) span(p, M.black, x,x+.08, 0,yb+.1, za+.08,za+.15);
+
+  // ฝั่งอาคาร: ลดระดับลงแล้วเดินหลัง TR7/TR8
+  const tx0=17.55, tx1=18.35, ty=4.3, zs=zb+1.5, ze=37.6, wx=BLD.x1-1;
+  const sl = box(p, M.galv, tx1-tx0,.06,Math.hypot(1.5,yb+.1-ty), (tx0+tx1)/2,(yb+.1+ty)/2,zb+.75); sl.rotation.x=Math.atan2(yb+.1-ty,1.5);
+  for(const x of [tx0,tx1]) bar(p, T, V(x,yb+.15,zb), V(x,ty+.1,zs), .06);
+  for(let x=tx0+.1;x<tx1-.05;x+=.12) bar(p, M.black, V(x,yb+.2,zb-.1), V(x,ty+.08,zs), .038);
+  tray(tx0,tx1,ty,zs,ze);
+  for(let z=zs+.2;z<ze;z+=1.5){                                 // แขนยึดผนัง
+    const w = z<BLD.fin ? BLD.x1 : wx;
+    span(p, T, w,tx1+.05, ty-.09,ty, z-.04,z+.04); bar(p, T, V(w,ty-.8,z), V(tx0+.3,ty-.06,z), .03);
+  }
+  // เลี้ยวเข้าช่องผนังหลัง TR8
+  span(p, M.galv, wx,tx1, ty,ty+.03, ze-.8,ze);
+  for(const z of [ze-.8,ze]) span(p, M.galv, wx,z===ze?tx1:tx0, ty,ty+.16, z-.02,z+.02);
+  for(let k=0;k<6;k++) span(p, M.black, wx,tx1-.1, ty+.03,ty+.1, ze-.7+k*.11,ze-.63+k*.11);
+  span(p, M.galv, wx,wx+.05, ty-.15,ty+.55, ze-1,ze+.2); span(p, M.gap, wx+.04,wx+.06, ty-.05,ty+.45, ze-.9,ze+.1);
+  // สายแรงต่ำจากหม้อแปลงลงราง
+  for(const i of [6,7]) for(let k=0;k<6;k++){
+    const z=RACK.z(i)-.1+k*.12, x=RACK.x-.96;
+    tube(p, M.black, [V(x+.1,RACK.y+1.75,z),V(x-.25,RACK.y+1.6,z),V(x-.42,RACK.y+.9,z),V(x-.6,RACK.y+.1,z),V(tx1-.15-k*.09,ty+.1,z)], .032, 16);
+  }
+}
+
 // อาคาร 4 ชั้น
 function building(p){
-  const {x0,x1,z0,z1,f,h} = BLD, o=.012;
-  span(p, M.bldg, x0,x1, 0,h, z0,z1);
-  span(p, M.roofB, x0+.3,x1-.3, h,h+.05, z0+.3,z1-.3);
-  for(const q of [[x0,x1,z0,z0+.3],[x0,x1,z1-.3,z1],[x0,x0+.3,z0,z1],[x1-.3,x1,z0,z1]]) span(p, M.bldg, q[0],q[1], h,h+1.1, q[2],q[3]);
+  const {x0,x1,z0,z1,f,h,fin} = BLD, o=.012, H=h+1.1, nx=11.4, nz=z0+3.2, s0=39.5, rx=x1-1, B=M.bldg;
+  // ตัวอาคาร: มุมถนนเว้าเป็นช่องบันได ผนังหลัง TR8 ร่นเข้าไป
+  span(p, B, x0,nx, 0,h, z0,z1); span(p, B, nx,x1, 0,H, nz,fin); span(p, B, nx,rx, 0,H, fin,s0); span(p, B, nx,x1, 0,h, s0,z1);
+  span(p, M.roofB, x0+.3,nx, h,h+.05, z0+.3,z1-.3); span(p, M.roofB, nx,x1-.3, h,h+.05, s0+.3,z1-.3);
+  for(const q of [[x0,nx,z0,z0+.3],[x0,x1,z1-.3,z1],[x0,x0+.3,z0,z1],[x1-.3,x1,s0,z1]]) span(p, B, q[0],q[1], h,H, q[2],q[3]);
   // ร่องแผ่นผนัง
-  for(let y=2.1;y<h+1;y+=2.1){ span(p, M.bldgD, x0,x1+o, y-.012,y+.012, z0-o,z0); span(p, M.bldgD, x1,x1+o, y-.012,y+.012, z0,z1); }
-  for(let z=z0+3.6;z<39;z+=3.6) span(p, M.bldgD, x1,x1+o, 0,h+1, z-.012,z+.012);
+  for(let y=2.1;y<H;y+=2.1){
+    const g=[y-.014,y+.014];
+    span(p, M.bldgD, x0,nx, ...g, z0-o,z0); span(p, M.bldgD, x1,x1+o, ...g, nz,fin); span(p, M.bldgD, rx,rx+o, ...g, fin,s0);
+    span(p, M.bldgD, 13.9-o,x1+o, ...g, z0-o,z0+.3+o);
+  }
+  for(const z of [nz+1.6,nz+3.2]) span(p, M.bldgD, x1,x1+o, 0,H, z-.014,z+.014);
+  for(const z of [fin+2.4,fin+4.8]) span(p, M.bldgD, rx,rx+o, 0,H, z-.014,z+.014);
+  // ผนังร่น: คานหัวอาคาร กันสาด และฐานเตี้ย
+  span(p, B, rx,x1+.5, h-.9,H, fin,s0); span(p, B, rx,x1+.5, 12.7,12.95, fin,s0); span(p, B, x1+.38,x1+.5, 12.7,13.5, fin,s0);
+  span(p, B, rx,x1, 0,1.3, fin,s0); span(p, B, x1-.4,x1+.25, 0,H+.5, fin-.25,fin+.1);
+  // ท่อร้อยสายและตู้ข้างช่องบันได
+  for(let k=0;k<3;k++) cyl(p, M.white, .045,k===1?h:9, x1+.06,k===1?h/2:4.5,nz+.35+k*.2);
+  span(p, M.white, x1,x1+.3, 1.5,2.5, nz+.95,nz+1.75); for(let k=0;k<5;k++) cyl(p, M.galv, .03,1.4, x1+.12,.8,nz+1.05+k*.14);
 
   // ช่องเกล็ดระบายอากาศ: ด้านถนน
   const n=8, w=(3-x0)/n;
-  for(let i=0;i<=n;i++) span(p, M.bldg, x0+i*w-.35,x0+i*w+.35, 0,h+1.1, z0-.45,z0);
+  for(let i=0;i<=n;i++) span(p, B, x0+i*w-.35,x0+i*w+.35, 0,H, z0-.45,z0);
   for(let i=0;i<n;i++) for(let k=0;k<4;k++){
     const a=x0+i*w+.6, b=a+w-1.2, y=k*f+(k?.9:.2);
-    span(p, M.louv, a,b, y,k*f+3.5, z0-.05,z0); span(p, M.bldg, (a+b)/2-.05,(a+b)/2+.05, y,k*f+3.5, z0-.09,z0);
+    span(p, M.louv, a,b, y,k*f+3.5, z0-.05,z0); span(p, B, (a+b)/2-.05,(a+b)/2+.05, y,k*f+3.5, z0-.09,z0);
   }
-  // ด้านข้าง: ช่วงเหนือ TR8 ยื่นออกมาเป็นแนวเสา
-  const s0=39.5, m=5, d=(z1-s0)/m, ex=x1+.9;
-  span(p, M.bldg, x1,x1+.35, 0,h+1.1, s0,z1);
-  for(let i=0;i<=m;i++) span(p, M.bldg, x1,ex, 0,h+1.1, Math.max(s0,s0+i*d-.45),Math.min(z1,s0+i*d+.45));
-  for(let k=1;k<=4;k++) span(p, M.bldg, x1,ex-.1, k*f-.35,k*f+.35, s0,z1);
-  for(let i=0;i<m;i++) for(let k=0;k<4;k++)
-    span(p, k?M.louv:M.gap, x1+.35,x1+.42, k*f+(k?.7:.1),k*f+3.5, s0+i*d+.7,s0+(i+1)*d-.7);
-  span(p, M.bldg, x1,x1+1.5, 12.9,13.3, 31.5,s0);             // กันสาดเหนือ TR8
-  // บันไดหนีไฟมุมอาคาร
-  for(let k=1;k<4;k++){
-    span(p, M.gap, 12.9,15.6, k*f+.1,k*f+3.3, z0-.03,z0);
-    span(p, M.bldg, 12.6,x1, k*f-.3,k*f, z0-1.7,z0); span(p, M.bldg, 12.6,x1, k*f,k*f+1.1, z0-1.7,z0-1.55);
-    for(const x of [12.6,x1-.15]) span(p, M.bldg, x,x+.15, k*f,k*f+1.1, z0-1.7,z0);
+  for(let k=1;k<4;k++) for(const x of [4.6,7.6]) span(p, M.louv, x,x+1.3, k*f+.9,k*f+3.5, z0-.05,z0);
+
+  // ด้านข้างถัดจาก TR8: แนวเสา ชั้น 2–3 เป็นเกล็ด ชั้น 4 เป็นระเบียงเปิด
+  const m=7, d=(z1-s0)/m, ex=x1+1.3;
+  span(p, B, x1,ex, h+.1,H, s0,z1);
+  for(let i=0;i<=m;i++) span(p, B, x1,ex, 0,H, Math.max(s0,s0+i*d-.45),Math.min(z1,s0+i*d+.45));
+  for(let k=1;k<=4;k++) span(p, B, x1,ex-.1, k*f-.4,k*f+(k<4?.45:.1), s0,z1);
+  for(let i=0;i<m;i++){
+    const a=s0+i*d+.45, b=s0+(i+1)*d-.45;
+    for(let k=0;k<4;k++){
+      const y0=k*f+(k?.45:.9), y1=(k+1)*f-.4;
+      if(k===0 && i<2){                                         // ช่องประตูห้องไฟฟ้า
+        span(p, M.bldgD, x1,x1+.04, 0,y1, a,b); span(p, M.white, x1+.04,x1+.1, .15,2.6, a+.5,b-.7);
+        span(p, M.gap, x1+.1,x1+.11, .15,2.6, (a+b)/2-.11,(a+b)/2-.09);
+      } else if(k===3 && i<5){
+        span(p, M.gap, x1,x1+.03, y0,y1, a,b); span(p, M.bldgD, x1+.03,x1+.6, y0,y0+1.5, a+.5,a+1.6);
+        for(const y of [.35,.65,.95]) span(p, M.black, ex-.25,ex-.21, y0+y,y0+y+.035, a,b);
+        for(let z=a+.15;z<b;z+=.3) span(p, M.black, ex-.24,ex-.22, y0,y0+.95, z,z+.02);
+      } else {
+        span(p, M.louv, ex-.4,ex-.34, y0,y1, a,b); if(!k) span(p, B, x1,ex-.1, 0,.9, a,b);
+        for(const t of [1/3,2/3]) span(p, B, ex-.34,ex-.28, y0,y1, a+(b-a)*t-.035,a+(b-a)*t+.035);
+      }
+    }
   }
+  for(let k=1;k<4;k++) span(p, k<3?M.louv:M.gap, rx+.35,ex-.3, k*f+.6,k*f+3.6, s0-.05,s0);   // เกล็ดด้านหักมุม
+  span(p, B, rx,x1, 0,h, s0-.02,s0+.1);
+
+  // บันไดภายนอกมุมอาคาร: ชานพักยื่นพ้นมุม ราวกันตกทึบ
+  const lx=15.4, ox=x1+1.15, fx=12.5, oz=z0-1.6, t=.14;
+  span(p, B, 13.9,x1, 0,H, z0,z0+.3);                           // ผนังมุม
+  span(p, B, nx,x1, 0,1.15, z0,nz);
+  const flight = (xa,ya,xb,yb,za,zb) => {
+    const q=[[xa,ya-.3]], n=11;
+    for(let i=0;i<n;i++) q.push([xa+(xb-xa)*i/n,ya+(yb-ya)*(i+1)/n],[xa+(xb-xa)*(i+1)/n,ya+(yb-ya)*(i+1)/n]);
+    q.push([xb,yb-.3]); prism(p, M.bldgD, q, za,zb);
+  };
+  for(let k=0;k<4;k++){
+    const a=k?k*f:1.15, c=(k+1)*f, b=(a+c)/2, r=1.05;
+    flight(fx,a,lx,b, z0+.35,z0+1.75); flight(lx,b,fx,c, oz+t,z0-.05);
+    span(p, B, lx,ox, b-.25,b, oz,nz-.3);                       // ชานพัก
+    span(p, B, ox-t,ox, b-.45,b+r, oz,nz-.3); span(p, B, x1,ox, b-.45,b+r, nz-.3-t,nz-.3);
+    span(p, B, nx-.4,fx, c-.25,c, oz,z0); if(k<3) span(p, B, nx,fx, c-.25,c, z0,nz);   // ระเบียงชั้น
+    span(p, B, nx-.4,nx-.4+t, c-.45,c+r, oz,z0);
+    prism(p, B, [[ox,b-.45],[ox,b+r],[lx,b+r],[fx,c+r],[nx-.4,c+r],[nx-.4,c-.45],[fx,c-.45],[lx,b-.45]], oz,oz+t);
+    for(const z of [z0-1.1,z0-.5]) span(p, B, nx-.4,fx, c-.42,c-.25, z-.08,z+.08);
+  }
+
   // ชานรับของ ลิฟต์ ประตู และกันสาด
-  span(p, M.white, 4,12.4, .55,1.15, z0-1.8,z0);
-  for(let k=0;k<5;k++) span(p, M.conc, 12.4+k*.3,12.7+k*.3, .15,1.15-k*.2, z0-1.3,z0);
+  span(p, M.white, 3.6,12.4, .55,1.15, z0-1.8,z0);
+  span(p, M.red, 3.5,3.6, .6,1.3, z0-1.8,z0-.1);
+  for(let k=0;k<5;k++) span(p, M.conc, 12.4+k*.3,12.7+k*.3, .15,1.15-k*.2, z0-1.65,z0);
+  prism(p, M.white, [[11.6,.5],[11.6,2.1],[12.5,2.1],[14.1,.95],[14.1,.15],[13.2,.15]], z0-1.8,z0-1.66);
+  span(p, M.bldgD, 5.0,8.4, 4.0,4.25, z0-.4,z0);
   span(p, M.galv, 5.3,8.1, 1.15,3.95, z0-.06,z0);
   for(let k=0;k<3;k++) span(p, M.steel, 5.42+k*.86,6.26+k*.86, 1.15,3.83, z0-.09,z0);
   span(p, M.white, 9.6,10.6, 1.15,3.3, z0-.06,z0); span(p, M.glass, 10.2,10.34, 2.2,2.95, z0-.075,z0);
-  const c = box(p, M.bldgD, 7.6,.05,2.2, 8.3,4.75,z0-1.0); c.rotation.x=-.2;
-  for(const x of [4.7,7.1,9.5,11.9]){ tube(p, M.rust, [V(x,4.1,z0),V(x,4.48,z0-2.0)], .04, 1); tube(p, M.rust, [V(x,4.9,z0),V(x,4.5,z0-2.0)], .04, 1); }
+  const c = box(p, M.bldgD, 6.5,.05,2.4, 7.5,4.85,z0-1.1); c.rotation.x=-.2;
+  for(const x of [4.5,6.5,8.5,10.5]){ tube(p, M.rust, [V(x,4.2,z0),V(x,4.53,z0-2.1)], .04, 1); tube(p, M.rust, [V(x,5.0,z0),V(x,4.57,z0-2.1)], .04, 1); }
 }
 
 // ต้นไม้: แผ่นใบไม้กระจายบนพุ่ม
@@ -741,10 +858,10 @@ TR.forEach((t,i) => {
   if(i>5) return trRack(root,i);
   (i<4?trCabinet:trHouse)(root,i); meter(root, trX(i)-(i<4?1.35:1.75));
 });
-highVoltage(root); site(root); rackSite(root); bake(root);
+highVoltage(root); site(root); rackSite(root); cableBridge(root); bake(root);
 const bldSrc = new THREE.Group(); building(bldSrc);
 const bldG = bake(bldSrc);
-const bldBox = new THREE.Box3(V(BLD.x0,0,BLD.z0-.6), V(BLD.x1+.5,BLD.h+1.1,BLD.z1));
+const bldBox = new THREE.Box3(V(BLD.x0,0,BLD.z0), V(BLD.x1,BLD.h+1.1,BLD.z1));
 const fenceSrc = new THREE.Group(); const linkMat = fence(fenceSrc);
 const fenceG = bake(fenceSrc);
 const gateSrc = new THREE.Group(); gateLeaf(gateSrc, linkMat);
@@ -783,7 +900,7 @@ function go(to, instant){
 // จอแนวนอน: มองจากปลายถนนฝั่ง TR6 ให้เห็นครบทั้ง 8 เครื่อง / จอแนวตั้งแคบเกินไป จึงเน้นลาน TR1–TR6
 const homeView = () => camera.aspect < 1
   ? {x:-2.5, y:.8, z:.3, az:-1.13, el:.4, r:clamp(17/camera.aspect,24,40)}
-  : {x:8, y:3.5, z:15.5, az:1.6, el:.27, r:clamp(41*Math.max(1,1.75/camera.aspect),41,64)};
+  : {x:7, y:1, z:17, az:1.5, el:.6, r:clamp(46*Math.max(1,1.75/camera.aspect),46,68)};
 const trView = i => i>5 ? {x:RACK.x, y:RACK.y+1.2, z:RACK.z(i)-.6, az:1.95, el:-.12, r:9.5*Math.max(1,1.15/camera.aspect)} : ({x:trX(i), y:PLINTH+(i<4?1.35:1.6), z:i<4?.2:-.1, az:i<4?.5:-.55, el:.16, r:(i<4?5.6:8)*Math.max(1,1.15/camera.aspect)});
 
 let sel = -1, touched = false;            // touched = ผู้ใช้ขยับกล้องเองแล้ว
