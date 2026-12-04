@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ลานหม้อแปลง 3 มิติ TR1–TR6 | TOC-RST</title>
+<link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d211f;--paper:#f3f2ea;--plate:#f2d94a;--plate5:#f4f4ee;--plate6:#e9a23b;--line:rgba(29,33,31,.18);}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#a9c4de;color:var(--ink);font-family:'Noto Sans Thai','Segoe UI',Tahoma,sans-serif;}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}
+#view.drag{cursor:grabbing}
+#view.hit{cursor:pointer}
+
+.title{position:fixed;left:20px;top:18px;color:#fff;pointer-events:none;text-shadow:0 1px 10px rgba(15,35,60,.65)}
+.title h1{font-size:22px;font-weight:800;line-height:1.35}
+.title p{font-size:14px;line-height:1.5}
+
+.touch{display:none}
+@media (pointer:coarse){.mouse{display:none}.touch{display:block}}
+
+.card{position:fixed;right:20px;top:18px;width:250px;background:var(--paper);border-radius:6px;padding:16px 18px;box-shadow:0 6px 24px rgba(15,25,35,.28)}
+.card[hidden]{display:none}
+.card h2{font-size:26px;font-weight:800;line-height:1.1;margin-bottom:10px}
+.card dl{display:grid;grid-template-columns:auto auto;gap:6px 12px;font-size:14px;line-height:1.5}
+.card dd{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+
+.bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;
+  background:rgba(243,242,234,.94);padding:8px;border-radius:8px;box-shadow:0 6px 24px rgba(15,25,35,.28);max-width:calc(100vw - 20px)}
+.bar button{font:inherit;font-size:14px;font-weight:600;height:42px;padding:0 14px;border:1px solid var(--line);border-radius:4px;
+  background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap}
+.bar button:hover{border-color:var(--ink)}
+.bar button:focus-visible{outline:3px solid #1769c2;outline-offset:2px}
+.bar .tr{font-weight:800;font-size:16px;padding:0 11px;background:var(--plate)}
+.bar .tr[data-i="4"]{background:var(--plate5)}
+.bar .tr[data-i="5"]{background:var(--plate6)}
+.bar button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--ink)}
+.trs{display:flex;gap:4px}
+
+#msg{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;font-size:16px;line-height:1.7}
+#msg[hidden]{display:none}
+
+@media (max-width:720px){
+  .title{left:14px;top:12px}.title h1{font-size:18px}.title p{font-size:13px}
+  .card{left:10px;right:10px;top:auto;bottom:128px;width:auto;padding:12px 14px}
+  .card h2{font-size:20px;margin-bottom:4px}
+  .card dl{font-size:13px;gap:2px 12px}
+  .bar{flex-wrap:wrap;justify-content:center;width:calc(100vw - 20px);bottom:10px;gap:6px}
+  .trs{order:-1;width:100%}.trs button{flex:1;padding:0}
+  .bar>button{flex:1}
+}
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="โมเดล 3 มิติลานหม้อแปลง TR1 ถึง TR6"></canvas>
+
+<div class="title">
+  <h1>ลานหม้อแปลง TOC-RST</h1>
+  <p class="mouse">ลากเพื่อหมุน เลื่อนล้อเมาส์เพื่อซูม คลิกที่หม้อแปลงเพื่อดูใกล้ ๆ</p>
+  <p class="touch">ลากเพื่อหมุน บีบนิ้วเพื่อซูม แตะหม้อแปลงเพื่อดูใกล้ ๆ</p>
+</div>
+
+<aside class="card" id="card" aria-live="polite" hidden>
+  <h2 id="cName"></h2>
+  <dl>
+    <dt>พิกัด</dt><dd id="cKva"></dd>
+    <dt>กำลังสูงสุด</dt><dd id="cKw"></dd>
+    <dt>แรงดัน</dt><dd>22 kV / 400 V</dd>
+    <dt>จ่ายให้</dt><dd id="cMdb"></dd>
+  </dl>
+</aside>
+
+<nav class="bar" aria-label="มุมมอง">
+  <button id="bHome" type="button">ภาพรวม</button>
+  <div class="trs" id="trs"></div>
+  <button id="bFence" type="button" aria-pressed="true">แสดงรั้ว</button>
+</nav>
+
+<div id="msg" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+function fail(t){ $('msg').textContent = t; $('msg').hidden = false; }
+if(!window.THREE){ fail('โหลดไลบรารี 3 มิติ (three.js) ไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วรีเฟรชหน้า'); return; }
+
+// ══════════════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════════════
+const TR = [
+  {name:'TR1', kva:1500, kw:1200, mdb:'MDB11A'},
+  {name:'TR2', kva:1500, kw:1200, mdb:'MDB11B'},
+  {name:'TR3', kva:1500, kw:1200, mdb:'MDB13A'},
+  {name:'TR4', kva:1500, kw:1200, mdb:'MDB13B'},
+  {name:'TR5', kva:2000, kw:1600, mdb:'MDB14A'},
+  {name:'TR6', kva:2000, kw:1600, mdb:'MDB14B'},
+];
+// หน่วยเป็นเมตร: x = ตามแนวหม้อแปลง, y = สูง, z = เข้าหาถนน
+const GAP = 4.4, PLINTH = 0.8, PZ = -4.8;
+const trX = i => (i - 2.5) * GAP + (i > 3 ? 0.4 : 0);
+
+// ══════════════════════════════════════════════════
+//  RENDERER
+// ══════════════════════════════════════════════════
+const canvas = $('view');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({canvas, antialias:true}); }
+catch(e){ fail('เบราว์เซอร์นี้ไม่รองรับ WebGL จึงแสดงโมเดล 3 มิติไม่ได้'); return; }
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = .8;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xc3d5e6, 60, 190);
+const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 500);
+const ANISO = renderer.capabilities.getMaxAnisotropy();
+
+// random แบบคงที่ ให้ฉากเหมือนเดิมทุกครั้ง
+let seed = 7;
+const rnd = (a=0, b=1) => { seed = (seed * 16807) % 2147483647; return a + (b - a) * seed / 2147483647; };
+
+// ══════════════════════════════════════════════════
+//  SKY (วาดครั้งเดียวลง texture แล้วใช้เป็นแสงสะท้อนด้วย)
+// ══════════════════════════════════════════════════
+(function sky(){
+  const rt = new THREE.WebGLRenderTarget(4096, 2048, {depthBuffer:false, generateMipmaps:false});
+  rt.texture.encoding = THREE.sRGBEncoding;
+  const mat = new THREE.ShaderMaterial({
+    depthTest:false,
+    vertexShader:'varying vec2 u0;void main(){u0=uv;gl_Position=vec4(position.xy,0.,1.);}',
+    fragmentShader:`
+      varying vec2 u0;
+      float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+      float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);
+        return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+      float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<7;i++){s+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.1;a*=.5;}return s;}
+      float den(vec2 p){float w=fbm(p*1.3+7.);return fbm(p+w*.55);}
+      void main(){
+        float ph=u0.x*6.2831853, th=(1.-u0.y)*3.14159265;
+        vec3 d=vec3(-cos(ph)*sin(th),cos(th),sin(ph)*sin(th));
+        float y=max(d.y,0.);
+        vec3 c=mix(vec3(.68,.80,.91),vec3(.17,.39,.72),pow(smoothstep(0.,.75,y),.62));
+        vec2 p=d.xz/(y+.24)*1.25+vec2(3.4,1.7);
+        float a=den(p), b=den(p+vec2(.10,.07));
+        float m=smoothstep(.43,.57,a);
+        float lit=clamp(.62+(a-b)*3.2-(a-.52)*1.1,0.,1.);
+        vec3 cl=mix(vec3(.60,.67,.76),vec3(.99,.99,.98),lit);
+        c=mix(c,cl,m*smoothstep(0.,.10,y)*.96);
+        c=mix(vec3(.765,.835,.90),c,smoothstep(-.01,.09,d.y));
+        gl_FragColor=vec4(c,1.);
+      }`});
+  const s = new THREE.Scene();
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2,2), mat);
+  quad.frustumCulled = false; s.add(quad);
+  renderer.setRenderTarget(rt); renderer.render(s, camera); renderer.setRenderTarget(null);
+
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(300, 48, 24),
+    new THREE.MeshBasicMaterial({map:rt.texture, side:THREE.BackSide, fog:false, toneMapped:false, depthWrite:false}));
+  dome.renderOrder = -1; scene.add(dome);
+
+  const pm = new THREE.PMREMGenerator(renderer);
+  scene.environment = pm.fromEquirectangular(rt.texture).texture;
+  pm.dispose();
+})();
+
+const sun = new THREE.DirectionalLight(0xfff1da, 2.5);
+sun.position.set(12, 27, 19); sun.target.position.set(-5, 0, -1);
+sun.castShadow = true;
+sun.shadow.mapSize.set(4096, 4096);
+Object.assign(sun.shadow.camera, {left:-26, right:26, top:18, bottom:-18, near:1, far:70});
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.025;
+scene.add(sun, sun.target, new THREE.AmbientLight(0xffdcb4, .38));   // แสงสะท้อนจากพื้นคอนกรีต
+
+// ══════════════════════════════════════════════════
+//  TEXTURES & MATERIALS
+// ══════════════════════════════════════════════════
+function cv(w, h, draw){ const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return c; }
+function tex(c, repeat){
+  const t = new THREE.CanvasTexture(c);
+  t.encoding = THREE.sRGBEncoding; t.anisotropy = ANISO;
+  if(repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+// คราบ/ความด่างแบบต่อลายได้
+function grime(strength, blots, extra){
+  return tex(cv(512, 512, (g, w, h) => {
+    g.fillStyle = '#e9e9e9'; g.fillRect(0, 0, w, h);
+    for(let i=0;i<blots;i++){
+      const x=rnd(0,w), y=rnd(0,h), r=rnd(14,120), v=rnd()<.6?'40,38,34':'255,255,255', a=rnd(.02,strength);
+      for(const ox of [-w,0,w]) for(const oy of [-h,0,h]){
+        const q=g.createRadialGradient(x+ox,y+oy,0,x+ox,y+oy,r);
+        q.addColorStop(0,`rgba(${v},${a})`); q.addColorStop(1,`rgba(${v},0)`);
+        g.fillStyle=q; g.fillRect(x+ox-r,y+oy-r,r*2,r*2);
+      }
+    }
+    if(extra) extra(g, w, h);
+    const im=g.getImageData(0,0,w,h), d=im.data;
+    for(let i=0;i<d.length;i+=4){ const n=rnd(-14,14)*strength*6; d[i]+=n; d[i+1]+=n; d[i+2]+=n; }
+    g.putImageData(im,0,0);
+  }), true);
+}
+const gSoft = grime(.07, 90), gHard = grime(.2, 170);
+const gRoad = grime(.12, 120, (g,w,h)=>{ for(let y=0;y<h;y+=3){ g.fillStyle=`rgba(40,40,38,${rnd(.02,.2)})`; g.fillRect(0,y,w,1.4); } });
+
+// uv = ขนาดลาย (เมตรต่อหนึ่งลาย)
+function std(color, rough, metal, map, uv, more){
+  const m = new THREE.MeshStandardMaterial(Object.assign({color, roughness:rough, metalness:metal, map:map||null}, more));
+  m.color.convertSRGBToLinear();          // r128 ไม่แปลงสีให้เอง
+  m.envMapIntensity = .8; m.userData.uv = uv || 0; return m;
+}
+const M = {
+  cab:   std(0x92938a, .55, .1, gSoft, 2.2),
+  cabD:  std(0x7f8078, .55, .1, gSoft, 2.2),
+  gap:   std(0x23241f, .9, 0),
+  house: std(0xc9cac3, .6, .05, gSoft, 3),
+  houseR:std(0xb7b8b0, .7, .05, gSoft, 3),
+  fin:   std(0xa3acb0, .42, .45, gSoft, 2),
+  finD:  std(0x4d4746, .6, .3, gSoft, 2),
+  tank:  std(0x3f3d3d, .65, .3),
+  galv:  std(0xa9aeb0, .45, .6, gSoft, 1.5),
+  black: std(0x1c1d1e, .5, .1),
+  glass: std(0x141a1f, .12, .3),
+  white: std(0xdcdcd2, .6, 0, gSoft, 1.5),
+  conc:  std(0x8d8a81, .95, 0, gHard, 4),
+  pole:  std(0x9b968a, .95, 0, gHard, 2.5),
+  beam:  std(0x77736a, .95, 0, gHard, 2.5),
+  wall:  std(0xc4c0b2, .95, 0, gHard, 5),
+  cap:   std(0x6b675e, .95, 0, gHard, 3),
+  road:  std(0xa7a59c, .95, 0, gRoad, 5),
+  joint: std(0x55534d, 1, 0),
+  paint: std(0xe4e3dc, .85, 0, gHard, 3),
+  soil:  std(0xa87d5e, 1, 0, gHard, 4),
+  grass: std(0x66793c, 1, 0, gHard, 3),
+  field: std(0x7d8a58, 1, 0, gHard, 14),
+  rust:  std(0x86665c, .75, .2, gHard, 1.5),
+  red:   std(0x8e1f24, .5, .1, gSoft, 2),
+  brick: std(0xd9d3c4, .9, 0, gHard, 1),
+  wood:  std(0x8a6c48, .9, 0, gHard, 1),
+  insul: std(0x33231f, .28, .05),
+  wire:  std(0x1e2023, .6, .2),
+};
+
+// ══════════════════════════════════════════════════
+//  GEOMETRY HELPERS
+// ══════════════════════════════════════════════════
+const V = (x,y,z) => new THREE.Vector3(x,y,z);
+function mesh(p, g, m, x, y, z){ const o = new THREE.Mesh(g, m); o.position.set(x,y,z); p.add(o); return o; }
+const UNIT = new THREE.BoxGeometry(1,1,1);
+function box(p, m, w, h, d, x, y, z){ const o = mesh(p, UNIT, m, x, y, z); o.scale.set(w,h,d); return o; }
+// กล่องกำหนดด้วยขอบเขต
+const span = (p,m,x0,x1,y0,y1,z0,z1) => box(p,m,x1-x0,y1-y0,z1-z0,(x0+x1)/2,(y0+y1)/2,(z0+z1)/2);
+function cyl(p, m, r, h, x, y, z, axis, r2){
+  const o = mesh(p, new THREE.CylinderGeometry(r2===undefined?r:r2, r, h, 14), m, x, y, z);
+  if(axis==='x') o.rotation.z = Math.PI/2; if(axis==='z') o.rotation.x = Math.PI/2; return o;
+}
+function tube(p, m, pts, r, seg){
+  return mesh(p, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), seg||pts.length*6, r, 6), m, 0,0,0);
+}
+function sagWire(p, a, b, sag, r){
+  const pts=[]; for(let i=0;i<=8;i++){ const t=i/8, v=a.clone().lerp(b,t); v.y -= sag*4*t*(1-t); pts.push(v); }
+  tube(p, M.wire, pts, r||.02, 16);
+}
+// แผ่นป้าย
+function decal(p, c, w, h, x, y, z, ry){
+  const m = new THREE.MeshStandardMaterial({map:tex(c), roughness:.6, transparent:true, polygonOffset:true, polygonOffsetFactor:-2});
+  m.userData.noCast = true;
+  const o = mesh(p, new THREE.PlaneGeometry(w,h), m, x, y, z); if(ry) o.rotation.y = ry; return o;
+}
+// รวม mesh ที่ใช้วัสดุเดียวกันเป็นชิ้นเดียว ลดจำนวน draw call
+function bake(root){
+  root.updateMatrixWorld(true);
+  const by = new Map(), out = new THREE.Group();
+  root.traverse(o => { if(o.isMesh){ if(!by.has(o.material)) by.set(o.material, []); by.get(o.material).push(o); } });
+  by.forEach((list, mat) => {
+    const gs = list.map(o => (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()).applyMatrix4(o.matrixWorld));
+    const n = gs.reduce((s,g) => s + g.attributes.position.count, 0);
+    const P = new Float32Array(n*3), N = new Float32Array(n*3), U = new Float32Array(n*2);
+    let k = 0;
+    gs.forEach(g => { P.set(g.attributes.position.array, k*3); N.set(g.attributes.normal.array, k*3); U.set(g.attributes.uv.array, k*2); k += g.attributes.position.count; g.dispose(); });
+    const s = mat.userData.uv;
+    if(s) for(let i=0;i<n;i+=3){           // ปูลายตามขนาดจริง แยกตามทิศของผิว
+      const ax=Math.abs(N[i*3]), ay=Math.abs(N[i*3+1]), az=Math.abs(N[i*3+2]);
+      for(let j=i;j<i+3;j++){
+        const x=P[j*3], y=P[j*3+1], z=P[j*3+2];
+        U[j*2]   = (ay>=ax&&ay>=az ? x : ax>=az ? z : x)/s;
+        U[j*2+1] = (ay>=ax&&ay>=az ? z : y)/s;
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(P,3));
+    g.setAttribute('normal', new THREE.BufferAttribute(N,3));
+    g.setAttribute('uv', new THREE.BufferAttribute(U,2));
+    const o = new THREE.Mesh(g, mat);
+    o.castShadow = !mat.userData.noCast; o.receiveShadow = true; out.add(o);
+  });
+  scene.add(out); return out;
+}
+
+// ── ป้ายต่าง ๆ ──
+const plate = (t, bg, edge) => cv(256, 168, (g,w,h) => {
+  g.fillStyle=bg; g.fillRect(0,0,w,h);
+  if(edge){ g.strokeStyle=edge; g.lineWidth=8; g.strokeRect(4,4,w-8,h-8); }
+  g.fillStyle='#171714'; g.font='900 108px Arial, sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(t,w/2,h/2+6,w-28);
+});
+function bolt(g, x, y, s, col){
+  g.fillStyle=col; g.beginPath();
+  [[.1,-.5],[-.22,.08],[0,.08],[-.1,.5],[.24,-.1],[.03,-.1],[.2,-.5]].forEach((q,i)=>g[i?'lineTo':'moveTo'](x+q[0]*s,y+q[1]*s));
+  g.closePath(); g.fill();
+}
+function tri(g, x, y, s, fill, line){
+  g.beginPath(); g.moveTo(x,y-s*.55); g.lineTo(x+s*.6,y+s*.45); g.lineTo(x-s*.6,y+s*.45); g.closePath();
+  g.fillStyle=fill; g.fill(); g.lineJoin='round'; g.lineWidth=s*.08; g.strokeStyle=line; g.stroke();
+}
+const cDanger = cv(128,128,(g)=>{ tri(g,64,68,88,'#e8e8e2','#4b4b46'); bolt(g,64,74,50,'#2c2c29'); });
+const cWarn = cv(192,288,(g,w,h)=>{
+  g.fillStyle='#f1f1ea'; g.fillRect(0,0,w,h); tri(g,96,104,130,'#f0b91c','#1c1c1a'); bolt(g,96,112,74,'#1c1c1a');
+  g.fillStyle='#f0b91c'; g.fillRect(14,184,w-28,90); g.fillStyle='#1c1c1a'; g.textAlign='center';
+  g.font='700 36px "Noto Sans Thai",Tahoma,sans-serif'; g.fillText('อันตราย',96,222); g.font='700 25px "Noto Sans Thai",Tahoma,sans-serif'; g.fillText('ไฟฟ้าแรงสูง',96,258);
+});
+const cBlue = cv(256,160,(g,w,h)=>{ g.fillStyle='#1d2c55'; g.fillRect(0,0,w,h); g.fillStyle='#e6e8ee'; g.textAlign='center';
+  g.font='700 36px Arial'; g.fillText('HIGH VOLTAGE',w/2,66,w-24); g.fillText('DANGER',w/2,120,w-24); });
+
+// ══════════════════════════════════════════════════
+//  TRANSFORMERS
+// ══════════════════════════════════════════════════
+function handle(p, x, y, z){ box(p, M.galv, .035,.15,.02, x,y,z); box(p, M.black, .022,.11,.035, x,y-.01,z+.02); }
+
+// ครีบระบายความร้อนด้านข้าง + ท่อร่วม
+function radiator(p, side, x0, n, h, d, y, z){
+  for(let i=0;i<n;i++) box(p, M.fin, .022, h, d, side*(x0+i*.062), y, z);
+  const len = n*.062+.1;
+  for(const dz of [-d*.33, d*.33]) for(const dy of [-h*.42, h*.42])
+    cyl(p, M.fin, .045, len, side*(x0+len/2-.1), y+dy, z+dz, 'x');
+}
+function frontFins(p, w, h, d, y, z){ const n=Math.round(w/.078); for(let i=0;i<=n;i++) box(p, M.finD, .02, h, d, -w/2+i*w/n, y, z); }
+
+// TR1–TR4 : ถังน้ำมันครีบ + ตู้เทาด้านบน
+function trCabinet(root, i){
+  const g = new THREE.Group(); g.position.set(trX(i), PLINTH, 0); root.add(g);
+  for(const x of [-.5,.5]) box(g, M.black, .12,.14,2.3, x,.07,.05);
+  span(g, M.tank, -.66,.66, .14,1.32, -.85,.8);
+  span(g, M.cabD, -.78,.78, 1.3,1.36, -1.0,.98);
+  frontFins(g, 1.36, 1.04, .36, .74, .98);
+  frontFins(g, 1.36, 1.04, .3, .74, -1.0);
+  for(const s of [-1,1]) radiator(g, s, .74, 8, 1.04, 1.4, .8, -.12);
+
+  // ตู้ด้านหน้า (แรงต่ำ)
+  span(g, M.cab, -.73,.73, 1.36,2.6, .5,1.2);
+  span(g, M.cab, -.765,.765, 2.6,2.635, .46,1.25);
+  span(g, M.gap, -.715,.715, 1.385,2.585, 1.19,1.204);
+  for(const s of [-1,1]) box(g, M.cab, .7,1.185,.022, s*.356,1.985,1.212);
+  handle(g, -.09,1.96,1.228); handle(g, .09,1.96,1.228);
+  decal(g, cDanger, .2,.2, -.36,2.12,1.226); decal(g, cDanger, .2,.2, .36,2.12,1.226);
+  decal(g, plate(TR[i].name,'#f0da55','#a58f22'), .4,.262, .39,2.4,1.227);
+
+  // ตู้ด้านหลัง (แรงสูง) มีช่องเว้าให้เกจ
+  span(g, M.cab, -.5,.5, 1.36,1.72, -.9,.5);
+  span(g, M.cab, -.7,.7, 1.7,2.56, -.95,.5);
+  span(g, M.cab, -.73,.73, 2.56,2.59, -.99,.46);
+  for(const s of [-1,1]){
+    cyl(g, M.galv, .1,.05, s*.63,1.385,.16); cyl(g, M.black, .055,.2, s*.63,1.5,.16); cyl(g, M.galv, .075,.05, s*.63,1.6,.16);
+    box(g, M.gap, .006,.82,.01, s*.701,2.13,-.2);
+    if(i>1){ box(g, M.cabD, .02,.42,.46, s*.702,2.12,.12); box(g, M.glass, .02,.33,.36, s*.708,2.12,.12); }
+  }
+  for(const x of [-.4,.4]) mesh(g, new THREE.TorusGeometry(.05,.012,8,14), M.galv, x,2.64,.85);
+}
+
+// TR5–TR6 : ตู้ครอบหลังใหญ่สีขาวเทา
+function trHouse(root, i){
+  const g = new THREE.Group(); g.position.set(trX(i), PLINTH, 0); root.add(g);
+  const W=1.28, F=1.35, B=-2.75, T=3.12, t=.04;
+  for(const x of [-.7,.7]) box(g, M.black, .14,.16,3.6, x,.08,-.6);
+  span(g, M.tank, -.95,.95, .16,1.5, -1.7,.85);
+  frontFins(g, 1.95, 1.1, .36, .82, 1.02);
+  // ผนัง
+  span(g, M.house, -W,W, 1.4,T, F-t,F);
+  span(g, M.house, -W,W, .12,T, B,B+t);
+  span(g, M.houseR, -W,W, 1.4,1.44, .85,F);
+  for(const s of [-1,1]){
+    const a=s>0?W-t:-W, b=a+t, o=s*(W+.003);
+    span(g, M.house, a,b, 1.4,T, .62,F);
+    span(g, M.house, a,b, 1.72,T, -.95,.62);
+    span(g, M.house, a,b, .12,T, B,-.95);
+    for(const z of [.62,-.95,-1.85]) box(g, M.houseR, .008, z===-1.85?2.95:1.38, .012, o, z===-1.85?1.63:2.42, z);
+    span(g, M.gap, s>0?.95:-W+.02, s>0?W-.02:-.95, 1.5,1.72, -.95,.62);
+    radiator(g, s, 1.0, 10, 1.3, 1.42, .88, -.16);
+    if(i===4){ box(g, M.houseR, .02,.42,.62, o,2.3,-.2); box(g, M.glass, .03,.34,.54, o,2.3,-.2); }
+    else { box(g, M.white, .14,.78,.66, s*(W+.07),2.2,.1); box(g, M.glass, .02,.36,.36, s*(W+.135),2.18,.1); handle(g, s*(W+.13),2.2,.38); }
+  }
+  // หลังคา
+  span(g, M.houseR, -W-.12,W+.12, T,T+.2, B-.12,F+.14);
+  const rf = mesh(g, new THREE.CylinderGeometry(.05*Math.SQRT2, Math.SQRT2/2, .12, 4, 1).rotateY(Math.PI/4).toNonIndexed(), M.houseR, 0,T+.26,(B+F)/2);
+  rf.geometry.computeVertexNormals(); rf.scale.set(2*W+.24,1,F-B+.26);
+  // ประตู
+  span(g, M.gap, -1.18,1.18, 1.47,3.06, F-.002,F+.005);
+  for(const s of [-1,1]) box(g, M.house, 1.165,1.565,.025, s*.59,2.265,F+.014);
+  box(g, M.black, .05,.24,.03, .12,2.2,F+.04); box(g, M.black, .035,.06,.07, .12,2.28,F+.06);
+  for(const s of [-1,1]) for(const y of [1.65,2.27,2.88]) cyl(g, M.galv, .016,.12, s*1.175,y,F+.028);
+  decal(g, plate(TR[i].name, i===4?'#e9e9e2':'#e5a03a', i===4?null:'#9c6a1c'), .46,.302, -.56,2.45,F+.03);
+  decal(g, cBlue, .4,.25, .64,2.62,F+.03); box(g, M.black, .3,.06,.006, .64,2.84,F+.029);
+}
+
+// ตู้มิเตอร์ขาตั้งหน้าหม้อแปลง
+function meter(root, x){
+  const g = new THREE.Group(); g.position.set(x, PLINTH, 1.72); root.add(g);
+  for(const s of [-.17,.17]) box(g, M.white, .05,.75,.05, s,.375,0);
+  box(g, M.white, .5,.6,.24, 0,1.0,0); box(g, M.white, .54,.03,.3, 0,1.315,.01);
+  box(g, M.galv, .28,.4,.015, 0,1.0,.124); box(g, M.glass, .22,.33,.015, 0,1.0,.13);
+  box(g, M.white, .11,.1,.01, 0,1.02,.139);
+  tube(g, M.black, [V(.05,.7,0),V(.07,.35,.05),V(.15,.06,.18),V(.5,.03,0),V(1.0,.05,-.75)], .018, 20);
+}
+
+// ══════════════════════════════════════════════════
+//  HIGH VOLTAGE LINE 22kV
+// ══════════════════════════════════════════════════
+const PH = [-1.1, .42, 1.1];                                   // ตำแหน่ง 3 เฟสบนคอน
+const FX = [0,1,2,3,4].map(k => trX(0) + (k-.5)*GAP);          // เสาโครงรับสาย TR1–TR4
+const YA = 11.75, YB = 10.35;                                  // วงจรบน / วงจรล่าง
+function pole(p, x, h, z){
+  const geo = new THREE.CylinderGeometry(.13,.21,h,4,1).rotateY(Math.PI/4).toNonIndexed(); geo.computeVertexNormals();
+  return mesh(p, geo, M.pole, x, h/2, z===undefined?PZ:z);
+}
+function pin(p, x, y, z){ cyl(p, M.insul, .085,.1, x,y+.06,z); cyl(p, M.insul, .1,.09, x,y+.16,z, '', .07); cyl(p, M.insul, .05,.06, x,y+.23,z); }
+function strain(p, x, y, z, dir){ for(let i=0;i<4;i++) cyl(p, M.insul, .075,.05, x+dir*(.16+i*.14),y,z,'x'); cyl(p, M.galv, .016,.72, x+dir*.36,y,z,'x'); }
+const armZ = (p, x, y, w) => box(p, M.beam, .11,.12,w||2.5, x,y,PZ);
+function cutout(p, x, y, z){ cyl(p, M.insul, .05,.36, x,y,z); const f=cyl(p, M.galv, .022,.46, x+.02,y,z+.14); f.rotation.x=.22; box(p, M.galv, .05,.04,.2, x,y+.2,z+.06); box(p, M.galv, .05,.04,.2, x,y-.2,z+.08); }
+function arrester(p, x, y, z){ cyl(p, M.insul, .045,.3, x,y+.2,z); cyl(p, M.galv, .02,.08, x,y+.38,z); }
+
+function highVoltage(p){
+  const x1=FX[0]-12.4, x2=FX[0]-8.3, x3=FX[0]-4.2, x9=trX(4)+1.3, x10=trX(5)+1.1;
+  const all=[x1,x2,x3,...FX,x9,x10];
+  all.forEach(x => pole(p, x, 11.7));
+
+  // วงจรบน: ตลอดแนว
+  all.forEach(x => { armZ(p,x,YA-.3); PH.forEach(z => pin(p,x,YA-.24,PZ+z)); });
+  for(let i=0;i<all.length-1;i++) PH.forEach(z => sagWire(p, V(all[i],YA,PZ+z), V(all[i+1],YA,PZ+z), .16));
+  PH.forEach(z => { sagWire(p, V(x1-24,YA-1,PZ+z), V(x1,YA,PZ+z), .6); strain(p,x1,YA-.02,PZ+z,-1); strain(p,x10,YA-.02,PZ+z,-1); });
+  // วงจรล่าง: P3 ถึงกลางโครง
+  const low=[x2,x3,FX[0],FX[1],FX[2]];
+  low.forEach(x => { armZ(p,x,YB-.3); PH.forEach(z => pin(p,x,YB-.24,PZ+z)); });
+  for(let i=0;i<low.length-1;i++) PH.forEach(z => sagWire(p, V(low[i],YB,PZ+z), V(low[i+1],YB,PZ+z), .16));
+  PH.forEach(z => strain(p,FX[2],YB-.02,PZ+z,-1));
+
+  // โครงคานหน้าหม้อแปลง TR1–TR4 และสายลงแต่ละเครื่อง
+  for(let b=0;b<4;b++){
+    const c=(FX[b]+FX[b+1])/2, src=b<2?YB:YA;
+    for(const y of [7.5,5.1]) box(p, M.beam, GAP+.3,.13,.13, c,y,PZ+.2);
+    for(let k=0;k<3;k++){
+      const x=c+(k-1)*1.12, z=PZ+.38, sx=x+.3;
+      cutout(p,x,7.5,z); arrester(p,x+.2,5.1,PZ+.2);
+      tube(p, M.wire, [V(sx,src-.12,PZ+PH[k]),V(sx-.05,src-.6,PZ+PH[k]*.9),V(x-.14,(src+7.7)/2,PZ+PH[k]*.5+.15),V(x,7.95,z+.02),V(x,7.7,z+.05)], .017, 30);
+      tube(p, M.wire, [V(x,7.3,z+.08),V(x-.02,6.8,z+.05),V(x+.13,6.1,z),V(x+.03,5.5,z),V(x,5.1,z),V(c+(k-1)*.75,4.4,PZ+.25),V(c+(k-1)*.06,3.45,PZ+.2)], .02, 36);
+      tube(p, M.wire, [V(x+.12,6.1,z),V(x+.21,5.8,z-.06),V(x+.2,5.5,PZ+.2)], .011, 10);
+    }
+    // ท่อร้อยสายลงหลังหม้อแปลง
+    tube(p, M.galv, [V(c,3.5,PZ+.2),V(c,2.8,PZ+.2),V(c,1.7,PZ+.2),V(c,1.15,PZ+.35),V(c,1.02,PZ+.9),V(c,1.0,-2.6),V(c,1.15,-1.6),V(c,1.9,-1.22),V(c,2.75,-1.15),V(c,2.9,-.95)], .07, 60);
+  }
+  // เสาเดี่ยว TR5 / TR6
+  [x9,x10].forEach(x => {
+    armZ(p,x,9.5,2.3); armZ(p,x,7.7,2.3); armZ(p,x,5.8,2.3);
+    PH.forEach((z0,k) => {
+      const z=PZ+z0*.95, f=x-.2;
+      cutout(p,f,9.5,z); pin(p,x-.02,7.7,z); arrester(p,x,5.8,z);
+      tube(p, M.wire, [V(x-.5,YA-.05,PZ+z0),V(x-.62,YA-.7,z),V(f-.2,10.2,z),V(f,9.75,z+.04)], .018, 24);
+      tube(p, M.wire, [V(f,9.3,z+.06),V(f-.06,8.6,z),V(f-.02,7.75,z),V(f-.12,6.9,z),V(f,5.8,z),V(x-.2,4.6,PZ+z0*.5),V(x-.2,3.5,PZ+.05+k*.05)], .02, 40);
+    });
+    tube(p, M.galv, [V(x-.2,3.55,PZ+.1),V(x-.2,2.4,PZ+.1),V(x-.2,0,PZ+.1)], .085, 10);
+  });
+  // เสาต้นทาง: สายเคเบิลลงท่อ
+  for(const y of [9.6,8.8]) armZ(p,x1,y,2.6);
+  armZ(p,x1,7.0,2.9);
+  PH.forEach((z0,k) => {
+    const z=PZ+z0; cutout(p,x1+.16,9.2,z); arrester(p,x1+.1,7.0,z);
+    tube(p, M.wire, [V(x1+.5,YA-.1,z),V(x1+.75,10.6,z),V(x1+.35,9.7,z),V(x1+.18,9.45,z+.1)], .018, 20);
+    tube(p, M.wire, [V(x1+.18,9.0,z+.1),V(x1+.32,8.2,z),V(x1+.36,7.2,z),V(x1+.3,6.1,PZ+z0*.75),V(x1+.28,5.0,PZ+.1+k*.04)], .032, 30);
+  });
+  for(const d of [0,.24]) cyl(p, M.galv, .1,5, x1+.28+d*.2,2.5,PZ+.12+d);
+  // เสาสวิตช์ตัดตอน
+  armZ(p,x2,8.2,2.9); armZ(p,x2+.3,8.2,2.9);
+  PH.forEach(z0 => {
+    const z=PZ+z0; box(p, M.galv, .5,.12,.22, x2+.15,8.33,z);
+    for(const d of [-.14,.42]) { const o=cyl(p, M.insul, .07,.36, x2+d,8.56,z,'',.05); o.rotation.z=d>0?-.35:.35; }
+    tube(p, M.wire, [V(x2-.25,8.74,z),V(x2-.8,8.7,z),V(x2-.7,9.6,z),V(x2-.35,YB-.05,z)], .017, 22);
+    tube(p, M.wire, [V(x2+.5,8.74,z),V(x2+1.0,8.9,z),V(x2+1.1,9.8,z),V(x2+1.3,YB-.12,z)], .017, 22);
+  });
+  box(p, M.galv, .4,.6,.25, x2+.1,2.2,PZ+.32);
+}
+
+// ══════════════════════════════════════════════════
+//  SITE
+// ══════════════════════════════════════════════════
+const X0 = trX(0)-2.9, X1 = trX(5)+2.6, XM = trX(3)+2.05, FZ = 3.1, WZ = -8.4;
+function site(p){
+  // พื้น
+  span(p, M.field, -170,170, -.5,-.06, -170,170);
+  span(p, M.road, -60,60, -.4,0, 4.4,22);
+  span(p, M.conc, -60,60, -.4,.14, 3.95,4.4);
+  span(p, M.grass, X0-.3,60, -.4,.04, WZ,3.95);
+  span(p, M.soil, -60,X0-.3, -.4,.05, WZ,3.95);
+  for(let x=-54;x<60;x+=9) span(p, M.joint, x-.015,x+.015, 0,.004, 4.4,22);
+  for(const z of [9.8,15.8]) span(p, M.joint, -60,60, 0,.004, z-.015,z+.015);
+  // ลูกศรบนถนน
+  const s = new THREE.Shape([[-3.2,-.16],[.5,-.16],[.5,-.55],[2.6,0],[.5,.55],[.5,.16],[-3.2,.16]].map(q=>new THREE.Vector2(q[0],q[1])));
+  mesh(p, new THREE.ShapeGeometry(s).rotateX(-Math.PI/2), M.paint, -6.2,.008,7.2);
+
+  // ฐานคอนกรีต
+  span(p, M.conc, X0+.7,XM, 0,PLINTH, -1.9,2.25);
+  span(p, M.conc, XM,X1, 0,PLINTH-.12, -3.3,2.2);
+  span(p, M.galv, XM,X1, PLINTH-.14,PLINTH, -3.35,2.25);
+  span(p, M.galv, X0+1,X1, .42,.52, 2.19,2.36);
+  span(p, M.conc, X0,X1+.6, 0,.22, FZ-.12,FZ+.12);
+
+  // กำแพงหลังและท่อดับเพลิง
+  span(p, M.wall, -60,60, 0,1.95, WZ-.2,WZ);
+  span(p, M.cap, -60,60, 1.95,2.07, WZ-.26,WZ+.06);
+  for(let x=-58;x<60;x+=3.6) span(p, M.wall, x-.14,x+.14, 0,1.97, WZ-.2,WZ+.06);
+  cyl(p, M.red, .12,30, -15.5,1.15,WZ+.5,'x');
+  for(const x of [-30.5,-26,-19,-12,-5,-.6]) { cyl(p, M.red, .09,1.15, x,.57,WZ+.5); cyl(p, M.red, .16,.04, x,.06,WZ+.5); }
+  for(const x of [-28,-22,-15.5,-9,-3]) cyl(p, M.red, .165,.07, x,1.15,WZ+.5,'x');
+
+  // อิฐบนพาเลท
+  const g = new THREE.Group(); g.position.set(X0-3.2,.05,1.2); g.rotation.y=.12; p.add(g);
+  for(const z of [-.5,0,.5]) box(g, M.wood, 2.1,.09,.1, 0,.05,z);
+  for(let x=-.9;x<1;x+=.3) box(g, M.wood, .2,.025,1.2, x,.11,0);
+  for(let y=0;y<4;y++) for(let x=0;x<5;x++) for(let z=0;z<4;z++) if(y<3||rnd()>.35)
+    box(g, M.brick, .36,.13,.25, -.78+x*.385+rnd(-.015,.015),.19+y*.138,-.42+z*.28+rnd(-.01,.01));
+}
+
+function fence(p){
+  const H=2.05, a=X0, b=X1+.6;
+  const link = tex(cv(128,128,(g,w,h)=>{ g.strokeStyle='#8d8078'; g.lineWidth=7; g.beginPath();
+    g.moveTo(-8,-8); g.lineTo(w+8,h+8); g.moveTo(w+8,-8); g.lineTo(-8,h+8); g.stroke(); }), true);
+  const m = new THREE.MeshStandardMaterial({map:link, transparent:true, side:THREE.DoubleSide, roughness:.7, depthWrite:false});
+  m.userData = {uv:.105, noCast:true};
+  mesh(p, new THREE.PlaneGeometry(b-a,H-.25), m, (a+b)/2,.22+(H-.25)/2,FZ);
+  const n=Math.round((b-a)/3.1);
+  for(let i=0;i<=n;i++) cyl(p, M.rust, .038,H-.2, a+(b-a)*i/n,(H+.2)/2,FZ);
+  cyl(p, M.rust, .032,b-a, (a+b)/2,H,FZ,'x'); cyl(p, M.rust, .02,b-a, (a+b)/2,.28,FZ,'x');
+  for(const x of [a,b]){
+    const d=FZ-WZ; mesh(p, new THREE.PlaneGeometry(d,H-.25), m, x,.22+(H-.25)/2,(FZ+WZ)/2).rotation.y=Math.PI/2;
+    cyl(p, M.rust, .032,d, x,H,(FZ+WZ)/2,'z'); for(let k=1;k<4;k++) cyl(p, M.rust, .038,H, x,H/2,FZ-d*k/4);
+  }
+  for(const x of [trX(0)+2.1, trX(2)+2.2, trX(4)+2.3]) decal(p, cWarn, .34,.5, x,1.35,FZ+.045);
+}
+
+// ต้นไม้: แผ่นใบไม้กระจายบนพุ่ม
+function trees(){
+  const leaf = tex(cv(256,256,(g)=>{ for(let i=0;i<150;i++){ const a=rnd(0,6.28), r=Math.sqrt(rnd())*100;
+    g.save(); g.translate(128+Math.cos(a)*r,128+Math.sin(a)*r); g.rotate(rnd(0,6.28));
+    const l=rnd(34,78); g.fillStyle=`hsl(${rnd(78,108)},${rnd(32,50)}%,${l*.55}%)`;
+    g.beginPath(); g.ellipse(0,0,rnd(12,21),rnd(5,9),0,0,6.3); g.fill(); g.restore(); } }));
+  const P=[],N=[],U=[],C=[], trunk=new THREE.Group();
+  const q=new THREE.Quaternion(), e=new THREE.Euler(), n=new THREE.Vector3(), v=new THREE.Vector3();
+  function tree(x,z,h,w){
+    const tone=rnd(.4,.72), warm=rnd(.85,1.15);
+    cyl(trunk, M.wood, .2,h*.6, x,h*.3,z);
+    const lobes=8;
+    for(let b=0;b<lobes;b++){
+      const a=b/lobes*6.28+rnd(0,.6), rr=b?w*rnd(.25,.55):0;
+      const cx=x+Math.cos(a)*rr, cz=z+Math.sin(a)*rr, cy=h*(b?rnd(.42,.74):.76), R=w*rnd(.36,.5);
+      for(let i=0;i<75;i++){
+        n.set(rnd(-1,1),rnd(-.8,1),rnd(-1,1)).normalize();
+        const s=rnd(.5,.85)*(.6+w*.12), px=cx+n.x*R, py=cy+n.y*R*.85, pz=cz+n.z*R;
+        e.set(rnd(-.9,.9),rnd(0,6.28),rnd(0,6.28)); q.setFromEuler(e);
+        const sh=tone*(.55+.45*(n.y*.5+.5));
+        for(const c of [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){
+          v.set(c[0]*s,c[1]*s,0).applyQuaternion(q);
+          P.push(px+v.x,py+v.y,pz+v.z); N.push(n.x*.7,n.y*.7+.4,n.z*.7); U.push(c[0]*.5+.5,c[1]*.5+.5); C.push(sh*warm,sh,sh*.8);
+        }
+      }
+    }
+  }
+  for(let x=-34;x<32;x+=rnd(2.6,4.2)) tree(x, rnd(-15.5,-12.8), x>-9&&x<-5?3.2:rnd(4.2,6.6), rnd(2.2,3.6));
+  for(let i=0;i<46;i++){ const a=i/46*6.283+rnd(-.05,.05), r=rnd(48,62); tree(Math.cos(a)*r, Math.sin(a)*r, rnd(6,10), rnd(4.5,6.5)); }
+  const g=new THREE.BufferGeometry();
+  [['position',P,3],['normal',N,3],['uv',U,2],['color',C,3]].forEach(k=>g.setAttribute(k[0],new THREE.Float32BufferAttribute(k[1],k[2])));
+  const m=new THREE.MeshStandardMaterial({map:leaf, alphaTest:.45, side:THREE.DoubleSide, vertexColors:true, roughness:.9});
+  // ใช้ normal ของพุ่มทั้งสองด้านของใบ ให้แสงเงานุ่มเป็นทรงพุ่ม
+  m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>',
+    'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 geometryNormal = normal;'); };
+  scene.add(new THREE.Mesh(g,m)); bake(trunk);
+}
+
+// ── ประกอบฉาก ──
+const root = new THREE.Group();
+TR.forEach((t,i) => { (i<4?trCabinet:trHouse)(root,i); meter(root, trX(i)-(i<4?1.35:1.75)); });
+highVoltage(root); site(root); bake(root);
+const fenceSrc = new THREE.Group(); fence(fenceSrc);
+const fenceG = bake(fenceSrc);
+trees();
+
+// กล่องล่องหนสำหรับคลิกเลือก
+const hits = TR.map((t,i) => {
+  const o = new THREE.Mesh(i<4 ? new THREE.BoxGeometry(2.5,2.7,2.5) : new THREE.BoxGeometry(3,3.5,4.3));
+  o.position.set(trX(i), PLINTH+(i<4?1.35:1.75), i<4?.1:-.7); o.updateMatrixWorld(); o.userData.i = i; return o;
+});
+
+// ══════════════════════════════════════════════════
+//  CAMERA (ลาก=หมุน, คลิกขวา/Shift/สองนิ้ว=เลื่อน, ล้อ/บีบนิ้ว=ซูม)
+// ══════════════════════════════════════════════════
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cam = {x:0,y:0,z:0, az:0, el:0, r:20}, goal = {...cam};
+const KEYS = Object.keys(cam);
+let fly = null, dirty = true;
+const clamp = (v,a,b) => Math.min(b, Math.max(a, v));
+function limit(o){
+  o.r = clamp(o.r, 2.6, 46); o.x = clamp(o.x,-26,18); o.y = clamp(o.y,.4,9); o.z = clamp(o.z,-5,8);
+  o.el = clamp(o.el, Math.max(-.6, Math.asin(clamp((.35-o.y)/o.r,-1,1))), 1.45);
+}
+function go(to, instant){
+  // หมุนไปทางที่ใกล้ที่สุด
+  to.az += Math.round((cam.az-to.az)/(2*Math.PI))*2*Math.PI;
+  limit(to); Object.assign(goal, to);
+  if(instant || still){ Object.assign(cam, to); fly = null; }
+  else fly = {from:{...cam}, to:{...to}, t0:performance.now(), ms:1100};
+  dirty = true;
+}
+const wide = () => Math.max(1, 1.75/camera.aspect);
+// จอแนวตั้งมองเฉียงตามแนว เพื่อให้เห็นครบทั้ง 6 เครื่อง
+const homeView = () => camera.aspect < 1 ? {x:-2.5, y:.8, z:.3, az:-1.13, el:.4, r:clamp(17/camera.aspect,24,40)} : ({x:-1.2, y:3.9, z:0, az:-.06, el:-.06, r:Math.min(44, 18.5*wide())});
+const trView = i => ({x:trX(i), y:PLINTH+(i<4?1.35:1.6), z:i<4?.2:-.1, az:i<4?.5:-.55, el:.16, r:(i<4?5.6:8)*Math.max(1,1.15/camera.aspect)});
+
+let sel = -1, touched = false;            // touched = ผู้ใช้ขยับกล้องเองแล้ว
+function setFence(on){ fenceG.visible = on; $('bFence').setAttribute('aria-pressed', on); dirty = true; renderer.shadowMap.needsUpdate = true; }
+function select(i, instant){
+  sel = i; touched = false;
+  document.querySelectorAll('.tr').forEach((b,k) => b.setAttribute('aria-pressed', k===i));
+  $('card').hidden = i < 0;
+  if(i >= 0){
+    const t = TR[i], f = n => n.toLocaleString('en-US');
+    $('cName').textContent = t.name; $('cKva').textContent = f(t.kva)+' kVA'; $('cKw').textContent = f(t.kw)+' kW'; $('cMdb').textContent = t.mdb;
+  }
+  setFence(i < 0);                       // ดูใกล้ ๆ แล้วรั้วบัง จึงซ่อนให้อัตโนมัติ
+  go(i < 0 ? homeView() : trView(i), instant);
+}
+TR.forEach((t,i) => {
+  const b = document.createElement('button');
+  b.type='button'; b.className='tr'; b.dataset.i=i; b.textContent=t.name; b.setAttribute('aria-pressed','false');
+  b.onclick = () => select(i); $('trs').appendChild(b);
+});
+$('bHome').onclick = () => select(-1);
+$('bFence').onclick = () => setFence(!fenceG.visible);
+addEventListener('keydown', e => {
+  if(e.ctrlKey||e.metaKey||e.altKey) return;
+  if(e.key>='1' && e.key<='6') select(+e.key-1);
+  else if(e.key==='0' || e.key==='Escape') select(-1);
+  else if(document.activeElement===canvas && e.key.startsWith('Arrow')){
+    e.preventDefault(); fly=null;
+    if(e.key==='ArrowLeft') goal.az-=.12; if(e.key==='ArrowRight') goal.az+=.12;
+    if(e.key==='ArrowUp') goal.el+=.08; if(e.key==='ArrowDown') goal.el-=.08;
+    touched=true; limit(goal); dirty=true;
+  }
+});
+
+const ray = new THREE.Raycaster();
+function pick(e){
+  const b = canvas.getBoundingClientRect();
+  ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1, y:1-(e.clientY-b.top)/b.height*2}, camera);
+  const h = ray.intersectObjects(hits)[0]; return h ? h.object.userData.i : -1;
+}
+function pan(dx, dy){
+  const k = goal.r*2*Math.tan(camera.fov*Math.PI/360)/canvas.clientHeight;
+  goal.x -= dx*k*Math.cos(goal.az); goal.z += dx*k*Math.sin(goal.az); goal.y += dy*k;
+}
+const pts = new Map(); let moved = 0, pinch = 0;
+canvas.addEventListener('pointerdown', e => {
+  canvas.setPointerCapture(e.pointerId); pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if(pts.size===1) moved = 0; else moved = 99;
+  pinch = 0; if(fly){ fly = null; Object.assign(goal, cam); }
+  canvas.classList.add('drag');
+});
+canvas.addEventListener('pointermove', e => {
+  const p = pts.get(e.pointerId);
+  if(!p){ canvas.classList.toggle('hit', pick(e) >= 0); return; }
+  const dx=e.clientX-p.x, dy=e.clientY-p.y; p.x=e.clientX; p.y=e.clientY; moved += Math.abs(dx)+Math.abs(dy);
+  if(pts.size===2){
+    const [a,b]=[...pts.values()], d=Math.hypot(a.x-b.x,a.y-b.y);
+    if(pinch) goal.r *= pinch/d; pinch = d; pan(dx/2, dy/2);
+  } else if((e.buttons&2) || e.shiftKey) pan(dx, dy);
+  else { goal.az -= dx*.0055; goal.el += dy*.0045; }
+  touched = true; limit(goal); dirty = true;
+});
+function up(e){
+  if(!pts.delete(e.pointerId)) return;
+  pinch = 0; if(!pts.size) canvas.classList.remove('drag');
+  if(e.type==='pointerup' && e.button===0 && moved<6){ const i=pick(e); if(i>=0) select(i); }
+}
+canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+canvas.addEventListener('wheel', e => {
+  e.preventDefault(); if(fly){ fly=null; Object.assign(goal, cam); }
+  goal.r *= Math.exp(clamp(e.deltaY,-120,120)*.0012); touched = true; limit(goal); dirty = true;
+}, {passive:false});
+
+function resize(){
+  const w=innerWidth, h=innerHeight;
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(w,h,false);
+  camera.aspect=w/h; camera.updateProjectionMatrix(); dirty = true;
+}
+addEventListener('resize', () => { resize(); if(!touched) go(sel<0?homeView():trView(sel), true); });
+
+renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
+// วาดใหม่เฉพาะตอนที่ภาพเปลี่ยน
+function frame(now){
+  requestAnimationFrame(frame);
+  if(fly){
+    const t=clamp((now-fly.t0)/fly.ms,0,1), k=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+    KEYS.forEach(q => cam[q]=fly.from[q]+(fly.to[q]-fly.from[q])*k);
+    if(t===1) fly=null; dirty=true;
+  } else {
+    let d=0; KEYS.forEach(q => { const s=goal[q]-cam[q]; d+=Math.abs(s); cam[q]+=s*(still?1:.22); });
+    if(d>.0005) dirty=true;
+  }
+  if(!dirty) return; dirty=false;
+  const c=Math.cos(cam.el);
+  camera.position.set(cam.x+cam.r*c*Math.sin(cam.az), Math.max(.3,cam.y+cam.r*Math.sin(cam.el)), cam.z+cam.r*c*Math.cos(cam.az));
+  camera.lookAt(cam.x,cam.y,cam.z);
+  renderer.render(scene,camera);
+}
+resize();
+// เปิดตรงไปที่เครื่องใดเครื่องหนึ่งได้ เช่น transformer_3d.html#TR5
+select(TR.findIndex(t => '#'+t.name === location.hash.toUpperCase()), true);
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
