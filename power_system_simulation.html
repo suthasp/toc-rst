@@ -651,7 +651,7 @@ GEN_PAIRS.forEach(p => {
   p.gens.forEach(g => DB[g].singlePct = p.pct);
 });
 const RISK_PAIRS = GEN_PAIRS.filter(p => p.pct >= 80);
-const riskText = RISK_PAIRS.map(p => `Area ${p.area} (${p.pct}%)`).join(' & ');
+const riskText = RISK_PAIRS.map(p => `MDB ${p.area} (${p.pct}%)`).join(' & ');
 
 // ══════════════════════════════════════════════════
 //  RENDER  (สร้างการ์ดอุปกรณ์จาก DB)
@@ -1015,7 +1015,7 @@ function showDetail(id) {
   title.textContent = d.name + ' — ' + {tr:'Transformer',mdb:'Main DB',emdb:'Emergency DB',gen:'Generator'}[d.type];
 
   const c = d.pct > LOAD_RED ? '#ff5252' : '#00e676';
-  const areaRow = `<div class="d-row"><span class="d-key">Area</span><span class="d-val">${d.area}</span></div>`;
+  const areaRow = `<div class="d-row"><span class="d-key">MDB</span><span class="d-val">${d.area}</span></div>`;
   let html = '';
   if (d.type === 'tr') {
     html = `
