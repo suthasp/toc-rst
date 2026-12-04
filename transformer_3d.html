@@ -370,13 +370,31 @@ function radiator(p, side, x0, n, h, d, y, z, m=M.fin){
 }
 function frontFins(p, w, h, d, y, z, m=M.finD){ const n=Math.round(w/.078); for(let i=0;i<=n;i++) box(p, m, .02, h, d, -w/2+i*w/n, y, z); }
 
+// ป้ายยี่ห้อบนครีบหน้า: ตรา / พิกัด kVA / เจริญชัย
+function brandPlates(p, i, y, z){
+  const put = (w, h, dy, draw) => {
+    box(p, M.white, w,h,.02, 0,y+dy,z+.01);
+    decal(p, cv(w*1000,h*1000,(g,W,H) => {
+      g.fillStyle='#f3f2ea'; g.fillRect(0,0,W,H); g.strokeStyle='#c2444a'; g.lineWidth=6; g.strokeRect(12,12,W-24,H-24);
+      g.fillStyle='#1f3a9c'; g.textAlign='center'; g.textBaseline='middle'; draw(g,W,H);
+    }), w,h, 0,y+dy,z+.022);
+  };
+  put(.22,.22,.3, (g,W) => {
+    const c=W/2; for(let k=0;k<16;k++){ g.save(); g.translate(c,c); g.rotate(k*Math.PI/8); g.fillRect(-7,-80,14,20); g.restore(); }
+    g.beginPath(); g.arc(c,c,66,0,7); g.fill(); g.fillStyle='#f3f2ea'; g.beginPath(); g.arc(c,c,48,0,7); g.fill();
+    tri(g,c,c-2,50,'#f3f2ea','#c2444a');
+  });
+  put(.42,.19,.07, (g,W,H) => { g.font='900 138px Georgia,"Times New Roman",serif'; g.fillText(TR[i].kva,W/2,H/2+4,W-60); });
+  put(.7,.27,-.19, (g,W,H) => { g.font='700 150px Tahoma,"Noto Sans Thai Looped","Noto Sans Thai",sans-serif'; g.fillText(TR[i].brand,W/2,H/2+6,W-70); });
+}
+
 // TR1–TR4 : ถังน้ำมันครีบ + ตู้เทาด้านบน
 function trCabinet(root, i){
   const g = new THREE.Group(); g.position.set(trX(i), PLINTH, 0); root.add(g);
   for(const x of [-.5,.5]) box(g, M.black, .12,.14,2.3, x,.07,.05);
   span(g, M.tank, -.66,.66, .14,1.32, -.85,.8);
   span(g, M.cabD, -.78,.78, 1.3,1.36, -1.0,.98);
-  frontFins(g, 1.36, 1.04, .36, .74, .98);
+  frontFins(g, 1.36, 1.04, .36, .74, .98); brandPlates(g, i, .75, 1.16);
   frontFins(g, 1.36, 1.04, .3, .74, -1.0);
   for(const s of [-1,1]) radiator(g, s, .74, 8, 1.04, 1.4, .8, -.12);
 
@@ -407,7 +425,7 @@ function trHouse(root, i){
   const W=1.28, F=1.35, B=-2.75, T=3.12, t=.04;
   for(const x of [-.7,.7]) box(g, M.black, .14,.16,3.6, x,.08,-.6);
   span(g, M.tank, -.95,.95, .16,1.5, -1.7,.85);
-  frontFins(g, 1.95, 1.1, .36, .82, 1.02);
+  frontFins(g, 1.95, 1.1, .36, .82, 1.02); brandPlates(g, i, .8, 1.2);
   // ผนัง
   span(g, M.house, -W,W, 1.4,T, F-t,F);
   span(g, M.house, -W,W, .12,T, B,B+t);
