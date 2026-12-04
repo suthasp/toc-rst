@@ -42,14 +42,14 @@ html,body{height:100%;overflow:hidden;background:#a9c4de;color:var(--ink);font-f
 #msg{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;font-size:16px;line-height:1.7}
 #msg[hidden]{display:none}
 
-@media (max-width:780px){
+@media (max-width:860px){
   .title{left:14px;top:12px}.title h1{font-size:18px}.title p{font-size:13px}
   .card{left:10px;right:10px;top:auto;bottom:174px;width:auto;padding:12px 14px}
   .card h2{font-size:20px;margin-bottom:4px}
   .card dl{font-size:13px;gap:2px 12px}
   .bar{flex-wrap:wrap;justify-content:center;width:calc(100vw - 20px);bottom:10px;gap:6px}
   .trs{order:-1;width:100%;display:grid;grid-template-columns:repeat(4,1fr)}.trs .tr{padding:0}
-  .bar>button{flex:1}
+  .bar>button{flex:1 1 auto;padding:0 4px;font-size:13px}
 }
 </style>
 </head>
@@ -57,29 +57,30 @@ html,body{height:100%;overflow:hidden;background:#a9c4de;color:var(--ink);font-f
 <canvas id="view" tabindex="0" aria-label="โมเดล 3 มิติลานหม้อแปลง TR1 ถึง TR8"></canvas>
 
 <div class="title">
-  <h1>ลานหม้อแปลง TOC-RST</h1>
-  <p class="mouse">ลากเพื่อหมุน เลื่อนล้อเมาส์เพื่อซูม คลิกที่หม้อแปลงเพื่อดูใกล้ ๆ</p>
-  <p class="touch">ลากเพื่อหมุน บีบนิ้วเพื่อซูม แตะหม้อแปลงเพื่อดูใกล้ ๆ</p>
+  <h1 data-en="TOC-RST Transformer Yard">ลานหม้อแปลง TOC-RST</h1>
+  <p class="mouse" data-en="Drag to rotate, scroll to zoom, click a transformer for a closer look">ลากเพื่อหมุน เลื่อนล้อเมาส์เพื่อซูม คลิกที่หม้อแปลงเพื่อดูใกล้ ๆ</p>
+  <p class="touch" data-en="Drag to rotate, pinch to zoom, tap a transformer for a closer look">ลากเพื่อหมุน บีบนิ้วเพื่อซูม แตะหม้อแปลงเพื่อดูใกล้ ๆ</p>
 </div>
 
 <aside class="card" id="card" aria-live="polite" hidden>
   <h2 id="cName"></h2>
   <dl>
-    <dt>ยี่ห้อ</dt><dd id="cBrand"></dd>
-    <dt>พิกัด</dt><dd id="cKva"></dd>
-    <dt>กำลังสูงสุด</dt><dd id="cKw"></dd>
-    <dt>โหลดใช้งานจริง</dt><dd id="cLoad"></dd>
-    <dt>แรงดัน</dt><dd>22 kV / 400 V</dd>
-    <dt>จ่ายให้</dt><dd id="cMdb"></dd>
-    <dt>อุณหภูมิ</dt><dd id="cTemp"></dd>
+    <dt data-en="Brand">ยี่ห้อ</dt><dd id="cBrand"></dd>
+    <dt data-en="Rating">พิกัด</dt><dd id="cKva"></dd>
+    <dt data-en="Max power">กำลังสูงสุด</dt><dd id="cKw"></dd>
+    <dt data-en="Actual load">โหลดใช้งานจริง</dt><dd id="cLoad"></dd>
+    <dt data-en="Voltage">แรงดัน</dt><dd>22 kV / 400 V</dd>
+    <dt data-en="Supplies">จ่ายให้</dt><dd id="cMdb"></dd>
+    <dt data-en="Temperature">อุณหภูมิ</dt><dd id="cTemp"></dd>
   </dl>
 </aside>
 
 <nav class="bar" aria-label="มุมมอง">
-  <button id="bHome" type="button">ภาพรวม</button>
+  <button id="bHome" type="button" data-en="Overview">ภาพรวม</button>
   <div class="trs" id="trs"></div>
-  <button id="bFence" type="button" aria-pressed="true">แสดงรั้ว</button>
+  <button id="bFence" type="button" aria-pressed="true" data-en="Show fence">แสดงรั้ว</button>
   <button id="bGate" type="button">เปิดประตู</button>
+  <button id="bLang" type="button"></button>
 </nav>
 
 <div id="msg" hidden></div>
@@ -89,8 +90,12 @@ html,body{height:100%;overflow:hidden;background:#a9c4de;color:var(--ink);font-f
 (function(){
 'use strict';
 const $ = id => document.getElementById(id);
+// ภาษา: จำค่าที่เลือกไว้ในเบราว์เซอร์
+let en = false;
+try{ en = localStorage.getItem('tr3d-lang') === 'en'; }catch(e){}
+const L = (th, eng) => en ? eng : th;
 function fail(t){ $('msg').textContent = t; $('msg').hidden = false; }
-if(!window.THREE){ fail('โหลดไลบรารี 3 มิติ (three.js) ไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วรีเฟรชหน้า'); return; }
+if(!window.THREE){ fail(L('โหลดไลบรารี 3 มิติ (three.js) ไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วรีเฟรชหน้า','Could not load the 3D library (three.js). Check your internet connection and refresh the page.')); return; }
 
 // ══════════════════════════════════════════════════
 //  DATA
@@ -118,7 +123,7 @@ const RACK = {x:20.2, y:5, z:i => i===6 ? 28.8 : 35.2};
 const canvas = $('view');
 let renderer;
 try { renderer = new THREE.WebGLRenderer({canvas, antialias:true}); }
-catch(e){ fail('เบราว์เซอร์นี้ไม่รองรับ WebGL จึงแสดงโมเดล 3 มิติไม่ได้'); return; }
+catch(e){ fail(L('เบราว์เซอร์นี้ไม่รองรับ WebGL จึงแสดงโมเดล 3 มิติไม่ได้','This browser does not support WebGL, so the 3D model cannot be shown.')); return; }
 renderer.outputEncoding = THREE.sRGBEncoding;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = .8;
@@ -1040,14 +1045,26 @@ const trView = i => i>5 ? {x:RACK.x, y:RACK.y+1.2, z:RACK.z(i)-.6, az:1.95, el:-
 let sel = -1, touched = false;            // touched = ผู้ใช้ขยับกล้องเองแล้ว
 function setFence(on){ fenceG.visible = on; $('bFence').setAttribute('aria-pressed', on); dirty = true; renderer.shadowMap.needsUpdate = true; }
 let gateOpen = false;
-function toggleGate(){ gateOpen = !gateOpen; $('bGate').textContent = gateOpen ? 'ปิดประตู' : 'เปิดประตู'; }
+const gateText = () => { $('bGate').textContent = gateOpen ? L('ปิดประตู','Close gate') : L('เปิดประตู','Open gate'); };
+function toggleGate(){ gateOpen = !gateOpen; gateText(); }
+const brandText = t => t.brand==='เจริญชัย' ? L('เจริญชัย','Charoenchai') : t.brand;
+function setLang(){
+  document.documentElement.lang = L('th','en');
+  document.title = L('ลานหม้อแปลง 3 มิติ TR1–TR8 | TOC-RST','3D Transformer Yard TR1–TR8 | TOC-RST');
+  canvas.setAttribute('aria-label', L('โมเดล 3 มิติลานหม้อแปลง TR1 ถึง TR8','3D model of the transformer yard, TR1 to TR8'));
+  document.querySelector('.bar').setAttribute('aria-label', L('มุมมอง','Views'));
+  document.querySelectorAll('[data-en]').forEach(e => { e.dataset.th = e.dataset.th || e.textContent; e.textContent = L(e.dataset.th, e.dataset.en); });
+  $('bLang').textContent = L('English','ไทย'); $('bLang').lang = L('en','th');
+  gateText(); if(sel >= 0) $('cBrand').textContent = brandText(TR[sel]);
+}
+$('bLang').onclick = () => { en = !en; try{ localStorage.setItem('tr3d-lang', L('th','en')); }catch(e){} setLang(); };
 function select(i, instant, view){
   sel = i; touched = false;
   document.querySelectorAll('.tr').forEach((b,k) => b.setAttribute('aria-pressed', k===i));
   $('card').hidden = i < 0;
   if(i >= 0){
     const t = TR[i], f = n => n.toLocaleString('en-US');
-    $('cName').textContent = t.name; $('cBrand').textContent = t.brand; $('cKva').textContent = f(t.kva)+' kVA'; $('cKw').textContent = f(t.kw)+' kW'; $('cLoad').textContent = `${f(t.load)} kW (${Math.round(t.load/t.kw*100)}%)`; $('cMdb').textContent = t.mdb; $('cTemp').textContent = temps[i].t+' °C';
+    $('cName').textContent = t.name; $('cBrand').textContent = brandText(t); $('cKva').textContent = f(t.kva)+' kVA'; $('cKw').textContent = f(t.kw)+' kW'; $('cLoad').textContent = `${f(t.load)} kW (${Math.round(t.load/t.kw*100)}%)`; $('cMdb').textContent = t.mdb; $('cTemp').textContent = temps[i].t+' °C';
   }
   setFence(i < 0);                       // ดูใกล้ ๆ แล้วรั้วบัง จึงซ่อนให้อัตโนมัติ
   go(view || (i < 0 ? homeView() : trView(i)), instant);
@@ -1150,7 +1167,7 @@ function frame(now){
 resize();
 // เปิดตรงไปที่เครื่องใดเครื่องหนึ่งได้ เช่น transformer_3d.html#TR5
 select(TR.findIndex(t => '#'+t.name === location.hash.toUpperCase()), true);
-showTemps();
+setLang(); showTemps();
 setInterval(() => { temps.forEach(d => d.t = clamp(d.t+Math.floor(Math.random()*3)-1,d.base-5,d.base+5)); showTemps(); }, 3000);
 requestAnimationFrame(frame);
 })();
