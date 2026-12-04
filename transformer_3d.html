@@ -95,14 +95,14 @@ if(!window.THREE){ fail('โหลดไลบรารี 3 มิติ (three
 //  DATA
 // ══════════════════════════════════════════════════
 const TR = [
-  {name:'TR1', brand:'เจริญชัย', kva:1500, kw:1200, mdb:'MDB11A'},
-  {name:'TR2', brand:'เจริญชัย', kva:1500, kw:1200, mdb:'MDB11B'},
-  {name:'TR3', brand:'เจริญชัย', kva:1500, kw:1200, mdb:'MDB13A'},
-  {name:'TR4', brand:'เจริญชัย', kva:1500, kw:1200, mdb:'MDB13B'},
-  {name:'TR5', brand:'เจริญชัย', kva:2000, kw:1600, mdb:'MDB14A'},
-  {name:'TR6', brand:'เจริญชัย', kva:2000, kw:1600, mdb:'MDB14B'},
-  {name:'TR7', brand:'QTC', kva:2000, kw:1600, mdb:'MDB12A'},
-  {name:'TR8', brand:'QTC', kva:2000, kw:1600, mdb:'MDB12B'},
+  {name:'TR1', brand:'เจริญชัย', kva:1500, kw:1200, mdb:'MDB11A', temp:43},
+  {name:'TR2', brand:'เจริญชัย', kva:1500, kw:1200, mdb:'MDB11B', temp:43},
+  {name:'TR3', brand:'เจริญชัย', kva:1500, kw:1200, mdb:'MDB13A', temp:47},
+  {name:'TR4', brand:'เจริญชัย', kva:1500, kw:1200, mdb:'MDB13B', temp:48},
+  {name:'TR5', brand:'เจริญชัย', kva:2000, kw:1600, mdb:'MDB14A', temp:54},
+  {name:'TR6', brand:'เจริญชัย', kva:2000, kw:1600, mdb:'MDB14B', temp:49},
+  {name:'TR7', brand:'QTC', kva:2000, kw:1600, mdb:'MDB12A', temp:57},
+  {name:'TR8', brand:'QTC', kva:2000, kw:1600, mdb:'MDB12B', temp:54},
 ];
 // หน่วยเป็นเมตร: x = ตามแนวหม้อแปลง, y = สูง, z = เข้าหาถนน
 const GAP = 4.4, PLINTH = 0.8, PZ = -4.8;
@@ -975,7 +975,7 @@ const gateSrc = new THREE.Group(); gateLeaf(gateSrc, linkMat);
 const gateG = bake(gateSrc); gateG.position.set(GATE.x,0,GATE.z); fenceG.add(gateG);
 trees();
 
-// จอ LED 7-segment แสดงอุณหภูมิที่ตู้ของหม้อแปลงทุกเครื่อง (ค่าสุ่มจำลอง 45–60 °C)
+// จอ LED 7-segment แสดงอุณหภูมิที่ตู้ของหม้อแปลงทุกเครื่อง (ค่าจำลอง: temp ใน TR ±5 °C)
 const SEG = {0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgedc',7:'abc',8:'abcdefg',9:'abcdfg','°':'abfg',C:'afed'};
 const LINE = {a:[0,0,1,0],b:[1,0,1,1],c:[1,1,1,2],d:[0,2,1,2],e:[0,1,0,2],f:[0,0,0,1],g:[0,1,1,1]};
 function drawLed(g, w, h, t){
@@ -988,12 +988,12 @@ function drawLed(g, w, h, t){
     g.beginPath(); g.moveTo(x+a*S[0]+dx,26+b*S[1]+dy); g.lineTo(x+c*S[0]-dx,26+d*S[1]-dy); g.stroke();
   } });
 }
-const temps = TR.map((_,i) => {
+const temps = TR.map((tr,i) => {
   const c = cv(256,128,()=>{}), map = tex(c);
   const o = new THREE.Mesh(new THREE.PlaneGeometry(.206,.103), new THREE.MeshBasicMaterial({map, toneMapped:false}));
   if(i<6) o.position.set(trX(i)-(i<4?1.35:1.75), PLINTH+1.06, 1.72+.1405);
   else { o.position.set(RACK.x+.398, 1.66, RACK.z(i)+2.5); o.rotation.y = Math.PI/2; }
-  scene.add(o); return {c, map, t:45+Math.floor(Math.random()*16)};
+  scene.add(o); return {c, map, base:tr.temp, t:tr.temp-5+Math.floor(Math.random()*11)};
 });
 function showTemps(){
   temps.forEach(d => { drawLed(d.c.getContext('2d'), 256,128, d.t); d.map.needsUpdate = true; });
@@ -1150,7 +1150,7 @@ resize();
 // เปิดตรงไปที่เครื่องใดเครื่องหนึ่งได้ เช่น transformer_3d.html#TR5
 select(TR.findIndex(t => '#'+t.name === location.hash.toUpperCase()), true);
 showTemps();
-setInterval(() => { temps.forEach(d => d.t = clamp(d.t+Math.floor(Math.random()*3)-1,45,60)); showTemps(); }, 3000);
+setInterval(() => { temps.forEach(d => d.t = clamp(d.t+Math.floor(Math.random()*3)-1,d.base-5,d.base+5)); showTemps(); }, 3000);
 requestAnimationFrame(frame);
 })();
 </script>
