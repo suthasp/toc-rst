@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ลานหม้อแปลง 3 มิติ TR1–TR6 | TOC-RST</title>
+<title>ลานหม้อแปลง 3 มิติ TR1–TR8 | TOC-RST</title>
 <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -42,19 +42,19 @@ html,body{height:100%;overflow:hidden;background:#a9c4de;color:var(--ink);font-f
 #msg{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;font-size:16px;line-height:1.7}
 #msg[hidden]{display:none}
 
-@media (max-width:720px){
+@media (max-width:780px){
   .title{left:14px;top:12px}.title h1{font-size:18px}.title p{font-size:13px}
-  .card{left:10px;right:10px;top:auto;bottom:128px;width:auto;padding:12px 14px}
+  .card{left:10px;right:10px;top:auto;bottom:174px;width:auto;padding:12px 14px}
   .card h2{font-size:20px;margin-bottom:4px}
   .card dl{font-size:13px;gap:2px 12px}
   .bar{flex-wrap:wrap;justify-content:center;width:calc(100vw - 20px);bottom:10px;gap:6px}
-  .trs{order:-1;width:100%}.trs button{flex:1;padding:0}
+  .trs{order:-1;width:100%;display:grid;grid-template-columns:repeat(4,1fr)}.trs .tr{padding:0}
   .bar>button{flex:1}
 }
 </style>
 </head>
 <body>
-<canvas id="view" tabindex="0" aria-label="โมเดล 3 มิติลานหม้อแปลง TR1 ถึง TR6"></canvas>
+<canvas id="view" tabindex="0" aria-label="โมเดล 3 มิติลานหม้อแปลง TR1 ถึง TR8"></canvas>
 
 <div class="title">
   <h1>ลานหม้อแปลง TOC-RST</h1>
@@ -100,10 +100,15 @@ const TR = [
   {name:'TR4', brand:'เจริญชัย', kva:1500, kw:1200, mdb:'MDB13B'},
   {name:'TR5', brand:'เจริญชัย', kva:2000, kw:1600, mdb:'MDB14A'},
   {name:'TR6', brand:'เจริญชัย', kva:2000, kw:1600, mdb:'MDB14B'},
+  {name:'TR7', brand:'QTC', kva:2000, kw:1600, mdb:'MDB12A'},
+  {name:'TR8', brand:'QTC', kva:2000, kw:1600, mdb:'MDB12B'},
 ];
 // หน่วยเป็นเมตร: x = ตามแนวหม้อแปลง, y = สูง, z = เข้าหาถนน
 const GAP = 4.4, PLINTH = 0.8, PZ = -4.8;
 const trX = i => (i - 2.5) * GAP + (i > 3 ? 0.4 : 0);
+// อาคาร 4 ชั้นฝั่งตรงข้ามถนน และ TR7/TR8 บนนั่งร้านข้างอาคาร
+const BLD = {x0:-36, x1:16, z0:24.2, z1:66, f:4.2, h:16.8};
+const RACK = {x:18.9, y:5, z:i => i===6 ? 28.8 : 35.2};
 
 // ══════════════════════════════════════════════════
 //  RENDERER
@@ -174,7 +179,7 @@ const sun = new THREE.DirectionalLight(0xfff1da, 2.5);
 sun.position.set(12, 27, 19); sun.target.position.set(-5, 0, -1);
 sun.castShadow = true;
 sun.shadow.mapSize.set(4096, 4096);
-Object.assign(sun.shadow.camera, {left:-26, right:26, top:18, bottom:-18, near:1, far:70});
+Object.assign(sun.shadow.camera, {left:-40, right:40, top:26, bottom:-34, near:-40, far:80});
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.025;
 scene.add(sun, sun.target, new THREE.AmbientLight(0xffdcb4, .38));   // แสงสะท้อนจากพื้นคอนกรีต
 
@@ -215,6 +220,7 @@ function std(color, rough, metal, map, uv, more){
   m.color.convertSRGBToLinear();          // r128 ไม่แปลงสีให้เอง
   m.envMapIntensity = .8; m.userData.uv = uv || 0; return m;
 }
+const gLouv = tex(cv(64,128,(g,w,h)=>{ g.fillStyle='#2a2d30'; g.fillRect(0,0,w,h); for(let y=0;y<h;y+=32){ g.fillStyle='#8d9296'; g.fillRect(0,y,w,9); g.fillStyle='#54585c'; g.fillRect(0,y+9,w,7); } }), true);
 const M = {
   cab:   std(0x92938a, .55, .1, gSoft, 2.2),
   cabD:  std(0x7f8078, .55, .1, gSoft, 2.2),
@@ -240,7 +246,14 @@ const M = {
   grass: std(0x66793c, 1, 0, gHard, 3),
   field: std(0x7d8a58, 1, 0, gHard, 14),
   rust:  std(0x86665c, .75, .2, gHard, 1.5),
+  bollard: std(0xd98a78, .7, 0),
   red:   std(0x8e1f24, .5, .1, gSoft, 2),
+  bldg:  std(0xb9c2c6, .9, 0, gSoft, 7),
+  bldgD: std(0x8e979b, .9, 0, gSoft, 5),
+  roofB: std(0xbfb29c, .95, 0, gHard, 9),
+  louv:  std(0x8b9094, .7, .1, gLouv, .6),
+  steel: std(0xa5a39c, .35, .7, gSoft, 2),
+  qtc:   std(0xb3b1a6, .55, .1, gSoft, 2),
   brick: std(0xd9d3c4, .9, 0, gHard, 1),
   wood:  std(0x8a6c48, .9, 0, gHard, 1),
   insul: std(0x33231f, .28, .05),
@@ -333,13 +346,13 @@ const cBlue = cv(256,160,(g,w,h)=>{ g.fillStyle='#1d2c55'; g.fillRect(0,0,w,h); 
 function handle(p, x, y, z){ box(p, M.galv, .035,.15,.02, x,y,z); box(p, M.black, .022,.11,.035, x,y-.01,z+.02); }
 
 // ครีบระบายความร้อนด้านข้าง + ท่อร่วม
-function radiator(p, side, x0, n, h, d, y, z){
-  for(let i=0;i<n;i++) box(p, M.fin, .022, h, d, side*(x0+i*.062), y, z);
+function radiator(p, side, x0, n, h, d, y, z, m=M.fin){
+  for(let i=0;i<n;i++) box(p, m, .022, h, d, side*(x0+i*.062), y, z);
   const len = n*.062+.1;
   for(const dz of [-d*.33, d*.33]) for(const dy of [-h*.42, h*.42])
-    cyl(p, M.fin, .045, len, side*(x0+len/2-.1), y+dy, z+dz, 'x');
+    cyl(p, m, .045, len, side*(x0+len/2-.1), y+dy, z+dz, 'x');
 }
-function frontFins(p, w, h, d, y, z){ const n=Math.round(w/.078); for(let i=0;i<=n;i++) box(p, M.finD, .02, h, d, -w/2+i*w/n, y, z); }
+function frontFins(p, w, h, d, y, z, m=M.finD){ const n=Math.round(w/.078); for(let i=0;i<=n;i++) box(p, m, .02, h, d, -w/2+i*w/n, y, z); }
 
 // TR1–TR4 : ถังน้ำมันครีบ + ตู้เทาด้านบน
 function trCabinet(root, i){
@@ -566,6 +579,122 @@ function gateLeaf(p, link){
   box(p, M.galv, .07,.05,.2, 0,1.14,b-.04); cyl(p, M.black, .014,.16, .06,1.2,b-.06);
 }
 
+// ══════════════════════════════════════════════════
+//  TR7 / TR8 : หม้อแปลงบนนั่งร้านเสาคอนกรีต (แกน x ในกลุ่ม = ตามแนวเสา, +z = ด้านหน้าตู้)
+// ══════════════════════════════════════════════════
+function trRack(root, i){
+  const g = new THREE.Group(), D = RACK.y; g.position.set(RACK.x,0,RACK.z(i)); g.rotation.y = Math.PI/2; root.add(g);
+  // เสาและคาน
+  [[-2.5, i===6?9.4:5.7],[0,4.6],[2.5,11.8]].forEach(([x,h]) => {
+    pole(g,x,h,0); box(g, M.white, .33,.5,.33, x,3.6,0);
+    for(const z of [-.2,.2]) box(g, M.galv, .2,.4,.03, x,4.4,z);
+  });
+  for(const z of [-.29,.29]) box(g, M.pole, 5.8,.34,.2, 0,4.7,z);
+  for(const x of [-1.1,-.3,.5]){
+    box(g, M.galv, .12,.13,2.5, x,4.935,0);
+    for(const s of [-1,1]) tube(g, M.galv, [V(x,4.9,s*1.15),V(x,4.55,s*.4)], .03, 1);
+  }
+  // ตู้มิเตอร์ที่เสาซ้าย
+  box(g, M.white, .42,.52,.22, -2.5,1.6,.27); box(g, M.glass, .22,.3,.02, -2.5,1.62,.385);
+  tube(g, M.black, [V(-2.5,1.35,.25),V(-2.48,.8,.24),V(-2.5,0,.24)], .025, 8);
+
+  // ตัวหม้อแปลง
+  const t = new THREE.Group(); t.position.set(-.3,D,0); g.add(t);
+  for(const x of [-.5,.5]) box(t, M.qtc, .16,.16,2.1, x,.08,0);
+  span(t, M.qtc, -.78,.78, .16,1.5, -.82,.82);
+  span(t, M.qtc, -.9,.9, 1.48,1.54, -1.0,1.0);
+  for(const z of [.98,-.98]) frontFins(t, 1.5,1.15,.34, .86,z, M.qtc);
+  for(const s of [-1,1]) radiator(t, s, .86,8,1.2,1.6, .86,0, M.qtc);
+  span(t, M.cab, -.55,.55, 1.54,2.2, -.95,.75);
+  span(t, M.cab, -.75,.75, 1.5,2.5, .75,1.5);
+  span(t, M.cab, -.78,.78, 2.5,2.53, .72,1.54);
+  span(t, M.gap, -.73,.73, 1.52,2.48, 1.49,1.504);
+  for(const s of [-1,1]) box(t, M.cab, .715,.94,.02, s*.364,2.0,1.51);
+  handle(t, .08,1.95,1.525);
+  decal(t, cDanger, .19,.19, -.02,2.3,1.524);
+  decal(t, plate(TR[i].name,'#b9b7ad','#55534d'), .32,.21, .5,2.32,1.524);
+  decal(t, cQtc, .34,.26, 1.335,1.0,.2, Math.PI/2);
+  cyl(t, M.insul, .05,.3, .8,1.69,.35); cyl(t, M.galv, .06,.06, .8,1.87,.35);
+
+  // ท่อร้อยสายจากตู้โค้งไปที่เสาสูง
+  tube(g, M.galv, [V(-.7,D+1.52,1.3),V(-.7,D+.8,1.32),V(-.62,D+.4,1.33),V(-.2,D+.26,1.33),V(1.0,D+.3,1.28),V(1.65,D+.5,1.0),V(1.95,D+.95,.65),V(2.0,D+1.5,.5)], .085, 60);
+
+  // ชุดสายแรงสูงบนเสา
+  const X = 2.5, arm = (y,w) => box(g, M.beam, .12,.13,w, X+.16,y,0);
+  for(const [y,w] of [[11.4,2.6],[10.2,2.5],[8.9,2.4]]) arm(y,w);
+  box(g, M.beam, .12,.13,2.6, X-.16,11.4,0);
+  PH.forEach((z,k) => {
+    pin(g,X+.16,11.46,z); strain(g,X-.2,11.4,z,-1); cutout(g,X-.02,10.2,z); arrester(g,X+.16,8.9,z);
+    if(i===7) tube(g, M.wire, [V(X-.9,11.4,z),V(X-.5,11.95,z),V(X+.16,11.75,z),V(X+.6,11.4,z)], .018, 18);
+    tube(g, M.wire, [V(X+.16,11.7,z),V(X+.5,11.2,z),V(X+.2,10.6,z),V(X-.02,10.42,z+.06)], .016, 18);
+    tube(g, M.wire, [V(X-.02,9.98,z+.06),V(X-.2,9.3,z),V(X-.25,8.4,z*.8+.05),V(X-.42,7.4,z*.35+.3),V(2.0+(k-1)*.04,D+1.45,.5)], .022, 30);
+    tube(g, M.wire, [V(X-.22,9.2,z),V(X+.0,9.5,z),V(X+.16,9.3,z)], .011, 10);
+  });
+}
+const cQtc = cv(160,120,(g,w,h)=>{ g.fillStyle='#8e9091'; g.fillRect(0,0,w,h); g.fillStyle='#22262b'; g.font='900 62px Arial'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('QTC',w/2,h/2+3); });
+
+// พื้นที่ข้างอาคาร: ทางเท้า ถนน เสาต้นทาง
+function rackSite(p){
+  const {x1,z0,z1} = BLD;
+  span(p, M.conc, -60,x1+5.6, -.4,.15, 22,z0);
+  span(p, M.conc, x1,x1+5.6, -.4,.15, z0,z1+14);
+  span(p, M.road, x1+5.6,x1+14, -.4,-.004, 21.9,z1+14);
+  for(let z=30;z<z1+12;z+=8) span(p, M.joint, x1+5.6,x1+14, -.01,0, z-.015,z+.015);
+  for(const z of [25.5,29,32.5,36]){                          // เสากั้นรถ
+    const x=x1+6.1; cyl(p, M.black, .16,.08, x,.04,z);
+    for(let k=0;k<5;k++) cyl(p, k%2?M.black:M.bollard, .055,.2, x,.17+k*.2,z);
+  }
+  // สายป้อน: เสาต้นทางฝั่งตรงข้าม → TR8 → TR7
+  const sx=x1+15.2, top=11.4, a=RACK.z(7)-2.5, b=RACK.z(6)-2.5, zs=[46,74];
+  zs.forEach(z => { pole(p,sx,11.7,z); box(p, M.beam, 2.5,.12,.11, sx,top-.06,z); PH.forEach(d => pin(p,sx+d,top,z)); });
+  PH.forEach(d => {
+    sagWire(p, V(sx+d,top+.25,zs[0]), V(sx+d,top+.25,zs[1]), .5);
+    sagWire(p, V(sx+d,top+.25,zs[0]), V(RACK.x+d,top,a+.9), .45);
+    sagWire(p, V(RACK.x+d,top,a-.6), V(RACK.x+d,top,b+.9), .1);
+  });
+}
+
+// อาคาร 4 ชั้น
+function building(p){
+  const {x0,x1,z0,z1,f,h} = BLD, o=.012;
+  span(p, M.bldg, x0,x1, 0,h, z0,z1);
+  span(p, M.roofB, x0+.3,x1-.3, h,h+.05, z0+.3,z1-.3);
+  for(const q of [[x0,x1,z0,z0+.3],[x0,x1,z1-.3,z1],[x0,x0+.3,z0,z1],[x1-.3,x1,z0,z1]]) span(p, M.bldg, q[0],q[1], h,h+1.1, q[2],q[3]);
+  // ร่องแผ่นผนัง
+  for(let y=2.1;y<h+1;y+=2.1){ span(p, M.bldgD, x0,x1+o, y-.012,y+.012, z0-o,z0); span(p, M.bldgD, x1,x1+o, y-.012,y+.012, z0,z1); }
+  for(let z=z0+3.6;z<39;z+=3.6) span(p, M.bldgD, x1,x1+o, 0,h+1, z-.012,z+.012);
+
+  // ช่องเกล็ดระบายอากาศ: ด้านถนน
+  const n=8, w=(3-x0)/n;
+  for(let i=0;i<=n;i++) span(p, M.bldg, x0+i*w-.35,x0+i*w+.35, 0,h+1.1, z0-.45,z0);
+  for(let i=0;i<n;i++) for(let k=0;k<4;k++){
+    const a=x0+i*w+.6, b=a+w-1.2, y=k*f+(k?.9:.2);
+    span(p, M.louv, a,b, y,k*f+3.5, z0-.05,z0); span(p, M.bldg, (a+b)/2-.05,(a+b)/2+.05, y,k*f+3.5, z0-.09,z0);
+  }
+  // ด้านข้าง: ช่วงเหนือ TR8 ยื่นออกมาเป็นแนวเสา
+  const s0=39.5, m=5, d=(z1-s0)/m, ex=x1+.9;
+  span(p, M.bldg, x1,x1+.35, 0,h+1.1, s0,z1);
+  for(let i=0;i<=m;i++) span(p, M.bldg, x1,ex, 0,h+1.1, Math.max(s0,s0+i*d-.45),Math.min(z1,s0+i*d+.45));
+  for(let k=1;k<=4;k++) span(p, M.bldg, x1,ex-.1, k*f-.35,k*f+.35, s0,z1);
+  for(let i=0;i<m;i++) for(let k=0;k<4;k++)
+    span(p, k?M.louv:M.gap, x1+.35,x1+.42, k*f+(k?.7:.1),k*f+3.5, s0+i*d+.7,s0+(i+1)*d-.7);
+  span(p, M.bldg, x1,x1+1.5, 12.9,13.3, 31.5,s0);             // กันสาดเหนือ TR8
+  // บันไดหนีไฟมุมอาคาร
+  for(let k=1;k<4;k++){
+    span(p, M.gap, 12.9,15.6, k*f+.1,k*f+3.3, z0-.03,z0);
+    span(p, M.bldg, 12.6,x1, k*f-.3,k*f, z0-1.7,z0); span(p, M.bldg, 12.6,x1, k*f,k*f+1.1, z0-1.7,z0-1.55);
+    for(const x of [12.6,x1-.15]) span(p, M.bldg, x,x+.15, k*f,k*f+1.1, z0-1.7,z0);
+  }
+  // ชานรับของ ลิฟต์ ประตู และกันสาด
+  span(p, M.white, 4,12.4, .55,1.15, z0-1.8,z0);
+  for(let k=0;k<5;k++) span(p, M.conc, 12.4+k*.3,12.7+k*.3, .15,1.15-k*.2, z0-1.3,z0);
+  span(p, M.galv, 5.3,8.1, 1.15,3.95, z0-.06,z0);
+  for(let k=0;k<3;k++) span(p, M.steel, 5.42+k*.86,6.26+k*.86, 1.15,3.83, z0-.09,z0);
+  span(p, M.white, 9.6,10.6, 1.15,3.3, z0-.06,z0); span(p, M.glass, 10.2,10.34, 2.2,2.95, z0-.075,z0);
+  const c = box(p, M.bldgD, 7.6,.05,2.2, 8.3,4.75,z0-1.0); c.rotation.x=-.2;
+  for(const x of [4.7,7.1,9.5,11.9]){ tube(p, M.rust, [V(x,4.1,z0),V(x,4.48,z0-2.0)], .04, 1); tube(p, M.rust, [V(x,4.9,z0),V(x,4.5,z0-2.0)], .04, 1); }
+}
+
 // ต้นไม้: แผ่นใบไม้กระจายบนพุ่ม
 function trees(){
   const leaf = tex(cv(256,256,(g)=>{ for(let i=0;i<150;i++){ const a=rnd(0,6.28), r=Math.sqrt(rnd())*100;
@@ -594,7 +723,9 @@ function trees(){
     }
   }
   for(let x=-34;x<32;x+=rnd(2.6,4.2)) tree(x, rnd(-15.5,-12.8), x>-9&&x<-5?3.2:rnd(4.2,6.6), rnd(2.2,3.6));
-  for(let i=0;i<46;i++){ const a=i/46*6.283+rnd(-.05,.05), r=rnd(48,62); tree(Math.cos(a)*r, Math.sin(a)*r, rnd(6,10), rnd(4.5,6.5)); }
+  for(let i=0;i<46;i++){ const a=i/46*6.283+rnd(-.05,.05), r=rnd(48,62), x=Math.cos(a)*r, z=Math.sin(a)*r;
+    if((z>-2&&z<27) || (z>0&&x>BLD.x0-8&&x<BLD.x1+20)) continue;   // เว้นถนนและอาคาร
+    tree(x, z, rnd(6,10), rnd(4.5,6.5)); }
   const g=new THREE.BufferGeometry();
   [['position',P,3],['normal',N,3],['uv',U,2],['color',C,3]].forEach(k=>g.setAttribute(k[0],new THREE.Float32BufferAttribute(k[1],k[2])));
   const m=new THREE.MeshStandardMaterial({map:leaf, alphaTest:.45, side:THREE.DoubleSide, vertexColors:true, roughness:.9});
@@ -606,8 +737,14 @@ function trees(){
 
 // ── ประกอบฉาก ──
 const root = new THREE.Group();
-TR.forEach((t,i) => { (i<4?trCabinet:trHouse)(root,i); meter(root, trX(i)-(i<4?1.35:1.75)); });
-highVoltage(root); site(root); bake(root);
+TR.forEach((t,i) => {
+  if(i>5) return trRack(root,i);
+  (i<4?trCabinet:trHouse)(root,i); meter(root, trX(i)-(i<4?1.35:1.75));
+});
+highVoltage(root); site(root); rackSite(root); bake(root);
+const bldSrc = new THREE.Group(); building(bldSrc);
+const bldG = bake(bldSrc);
+const bldBox = new THREE.Box3(V(BLD.x0,0,BLD.z0-.6), V(BLD.x1+.5,BLD.h+1.1,BLD.z1));
 const fenceSrc = new THREE.Group(); const linkMat = fence(fenceSrc);
 const fenceG = bake(fenceSrc);
 const gateSrc = new THREE.Group(); gateLeaf(gateSrc, linkMat);
@@ -616,8 +753,8 @@ trees();
 
 // กล่องล่องหนสำหรับคลิกเลือก
 const hits = TR.map((t,i) => {
-  const o = new THREE.Mesh(i<4 ? new THREE.BoxGeometry(2.5,2.7,2.5) : new THREE.BoxGeometry(3,3.5,4.3));
-  o.position.set(trX(i), PLINTH+(i<4?1.35:1.75), i<4?.1:-.7); o.updateMatrixWorld(); o.userData.i = i; return o;
+  const o = new THREE.Mesh(i<4 ? new THREE.BoxGeometry(2.5,2.7,2.5) : i<6 ? new THREE.BoxGeometry(3,3.5,4.3) : new THREE.BoxGeometry(2.8,2.6,2.8));
+  if(i<6) o.position.set(trX(i), PLINTH+(i<4?1.35:1.75), i<4?.1:-.7); else o.position.set(RACK.x+.2, RACK.y+1.3, RACK.z(i)+.3); o.updateMatrixWorld(); o.userData.i = i; return o;
 });
 const GATE_HIT = TR.length;
 const gateHit = new THREE.Mesh(new THREE.BoxGeometry(.2,2,GATE.w));
@@ -632,7 +769,7 @@ const KEYS = Object.keys(cam);
 let fly = null, dirty = true;
 const clamp = (v,a,b) => Math.min(b, Math.max(a, v));
 function limit(o){
-  o.r = clamp(o.r, 2.6, 46); o.x = clamp(o.x,-26,18); o.y = clamp(o.y,.4,9); o.z = clamp(o.z,-5,8);
+  o.r = clamp(o.r, 2.6, 70); o.x = clamp(o.x,-26,24); o.y = clamp(o.y,.4,12); o.z = clamp(o.z,-5,42);
   o.el = clamp(o.el, Math.max(-.6, Math.asin(clamp((.35-o.y)/o.r,-1,1))), 1.45);
 }
 function go(to, instant){
@@ -643,10 +780,11 @@ function go(to, instant){
   else fly = {from:{...cam}, to:{...to}, t0:performance.now(), ms:1100};
   dirty = true;
 }
-const wide = () => Math.max(1, 1.75/camera.aspect);
-// จอแนวตั้งมองเฉียงตามแนว เพื่อให้เห็นครบทั้ง 6 เครื่อง
-const homeView = () => camera.aspect < 1 ? {x:-2.5, y:.8, z:.3, az:-1.13, el:.4, r:clamp(17/camera.aspect,24,40)} : ({x:-1.2, y:3.9, z:0, az:-.06, el:-.06, r:Math.min(44, 18.5*wide())});
-const trView = i => ({x:trX(i), y:PLINTH+(i<4?1.35:1.6), z:i<4?.2:-.1, az:i<4?.5:-.55, el:.16, r:(i<4?5.6:8)*Math.max(1,1.15/camera.aspect)});
+// จอแนวนอน: มองจากปลายถนนฝั่ง TR6 ให้เห็นครบทั้ง 8 เครื่อง / จอแนวตั้งแคบเกินไป จึงเน้นลาน TR1–TR6
+const homeView = () => camera.aspect < 1
+  ? {x:-2.5, y:.8, z:.3, az:-1.13, el:.4, r:clamp(17/camera.aspect,24,40)}
+  : {x:8, y:3.5, z:15.5, az:1.6, el:.27, r:clamp(41*Math.max(1,1.75/camera.aspect),41,64)};
+const trView = i => i>5 ? {x:RACK.x, y:RACK.y+1.2, z:RACK.z(i)-.6, az:1.95, el:-.12, r:9.5*Math.max(1,1.15/camera.aspect)} : ({x:trX(i), y:PLINTH+(i<4?1.35:1.6), z:i<4?.2:-.1, az:i<4?.5:-.55, el:.16, r:(i<4?5.6:8)*Math.max(1,1.15/camera.aspect)});
 
 let sel = -1, touched = false;            // touched = ผู้ใช้ขยับกล้องเองแล้ว
 function setFence(on){ fenceG.visible = on; $('bFence').setAttribute('aria-pressed', on); dirty = true; renderer.shadowMap.needsUpdate = true; }
@@ -676,7 +814,7 @@ $('bGate').onclick = () => {
 $('bFence').onclick = () => setFence(!fenceG.visible);
 addEventListener('keydown', e => {
   if(e.ctrlKey||e.metaKey||e.altKey) return;
-  if(e.key>='1' && e.key<='6') select(+e.key-1);
+  if(e.key>='1' && e.key<='8') select(+e.key-1);
   else if(e.key==='0' || e.key==='Escape') select(-1);
   else if(document.activeElement===canvas && e.key.startsWith('Arrow')){
     e.preventDefault(); fly=null;
@@ -733,6 +871,7 @@ function resize(){
 }
 addEventListener('resize', () => { resize(); if(!touched) go(sel<0?homeView():trView(sel), true); });
 
+const sight = new THREE.Ray(), tmp = new THREE.Vector3();
 renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
 // วาดใหม่เฉพาะตอนที่ภาพเปลี่ยน
 function frame(now){
@@ -751,6 +890,10 @@ function frame(now){
   const c=Math.cos(cam.el);
   camera.position.set(cam.x+cam.r*c*Math.sin(cam.az), Math.max(.3,cam.y+cam.r*Math.sin(cam.el)), cam.z+cam.r*c*Math.cos(cam.az));
   camera.lookAt(cam.x,cam.y,cam.z);
+  // ถ้าอาคารบังจุดที่กำลังดู ให้ซ่อนอาคารชั่วคราว
+  sight.origin.set(cam.x,cam.y,cam.z); sight.direction.subVectors(camera.position,sight.origin).normalize();
+  const hit = sight.intersectBox(bldBox, tmp), show = !(hit && hit.distanceTo(sight.origin) < cam.r);
+  if(show !== bldG.visible){ bldG.visible = show; renderer.shadowMap.needsUpdate = true; }
   renderer.render(scene,camera);
 }
 resize();
