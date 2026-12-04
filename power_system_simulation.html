@@ -363,7 +363,7 @@ h1 span{color:var(--blue);display:block;font-size:11px;font-weight:400;opacity:.
   <!-- ════ AREA 12 ════ -->
   <div class="area a12" id="area12">
     <div class="area-header">
-      <span>⚡</span> Area 12 (MDB 12)
+      <span>⚡</span> MDB 12
     </div>
 
     <!-- PEA Source -->
@@ -413,7 +413,7 @@ h1 span{color:var(--blue);display:block;font-size:11px;font-weight:400;opacity:.
   <!-- ════ AREA 11 ════ -->
   <div class="area a11" id="area11">
     <div class="area-header">
-      <span>⚡</span> Area 11 (MDB 11)
+      <span>⚡</span> MDB 11
     </div>
 
     <div class="pea-block" id="pea11">
@@ -455,7 +455,7 @@ h1 span{color:var(--blue);display:block;font-size:11px;font-weight:400;opacity:.
   <!-- ════ AREA 13 ════ -->
   <div class="area a13" id="area13">
     <div class="area-header">
-      <span>⚡</span> Area 13 (MDB 13)
+      <span>⚡</span> MDB 13
     </div>
 
     <div class="pea-block" id="pea13">
@@ -499,7 +499,7 @@ h1 span{color:var(--blue);display:block;font-size:11px;font-weight:400;opacity:.
   <!-- ════ AREA 14 ════ -->
   <div class="area a14" id="area14">
     <div class="area-header">
-      <span>⚡</span> Area 14 (MDB 14)
+      <span>⚡</span> MDB 14
     </div>
 
     <div class="pea-block" id="pea14">
@@ -711,8 +711,8 @@ function renderStats() {
   set('statGenCapSub',  `${fmt(gKw)} KW max (${GEN_IDS.length} GEN)`);
   set('statGenLoad',    fmt(gLoad) + unit('KW'));
   set('statGenLoadSub', `${pctOf(gLoad, gKw).toFixed(1)}% ของ ${fmt(gKw)} KW`);
-  set('statRisk',       RISK_PAIRS.length + unit('Areas'));
-  set('statRiskSub',    RISK_PAIRS.map(p => `A${p.area}: ${p.pct}%`).join(' | ') || 'ไม่มี');
+  set('statRisk',       RISK_PAIRS.length + unit('MDB'));
+  set('statRiskSub',    RISK_PAIRS.map(p => `MDB ${p.area}: ${p.pct}%`).join(' | ') || 'ไม่มี');
 
   GEN_PAIRS.forEach(p => {
     const el = document.getElementById('note' + p.area);
