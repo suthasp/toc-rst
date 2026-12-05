@@ -257,6 +257,7 @@ const M = {
   field: std(0x7d8a58, 1, 0, gHard, 14),
   rust:  std(0x86665c, .75, .2, gHard, 1.5),
   bollard: std(0xd98a78, .7, 0),
+  blue:  std(0x2f6fae, .5, .1),
   red:   std(0x8e1f24, .5, .1, gSoft, 2),
   bldg:  std(0xb9c2c6, .9, 0, gRain, 8),
   bldgD: std(0x8e979b, .9, 0, gSoft, 5),
@@ -587,6 +588,24 @@ function site(p){
   cyl(p, M.red, .12,30, -15.5,1.15,WZ+.5,'x');
   for(const x of [-30.5,-26,-19,-12,-5,-.6]) { cyl(p, M.red, .09,1.15, x,.57,WZ+.5); cyl(p, M.red, .16,.04, x,.06,WZ+.5); }
   for(const x of [-28,-22,-15.5,-9,-3]) cyl(p, M.red, .165,.07, x,1.15,WZ+.5,'x');
+
+  // ห้องเครื่องสูบน้ำดับเพลิง (Fire Pump) บนลานดิน ซ้ายสุดของแนวเสา
+  const a=-31.6, b=-26.9, c=-7.3, d=-.9, H=3.3, F=M.house;
+  span(p, M.conc, a-.15,b+.15, 0,.18, c-.15,d+.15);
+  span(p, F, a,b, .18,H, c,d);
+  for(const q of [[a-.08,b+.08,c-.08,c+.12],[a-.08,b+.08,d-.12,d+.08],[a-.08,a+.12,c,d],[b-.12,b+.08,c,d]]) span(p, F, q[0],q[1], H,H+.45, q[2],q[3]);
+  span(p, M.tank, a+.12,b-.12, H-.1,H+.05, c+.12,d-.12);                          // หลังคาดาดฟ้าสีเข้ม
+  span(p, M.houseR, a-.1,b+.1, H-.35,H-.25, d,d+.06); span(p, M.houseR, b,b+.06, H-.35,H-.25, c,d);
+  for(let y=1.2;y<H;y+=1.05) span(p, M.houseR, a,b, y-.01,y+.01, d,d+.008);
+  // ด้านฝั่งลาน TR: ช่องระบายอากาศยาวใต้หลังคา และประตูเหล็ก
+  span(p, M.houseR, b,b+.14, 2.45,2.57, c+.6,d-.6); span(p, M.louv, b,b+.05, 2.0,2.45, c+.7,d-.7);
+  span(p, M.cabD, b,b+.04, .2,2.3, d-2.4,d-1.2); handle(p, b+.06,1.2,d-1.35);
+  // ด้านถนน: ตู้สายฉีดน้ำดับเพลิงสีแดง ท่อสีฟ้า
+  span(p, M.red, a+.5,a+1.4, .7,1.55, d,d+.2); span(p, M.white, a+.6,a+1.3, 1.05,1.45, d+.2,d+.21);
+  cyl(p, M.blue, .06,b-a-.4, (a+b)/2,.45,d+.12,'x'); cyl(p, M.blue, .06,.5, b-.3,.45,d-.12,'z');
+  for(const x of [a+2.2,a+3.2]){ cyl(p, M.red, .09,.4, x,.65,d+.15,'z'); cyl(p, M.galv, .11,.06, x,.65,d+.36,'z'); }
+  // ท่อดับเพลิงจากแนวกำแพงเข้าห้อง
+  cyl(p, M.red, .12,WZ+.5-c+.1, -28.4,1.15,(WZ+.5+c)/2,'z'); cyl(p, M.red, .165,.07, -28.4,1.15,c-.1,'z');
 
   // อิฐบนพาเลท
   const g = new THREE.Group(); g.position.set(X0-3.2,.05,1.2); g.rotation.y=.12; p.add(g);
