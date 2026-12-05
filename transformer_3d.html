@@ -550,16 +550,17 @@ function highVoltage(p){
 //  SITE
 // ══════════════════════════════════════════════════
 const X0 = trX(0)-2.9, X1 = trX(5)+2.6, XM = trX(3)+2.05, FZ = 3.1, WZ = -8.4;
+const EW = 33;                                               // กำแพงหมู่บ้านด้านข้าง (ปลายถนนฝั่ง TR7/TR8)
 const BZ = -6.6;                                             // แนวรั้วด้านหลัง: ระหว่างเสาไฟกับท่อดับเพลิง
 function site(p){
   // พื้น
   span(p, M.field, -300,300, -.5,-.06, -300,300);
-  span(p, M.road, -60,60, -.4,0, 4.4,22);
-  span(p, M.conc, -60,60, -.4,.14, 3.95,4.4);
-  span(p, M.grass, X0-.3,60, -.4,.04, WZ,3.95);
+  span(p, M.road, -60,EW, -.4,0, 4.4,22);
+  span(p, M.conc, -60,EW, -.4,.14, 3.95,4.4);
+  span(p, M.grass, X0-.3,EW, -.4,.04, WZ,3.95);
   span(p, M.soil, -60,X0-.3, -.4,.05, WZ,3.95);
-  for(let x=-54;x<60;x+=9) span(p, M.joint, x-.015,x+.015, 0,.004, 4.4,22);
-  for(const z of [9.8,15.8]) span(p, M.joint, -60,60, 0,.004, z-.015,z+.015);
+  for(let x=-54;x<EW;x+=9) span(p, M.joint, x-.015,x+.015, 0,.004, 4.4,22);
+  for(const z of [9.8,15.8]) span(p, M.joint, -60,EW, 0,.004, z-.015,z+.015);
   // ลูกศรบนถนน
   const s = new THREE.Shape([[-3.2,-.16],[.5,-.16],[.5,-.55],[2.6,0],[.5,.55],[.5,.16],[-3.2,.16]].map(q=>new THREE.Vector2(q[0],q[1])));
   mesh(p, new THREE.ShapeGeometry(s).rotateX(-Math.PI/2), M.paint, -6.2,.008,7.2);
@@ -572,9 +573,13 @@ function site(p){
   span(p, M.conc, X0,X1+.6, 0,.22, FZ-.12,FZ+.12);
 
   // กำแพงหลังและท่อดับเพลิง
-  span(p, M.wall, -60,60, 0,1.95, WZ-.2,WZ);
-  span(p, M.cap, -60,60, 1.95,2.07, WZ-.26,WZ+.06);
-  for(let x=-58;x<60;x+=3.6) span(p, M.wall, x-.14,x+.14, 0,1.97, WZ-.2,WZ+.06);
+  span(p, M.wall, -60,EW+.2, 0,1.95, WZ-.2,WZ);
+  span(p, M.cap, -60,EW+.26, 1.95,2.07, WZ-.26,WZ+.06);
+  for(let x=-58;x<EW;x+=3.6) span(p, M.wall, x-.14,x+.14, 0,1.97, WZ-.2,WZ+.06);
+  // กำแพงหมู่บ้านด้านข้าง ต่อจากมุมกำแพงหลัง ยาวตลอดแนวอาคาร
+  span(p, M.wall, EW,EW+.2, 0,1.95, WZ-.2,82);
+  span(p, M.cap, EW-.06,EW+.26, 1.95,2.07, WZ-.26,82);
+  for(let z=WZ+3.4;z<82;z+=3.6) span(p, M.wall, EW-.06,EW+.2, 0,1.97, z-.14,z+.14);
   cyl(p, M.red, .12,30, -15.5,1.15,WZ+.5,'x');
   for(const x of [-30.5,-26,-19,-12,-5,-.6]) { cyl(p, M.red, .09,1.15, x,.57,WZ+.5); cyl(p, M.red, .16,.04, x,.06,WZ+.5); }
   for(const x of [-28,-22,-15.5,-9,-3]) cyl(p, M.red, .165,.07, x,1.15,WZ+.5,'x');
@@ -910,6 +915,12 @@ function village(p){
   for(let r=0;r<8;r++) for(let c=0;c<8;c++) house(-51-c*10.5,-38-r*13.5,r%2?Math.PI:0,1);
   for(let r=0;r<4;r++) for(let c=0;c<13;c++) house(-27+c*10.5,-100-r*14,r%2?Math.PI:0,1);
   for(let r=0;r<3;r++) for(let c=0;c<5;c++) house(44+c*13+rnd(-1,1),-30-r*21,c%2?Math.PI/2:0,1.2);
+  // หมู่บ้านหลังกำแพงด้านข้าง: ถนนเลียบกำแพง แล้วบ้านเรียงแถว หันหน้าเข้าถนนซอย
+  span(p, M.grass, EW+.2,EW+1.4, -.3,.04, -11.8,82); span(p, M.soi, EW+1.4,EW+7, -.3,0, -11.8,90);
+  for(let k=0;k<3;k++) span(p, M.soi, EW+7,130, -.3,0, 9+k*28,15+k*28);
+  for(let k=0;k<3;k++) for(let c=0;c<7;c++) for(const side of [-1,1])
+    house(EW+13+c*10.5, 12+k*28+side*9.5, side<0?0:Math.PI, 1);
+  for(const x of [EW+3,EW+17,EW+40]) for(const z of [0,30,60]) if(rnd()<.6){ cyl(p, M.white, .05,4.2, x,2.1,z); mesh(p, new THREE.SphereGeometry(.24,12,8), M.white, x,4.35,z); }
 }
 
 // ต้นไม้: แผ่นใบไม้กระจายบนพุ่ม
@@ -946,7 +957,7 @@ function trees(){
     const z=rnd(-10.9,-9.6), h=rnd(1.2,1.9);
     puff(x,h*.6,z,h*.62,46,.36,green()); puff(x+rnd(-.3,.3),h*.75,z,h*.66,rnd(22,60)|0,.26,[6.5,1.1,9]);
   }
-  for(let x=-34;x<60;x+=1.5) if(x<-18||x>14) puff(x,.6,rnd(-10.8,-9.8),rnd(.7,1.2),34,.4,green());
+  for(let x=-34;x<EW-1;x+=1.5) if(x<-18||x>14) puff(x,.6,rnd(-10.8,-9.8),rnd(.7,1.2),34,.4,green());
   for(let x=-15;x<40;x+=.9) puff(x,.55,-19.2,.65,30,.34,green());
   // ต้นไม้ใหญ่รอบอาคารส่วนกลาง
   for(const t of [[-19,-23,5.5,4],[-23,-22,4.5,3.2],[-24,-28,5,3],[-30,-24,3.6,2],[-7,-31,4.2,2.8],[-27,-60,6.5,4.4],[-22,-96,8,5],[-12,-94,10,6]]) tree(...t);
