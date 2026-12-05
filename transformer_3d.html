@@ -268,6 +268,9 @@ const M = {
   lawn:  std(0x6f8f34, 1, 0, gHard, 9),
   house1:std(0xc6c2b6, .9, 0), house2:std(0xaeaeac, .9, 0),
   tileG: std(0x5d5b60, .8, 0, gSoft, 3), tileB: std(0x6b5750, .8, 0, gSoft, 3), tileR: std(0x8a5040, .8, 0, gSoft, 3),
+  pv:    std(0x1d2a4a, .25, .3, tex(cv(256,256,(g,w,h)=>{ g.fillStyle='#fff'; g.fillRect(0,0,w,h); g.fillStyle='#d9dde6';
+    for(let k=1;k<6;k++){ g.fillRect(k*w/12-1,0,2,h); g.fillRect(w/2+k*w/12-1,0,2,h); } for(let k=1;k<12;k++) g.fillRect(0,k*h/12-1,w,2);
+    g.fillStyle='#c9ccd2'; g.fillRect(0,0,w,5); g.fillRect(0,0,5,h); g.fillRect(w/2-3,0,6,h); }), true), 2),
   dish:  std(0xe4e3dc, .5, .05, null, 0, {side:THREE.DoubleSide}),
   truss: std(0x858b8f, .55, .5, gSoft, 1.5),
   sheet: std(0xb4b3ab, .6, .25, gRib, .8, {side:THREE.DoubleSide}),
@@ -785,21 +788,15 @@ function roofTop(p){
   bar(dish, M.galv, V(0,-R*(1-Math.cos(T))+.05,0), V(0,f,0), .025);
   for(const a of [0,2.09,4.19]) bar(dish, M.galv, V(Math.cos(a)*rr*.95,-.01,Math.sin(a)*rr*.95), V(0,f,0), .018);
   box(dish, M.white, .16,.24,.16, 0,f+.05,0);
-  // เสาโครงไมโครเวฟ
-  const tx=6, tz=60, th=7.5, w=.9;
-  for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]) bar(p, M.galv, V(tx+a*w,y,tz+b*w), V(tx+a*w*.45,y+th,tz+b*w*.45), .035);
-  for(let k=0;k<6;k++){
-    const y0=y+k*th/6, y1=y0+th/6, s0=w*(1-.55*k/6), s1=w*(1-.55*(k+1)/6);
-    for(const [a,b,c,e] of [[-1,-1,1,-1],[1,-1,1,1],[1,1,-1,1],[-1,1,-1,-1]]){
-      bar(p, M.galv, V(tx+a*s0,y0,tz+b*s0), V(tx+c*s1,y1,tz+e*s1), .018);
-      bar(p, M.galv, V(tx+a*s1,y1,tz+b*s1), V(tx+c*s1,y1,tz+e*s1), .018);
+  // แผงโซลาร์เซลล์ เอียงรับแดด วางเว้นจุดยึดสายของเสาล่อฟ้า
+  const solar = (xa,xb,za,zb) => {
+    for(let z=za;z+2<=zb;z+=2.9){
+      const row=box(p, M.pv, xb-xa,.05,2.04, (xa+xb)/2,y+.62,z+1); row.rotation.x=-.21;
+      span(p, M.galv, xa,xb, y+.18,y+.24, z+.1,z+.18); span(p, M.galv, xa,xb, y+.18,y+.24, z+1.82,z+1.9);
+      for(let x=xa+.3;x<xb;x+=2.4){ span(p, M.galv, x-.03,x+.03, y,y+.36, z+.2,z+.26); span(p, M.galv, x-.03,x+.03, y,y+.76, z+1.76,z+1.82); }
     }
-  }
-  cyl(p, M.galv, .03,2.2, tx,y+th+1.1,tz);
-  for(const [k,yy] of [[0,y+5.6],[2.2,y+4.2]]){
-    const g=new THREE.Group(); g.position.set(tx,yy,tz); g.rotation.y=k; p.add(g);
-    cyl(g, M.white, .42,.32, 0,0,.62,'z'); cyl(g, M.dish, .44,.04, 0,0,.8,'z'); box(g, M.galv, .08,.08,.5, 0,0,.25);
-  }
+  };
+  solar(-19,9.6,54,65.5); solar(-11,9.6,25,36.5); solar(-19,-14.6,39,51.5); solar(6.6,10.6,39,51.5);
 }
 
 // อาคาร 4 ชั้น
