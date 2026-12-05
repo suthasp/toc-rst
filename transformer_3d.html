@@ -788,7 +788,7 @@ function roofTop(p){
   bar(dish, M.galv, V(0,-R*(1-Math.cos(T))+.05,0), V(0,f,0), .025);
   for(const a of [0,2.09,4.19]) bar(dish, M.galv, V(Math.cos(a)*rr*.95,-.01,Math.sin(a)*rr*.95), V(0,f,0), .018);
   box(dish, M.white, .16,.24,.16, 0,f+.05,0);
-  // แผงโซลาร์เซลล์ เอียงรับแดด วางเว้นจุดยึดสายของเสาล่อฟ้า
+  // แผงโซลาร์เซลล์ เอียงรับแดด เต็มหลังคา
   const solar = (xa,xb,za,zb) => {
     for(let z=za;z+2<=zb;z+=2.9){
       const row=box(p, M.pv, xb-xa,.05,2.04, (xa+xb)/2,y+.62,z+1); row.rotation.x=-.21;
@@ -796,7 +796,7 @@ function roofTop(p){
       for(let x=xa+.3;x<xb;x+=2.4){ span(p, M.galv, x-.03,x+.03, y,y+.36, z+.2,z+.26); span(p, M.galv, x-.03,x+.03, y,y+.76, z+1.76,z+1.82); }
     }
   };
-  solar(-19,9.6,54,65.5); solar(-11,9.6,25,36.5); solar(-19,-14.6,39,51.5); solar(6.6,10.6,39,51.5);
+  solar(-19,9.6,54,65.5); solar(-11,9.6,25,36.5); solar(-19,-5,39,51.5); solar(-3,10.6,39,51.5);   // ใต้สายยึดเสาล่อฟ้า เว้นช่องรอบโคนเสา
 }
 
 // อาคาร 4 ชั้น
