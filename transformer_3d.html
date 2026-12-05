@@ -279,6 +279,7 @@ const M = {
   qtc:   std(0xb3b1a6, .55, .1, gSoft, 2),
   brick: std(0xd9d3c4, .9, 0, gHard, 1),
   wood:  std(0x8a6c48, .9, 0, gHard, 1),
+  fuse:  std(0x7a6e58, .45, .1),
   insul: std(0x33231f, .28, .05),
   wire:  std(0x1e2023, .6, .2),
 };
@@ -488,7 +489,17 @@ function pole(p, x, h, z){
 function pin(p, x, y, z){ cyl(p, M.insul, .085,.1, x,y+.06,z); cyl(p, M.insul, .1,.09, x,y+.16,z, '', .07); cyl(p, M.insul, .05,.06, x,y+.23,z); }
 function strain(p, x, y, z, dir){ for(let i=0;i<4;i++) cyl(p, M.insul, .075,.05, x+dir*(.16+i*.14),y,z,'x'); cyl(p, M.galv, .016,.72, x+dir*.36,y,z,'x'); }
 const armZ = (p, x, y, w) => box(p, M.beam, .11,.12,w||2.5, x,y,PZ);
-function cutout(p, x, y, z){ cyl(p, M.insul, .05,.36, x,y,z); const f=cyl(p, M.galv, .022,.46, x+.02,y,z+.14); f.rotation.x=.22; box(p, M.galv, .05,.04,.2, x,y+.2,z+.06); box(p, M.galv, .05,.04,.2, x,y-.2,z+.08); }
+// ดรอปเอาต์ฟิวส์: ลูกถ้วยกระเบื้องมีครีบ ขายึดกับคอน หน้าสัมผัสบน/ล่าง และกระบอกฟิวส์เอียงด้านหน้า
+function cutout(p, x, y, z){
+  cyl(p, M.insul, .042,.5, x,y,z);
+  for(let k=0;k<5;k++) cyl(p, M.insul, .08,.035, x,y-.16+k*.08,z);
+  box(p, M.galv, .06,.06,.2, x,y,z-.12); box(p, M.galv, .1,.1,.03, x,y,z-.22);   // ขายึด
+  box(p, M.galv, .07,.05,.24, x,y+.27,z+.1); box(p, M.galv, .06,.08,.04, x,y+.25,z+.22);   // หน้าสัมผัสบน
+  box(p, M.galv, .09,.06,.22, x,y-.27,z+.09); cyl(p, M.galv, .03,.14, x,y-.25,z+.2,'x');  // บานพับล่าง
+  const f=cyl(p, M.fuse, .032,.5, x,y,z+.2); f.rotation.x=-.12;
+  cyl(p, M.galv, .038,.05, x,y+.23,z+.23); cyl(p, M.galv, .038,.05, x,y-.22,z+.18);
+  const ring=mesh(p, new THREE.TorusGeometry(.035,.008,6,12), M.galv, x,y+.3,z+.27); ring.rotation.y=Math.PI/2;
+}
 function arrester(p, x, y, z){ cyl(p, M.insul, .045,.3, x,y+.2,z); cyl(p, M.galv, .02,.08, x,y+.38,z); }
 
 function highVoltage(p){
@@ -541,11 +552,13 @@ function highVoltage(p){
   });
   for(const d of [0,.24]) cyl(p, M.galv, .1,5, x1+.28+d*.2,2.5,PZ+.12+d);
   // เสาสวิตช์ตัดตอน
-  armZ(p,x2,8.2,2.9); armZ(p,x2+.3,8.2,2.9);
+  armZ(p,x2,8.2,2.9); armZ(p,x2+.3,8.2,2.9); armZ(p,x2,9.35,2.9);
   PH.forEach(z0 => {
-    const z=PZ+z0; box(p, M.galv, .5,.12,.22, x2+.15,8.33,z);
+    const z=PZ+z0, fx=x2-.2; box(p, M.galv, .5,.12,.22, x2+.15,8.33,z);
+    cutout(p,fx,9.35,z);                                        // ดรอปเอาต์ฟิวส์ก่อนเข้าสวิตช์
     for(const d of [-.14,.42]) { const o=cyl(p, M.insul, .07,.36, x2+d,8.56,z,'',.05); o.rotation.z=d>0?-.35:.35; }
-    tube(p, M.wire, [V(x2-.25,8.74,z),V(x2-.8,8.7,z),V(x2-.7,9.6,z),V(x2-.35,YB-.05,z)], .017, 22);
+    tube(p, M.wire, [V(x2-.7,YA-.06,z),V(x2-.78,YA-.6,z+.06),V(x2-.62,YB-.3,z+.18),V(fx-.15,9.85,z+.24),V(fx,9.64,z+.24)], .017, 26);   // ต่อจากสายวงจรบน
+    tube(p, M.wire, [V(fx,9.1,z+.2),V(fx-.3,8.95,z+.1),V(x2-.7,8.72,z),V(x2-.25,8.74,z)], .017, 22);
     tube(p, M.wire, [V(x2+.5,8.74,z),V(x2+1.0,8.9,z),V(x2+1.1,9.8,z),V(x2+1.3,YB-.12,z)], .017, 22);
   });
   box(p, M.galv, .4,.6,.25, x2+.1,2.2,PZ+.32);
