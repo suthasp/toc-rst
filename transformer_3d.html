@@ -268,6 +268,7 @@ const M = {
   lawn:  std(0x6f8f34, 1, 0, gHard, 9),
   house1:std(0xc6c2b6, .9, 0), house2:std(0xaeaeac, .9, 0),
   tileG: std(0x5d5b60, .8, 0, gSoft, 3), tileB: std(0x6b5750, .8, 0, gSoft, 3), tileR: std(0x8a5040, .8, 0, gSoft, 3),
+  dish:  std(0xe4e3dc, .5, .05, null, 0, {side:THREE.DoubleSide}),
   truss: std(0x858b8f, .55, .5, gSoft, 1.5),
   sheet: std(0xb4b3ab, .6, .25, gRib, .8, {side:THREE.DoubleSide}),
   steel: std(0xa5a39c, .35, .7, gSoft, 2),
@@ -759,12 +760,55 @@ function cableBridge(p){
   }
 }
 
+// บนหลังคา: เสาล่อฟ้ามีสายยึด 4 ทาง ล่อฟ้าตามขอบ จานดาวเทียม และเสาโครงไมโครเวฟ
+function roofTop(p){
+  const {x0,z0,z1,h} = BLD, y=h+.05, H=h+1.1;
+  // เสาล่อฟ้ากลางหลังคา
+  const mx=-4, mz=45, mh=16, gy=y+mh*.62;
+  box(p, M.galv, .5,.12,.5, mx,y+.06,mz);
+  cyl(p, M.galv, .045,mh, mx,y+mh/2,mz, '', .075); cyl(p, M.galv, .1,.12, mx,gy,mz);
+  cyl(p, M.galv, .012,.7, mx,y+mh+.35,mz); mesh(p, new THREE.SphereGeometry(.055,10,6), M.galv, mx,y+mh+.05,mz);
+  for(const [dx,dz] of [[9,7],[-9,7],[9,-7],[-9,-7]]){
+    bar(p, M.wire, V(mx,gy,mz), V(mx+dx,y+.35,mz+dz), .012);
+    box(p, M.rust, .25,.2,.25, mx+dx,y+.1,mz+dz); cyl(p, M.galv, .02,.3, mx+dx,y+.3,mz+dz);
+  }
+  // ล่อฟ้าสั้นตามขอบหลังคา
+  for(let x=x0+.15;x<11.4;x+=7.8) for(const z of [z0+.15,z1-.15]) cyl(p, M.galv, .02,1.6, x,H+.8,z, '', .012);
+  // จานดาวเทียม บนขาตั้งสามขา
+  const d = new THREE.Group(); d.position.set(-15,y,31); d.rotation.y=2.6; p.add(d);
+  for(let k=0;k<3;k++){ const a=k*2.09; bar(d, M.galv, V(0,1.25,0), V(Math.cos(a)*.75,0,Math.sin(a)*.75), .03); }
+  cyl(d, M.galv, .08,1.4, 0,.7,0); box(d, M.galv, .3,.25,.3, 0,1.45,0);
+  const R=1.9, T=.55, dish = new THREE.Group(); dish.position.set(0,1.7,0); dish.rotation.x=-.95; d.add(dish);
+  const cap = new THREE.SphereGeometry(R,28,6,0,Math.PI*2,0,T).translate(0,-R,0);
+  mesh(dish, cap, M.dish, 0,0,0);
+  const rr=R*Math.sin(T), f=R*.5;
+  bar(dish, M.galv, V(0,-R*(1-Math.cos(T))+.05,0), V(0,f,0), .025);
+  for(const a of [0,2.09,4.19]) bar(dish, M.galv, V(Math.cos(a)*rr*.95,-.01,Math.sin(a)*rr*.95), V(0,f,0), .018);
+  box(dish, M.white, .16,.24,.16, 0,f+.05,0);
+  // เสาโครงไมโครเวฟ
+  const tx=6, tz=60, th=7.5, w=.9;
+  for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]) bar(p, M.galv, V(tx+a*w,y,tz+b*w), V(tx+a*w*.45,y+th,tz+b*w*.45), .035);
+  for(let k=0;k<6;k++){
+    const y0=y+k*th/6, y1=y0+th/6, s0=w*(1-.55*k/6), s1=w*(1-.55*(k+1)/6);
+    for(const [a,b,c,e] of [[-1,-1,1,-1],[1,-1,1,1],[1,1,-1,1],[-1,1,-1,-1]]){
+      bar(p, M.galv, V(tx+a*s0,y0,tz+b*s0), V(tx+c*s1,y1,tz+e*s1), .018);
+      bar(p, M.galv, V(tx+a*s1,y1,tz+b*s1), V(tx+c*s1,y1,tz+e*s1), .018);
+    }
+  }
+  cyl(p, M.galv, .03,2.2, tx,y+th+1.1,tz);
+  for(const [k,yy] of [[0,y+5.6],[2.2,y+4.2]]){
+    const g=new THREE.Group(); g.position.set(tx,yy,tz); g.rotation.y=k; p.add(g);
+    cyl(g, M.white, .42,.32, 0,0,.62,'z'); cyl(g, M.dish, .44,.04, 0,0,.8,'z'); box(g, M.galv, .08,.08,.5, 0,0,.25);
+  }
+}
+
 // อาคาร 4 ชั้น
 function building(p){
   const {x0,x1,z0,z1,f,h,fin} = BLD, o=.012, H=h+1.1, nx=11.4, nz=z0+3.2, s0=39.5, rx=x1-1, B=M.bldg;
   // ตัวอาคาร: มุมถนนเว้าเป็นช่องบันได ผนังหลัง TR8 ร่นเข้าไป
   span(p, B, x0,nx, 0,h, z0,z1); span(p, B, nx,x1, 0,H, nz,fin); span(p, B, nx,rx, 0,H, fin,s0); span(p, B, nx,x1, 0,h, s0,z1);
-  span(p, M.roofB, x0+.3,nx, h,h+.05, z0+.3,z1-.3); span(p, M.roofB, nx,x1-.3, h,h+.05, s0+.3,z1-.3);
+  span(p, M.sheet, x0+.3,nx, h,h+.05, z0+.3,z1-.3); span(p, M.sheet, nx,x1-.3, h,h+.05, s0+.3,z1-.3);   // หลังคาเมทัลชีท
+  roofTop(p);
   for(const q of [[x0,nx,z0,z0+.3],[x0,x1,z1-.3,z1],[x0,x0+.3,z0,z1],[x1-.3,x1,s0,z1]]) span(p, B, q[0],q[1], h,H, q[2],q[3]);
   // ร่องแผ่นผนัง
   for(let y=2.1;y<H;y+=2.1){
@@ -1036,7 +1080,7 @@ const KEYS = Object.keys(cam);
 let fly = null, dirty = true;
 const clamp = (v,a,b) => Math.min(b, Math.max(a, v));
 function limit(o){
-  o.r = clamp(o.r, 2.6, 70); o.x = clamp(o.x,-26,24); o.y = clamp(o.y,.4,12); o.z = clamp(o.z,-5,42);
+  o.r = clamp(o.r, 2.6, 70); o.x = clamp(o.x,-26,24); o.y = clamp(o.y,.4,22); o.z = clamp(o.z,-5,62);
   o.el = clamp(o.el, Math.max(-.6, Math.asin(clamp((.35-o.y)/o.r,-1,1))), 1.45);
 }
 function go(to, instant){
