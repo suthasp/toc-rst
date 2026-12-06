@@ -1259,12 +1259,12 @@ function buildingBack(p){
   span(p, M.louv, 12.8,x1+.2, 2*f+.5,H+1.6, Z+.05,Z+.45);
   span(p, M.galv, 12.8,x1+.2, H+1.6,H+1.7, Z+.05,Z+.45);
   // ── ลานหลังอาคาร: ถนนคอนกรีต ลานจอดมอเตอร์ไซค์ ช่องจอดรถ เกาะกลางขอบแดงขาว เสาไฟ ป้าย กรวย
-  span(p, M.road, x0-14,x1, -.4,.01, Z,Z+16);
-  for(let x=x0-12;x<x1;x+=6) span(p, M.joint, x-.015,x+.015, .01,.014, Z,Z+16);
+  span(p, M.road, x0-14,x1, -.4,.01, Z,Z+30);
+  for(let x=x0-12;x<x1;x+=6) span(p, M.joint, x-.015,x+.015, .01,.014, Z,Z+30);
   span(p, M.conc, -10.5,7.5, .01,.13, Z,Z+5.2);
   for(let x=-1.5;x<xg1;x+=2.6) span(p, M.paint, x-.06,x+.06, .01,.016, Z+6.2,Z+11);
   for(let x=-.2;x<6;x+=2.6) span(p, M.conc, x-.6,x+.6, .01,.14, Z+6.5,Z+6.7);
-  const ia=-17.2, ib=-14.8, iz0=Z+5, iz1=Z+16;                  // เกาะกลาง (ย้ายออกห่างตึก ชิดซ้าย)
+  const ia=-17.2, ib=-14.8, iz0=Z+17, iz1=Z+28;                  // เกาะกลาง (ย้ายออกห่างตึก ชิดซ้าย)
   span(p, M.conc, ia,ib, .01,.18, iz0,iz1);
   for(let z=iz0+.2;z<iz1;z+=.7) span(p, (z-iz0)/.7%2<1?M.red:M.white, ib-.06,ib+.04, .01,.24, z,Math.min(z+.7,iz1));
   for(let x=ia;x<ib;x+=.6) span(p, ((x-ia)/.6|0)%2?M.red:M.white, x,x+.6, .01,.24, iz1-.1,iz1);
