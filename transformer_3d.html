@@ -1080,11 +1080,12 @@ function buildingBack(p){
   span(p, M.tileG, x0-cw,x0, 0,.12, sz,Z+cw);
   // ชานพักยกสูงรอบมุม บันไดสองด้าน: ด้านหน้าร้าน (ลงตามแนว +z) และด้านข้าง (ลงตามแนว -x) เสามุมตั้งอยู่ระหว่างบันได
   const ly=.9, fz=Z+.6, sx=x0-cw+.1, lb=Z-4.2, st=.18, sd=.32;
-  span(p, M.tileG, x0,-11.6, 0,ly, Z-GR.d,fz);                                            // ชานหน้าร้านและหน้าห้อง รปภ.
+  const se=x0+GR.w;                                                                       // ชานและบันไดหน้าสุดแค่แนวผนังขวาของช่องเว้า
+  span(p, M.tileG, x0,-11.6, 0,ly, Z-GR.d,Z); span(p, M.tileG, x0,se, 0,ly, Z,fz);                                            // ชานหน้าร้านและหน้าห้อง รปภ.
   span(p, M.tileG, sx,x0, 0,ly, lb,fz);                                                  // ชานด้านข้างใต้พื้นยื่น
-  for(let k=1;k<=5;k++) span(p, M.tileG, x0-cw+.8,-11.6, 0,ly-k*st, fz,fz+k*sd);          // บันไดด้านหน้าร้าน
+  for(let k=1;k<=5;k++) span(p, M.tileG, x0-cw+.8,se, 0,ly-k*st, fz,fz+k*sd);          // บันไดด้านหน้าร้าน
   for(let k=1;k<=5;k++) span(p, M.tileG, sx-k*sd,sx, 0,ly-k*st, lb,Z+cw-.8);             // บันไดด้านข้าง
-  for(let k=0;k<=5;k++){ span(p, M.conc, x0-cw+.8,-11.6, ly-k*st-.012,ly-k*st, fz+k*sd-.01,fz+k*sd+.01); span(p, M.conc, sx-k*sd-.01,sx-k*sd+.01, ly-k*st-.012,ly-k*st, lb,Z+cw-.8); }
+  for(let k=0;k<=5;k++){ span(p, M.conc, x0-cw+.8,se, ly-k*st-.012,ly-k*st, fz+k*sd-.01,fz+k*sd+.01); span(p, M.conc, sx-k*sd-.01,sx-k*sd+.01, ly-k*st-.012,ly-k*st, lb,Z+cw-.8); }
   span(p, B, x0-cw,x0, 0,f-.42, lb-.3,lb);                                                // ผนังปลายชานด้านข้าง
   cyl(p, M.red, .08,.5, x0-1,ly+.3,lb+.12); span(p, M.red, x0-1.2,x0-.8, ly+1.1,ly+1.4, lb,lb+.03);   // ถังดับเพลิงและป้าย
   const hz=lb+1.6;                                                                       // ราวจับสแตนเลสกลางบันไดด้านข้าง
@@ -1142,9 +1143,9 @@ function buildingBack(p){
   span(p, M.galv, gm-.03,gm+.03, ly+1.5,ly+1.55, qz+.07,qz+.08);
   // หน้าร้านกระจกกรอบอะลูมิเนียมด้านขวาของห้อง รปภ. มีประกาศติดกระจก
   const ga0=gx1+.2, ga1=-12.2, gn=2;
-  span(p, M.glass, ga0,ga1, .9,2.95, Z-.04,Z+.01);
-  for(let k=0;k<=gn;k++){ const x=ga0+(ga1-ga0)*k/gn; span(p, M.white, x-.05,x+.05, .9,2.95, Z,Z+.06); }
-  for(const y of [.9,2.2,2.95]) span(p, M.white, ga0-.05,ga1+.05, y-.04,y+.04, Z,Z+.06);
+  span(p, M.glass, ga0,ga1, .2,2.95, Z-.04,Z+.01);
+  for(let k=0;k<=gn;k++){ const x=ga0+(ga1-ga0)*k/gn; span(p, M.white, x-.05,x+.05, .2,2.95, Z,Z+.06); }
+  for(const y of [.2,2.2,2.95]) span(p, M.white, ga0-.05,ga1+.05, y-.04,y+.04, Z,Z+.06);
   for(let k=0;k<gn;k++){ const x=ga0+(ga1-ga0)*(k+.5)/gn; if(k%3!==2) span(p, M.white, x-.32,x+.32, 1.25,2.05, Z+.02,Z+.04);
     if(k%2===0) span(p, M.white, x-.2,x+.2, 2.35,2.8, Z+.02,Z+.04); }                    // ประกาศติดกระจก
   span(p, B, ga0-.05,ga1+.05, 2.95,3.0, Z,Z+.08);
@@ -1176,7 +1177,7 @@ function buildingBack(p){
   span(p, M.glass, -7.6,-4.3, .15,2.9, Z-.03,Z+.01); for(let k=0;k<=3;k++) span(p, M.white, -7.65+k*1.1,-7.55+k*1.1, .15,2.9, Z,Z+.05);
   span(p, M.white, -7.65,-4.25, 2.86,2.94, Z,Z+.05);
   for(const cx of [-.8,1.9,8.5]) win(cx-.9,cx+.9, 1.2,2.4);
-  const cy=3.2, cz=Z+2.4, ca=-12.0, cb=xg1+.35;                  // กันสาดยาวถึงผนังอาคาร 1 ชั้น
+  const cy=3.2, cz=Z+2.4, ca=x0+GR.w, cb=xg1+.35;                  // กันสาดยาวถึงผนังอาคาร 1 ชั้น
   const cs=box(p, M.sheet, cb-ca,.05,2.5, (ca+cb)/2,cy-.12,Z+1.2); cs.rotation.x=.1;
   span(p, M.galv, ca,cb, cy-.32,cy-.2, cz-.06,cz+.02);
   for(let x=ca+.1;x<=cb;x+=2.9) span(p, M.galv, x-.04,x+.04, 0,cy-.2, cz-.06,cz+.02);
