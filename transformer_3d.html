@@ -597,7 +597,8 @@ function highVoltage(p){
 //  SITE
 // ══════════════════════════════════════════════════
 const X0 = trX(0)-2.9, X1 = trX(5)+2.6, XM = trX(3)+2.05, FZ = 3.1, WZ = -8.4;
-const EW = 27.6;                                              // กำแพงหมู่บ้านด้านข้าง (ปลายถนนฝั่ง TR7/TR8)
+const EW = 27.6;
+const POND = {x:EW+12, z:84.6};                                   // บ่อปลาในบ้านสวนหลังกำแพง                                              // กำแพงหมู่บ้านด้านข้าง (ปลายถนนฝั่ง TR7/TR8)
 const BZ = -6.6;                                             // แนวรั้วด้านหลัง: ระหว่างเสาไฟกับท่อดับเพลิง
 const SHED = {};                                                // ที่เก็บของ: ค่าที่ใช้สร้างประตูคู่แยกออกมาให้เปิดปิดได้
 function site(p){
@@ -1734,10 +1735,22 @@ function village(p){
       span(g, wood, -2,1, .45,.55, -1.5,-.5); for(const x of [-1.9,.9]) span(g, dark, x,x+.08, 0,.45, -1.4,-.6);   // แคร่ใต้ถุน
       for(let i=0;i<3;i++) cyl(g, std(0x3a5d8a,.4,.1), .35,.9, -3.6,.45,-1.5+i*.8);   // โอ่งน้ำ
     };
+    // บ่อน้ำในสวน: ขอบดิน ก้นบ่อ ผิวน้ำใส ใบบัว และก้อนหิน (ปลาว่ายน้ำแยกไว้ขยับในลูปภาพ)
+    { const blob=(k)=>{ const sh=new THREE.Shape(); for(let i=0;i<=40;i++){ const a=i/40*6.283, rr=(3.4+.7*Math.sin(2*a+.6)+.4*Math.cos(3*a))*k;
+          const x=Math.cos(a)*rr*1.15, y=Math.sin(a)*rr; i?sh.lineTo(x,y):sh.moveTo(x,y); } return new THREE.ShapeGeometry(sh,2).rotateX(-Math.PI/2); };
+      const water=std(0x3d7f8a,.05,.3); water.transparent=true; water.opacity=.62; water.depthWrite=false; water.userData.noCast=true;
+      mesh(p, blob(1.18), std(0x7a6545,.95,0), POND.x,.045,POND.z);
+      mesh(p, blob(1.0), std(0x2c3a2e,.9,0), POND.x,.05,POND.z);
+      mesh(p, blob(.98), water, POND.x,.16,POND.z);
+      const pad=std(0x4f8a3a,.7,0);
+      for(const [dx,dz,rr] of [[2.6,-1.2,.35],[2.9,-.6,.28],[-2.4,1.8,.32],[-2.0,2.3,.25],[1.2,2.6,.3]]) cyl(p, pad, rr,.02, POND.x+dx,.17,POND.z+dz);
+      cyl(p, std(0xe9a3c0,.6,0), .1,.12, POND.x+2.7,.23,POND.z-1.0,'',.04);
+      for(let i=0;i<14;i++){ const a=i/14*6.283+rnd(-.2,.2), rr=(3.4+.7*Math.sin(2*a+.6)+.4*Math.cos(3*a))*1.08;
+        mesh(p, new THREE.SphereGeometry(rnd(.18,.35),8,6), std(0x8d8a82,.9,0), POND.x+Math.cos(a)*rr*1.15,.08,POND.z-Math.sin(a)*rr).scale.y=.55; } }
     bh(EW+5.5,62,0,zinc); bh(EW+17,76,Math.PI/2,rust); bh(EW+5.5,92,0,rust); bh(EW+17,106,0,zinc); bh(EW+5.5,119,Math.PI,zinc);
     // กล้วย: ลำต้นและใบยาว
     const bl=std(0x6d9a3a,.8,0); bl.side=THREE.DoubleSide;
-    for(const [x,z] of [[EW+11,58],[EW+12,60],[EW+10.5,84],[EW+22,90],[EW+21,92.5],[EW+11,112],[EW+22,120],[EW+12,98]]){
+    for(const [x,z] of [[EW+11,58],[EW+12,60],[EW+22,90],[EW+21,92.5],[EW+11,112],[EW+22,120],[EW+12,98]]){
       const h=rnd(2.6,3.4); cyl(p, std(0x8c9a55,.8,0), .12,h, x,h/2,z,'',.09);
       for(let i=0;i<6;i++){ const a=i/6*6.28+rnd(-.3,.3), lf=box(p, bl, .55,.02,2.0, x+Math.sin(a)*1.0,h+.05,z+Math.cos(a)*1.0); lf.rotation.order='YXZ'; lf.rotation.y=a; lf.rotation.x=.4; }
     }
@@ -1894,6 +1907,14 @@ const entDoors = [-1,1].map(s => {
   return {g, s, hit};
 });
 const entHits = entDoors.map(d => d.hit);
+// ปลาในบ่อน้ำ: ปลาคาร์พสีส้มขาว ว่ายวนเป็นวงรีคนละรัศมีและความเร็ว
+const fishes = Array.from({length:7}, (_,i) => {
+  const g=new THREE.Group(), col=[0xff7a2a,0xf2f2ee,0xff9a3c,0xe8502a,0xffd27a,0xff7a2a,0xf2f2ee][i];
+  const body=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8), std(col,.5,.1)); body.scale.set(1,.45,.5); g.add(body);
+  const tail=new THREE.Mesh(new THREE.ConeGeometry(.08,.16,6), std(col,.5,.1)); tail.rotation.z=Math.PI/2; tail.position.x=-.2; tail.scale.z=.3; g.add(tail);
+  if(i%2){ const spot=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6), std(0xd23a1e,.5,.1)); spot.position.set(.04,.05,0); spot.scale.set(1,.4,.8); g.add(spot); }
+  scene.add(g); return {g, rx:.9+i*.22, rz:.7+i*.2, w:(.25+i*.05)*(i%3?1:-1), ph:i*.9};
+});
 
 // ══════════════════════════════════════════════════
 //  CAMERA (ลาก=หมุน, คลิกขวา/Shift/สองนิ้ว=เลื่อน, ล้อ/บีบนิ้ว=ซูม)
@@ -2040,6 +2061,14 @@ function frame(now){
   for(const d of shedDoors){                                           // ประตูที่เก็บของเปิดออกด้านนอก
     const sd=(shedOpen?d.s*1.6:0)-d.g.rotation.y;
     if(sd){ d.g.rotation.y += Math.abs(sd)<.003||still ? sd : sd*.09; dirty=renderer.shadowMap.needsUpdate=true; }
+  }
+  if(Math.hypot(cam.x-POND.x, cam.z-POND.z) < 90){                    // ขยับปลาเฉพาะเมื่ออยู่ในระยะมองเห็น
+    const t=now/1000;
+    for(const f of fishes){ const a=f.ph+t*f.w, x=POND.x+Math.cos(a)*f.rx*1.1, z=POND.z+Math.sin(a)*f.rz;
+      f.g.position.set(x,.11+.015*Math.sin(t*3+f.ph),z);
+      f.g.rotation.y=Math.atan2(-(Math.cos(a)*f.rz)*Math.sign(f.w), -(Math.sin(a)*f.rx*1.1)*Math.sign(f.w)) ;
+      f.g.children[1].rotation.y=Math.sin(t*9+f.ph)*.4; }
+    dirty=true;
   }
   if(!dirty) return; dirty=false;
   const c=Math.cos(cam.el);
