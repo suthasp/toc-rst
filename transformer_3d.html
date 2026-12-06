@@ -1123,7 +1123,7 @@ function buildingBack(p){
   span(p, M.glass, -7.6,-4.3, .15,2.9, Z-.03,Z+.01); for(let k=0;k<=3;k++) span(p, M.white, -7.65+k*1.1,-7.55+k*1.1, .15,2.9, Z,Z+.05);
   span(p, M.white, -7.65,-4.25, 2.86,2.94, Z,Z+.05);
   for(const cx of [-.8,1.9,8.5]) win(cx-.9,cx+.9, 1.2,2.4);
-  const cy=3.2, cz=Z+2.4, ca=-2.8, cb=xg1+.35;                  // กันสาดยาวถึงผนังอาคาร 1 ชั้น
+  const cy=3.2, cz=Z+2.4, ca=-12.0, cb=xg1+.35;                  // กันสาดยาวถึงผนังอาคาร 1 ชั้น
   const cs=box(p, M.sheet, cb-ca,.05,2.5, (ca+cb)/2,cy-.12,Z+1.2); cs.rotation.x=.1;
   span(p, M.galv, ca,cb, cy-.32,cy-.2, cz-.06,cz+.02);
   for(let x=ca+.1;x<=cb;x+=2.9) span(p, M.galv, x-.04,x+.04, 0,cy-.2, cz-.06,cz+.02);
@@ -1171,16 +1171,22 @@ function buildingBack(p){
   // ── อาคาร 1 ชั้นติดตัวตึก เต็มพื้นที่ข้างลานจอด: ผนังเกล็ดระบายอากาศ โครงเหล็กรับท่อลมใหญ่ ดาดฟ้าวาง CDU มีราวกันตก
   {
     const xa=xg1+.35, xb=x1+5.5, za=Z, zb=Z+14, ah=4.2;          // กว้างจากแท่งกระจกช่องบันไดถึงขอบทางเท้าข้าง
-    span(p, B, xa,xb, 0,ah, za,zb);
+    // ทางเดินลอดใต้อาคารชิดผนังตึกใหญ่ ทะลุจากลานจอดไปถนนด้านหลัง: พื้นปูกระเบื้อง เพดานและโคมไฟ
+    const pw=2.4, zp=za+pw;
+    span(p, B, xa,xb, 0,ah, zp,zb); span(p, B, xa,xb, ah-.55,ah, za,zp);
+    span(p, M.white, xa,xb, ah-.57,ah-.55, za,zp);
+    span(p, M.tileG, xa,xb, 0,.17, za,zp);
+    for(let x=xa+1.5;x<xb;x+=3) span(p, M.white, x-.5,x+.5, ah-.6,ah-.57, za+pw/2-.08,za+pw/2+.08);
+    span(p, M.bldgD, xa,xb, .17,.5, zp-.01,zp);
     span(p, B, xa-.05,xb+.05, ah,ah+.5, za,zb+.05);                                       // ผนังกันตกรอบดาดฟ้า
     span(p, M.sheet, xa+.1,xb-.1, ah+.02,ah+.06, za+.1,zb-.1);
     // ผนังด้านลานจอด: แผงเกล็ดระบายอากาศเต็มช่วงเสา
-    for(let z=za+.3;z<zb-1;z+=2.4){ span(p, M.louv, xa-.03,xa, .5,ah-.4, z,z+2.1); span(p, M.white, xa-.05,xa, .5,ah-.4, z+2.1,z+2.4); }
+    for(let z=zp+.3;z<zb-1;z+=2.4){ span(p, M.louv, xa-.03,xa, .5,ah-.4, z,z+2.1); span(p, M.white, xa-.05,xa, .5,ah-.4, z+2.1,z+2.4); }
     for(let x=xa;x<xb;x+=3.6) span(p, M.bldgD, x-.012,x+.012, 0,ah, zb,zb+.012);          // ผนังปลายเป็นผนังปูนทึบ มีร่องแผ่นผนัง
     span(p, M.bldgD, xa,xb, 2.1-.012,2.1+.012, zb,zb+.012);
     // โครงเหล็กหน้าอาคาร: เสา คานบน ค้ำยันไขว้ และท่อลมหุ้มอะลูมิเนียมขนาดใหญ่เดินตามแนวอาคารแล้วโค้งขึ้นเข้าตัวตึก
     const fx=xa-.45, dy=ah-.2;
-    for(let z=za+.6;z<=zb;z+=2.4){
+    for(let z=zp+.2;z<=zb;z+=2.4){
       span(p, M.galv, fx-.06,fx+.06, 0,dy, z-.06,z+.06);
       if(z+2.4<=zb){ bar(p, M.galv, V(fx,.3,z), V(fx,dy-.4,z+2.4), .025); bar(p, M.galv, V(fx,dy-.4,z), V(fx,.3,z+2.4), .025); }
     }
