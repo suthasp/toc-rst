@@ -1268,6 +1268,16 @@ function buildingBack(p){
   span(p, M.conc, ia,ib, .01,.18, iz0,iz1);
   for(let z=iz0+.2;z<iz1;z+=.7) span(p, (z-iz0)/.7%2<1?M.red:M.white, ib-.06,ib+.04, .01,.24, z,Math.min(z+.7,iz1));
   for(let x=ia;x<ib;x+=.6) span(p, ((x-ia)/.6|0)%2?M.red:M.white, x,x+.6, .01,.24, iz1-.1,iz1);
+  { // ตู้สายฉีดน้ำดับเพลิง (fire hose cabinet) สีแดงบนขาเหล็ก ปลายเกาะด้านตึก พร้อมท่อน้ำดับเพลิงสีแดงลงดิน
+    const fr=std(0xa3252e,.55,.25), fz=iz0+.9, fx=(ia+ib)/2-.2, y0=.18;
+    span(p, fr, fx-.55,fx+.55, y0+.45,y0+1.75, fz-.13,fz+.13);
+    span(p, std(0x8c1e26,.6,.2), fx-.5,fx+.5, y0+.5,y0+1.7, fz-.15,fz-.13);
+    span(p, M.galv, fx+.3,fx+.38, y0+1.0,y0+1.15, fz-.18,fz-.15);
+    for(const x of [fx-.5,fx+.5]) span(p, fr, x-.03,x+.03, y0,y0+.5, fz-.03,fz+.03);
+    span(p, fr, fx-.55,fx+.55, y0+.02,y0+.06, fz-.03,fz+.03);
+    tube(p, fr, [V(fx+.55,y0+.9,fz),V(fx+.9,y0+.9,fz),V(fx+1.0,y0+.8,fz),V(fx+1.0,y0,fz)], .045, 16);
+    cyl(p, fr, .07,.12, fx+1.0,y0+.06,fz);
+  }
   const lx=ia+1.8, lz=iz1-1, lh=11;                                // เสาไฟกิ่งคู่
   span(p, M.conc, lx-.3,lx+.3, .18,.75, lz-.3,lz+.3);
   cyl(p, M.galv, .1,lh, lx,.75+lh/2,lz, '', .07);
