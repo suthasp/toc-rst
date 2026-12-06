@@ -1290,7 +1290,30 @@ function buildingBack(p){
     span(p, B, xa-.05,xb+.05, ah,ah+.5, za,zb+.05);                                       // ผนังกันตกรอบดาดฟ้า
     span(p, M.sheet, xa+.1,xb-.1, ah+.02,ah+.06, za+.1,zb-.1);
     // ผนังด้านลานจอด: แผงเกล็ดระบายอากาศเต็มช่วงเสา
-    for(let z=zp+.3;z<zb-1;z+=2.4){ span(p, M.louv, xa-.03,xa, .5,ah-.4, z,z+2.1); span(p, M.white, xa-.05,xa, .5,ah-.4, z+2.1,z+2.4); }
+    // ฐานปูนยกสูงตลอดแนวผนัง แผงเกล็ดอยู่เหนือฐาน ช่องแรกเป็นประตูเหล็กเข้าห้อง มีบันไดเหล็กขึ้น
+    const py=1.1, dz0=zp+3.35, dz1=zp+4.35;   // ประตูอยู่ช่องที่ 2
+    span(p, B, xa-.25,xa, 0,py, zp,zb); span(p, M.white, xa-.27,xa, py-.04,py, zp,zb);
+    for(let z=zp+.3;z<zb-1;z+=2.4){
+      if(Math.abs(z-(zp+2.7))<.01){ span(p, B, xa-.03,xa, py,ah-.4, z,z+2.1); }
+      else span(p, M.louv, xa-.03,xa, py,ah-.4, z,z+2.1);
+      span(p, M.white, xa-.05,xa, py,ah-.4, z+2.1,z+2.4);
+    }
+    { const dM=std(0x7d858c,.5,.4);
+      span(p, dM, xa-.06,xa, py,py+2.1, dz0,dz1);
+      span(p, M.white, xa-.09,xa, py,py+2.2, dz0-.08,dz0); span(p, M.white, xa-.09,xa, py,py+2.2, dz1,dz1+.08); span(p, M.white, xa-.09,xa, py+2.1,py+2.2, dz0,dz1);
+      span(p, M.galv, xa-.1,xa-.06, py+1.0,py+1.04, dz1-.25,dz1-.1);
+      // บันไดเหล็ก: ชานพักหน้าประตู ขั้นบันไดลงสู่ลานจอด ราวจับสองข้าง
+      const lx=xa-1.1, n=5, rs=py/(n+1), ru=.28, sx=lx-n*ru, za0=dz0-.1, za1=dz1+.1;
+      span(p, M.galv, lx,xa-.25, py-.06,py, za0,za1);
+      for(const z of [za0,za1]) for(const x of [lx+.04,xa-.3]) span(p, M.galv, x-.04,x+.04, 0,py, z-.03,z+.03);
+      for(let i=0;i<n;i++){ const x=lx-(i+1)*ru; span(p, M.galv, x,x+ru+.03, py-(i+1)*rs-.04,py-(i+1)*rs, za0,za1); }
+      for(const z of [za0+.02,za1-.02]){
+        bar(p, M.galv, V(sx,0,z), V(lx,py,z), .03);
+        for(const dy of [.5,.95]) bar(p, M.galv, V(sx,dy,z), V(lx,py+dy,z), .02);
+        for(const dy of [.5,.95]) span(p, M.galv, lx,xa-.25, py+dy-.02,py+dy+.02, z-.02,z+.02);
+        for(const x of [sx,lx,xa-.27]) cyl(p, M.galv, .022,.95, x,(x===sx?0:py)+.475,z);
+      }
+    }
     for(let x=xa;x<xb;x+=3.6) span(p, M.bldgD, x-.012,x+.012, 0,ah, zb,zb+.012);          // ผนังปลายเป็นผนังปูนทึบ มีร่องแผ่นผนัง
     span(p, M.bldgD, xa,xb, 2.1-.012,2.1+.012, zb,zb+.012);
     // บันไดเหล็กเกาะผนังปลายอาคาร: ไต่จากพื้นฝั่งลานจอดขึ้นถึงดาดฟ้าฝั่งถนนหลัง มีชานพักบนสุด ราวจับด้านนอก
@@ -1307,12 +1330,13 @@ function buildingBack(p){
       cyl(p, M.galv, .022,1, xb-.05,top+.5,z1-.03);
     }
     // โครงเหล็กหน้าอาคาร: เสา คานบน ค้ำยันไขว้ และท่อลมหุ้มอะลูมิเนียมขนาดใหญ่เดินตามแนวอาคารแล้วโค้งขึ้นเข้าตัวตึก
-    const fx=xa-.45, dy=ah-.2;
+    const fx=xa-2.8, dy=ah-.2;                                  // โครงเหล็กตั้งห่างผนัง คร่อมบันได
     for(let z=zp+.2;z<=zb;z+=2.4){
       span(p, M.galv, fx-.06,fx+.06, 0,dy, z-.06,z+.06);
-      if(z+2.4<=zb){ bar(p, M.galv, V(fx,.3,z), V(fx,dy-.4,z+2.4), .025); bar(p, M.galv, V(fx,dy-.4,z), V(fx,.3,z+2.4), .025); }
+      if(z+2.4<=zb && Math.abs(z-(zp+2.6))>.01){ bar(p, M.galv, V(fx,.3,z), V(fx,dy-.4,z+2.4), .025); bar(p, M.galv, V(fx,dy-.4,z), V(fx,.3,z+2.4), .025); }
     }
-    span(p, M.galv, fx-.08,xa, dy,dy+.12, za,zb);
+    span(p, M.galv, fx-.08,fx+.08, dy,dy+.16, za,zb);                                    // คานบนตามแนวเสา
+    for(let z=zp+.2;z<=zb;z+=2.4) span(p, M.galv, fx,xa, dy,dy+.14, z-.05,z+.05);          // คานยึดเข้าผนัง
     cyl(p, M.steel, .38,zb-za-.6, fx,dy+.5,(za+zb)/2+.3,'z');
     for(let z=za+1;z<zb;z+=1.2) cyl(p, M.galv, .4,.04, fx,dy+.5,z,'z');
     tube(p, M.steel, [V(fx,dy+.5,za+1),V(fx,dy+.5,za+.4),V(fx,dy+1.2,za-.05),V(fx,dy+2.2,za-.1)], .38, 12);
