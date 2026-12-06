@@ -908,6 +908,11 @@ function rackSite(p){
   // สายป้อน: เสาต้นทางฝั่งตรงข้าม → TR8 → TR7
   const sx=x1+15.2, top=11.4, a=RACK.z(7)-2.5, b=RACK.z(6)-2.5, zs=[46,74];
   zs.forEach(z => { pole(p,sx,11.7,z); box(p, M.beam, 2.5,.12,.11, sx,top-.06,z); PH.forEach(d => pin(p,sx+d,top,z)); });
+  // เสาไฟฟ้าต่อแนวเดิมเลียบกำแพงหมู่บ้าน ออกไปทางลานหลังอาคาร
+  for(const [za,zb] of [[74,102],[102,130]]){
+    pole(p,sx,11.7,zb); box(p, M.beam, 2.5,.12,.11, sx,top-.06,zb); PH.forEach(d => pin(p,sx+d,top,zb));
+    PH.forEach(d => sagWire(p, V(sx+d,top+.25,za), V(sx+d,top+.25,zb), .5));
+  }
   PH.forEach(d => {
     sagWire(p, V(sx+d,top+.25,zs[0]), V(sx+d,top+.25,zs[1]), .5);
     sagWire(p, V(sx+d,top+.25,zs[0]), V(RACK.x+d,top,a+.9), .45);
@@ -1731,6 +1736,8 @@ function trees(){
   }
   // วัชพืชขึ้นตามแนวหญ้าในรั้ว ระหว่างฐานหม้อแปลงกับรั้วหน้า
   for(let i=0;i<9;i++) puff(X0+1+rnd()*(X1-X0-3), .12, rnd(2.55,2.8), rnd(.2,.4), 24, .22, green());
+  // พืชล้มลุกขึ้นเป็นแนวชิดกำแพงหมู่บ้าน ด้านลานซีเมนต์หลังอาคาร
+  for(let z=44;z<125;z+=rnd(.5,1.1)){ const R=rnd(.22,.5); puff(EW-.25-R*.6, R*.7, z, R, 18+(R*40|0), .2, green()); }
   // ปาล์มริมทางเดินระหว่างอาคารกับตึกข้างเคียง
   for(let z=29;z<64;z+=rnd(3.5,5.5)) palm(BLD.x0+DX-8.6+rnd(-.4,.4), z+DZ, rnd(7,10));
   // เฟื่องฟ้าหลังกำแพง และแนวพุ่มไม้ริมถนนหมู่บ้าน
