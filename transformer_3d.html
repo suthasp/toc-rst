@@ -666,7 +666,7 @@ function site(p){
   cyl(p, M.red, .12,WZ+.5-c+.1, -28.4,1.15,(WZ+.5+c)/2,'z'); cyl(p, M.red, .165,.07, -28.4,1.15,c-.1,'z');
 
   // ที่เก็บของ: โครงเหล็กชุบกัลวาไนซ์ หลังคาเมทัลชีทเพิงหมาแหงน ผนังตะแกรงเหล็ก ประตูคู่หันออกถนน
-  const sa=18.2, sb=23.4, sc=WZ+.6, sd=-3.8, hf=2.95, hb=2.6, gw=1.15, sm=(sa+sb)/2;
+  const sa=17.6, sb=23.0, sc=-7.0, sd=0, hf=3.0, hb=2.6, gw=1.15, sm=(sa+sb)/2;
   const grid = new THREE.MeshStandardMaterial({map:tex(cv(64,64,g=>{ g.strokeStyle='#cfd2d0'; g.lineWidth=5; g.strokeRect(2,2,60,60); }),true),
     transparent:true, side:THREE.DoubleSide, roughness:.45, metalness:.5, depthWrite:false});
   grid.userData = {uv:.09, noCast:true};
@@ -683,6 +683,10 @@ function site(p){
   const wallZ = (x,a,b) => { mesh(p, new THREE.PlaneGeometry(b-a,gh), grid, x,ym,(a+b)/2).rotation.y=Math.PI/2; for(const y of [y0,y1]) span(p, M.galv, x-.03,x+.03, y-.03,y+.03, a,b); };
   wallX(sa,sb,sc); wallZ(sa,sc,sd); wallZ(sb,sc,sd); wallX(sa,sm-gw,sd); wallX(sm+gw,sb,sd);
   for(const x of [sa+1.3,sb-1.3]) span(p, M.galv, x-.03,x+.03, y0,y1, sc-.03,sc+.03);
+  for(let z=sc+(sd-sc)/3;z<sd-.5;z+=(sd-sc)/3){                  // เสากลางด้านข้างและจันทันกลาง
+    for(const x of [sa,sb]) span(p, M.galv, x-.05,x+.05, .19,top(z), z-.05,z+.05);
+    span(p, M.galv, sa,sb, top(z)-.08,top(z), z-.04,z+.04);
+  }
   // ประตูคู่ เหล็กกล่องกรอบรอบ มีคานกลาง กลอนและหูคล้องกุญแจ
   for(const [a,b] of [[sm-gw+.05,sm-.02],[sm+.02,sm+gw-.05]]){
     mesh(p, new THREE.PlaneGeometry(b-a,gh-.05), grid, (a+b)/2,ym,sd+.02);
