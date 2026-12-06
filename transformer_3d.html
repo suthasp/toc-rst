@@ -115,7 +115,7 @@ const GAP = 4.4, PLINTH = 0.8, PZ = -4.8;
 const trX = i => (i - 2.5) * GAP + (i > 3 ? 0.4 : 0);
 // อาคาร 4 ชั้นฝั่งตรงข้ามถนน และ TR7/TR8 บนนั่งร้านข้างอาคาร
 const GR = {w:5.8, r:3.6, d:6.2, g:3.4, h:3.78};              // ช่องเว้ามุมอาคาร กว้าง w ลึก d / ห้อง รปภ. กว้าง r กระจกหน้าห้องลึก g
-const OF = {a:-8.6, b:3.4, d:4.5};                              // ห้องทำงานชั้น 2 หลังหน้าต่างด้านหลังอาคาร (x a..b ลึก d)
+const OF = {a:-16.8, b:3.4, d:4.5};                              // ห้องทำงานชั้น 2 หลังหน้าต่างด้านหลังอาคาร (x a..b ลึก d)
 const ENT = {a:2.6, b:.8, v:2.4, dh:2.3};                      // ประตูทางเข้าบนผนังขวาของช่องเว้า: ช่วง z1-a ถึง z1-b โถงลึก v                                  // ห้อง รปภ. ยุบเข้าไปที่มุมชั้นล่างด้านหลังอาคาร
 const BLD = {x0:-20, x1:16, z0:24.2, z1:66, f:4.2, h:16.8, fin:32.2};
 // อาคาร TR7/TR8 สะพานรางเคเบิล และถนนข้างอาคาร สร้างในพิกัดเดิมแล้วเลื่อนทั้งชุดไปทางแกน x ด้วย DX
@@ -1049,16 +1049,17 @@ function roofTop(p){
 
 // ด้านหลังอาคาร (ลานจอดรถ) ด้านข้างฝั่ง x0 (ทางเดินระหว่างตึก) และมุมตึกระเบียงแอร์ ตามรูปถ่าย
 function buildingBack(p){
-  const {x0,x1,z1:Z,f,h} = BLD, H=h+1.1, B=M.bldg, o=.012, xa=-9, xg0=4, xg1=6.6, sz=Z-16, cw=1.8;
+  const {x0,x1,z1:Z,f,h} = BLD, H=h+1.1, B=M.bldg, o=.012, xa=-9, xg0=4, xg1=6.6, sz=Z-16, cw=1.8, xc=-17;  // xc: ปลายโครงแขวน CDU
   // ── มุมซ้าย: พื้นยื่นรอบมุม ชั้น 2 ถึงหลังคา โครงเหล็กแขวนคอนเดนซิ่งและพัดลมระบายอากาศ
-  span(p, M.bldgD, x0-o,xa, f,h, Z,Z+o); span(p, M.bldgD, x0-o,x0, f,h, sz,Z);
+  span(p, M.bldgD, x0-o,xc, f,h, Z,Z+o); span(p, M.bldgD, x0-o,x0, f,h, sz,Z);
   for(let k=1;k<=4;k++){
-    const y=k*f, t=k<4?.42:.6;
-    span(p, B, x0-cw,xa, y-t,y, Z,Z+cw); span(p, B, x0-cw,x0, y-t,y, sz,Z);
-    span(p, M.white, x0-cw,xa, y-t-.02,y-t, Z,Z+cw); span(p, M.white, x0-cw,x0, y-t-.02,y-t, sz,Z);
-    if(k===4){ span(p, B, x0-cw,xa, y,y+.9, Z+cw-.2,Z+cw); span(p, B, x0-cw,x0-cw+.2, y,y+.9, sz,Z+cw); }
+    const y=k*f, t=k<4?.42:.6, xe=k===1?xa:xc;
+    span(p, B, x0-cw,xe, y-t,y, Z,Z+cw); span(p, B, x0-cw,x0, y-t,y, sz,Z);
+    span(p, M.white, x0-cw,xe, y-t-.02,y-t, Z,Z+cw); span(p, M.white, x0-cw,x0, y-t-.02,y-t, sz,Z);
+    if(k===4){ span(p, B, x0-cw,xc, y,y+.9, Z+cw-.2,Z+cw); span(p, B, x0-cw,x0-cw+.2, y,y+.9, sz,Z+cw); }
   }
-  const post = (x,z,y0,y1) => span(p, M.rust, x-.04,x+.04, y0,y1, z-.04,z+.04);
+  const stl = std(0x55595d, .6, .4);                                  // โครงเหล็กสีเทาเข้มแขวนคอนเดนซิ่ง
+  const post = (x,z,y0,y1) => span(p, stl, x-.04,x+.04, y0,y1, z-.04,z+.04);
   const acu = (x,y,z,sx) => {                                   // คอนเดนซิ่งยูนิต พัดลมหันออกนอกตึก
     if(sx){ span(p, M.cdu, x-.32,x+.02, y,y+.72, z-.44,z+.44); cyl(p, M.black, .25,.03, x-.33,y+.38,z,'x'); cyl(p, M.cduD, .05,.05, x-.36,y+.38,z,'x'); }
     else { span(p, M.cdu, x-.44,x+.44, y,y+.72, z-.02,z+.32); cyl(p, M.black, .25,.03, x,y+.38,z+.33,'z'); cyl(p, M.cduD, .05,.05, x,y+.38,z+.36,'z'); }
@@ -1069,13 +1070,13 @@ function buildingBack(p){
   };
   for(let k=1;k<=3;k++){
     const y=k*f, y1=(k+1)*f-.42;
-    for(let x=x0-cw+.15;x<=xa;x+=2.3) post(x,Z+cw-.15,y,y1);
+    for(let x=x0-cw+.15;x<=xc;x+=2.3) post(x,Z+cw-.15,y,y1);
     for(let z=sz+.2;z<=Z+cw;z+=2.3) post(x0-cw+.15,z,y,y1);
-    for(const yy of [y+.05,y+1.25]) { span(p, M.rust, x0-cw+.1,xa, yy-.05,yy, Z+.25,Z+.31); span(p, M.rust, x0-.31,x0-.25, yy-.05,yy, sz,Z); }
-    for(let x=x0+.7;x<xa-.5;x+=1.2){ const r=rnd(); if(r<.45) acu(x,y+.05,Z+.35); else if(r<.75) duct(x,y+.05,Z+.3); if(rnd()<.5) acu(x,y+1.25,Z+.35); }
+    for(const yy of [y+.05,y+1.25]) { span(p, stl, x0-cw+.1,xc, yy-.05,yy, Z+.25,Z+.31); span(p, stl, x0-.31,x0-.25, yy-.05,yy, sz,Z); }
+    for(let x=x0+.7;x<xc-.5;x+=1.2){ const r=rnd(); if(r<.45) acu(x,y+.05,Z+.35); else if(r<.75) duct(x,y+.05,Z+.3); if(rnd()<.5) acu(x,y+1.25,Z+.35); }
     for(let z=sz+.8;z<Z-.5;z+=1.2){ const r=rnd(); if(r<.45) acu(x0-.35,y+.05,z,1); else if(r<.75) duct(x0-.3,y+.05,z,1); if(rnd()<.5) acu(x0-.35,y+1.25,z,1); }
   }
-  for(const [x,z] of [[x0-cw+.15,Z+cw-.15],[x0-cw+.15,sz+.2],[xa-.2,Z+cw-.15]]) post(x,z,h,h+2.2);   // โครงบนหลังคามุม
+  for(const [x,z] of [[x0-cw+.15,Z+cw-.15],[x0-cw+.15,sz+.2],[xc,Z+cw-.15]]) post(x,z,h,h+2.2);   // โครงบนหลังคามุม
   // ชั้นล่างใต้พื้นยื่น: เสามุม ทางเข้า บันได ราวจับ
   span(p, B, x0-cw+.1,x0-cw+.8, 0,f-.42, Z+cw-.8,Z+cw-.1);
   span(p, M.tileG, x0-cw,x0, 0,.12, sz,Z+cw);
@@ -1166,26 +1167,38 @@ function buildingBack(p){
   span(p, M.louv, x0+GR.w,-1, 3.0,3.9, Z,Z+.05); span(p, M.louv, x0-.05,x0, 3.0,3.9, sz,lb-.3);
   span(p, M.red, x0-cw+.3,x0-cw+.6, 1.9,2.2, Z+cw-.1,Z+cw-.07);                          // กริ่งเตือนไฟไหม้ที่เสามุม
   // ── ผนังกลาง: แถบคาดทุกชั้น ร่องแผ่นผนัง หน้าต่างชั้น 2 และ 4
-  for(let k=1;k<=3;k++) span(p, B, xa,xg0, k*f-.3,k*f+.05, Z,Z+.5);
+  for(let k=1;k<=3;k++) span(p, B, k===1?xa:xc,xg0, k*f-.3,k*f+.05, Z,Z+.5);
+  for(let x=xc+1.85;x<xa;x+=2.15) span(p, M.bldgD, x-.012,x+.012, f,H, Z,Z+o);
   for(let x=xa+1.8;x<xg0;x+=2.15) span(p, M.bldgD, x-.012,x+.012, 0,H, Z,Z+o);
-  for(let y=1.05;y<H;y+=2.1) span(p, M.bldgD, xa,xg0, y-.012,y+.012, Z,Z+o);
+  for(let y=1.05;y<H;y+=2.1) span(p, M.bldgD, y>f?xc:xa,xg0, y-.012,y+.012, Z,Z+o);
   const win = (a,b,y0,y1) => {
     span(p, M.glass, a,b, y0,y1, Z-.03,Z+.01);
     for(const x of [a,(a+b)/2,b]) span(p, M.white, x-.04,x+.04, y0,y1, Z,Z+.06);
     for(const y of [y0,y0+(y1-y0)*.55,y1]) span(p, M.white, a-.04,b+.04, y-.04,y+.04, Z,Z+.06);
   };
-  for(const cx of [-7.3,-4.1,-.9,2.3]) win(cx-.8,cx+.8, 3*f+1.1,3*f+2.6);
+  // หน้าต่างชั้น 4 แบบเดียวกับชั้น 2: บานกว้าง กระจกสีฟ้าอมเขียว / ชั้น 3 ผนังทึบ มีกระถางต้นไม้บนกันสาด
+  const bglass = std(0x8db8c8, .15, .35);
+  for(const cx of [-14.45,-9.35,-4.25,.85]){
+    const a=cx-1.1, b=cx+1.1, y0=3*f+1.0, y1=3*f+2.6;
+    span(p, bglass, a,b, y0,y1, Z-.03,Z+.01);
+    for(const x of [a,cx,b]) span(p, M.white, x-.04,x+.04, y0,y1, Z,Z+.06);
+    for(const y of [y0,y0+(y1-y0)*.55,y1]) span(p, M.white, a-.04,b+.04, y-.04,y+.04, Z,Z+.06);
+  }
+  { const px=-6.8, py=2*f+.05;                                       // กระถางต้นไม้ชั้น 3
+    span(p, M.white, px-.25,px+.25, py,py+.35, Z+.1,Z+.45);
+    const leaf=std(0x3f6b2e,.9,0);
+    for(const [dx,dy,dz,rr] of [[0,.55,.27,.28],[-.2,.45,.25,.2],[.2,.48,.3,.2],[0,.75,.27,.18]]) mesh(p, new THREE.SphereGeometry(rr,10,8), leaf, px+dx,py+dy,Z+dz); }
   // ── ห้องทำงานชั้น 2: หน้าต่างกระจกสีฟ้าขุ่น มองเห็นพนักงานนั่งทำงานหลายคน
   {
-    const oy0=f+.05, oy1=2*f-.3, oz=Z-OF.d, wy0=f+1.1, wy1=f+2.6, wins=[-7.3,-4.1,-.9,2.3];
+    const oy0=f+.05, oy1=2*f-.3, oz=Z-OF.d, wy0=f+1.0, wy1=f+2.6, wins=[-14.45,-9.35,-4.25,.85], ww=1.1;
     const frost = std(0x9fcbe6, .35, .05); frost.transparent=true; frost.opacity=.5; frost.depthWrite=false; frost.userData.noCast=true;
     // ผนังหน้าห้องเว้นช่องหน้าต่าง
     span(p, B, OF.a,OF.b, oy0,wy0, Z-.2,Z); span(p, B, OF.a,OF.b, wy1,oy1, Z-.2,Z);
-    let x=OF.a; for(const cx of wins){ span(p, B, x,cx-.8, wy0,wy1, Z-.2,Z); x=cx+.8; } span(p, B, x,OF.b, wy0,wy1, Z-.2,Z);
+    let x=OF.a; for(const cx of wins){ span(p, B, x,cx-ww, wy0,wy1, Z-.2,Z); x=cx+ww; } span(p, B, x,OF.b, wy0,wy1, Z-.2,Z);
     for(const cx of wins){
-      span(p, frost, cx-.8,cx+.8, wy0,wy1, Z-.02,Z);
-      for(const xx of [cx-.8,cx,cx+.8]) span(p, M.white, xx-.04,xx+.04, wy0,wy1, Z,Z+.06);
-      for(const y of [wy0,wy0+(wy1-wy0)*.55,wy1]) span(p, M.white, cx-.84,cx+.84, y-.04,y+.04, Z,Z+.06);
+      span(p, frost, cx-ww,cx+ww, wy0,wy1, Z-.02,Z);
+      for(const xx of [cx-ww,cx,cx+ww]) span(p, M.white, xx-.04,xx+.04, wy0,wy1, Z,Z+.06);
+      for(const y of [wy0,wy0+(wy1-wy0)*.55,wy1]) span(p, M.white, cx-ww-.04,cx+ww+.04, y-.04,y+.04, Z,Z+.06);
     }
     // พื้น ฝ้า ผนังภายใน และโคมไฟ
     span(p, M.tileG, OF.a,OF.b, oy0,oy0+.02, oz,Z-.2);
@@ -1365,12 +1378,14 @@ function buildingBack(p){
 function building(p){
   const {x0,x1,z0,z1,f,h,fin} = BLD, o=.012, H=h+1.1, nx=11.4, nz=z0+3.2, s0=39.5, rx=x1-1, B=M.bldg;
   // ตัวอาคาร: มุมถนนเว้าเป็นช่องบันได ผนังหลัง TR8 ร่นเข้าไป
-  span(p, B, x0,nx, 0,h, z0,z1-GR.d); span(p, B, x0,x0+GR.w, GR.h,h, z1-GR.d,z1);
+  span(p, B, x0,nx, 0,h, z0,z1-GR.d); 
   { const gw=x0+GR.w, vx=gw+ENT.v, va=z1-ENT.a-.2, vb=z1-ENT.b+.2;                  // โถงทางเข้าหลังประตูบานผลัก
     const oy0=f+.05, oy1=2*f-.3, oz=z1-OF.d;                                          // เว้นห้องทำงานชั้น 2
-    span(p, B, vx,nx, 0,h, z1-GR.d,oz); span(p, B, vx,OF.a, 0,h, oz,z1); span(p, B, OF.b,nx, 0,h, oz,z1);
-    span(p, B, OF.a,OF.b, 0,oy0, oz,z1); span(p, B, OF.a,OF.b, oy1,h, oz,z1);
-    span(p, B, gw,vx, 0,h, z1-GR.d,va); span(p, B, gw,vx, 0,h, vb,z1); span(p, B, gw,vx, GR.h,h, va,vb); } span(p, B, nx,x1, 0,H, nz,fin); span(p, B, nx,rx, 0,H, fin,s0); span(p, B, nx,x1, 0,h, s0,z1);
+    span(p, B, x0,OF.a, GR.h,h, z1-GR.d,z1); span(p, B, OF.a,gw, GR.h,h, z1-GR.d,oz);
+    span(p, B, OF.a,gw, GR.h,oy0, oz,z1); span(p, B, OF.a,gw, oy1,h, oz,z1);
+    span(p, B, vx,nx, 0,h, z1-GR.d,oz); span(p, B, OF.b,nx, 0,h, oz,z1);
+    span(p, B, vx,OF.b, 0,oy0, oz,z1); span(p, B, gw,OF.b, oy1,h, oz,z1);
+    span(p, B, gw,vx, 0,h, z1-GR.d,oz); span(p, B, gw,vx, 0,oy0, oz,va); span(p, B, gw,vx, 0,oy0, vb,z1); span(p, B, gw,vx, GR.h,oy0, va,vb); } span(p, B, nx,x1, 0,H, nz,fin); span(p, B, nx,rx, 0,H, fin,s0); span(p, B, nx,x1, 0,h, s0,z1);
   span(p, M.sheet, x0+.3,nx, h,h+.05, z0+.3,z1-.3); span(p, M.sheet, nx,x1-.3, h,h+.05, s0+.3,z1-.3);   // หลังคาเมทัลชีท
   roofTop(p); buildingBack(p);
   for(const q of [[x0,nx,z0,z0+.3],[x0,x1,z1-.3,z1],[x0,x0+.3,z0,z1],[x1-.3,x1,s0,z1]]) span(p, B, q[0],q[1], h,H, q[2],q[3]);
