@@ -1445,12 +1445,28 @@ function buildingBack(p){
   span(p, M.conc, x0-3.6,x0-3.45, .04,.14, BLD.z0,Z); span(p, M.conc, x0-7.15,x0-7, .04,.14, BLD.z0,Z);
   span(p, M.tileB, x0-2.6,x0, .04,.08, BLD.z0,Z);
   const nb0=x0-24, nb1=x0-10, nh=17.6;                              // ตึกข้างเคียง
-  span(p, M.bldg2, nb0,nb1, 0,nh, 26,72);
-  for(let k=0;k<4;k++) for(let z=27.5;z<71;z+=3.6){
+  const R=8, ze=72, cxr=nb1-R, czr=ze-R;                          // ปลายด้านลานจอด: อาคาร Call Center มุมโค้งกระจกสีฟ้า
+  span(p, M.bldg2, nb0,nb1, 0,nh, 26,czr); span(p, M.bldg2, nb0,cxr, 0,nh, czr,ze);
+  for(let k=0;k<4;k++) for(let z=27.5;z<czr-2;z+=3.6){
     span(p, M.glass, nb1-.02,nb1+.01, k*4.2+1.4,k*4.2+3.2, z,z+2.4);
     span(p, M.bldgD, nb1,nb1+.3, k*4.2+3.25,k*4.2+3.4, z-.1,z+2.5);
   }
-  for(let z=28;z<71;z+=7) span(p, M.white, nb1-.05,nb1+.02, 1,nh-1, z,z+.08);
+  for(let z=28;z<czr-1;z+=7) span(p, M.white, nb1-.05,nb1+.02, 1,nh-1, z,z+.08);
+  {
+    const blueG=std(0x1a78bf,.06,.6), blueW=std(0x1f5fae,.5,.15), mul=std(0xdfe8ee,.4,.4), fin=std(0x8fa7bd,.5,.3);
+    const q=(r,h,y,m,open)=>mesh(p, new THREE.CylinderGeometry(r,r,h,40,1,open,0,Math.PI/2), m, cxr,y,czr);
+    q(R-.05,nh-2.2,.5+(nh-2.2)/2,blueG,true);                                         // ผนังกระจกโค้ง
+    for(let y=.5;y<=nh-1.7;y+=.75) q(R,.05,y,mul,true);                               // เส้นกรอบกระจกแนวนอน
+    for(let k=1;k<=4;k++) q(R+.02,.22,k*4.2-.1,mul,true);                              // แนวพื้นแต่ละชั้น
+    for(let a=0;a<=Math.PI/2+1e-3;a+=Math.PI/2/9) span(p, mul, cxr+R*Math.sin(a)-.05,cxr+R*Math.sin(a)+.05, .5,nh-1.7, czr+R*Math.cos(a)-.05,czr+R*Math.cos(a)+.05);
+    q(R+.15,1.7,nh-.85,M.white,false);                                                 // แถบปูนสีขาวด้านบน
+    q(R+.2,.25,.12,M.conc,false);                                                     // ฐาน
+    // ผนังทึบสีน้ำเงิน มีแผงกันแดดแนวนอนยื่นออกมา
+    span(p, blueW, nb0,cxr, .5,nh-1.7, ze,ze+.05);
+    span(p, M.white, nb0,cxr, nh-1.7,nh, ze,ze+.15);
+    for(let k=1;k<=4;k++) for(const dy of [0,.45,.9]){ span(p, fin, nb0+.8,cxr-.6, k*4.2-1.2+dy,k*4.2-1.12+dy, ze+.05,ze+.75); }
+    span(p, blueG, nb0+2,cxr-1.2, .5,3.2, ze+.05,ze+.08);                                // ทางเข้าชั้นล่าง
+  }
   // ผนังปลายตึกข้างเคียงด้านถนน: หน้าต่าง 4 ชั้น แถบคาดและเสาเอ็น
   for(let k=0;k<4;k++){
     for(let x=nb0+1.5;x<nb1-1;x+=2.8) span(p, M.glass, x,x+1.6, k*4.2+1.4,k*4.2+3.2, 25.99,26.02);
