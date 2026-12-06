@@ -689,7 +689,8 @@ function site(p){
     span(p, M.galv, sa,sb, top(z)-.08,top(z), z-.04,z+.04);
   }
   // ในที่เก็บของ: เรืออลูมิเนียมท้องแบนพร้อมเครื่องยนต์ติดท้าย วางบนขาตั้งเหล็ก หันท้ายเรือออกประตู
-  const alu = std(0xc3c7c9, .32, .8, gSoft, 1), tread = std(0xb2b6b8, .62, .45, gRib, .25), eng = std(0x4b525b, .38, .35), engD = std(0x2c3035, .5, .3);
+  const alu = std(0xa9d6ef, .45, .25, gSoft, 1),              // ตัวเรือสีฟ้าพาสเทล
+        tread = std(0xb2b6b8, .62, .45, gRib, .25), eng = std(0x4b525b, .38, .35), engD = std(0x2c3035, .5, .3);
   const bz=-3.9, bh=.7, stand = [bz-1.2, bz+1.1];
   for(const z of stand){                                         // ขาตั้งเรือ: คานขวางบุยาง ขาเฉียงสองข้าง
     span(p, M.galv, sm-.9,sm+.9, bh-.1,bh-.02, z-.05,z+.05); span(p, M.black, sm-.6,sm+.6, bh-.02,bh, z-.06,z+.06);
@@ -742,10 +743,12 @@ function site(p){
   box(mo, engD, .3,.3,.05, 0,-.06,-.06); box(mo, engD, .3,.4,.07, 0,-.02,.07);
   box(mo, engD, .32,.08,.2, 0,.14,.02); cyl(mo, M.galv, .025,.36, 0,.12,.12,'x');
   for(const x of [-.09,.09]){ cyl(mo, M.galv, .016,.16, x,-.14,-.14,'z'); cyl(mo, M.galv, .012,.12, x,-.14,-.22,'x'); }
-  // แถบข้างฝาครอบ: เส้นแดงขาวและตัวเลขแรงม้า (ไม่ใส่โลโก้ยี่ห้อ)
-  const stripe = cv(256,64,(c,w,h)=>{ c.fillStyle='#d8dadc'; c.fillRect(0,22,w*.78,6); c.fillStyle='#c4202a'; c.fillRect(0,32,w*.86,7);
-    c.fillStyle='#e8e9ea'; c.font='bold 30px Arial'; c.textAlign='right'; c.fillText('60',w-4,30); c.font='bold 13px Arial'; c.fillText('4-STROKE',w-4,56); });
-  for(const sx of [-1,1]) decal(mo, stripe, .52,.13, sx*.282,.55,.05, sx*Math.PI/2);
+  // แถบข้างฝาครอบ: โลโก้ SUZUKI เส้นแดงขาว และตัวเลขแรงม้า
+  const stripe = cv(512,160,(c,w,h)=>{
+    c.fillStyle='#f2f3f4'; c.font='italic 900 58px Arial Black, Arial'; c.textAlign='left'; c.fillText('SUZUKI',8,62);
+    c.fillStyle='#d8dadc'; c.fillRect(0,84,w*.8,10); c.fillStyle='#c4202a'; c.fillRect(0,100,w*.88,12);
+    c.fillStyle='#e8e9ea'; c.textAlign='right'; c.font='bold 64px Arial'; c.fillText('60',w-6,64); c.font='bold 22px Arial'; c.fillText('4-STROKE',w-6,148); });
+  for(const sx of [-1,1]) decal(mo, stripe, .54,.17, sx*.282,.56,.05, sx*Math.PI/2);
   Object.assign(SHED, {m:sm, gw, d:sd, y0, y1, grid});            // ประตูคู่สร้างแยกหลัง bake
 
 }
