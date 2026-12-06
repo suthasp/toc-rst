@@ -1445,9 +1445,10 @@ function buildingBack(p){
   span(p, M.conc, x0-3.6,x0-3.45, .04,.14, BLD.z0,Z); span(p, M.conc, x0-7.15,x0-7, .04,.14, BLD.z0,Z);
   span(p, M.tileB, x0-2.6,x0, .04,.08, BLD.z0,Z);
   const nb0=x0-24, nb1=x0-10, nh=17.6;                              // ตึกข้างเคียง
-  const R=8, ze=72, cxr=nb1-R, czr=ze-R;                          // ปลายด้านลานจอด: อาคาร Call Center มุมโค้งกระจกสีฟ้า
+  const R=8, ze=96, cxr=nb1-R, czr=ze-R;                          // ปลายด้านลานจอด: อาคาร Call Center มุมโค้งกระจกสีฟ้า
   span(p, M.bldg2, nb0,nb1, 0,nh, 26,czr); span(p, M.bldg2, nb0,cxr, 0,nh, czr,ze);
   for(let k=0;k<4;k++) for(let z=27.5;z<czr-2;z+=3.6){
+    if(k===0 && z+2.4>czr-8.2 && z<czr-1.8) continue;                      // เว้นช่องทางเข้าอาคาร
     span(p, M.glass, nb1-.02,nb1+.01, k*4.2+1.4,k*4.2+3.2, z,z+2.4);
     span(p, M.bldgD, nb1,nb1+.3, k*4.2+3.25,k*4.2+3.4, z-.1,z+2.5);
   }
@@ -1465,7 +1466,15 @@ function buildingBack(p){
     span(p, blueW, nb0,cxr, .5,nh-1.7, ze,ze+.05);
     span(p, M.white, nb0,cxr, nh-1.7,nh, ze,ze+.15);
     for(let k=1;k<=4;k++) for(const dy of [0,.45,.9]){ span(p, fin, nb0+.8,cxr-.6, k*4.2-1.2+dy,k*4.2-1.12+dy, ze+.05,ze+.75); }
-    span(p, blueG, nb0+2,cxr-1.2, .5,3.2, ze+.05,ze+.08);                                // ทางเข้าชั้นล่าง
+    // ทางเข้าอาคารด้านลานจอด (ฝั่ง +x): ประตูกระจก กันสาด บันไดขึ้น
+    const ez=czr-5;
+    span(p, M.conc, nb1,nb1+2.4, 0,.18, ez-3,ez+3); span(p, M.conc, nb1+2.4,nb1+2.8, 0,.09, ez-3,ez+3);
+    span(p, blueG, nb1,nb1+.03, .18,3.0, ez-2,ez+2);
+    for(const z of [ez-2,ez-1,ez,ez+1,ez+2]) span(p, mul, nb1,nb1+.08, .18,3.0, z-.04,z+.04);
+    for(const y of [.18,2.4,3.0]) span(p, mul, nb1,nb1+.08, y-.04,y+.04, ez-2,ez+2);
+    span(p, M.white, nb1,nb1+2.6, 3.3,3.55, ez-3,ez+3);
+    for(const z of [ez-2.85,ez+2.85]) span(p, mul, nb1+2.4,nb1+2.5, .18,3.3, z-.05,z+.05);
+    span(p, blueW, nb1+.01,nb1+.06, 3.6,4.1, ez-1.5,ez+1.5);
   }
   // ผนังปลายตึกข้างเคียงด้านถนน: หน้าต่าง 4 ชั้น แถบคาดและเสาเอ็น
   for(let k=0;k<4;k++){
