@@ -667,7 +667,7 @@ function fence(p){
   m.userData = {uv:.105, noCast:true};
   const n=Math.round((b-a)/3.1), d=FZ-BZ;
   // กรงตาข่ายยื่นออกจากแนวรั้วด้านหน้า ครอบเสารางเคเบิล (รั้วหน้าเว้นช่วง ca..cb)
-  const ca=17.4+DX-.9, cb=X1, cz=3.92, ch=2.2;
+  const ca=17.4+DX-.9, cb=X1, cz=3.92, ch=H;
   for(const z of [FZ,BZ]){                                    // ด้านหน้า / ด้านหลัง
     for(const [u,v] of z===FZ ? [[a,ca],[cb,b]] : [[a,b]]){
       mesh(p, new THREE.PlaneGeometry(v-u,H-.25), m, (u+v)/2,.22+(H-.25)/2,z);
@@ -682,9 +682,14 @@ function fence(p){
   }
   cyl(p, M.rust, .045,H+.05, b,(H+.05)/2,GATE.z);
   box(p, M.conc, cb-ca+.2,.14,cz-FZ+.1, (ca+cb)/2,.07,(FZ+cz)/2);      // ฐานคอนกรีตใต้กรง
-  mesh(p, new THREE.PlaneGeometry(cb-ca,ch-.2), m, (ca+cb)/2,.12+(ch-.2)/2,cz);
-  for(const x of [ca,cb]){ mesh(p, new THREE.PlaneGeometry(cz-FZ,ch-.2), m, x,.12+(ch-.2)/2,(cz+FZ)/2).rotation.y=Math.PI/2; cyl(p, M.rust, .04,ch, x,ch/2,cz); cyl(p, M.rust, .03,cz-FZ, x,ch,(cz+FZ)/2,'z'); }
-  cyl(p, M.rust, .03,cb-ca, (ca+cb)/2,ch,cz,'x'); cyl(p, M.rust, .025,cb-ca, (ca+cb)/2,.15,cz,'x');
+  // ราวบนและราวล่างระดับเดียวกับรั้วหลัก ต่อเนื่องกันที่มุมรอยต่อ
+  mesh(p, new THREE.PlaneGeometry(cb-ca,ch-.25), m, (ca+cb)/2,.22+(ch-.25)/2,cz);
+  for(const x of [ca,cb]){
+    mesh(p, new THREE.PlaneGeometry(cz-FZ,ch-.25), m, x,.22+(ch-.25)/2,(cz+FZ)/2).rotation.y=Math.PI/2;
+    for(const z of [FZ,cz]) cyl(p, M.rust, .04,ch+.03, x,(ch+.03)/2,z);
+    for(const [y,rr] of [[ch,.032],[.28,.02]]) cyl(p, M.rust, rr,cz-FZ+.06, x,y,(cz+FZ)/2,'z');
+  }
+  for(const [y,rr] of [[ch,.032],[.28,.02]]) cyl(p, M.rust, rr,cb-ca+.06, (ca+cb)/2,y,cz,'x');
   for(const x of [trX(0)+2.1, trX(2)+2.2, trX(4)+2.3]) decal(p, cWarn, .34,.5, x,1.35,FZ+.045);
   return m;
 }
