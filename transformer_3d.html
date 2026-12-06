@@ -1642,8 +1642,10 @@ function frame(now){
   camera.position.set(cam.x+cam.r*c*Math.sin(cam.az), Math.max(.3,cam.y+cam.r*Math.sin(cam.el)), cam.z+cam.r*c*Math.cos(cam.az));
   camera.lookAt(cam.x,cam.y,cam.z);
   // ถ้าอาคารบังจุดที่กำลังดู ให้ซ่อนอาคารชั่วคราว
+  // แต่ถ้ากำลังดูตัวอาคารเอง (จุดมองอยู่ในอาคาร) หรือซูมออกไกล ให้แสดงอาคารเสมอ ยกเว้นกล้องเข้าไปอยู่ในอาคาร
   sight.origin.set(cam.x,cam.y,cam.z); sight.direction.subVectors(camera.position,sight.origin).normalize();
-  const hit = sight.intersectBox(bldBox, tmp), show = !(hit && hit.distanceTo(sight.origin) < cam.r);
+  const camIn = bldBox.containsPoint(camera.position), onBld = bldBox.containsPoint(sight.origin) || cam.r > 40;
+  const hit = !onBld && sight.intersectBox(bldBox, tmp), show = !camIn && !(hit && hit.distanceTo(sight.origin) < cam.r);
   if(show !== bldG.visible){ bldG.visible = show; renderer.shadowMap.needsUpdate = true; }
   renderer.render(scene,camera);
 }
