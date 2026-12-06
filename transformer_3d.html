@@ -136,8 +136,8 @@ renderer.toneMappingExposure = .8;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0xc3d5e6, 80, 250);
-const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 500);
+scene.fog = new THREE.Fog(0xc3d5e6, 110, 330);
+const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 700);
 const ANISO = renderer.capabilities.getMaxAnisotropy();
 
 // random แบบคงที่ ให้ฉากเหมือนเดิมทุกครั้ง
@@ -1264,10 +1264,11 @@ function buildingBack(p){
   span(p, M.conc, -10.5,7.5, .01,.13, Z,Z+5.2);
   for(let x=-1.5;x<xg1;x+=2.6) span(p, M.paint, x-.06,x+.06, .01,.016, Z+6.2,Z+11);
   for(let x=-.2;x<6;x+=2.6) span(p, M.conc, x-.6,x+.6, .01,.14, Z+6.5,Z+6.7);
-  span(p, M.conc, -13,-10.6, .01,.18, Z,Z+11);                  // เกาะกลาง
-  for(let z=Z+.2;z<Z+11;z+=.7) span(p, (z-Z)/.7%2<1?M.red:M.white, -10.66,-10.56, .01,.24, z,z+.7);
-  for(let x=-13;x<-10.6;x+=.6) span(p, ((x+13)/.6|0)%2?M.red:M.white, x,x+.6, .01,.24, Z+10.96,Z+11.06);
-  const lx=-11.2, lz=Z+10, lh=11;                                // เสาไฟกิ่งคู่
+  const ia=-17.2, ib=-14.8, iz0=Z+5, iz1=Z+16;                  // เกาะกลาง (ย้ายออกห่างตึก ชิดซ้าย)
+  span(p, M.conc, ia,ib, .01,.18, iz0,iz1);
+  for(let z=iz0+.2;z<iz1;z+=.7) span(p, (z-iz0)/.7%2<1?M.red:M.white, ib-.06,ib+.04, .01,.24, z,Math.min(z+.7,iz1));
+  for(let x=ia;x<ib;x+=.6) span(p, ((x-ia)/.6|0)%2?M.red:M.white, x,x+.6, .01,.24, iz1-.1,iz1);
+  const lx=ia+1.8, lz=iz1-1, lh=11;                                // เสาไฟกิ่งคู่
   span(p, M.conc, lx-.3,lx+.3, .18,.75, lz-.3,lz+.3);
   cyl(p, M.galv, .1,lh, lx,.75+lh/2,lz, '', .07);
   for(const s of [-1,1]){ tube(p, M.galv, [V(lx,lh-.4,lz),V(lx+s*.9,lh+.3,lz),V(lx+s*2.6,lh+.55,lz)], .05, 10); span(p, M.galv, lx+s*2.6-.35,lx+s*2.6+.35, lh+.45,lh+.58, lz-.17,lz+.17); }
@@ -1731,7 +1732,7 @@ const KEYS = Object.keys(cam);
 let fly = null, dirty = true;
 const clamp = (v,a,b) => Math.min(b, Math.max(a, v));
 function limit(o){
-  o.r = clamp(o.r, 2.6, 70); o.x = clamp(o.x,-45,30); o.y = clamp(o.y,.4,22); o.z = clamp(o.z,-5,84);
+  o.r = clamp(o.r, 2.6, 130); o.x = clamp(o.x,-45,30); o.y = clamp(o.y,.4,22); o.z = clamp(o.z,-5,84);
   o.el = clamp(o.el, Math.max(-.6, Math.asin(clamp((.35-o.y)/o.r,-1,1))), 1.45);
 }
 function go(to, instant){
