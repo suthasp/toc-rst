@@ -642,9 +642,16 @@ function site(p){
   span(p, M.cap, -60,EW+.26, 1.95,2.07, WZ-.26,WZ+.06);
   for(let x=-58;x<EW;x+=3.6) span(p, M.wall, x-.14,x+.14, 0,1.97, WZ-.2,WZ+.06);
   // กำแพงหมู่บ้านด้านข้าง ต่อจากมุมกำแพงหลัง ยาวตลอดแนวอาคาร
-  span(p, M.wall, EW,EW+.2, 0,1.95, WZ-.2,82);
-  span(p, M.cap, EW-.06,EW+.26, 1.95,2.07, WZ-.26,82);
-  for(let z=WZ+3.4;z<82;z+=3.6) span(p, M.wall, EW-.06,EW+.2, 0,1.97, z-.14,z+.14);
+  const WE = 126;                                                // ปลายกำแพงด้านข้าง (ต่อยาวเลยลานจอดหลังอาคาร)
+  span(p, M.wall, EW,EW+.2, 0,1.95, WZ-.2,WE);
+  span(p, M.cap, EW-.06,EW+.26, 1.95,2.07, WZ-.26,WE);
+  for(let z=WZ+3.4;z<WE;z+=3.6) span(p, M.wall, EW-.06,EW+.2, 0,1.97, z-.14,z+.14);
+  // ลานซีเมนต์หลังอาคาร: ต่อจากถนนลานจอด ข้างอาคาร 1 ชั้นถึงกำแพง และยาวออกไปจนสุดกำแพง
+  { const xr=16+DX, zr=66+DZ, zf=96+DZ, xl=-44+DX;
+    span(p, M.road, xr,EW, -.4,.012, zr,zf); span(p, M.road, xl,EW, -.4,.012, zf,WE);
+    for(let x=xl+4;x<EW;x+=4) span(p, M.joint, x-.012,x+.012, .012,.016, x<xr?zf:zr,WE);
+    for(let z=zf+4;z<WE;z+=4) span(p, M.joint, xl,EW, .012,.016, z-.012,z+.012);
+    for(let z=zr+4;z<zf;z+=4) span(p, M.joint, xr,EW, .012,.016, z-.012,z+.012); }
   cyl(p, M.red, .12,30, -15.5,1.15,WZ+.5,'x');
   for(const x of [-30.5,-26,-19,-12,-5,-.6]) { cyl(p, M.red, .09,1.15, x,.57,WZ+.5); cyl(p, M.red, .16,.04, x,.06,WZ+.5); }
   for(const x of [-28,-22,-15.5,-9,-3]) cyl(p, M.red, .165,.07, x,1.15,WZ+.5,'x');
@@ -1681,7 +1688,7 @@ function village(p){
   for(let r=0;r<4;r++) for(let c=0;c<13;c++) house(-27+c*10.5,-100-r*14,r%2?Math.PI:0,1);
   for(let r=0;r<3;r++) for(let c=0;c<5;c++) house(44+c*13+rnd(-1,1),-30-r*21,c%2?Math.PI/2:0,1.2);
   // หมู่บ้านหลังกำแพงด้านข้าง: ถนนเลียบกำแพง แล้วบ้านเรียงแถว หันหน้าเข้าถนนซอย
-  span(p, M.grass, EW+.2,EW+1.4, -.3,.04, -11.8,82); span(p, M.soi, EW+1.4,EW+7, -.3,0, -11.8,90);
+  span(p, M.grass, EW+.2,EW+1.4, -.3,.04, -11.8,126); span(p, M.soi, EW+1.4,EW+7, -.3,0, -11.8,126);
   for(let k=0;k<3;k++) span(p, M.soi, EW+7,130, -.3,0, 9+k*28,15+k*28);
   for(let k=0;k<3;k++) for(let c=0;c<7;c++) for(const side of [-1,1])
     house(EW+13+c*10.5, 12+k*28+side*9.5, side<0?0:Math.PI, 1);
