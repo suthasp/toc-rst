@@ -698,22 +698,47 @@ function site(p){
   }
   for(const x of [sm-.8,sm+.8]) span(p, M.galv, x-.025,x+.025, .19,.24, stand[0]-.35,stand[1]+.35);
   const g = new THREE.Group(); g.position.set(sm,bh,bz); p.add(g);
-  const Lh=2.15, Wh=.72, D=.5;
-  box(g, alu, Wh*2-.12,.03,Lh*2-.65, 0,.015,.33);                 // ท้องเรือ
-  const bow=box(g, alu, Wh*2-.12,.03,Math.hypot(.65,.42), 0,.21,-Lh+.33); bow.rotation.x=Math.atan2(.42,.65);
+  // ตัวเรือทรงหัวแหลม (V-bow) ท้องโค้งขึ้นที่หัว ข้างบานออก มีร่องเสริมแรง แถบฟ้า-ขาว ราวจับท่อกลม
+  const Lh=2.0, D=.55;
+  const org = std(0xe2622c, .5, .2, gSoft, 1, {side:THREE.DoubleSide});     // ผิวนอกสีส้ม
+  const inn = std(0xa9d6ef, .45, .25, gSoft, 1, {side:THREE.DoubleSide});   // ด้านในสีฟ้าพาสเทล
+  const orgD = std(0xb94e22, .55, .2), blueS = std(0x3d8fd6, .5, .1, null, 0, {side:THREE.DoubleSide}), whiteS = std(0xf2f2ee, .6, 0, null, 0, {side:THREE.DoubleSide});
+  const HZ=[2.0,1.2,.5,-.2,-.7,-1.1,-1.45,-1.75,-1.95,-2.08], XT=[.72,.72,.72,.71,.67,.6,.5,.36,.2,.02];
+  const YT=[.55,.55,.55,.555,.565,.58,.6,.62,.64,.66], YB=[0,0,0,0,.02,.06,.12,.2,.3,.42], XB=XT.map(x=>x*.8), n=HZ.length;
+  const hp = (i,t,s,off) => V(s*(XB[i]+(XT[i]-XB[i])*t+off), YB[i]+(YT[i]-YB[i])*t-off*.25*(1-t), HZ[i]);
+  const ribbon = (m, A, B) => {                                    // แถบผิวระหว่างเส้นจุด A กับ B
+    const P=[]; A.forEach((a,i)=>P.push(a.x,a.y,a.z,B[i].x,B[i].y,B[i].z));
+    const idx=[]; for(let i=0;i<A.length-1;i++){ const k=i*2; idx.push(k,k+1,k+2, k+1,k+3,k+2); }
+    const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.Float32BufferAttribute(P,3));
+    geo.setAttribute('uv',new THREE.Float32BufferAttribute(new Array(P.length/3*2).fill(0),2)); geo.setIndex(idx); geo.computeVertexNormals();
+    return mesh(g, geo, m, 0,0,0);
+  };
+  const I=[...Array(n).keys()], I6=I.slice(0,7);
   for(const s of [-1,1]){
-    const sd=box(g, alu, .03,D,Lh*2, s*Wh,D/2,0); sd.rotation.z=-s*.1;              // ข้างเรือบานออก
-    box(g, alu, .09,.04,Lh*2, s*(Wh+.04),D,0);                                       // ขอบกราบ
-    box(g, alu, .42,.03,.42, s*.5,D-.04,Lh-.24);                                     // แผ่นมุมท้าย
-    const hd=new THREE.TorusGeometry(.1,.015,6,12,Math.PI); const t=mesh(g, hd, alu, s*.45,.18,Lh+.03); t.rotation.z=Math.PI;
+    ribbon(inn, I.map(i=>hp(i,0,s,0)), I.map(i=>hp(i,1,s,0)));                     // ข้างเรือด้านใน
+    ribbon(org, I.map(i=>hp(i,0,s,.014)), I.map(i=>hp(i,1,s,.014)));               // ผิวนอกสีส้ม
+    for(const t of [.28,.5]) tube(g, orgD, I.map(i=>hp(i,t,s,.02)), .012, 40);    // ร่องเสริมแรงตามยาว
+    ribbon(blueS, I6.map(i=>hp(i,.74,s,.022)), I6.map(i=>hp(i,.82,s,.022)));      // แถบฟ้า
+    ribbon(whiteS, I6.map(i=>hp(i,.64,s,.022)), I6.map(i=>hp(i,.69,s,.022)));     // แถบขาว
+    tube(g, org, I.map(i=>hp(i,1,s,.012)), .026, 40);                              // ขอบกราบ
+    // ราวจับหัวเรือและท้ายเรือ: ท่อกลมยกบนเสาสั้น
+    tube(g, M.steel, [5,6,7,8].map(i=>hp(i,1,s,-.03).add(V(0,.12,0))), .016, 20);
+    for(const i of [5,8]) bar(g, M.steel, hp(i,1,s,-.03), hp(i,1,s,-.03).add(V(0,.12,0)), .014);
+    tube(g, M.steel, [V(s*.66,D+.12,Lh-.05),V(s*.67,D+.12,Lh-.35),V(s*.67,D+.12,Lh-.6)], .016, 8);
+    for(const z of [Lh-.05,Lh-.6]) bar(g, M.steel, V(s*.67,D,z), V(s*.67,D+.12,z), .014);
   }
-  box(g, alu, Wh*2,D,.04, 0,D/2,Lh);                                 // ท้ายเรือ
-  box(g, tread, Wh*2-.06,.03,.75, 0,D-.02,-Lh+.38);                  // ดาดฟ้าหัวเรือลายกันลื่น
-  for(const z of [-.75,.45]){                                         // ม้านั่ง 2 ตัว มีช่องเสียบ
-    box(g, alu, Wh*2-.1,.05,.36, 0,D-.14,z); box(g, alu, Wh*2-.1,.2,.03, 0,D-.26,z+.17);
-    for(const x of [-.55,.55]) cyl(g, M.black, .05,.01, x,D-.11,z);
+  ribbon(inn, I.map(i=>hp(i,0,-1,0)), I.map(i=>hp(i,0,1,0)));                       // ท้องเรือ
+  ribbon(org, I.map(i=>hp(i,0,-1,.014)), I.map(i=>hp(i,0,1,.014)));
+  ribbon(tread, I.slice(5).map(i=>hp(i,1,-1,-.03).add(V(0,-.03,0))), I.slice(5).map(i=>hp(i,1,1,-.03).add(V(0,-.03,0))));   // ดาดฟ้าหัวเรือลายกันลื่น
+  ribbon(inn, [hp(0,0,-1,0),hp(0,1,-1,0)], [hp(0,0,1,0),hp(0,1,1,0)]);               // ท้ายเรือ
+  ribbon(org, [hp(0,0,-1,.014).add(V(0,0,.014)),hp(0,1,-1,.014).add(V(0,0,.014))], [hp(0,0,1,.014).add(V(0,0,.014)),hp(0,1,1,.014).add(V(0,0,.014))]);
+  for(let z=-.9;z<Lh-.2;z+=.45) box(g, inn, 1.05,.04,.04, 0,.02,z);               // กงพื้นเรือ
+  for(const [z,w] of [[-.45,1.34],[.85,1.42]]){                     // ม้านั่งขวาง 2 ตัว
+    box(g, inn, w,.04,.34, 0,.37,z); box(g, inn, w*.82,.33,.03, 0,.19,z+.16);
   }
-  for(let z=-1.3;z<Lh-.1;z+=.42) box(g, alu, Wh*2-.16,.06,.04, 0,.06,z);        // กงเรือ
+  // ชื่อรุ่นข้างเรือ
+  const nm = cv(256,96,(c,w,h)=>{ c.font='italic bold 46px Arial'; c.fillStyle='#2a63b8'; c.fillText('AL360',10,48); c.font='italic 34px Georgia, serif'; c.fillStyle='#c4202a'; c.fillText('Sport',60,88); });
+  for(const s of [-1,1]){ const d=decal(g, nm, .42,.16, s*.72,.26,-.15, s*Math.PI/2); d.rotation.z=s*.12; }
   // เครื่องยนต์ติดท้ายเรือ
   // จุดอ้างอิง = ขอบบนท้ายเรือ แกน +z ชี้ออกท้ายเรือ: ฝาครอบโค้งมนสีดำเงา แถบข้าง แกนขับ แผ่นกันอากาศ ห้องเกียร์ ใบพัด
   const mo = new THREE.Group(); mo.position.set(0,D,Lh); g.add(mo);
