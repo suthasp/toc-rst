@@ -896,6 +896,28 @@ function rackSite(p){
     sagWire(p, V(sx+d,top+.25,zs[0]), V(RACK.x+d,top,a+.9), .45);
     sagWire(p, V(RACK.x+d,top,a-.6), V(RACK.x+d,top,b+.9), .1);
   });
+  // เสาเคเบิลไรเซอร์ริมกำแพงหมู่บ้าน: รับสายจากเสาต้นทาง ผ่านดรอปเอาต์ฟิวส์และล่อฟ้า แล้วนำสายแรงสูงลงใต้ดิน
+  const rz=27.4;
+  pole(p,sx,11.7,rz);
+  box(p, M.beam, 2.5,.12,.11, sx,top-.06,rz);
+  for(const [y,w] of [[10.1,2.4],[8.6,2.2]]) box(p, M.beam, w,.12,.11, sx,y,rz);
+  for(const s of [-1,1]) tube(p, M.galv, [V(sx+s*.9,top-.1,rz),V(sx,top-.9,rz)], .025, 2);   // ค้ำคอน
+  PH.forEach((d,k) => {
+    const x=sx+d;
+    for(let i=0;i<4;i++) cyl(p, M.insul, .075,.05, x,top+.05,rz+.16+i*.14,'z');               // ลูกถ้วยแขวนรับแรงดึง
+    sagWire(p, V(x,top+.05,zs[0]), V(x,top+.05,rz+.75), .45);
+    cutout(p, x-.15,10.1,rz+.12); arrester(p, x+.2,8.6,rz);
+    tube(p, M.wire, [V(x,top+.05,rz+.2),V(x-.25,top-.3,rz+.25),V(x-.2,10.75,rz+.35),V(x-.15,10.45,rz+.36)], .017, 18);
+    // หัวเคเบิล (เทอร์มิเนชัน) ใต้คอนล่าง แล้วสายเคเบิลโค้งรวมลงท่อข้างเสา
+    const tx=x*.75+sx*.25;
+    tube(p, M.wire, [V(x-.15,9.75,rz+.32),V(x-.3,9.3,rz+.3),V(tx,8.4,rz+.25),V(tx,7.95,rz+.22)], .017, 18);
+    cyl(p, M.insul, .05,.5, tx,7.7,rz+.22); for(let j=0;j<4;j++) cyl(p, M.insul, .085,.03, tx,7.55+j*.1,rz+.22);
+    tube(p, M.black, [V(tx,7.45,rz+.22),V(tx+(sx-tx)*.2,6.6,rz+.3),V(tx+(sx-tx)*.6,5.4,rz+.3),V(sx+(k-1)*.07,4.3,rz+.25)], .035, 24);
+  });
+  box(p, M.galv, .5,.08,.14, sx,4.35,rz+.2);                                              // แคลมป์รวบสาย
+  cyl(p, M.galv, .12,4.3, sx,2.15,rz+.25);                                                // ท่อเหล็กป้องกันสายลงดิน
+  cyl(p, M.galv, .15,.1, sx,4.3,rz+.25);
+  box(p, M.conc, .7,.12,.7, sx,.2,rz+.2);                                                  // ฐานท่อ
 }
 
 // สะพานรางไฟ: จากลาน TR1–TR6 ข้ามถนน แล้วเดินรางหลัง TR7/TR8 เข้าอาคาร
