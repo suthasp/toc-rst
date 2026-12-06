@@ -1027,14 +1027,11 @@ function buildingBack(p){
   }
   for(let k=0,z=27.6;k<8;k++,z+=2.3){                          // ท่อไอเสีย Generator 8 ท่อ ระยะห่างเท่ากัน
     const x=x0-.38;
-    cyl(p, M.steel, .13,H-2.2, x,2.2+(H-2.2)/2,z);
+    const yt=H+1.2+(k%2)*.4;                                     // ปลายท่อพ้นหลังคาแล้วโค้งออกนอกอาคาร
+    cyl(p, M.steel, .13,yt-2.2, x,2.2+(yt-2.2)/2,z);
+    tube(p, M.steel, [V(x,yt-.05,z),V(x,yt+.3,z),V(x-.15,yt+.5,z),V(x-.55,yt+.6,z)], .13, 12);
     tube(p, M.steel, [V(x,2.3,z),V(x,1.6,z),V(x0-.05,1.2,z)], .13, 8);
     for(let y=f;y<H;y+=f) span(p, M.galv, x-.2,x0, y+.3,y+.38, z-.06,z+.06);
-  }
-  const tarp = std(0x3d4a3a, .85, 0, gSoft, 2);
-  for(const [z,w,hh] of [[46.5,2.2,1.9],[49.3,2.6,2.1],[52.1,1.8,1.6]]){
-    const t=box(p, tarp, 1.6,hh,w, x0-1.0,hh/2,z); t.rotation.y=rnd(-.08,.08);
-    const c=mesh(p, new THREE.SphereGeometry(.8,10,6), tarp, x0-1.0,hh-.05,z); c.scale.set(1,.35,w*.6);
   }
   // ทางเดินปูกระเบื้องระหว่างตึก แนวหญ้าสองข้าง และตึกข้างเคียง
   const pave = std(0xa5a6a2, .9, 0, tex(cv(256,256,(g,w,h)=>{
