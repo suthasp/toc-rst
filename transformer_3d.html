@@ -1167,7 +1167,8 @@ function buildingBack(p){
   span(p, M.louv, x0+GR.w,-1, 3.0,3.9, Z,Z+.05); span(p, M.louv, x0-.05,x0, 3.0,3.9, sz,lb-.3);
   span(p, M.red, x0-cw+.3,x0-cw+.6, 1.9,2.2, Z+cw-.1,Z+cw-.07);                          // กริ่งเตือนไฟไหม้ที่เสามุม
   // ── ผนังกลาง: แถบคาดทุกชั้น ร่องแผ่นผนัง หน้าต่างชั้น 2 และ 4
-  for(let k=1;k<=3;k++) span(p, B, k===1?xa:xc,xg0, k*f-.3,k*f+.05, Z,Z+.5);
+  const ledge = std(0x5f666c, .85, .05);                                   // ขอบระเบียงสีเทาเข้ม ตัดกับผนังชัดเจน
+  for(let k=1;k<=3;k++){ const a=k===1?xa:xc; span(p, ledge, a,xg0, k*f-.3,k*f+.05, Z,Z+.5); span(p, M.bldgD, a,xg0, k*f-.32,k*f-.3, Z,Z+.52); }
   for(let x=xc+1.85;x<xa;x+=2.15) span(p, M.bldgD, x-.012,x+.012, f,H, Z,Z+o);
   for(let x=xa+1.8;x<xg0;x+=2.15) span(p, M.bldgD, x-.012,x+.012, 0,H, Z,Z+o);
   for(let y=1.05;y<H;y+=2.1) span(p, M.bldgD, y>f?xc:xa,xg0, y-.012,y+.012, Z,Z+o);
