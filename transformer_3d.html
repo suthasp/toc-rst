@@ -598,6 +598,12 @@ function site(p){
   span(p, M.conc, -60,EW, -.4,.14, 3.95,4.4);
   span(p, M.grass, X0-.3,EW, -.4,.04, WZ,3.95);
   span(p, M.soil, -60,X0-.3, -.4,.05, WZ,3.95);
+  // พื้นซีเมนต์: ลานข้างลานหม้อแปลงฝั่ง TR6 ถึงกำแพงหมู่บ้าน และแนวหลังรั้วด้านหลังถึงกำแพง
+  span(p, M.conc, X1+.6,EW, -.4,.07, WZ,3.95);
+  span(p, M.conc, X0-.3,X1+.6, -.4,.07, WZ,BZ-.05);
+  for(let x=X1+.6+3;x<EW;x+=3) span(p, M.joint, x-.012,x+.012, .07,.074, WZ,3.95);
+  for(let z=3.95-3;z>WZ;z-=3) span(p, M.joint, X1+.6,EW, .07,.074, z-.012,z+.012);
+  for(let x=X0+2.7;x<X1;x+=3) span(p, M.joint, x-.012,x+.012, .07,.074, WZ,BZ-.05);
   for(let x=-54;x<EW;x+=9) span(p, M.joint, x-.015,x+.015, 0,.004, 4.4,RZ);
   span(p, M.joint, -60,EW, 0,.004, RM-.015,RM+.015);
   // ลูกศรบนถนน
