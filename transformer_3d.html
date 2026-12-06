@@ -666,10 +666,14 @@ function fence(p){
   const m = new THREE.MeshStandardMaterial({map:link, transparent:true, side:THREE.DoubleSide, roughness:.7, depthWrite:false});
   m.userData = {uv:.105, noCast:true};
   const n=Math.round((b-a)/3.1), d=FZ-BZ;
+  // กรงตาข่ายยื่นออกจากแนวรั้วด้านหน้า ครอบเสารางเคเบิล (รั้วหน้าเว้นช่วง ca..cb)
+  const ca=17.4+DX-.9, cb=X1, cz=3.92, ch=2.2;
   for(const z of [FZ,BZ]){                                    // ด้านหน้า / ด้านหลัง
-    mesh(p, new THREE.PlaneGeometry(b-a,H-.25), m, (a+b)/2,.22+(H-.25)/2,z);
-    for(let i=0;i<=n;i++) cyl(p, M.rust, .038,H, a+(b-a)*i/n,H/2,z);
-    cyl(p, M.rust, .032,b-a, (a+b)/2,H,z,'x'); cyl(p, M.rust, .02,b-a, (a+b)/2,.28,z,'x');
+    for(const [u,v] of z===FZ ? [[a,ca],[cb,b]] : [[a,b]]){
+      mesh(p, new THREE.PlaneGeometry(v-u,H-.25), m, (u+v)/2,.22+(H-.25)/2,z);
+      cyl(p, M.rust, .032,v-u, (u+v)/2,H,z,'x'); cyl(p, M.rust, .02,v-u, (u+v)/2,.28,z,'x');
+    }
+    for(let i=0;i<=n;i++){ const x=a+(b-a)*i/n; if(z===BZ || x<ca-.2 || x>cb+.2) cyl(p, M.rust, .038,H, x,H/2,z); }
   }
   for(const x of [a,b]){                                      // ด้านข้าง (ฝั่ง b เว้นช่องประตู)
     const z1=x===b?GATE.z:FZ, l=z1-BZ, c=(z1+BZ)/2;
@@ -677,8 +681,7 @@ function fence(p){
     cyl(p, M.rust, .032,l, x,H,c,'z'); for(let k=1;k<3;k++) cyl(p, M.rust, .038,H, x,H/2,FZ-d*k/3);
   }
   cyl(p, M.rust, .045,H+.05, b,(H+.05)/2,GATE.z);
-  // กรงตาข่ายกันรอบโคนเสารางเคเบิล ยื่นออกจากแนวรั้วด้านหน้า
-  const ca=17.05+DX, cb=19.15+DX, cz=3.6, ch=2.2;
+  box(p, M.conc, cb-ca+.2,.14,cz-FZ+.1, (ca+cb)/2,.07,(FZ+cz)/2);      // ฐานคอนกรีตใต้กรง
   mesh(p, new THREE.PlaneGeometry(cb-ca,ch-.2), m, (ca+cb)/2,.12+(ch-.2)/2,cz);
   for(const x of [ca,cb]){ mesh(p, new THREE.PlaneGeometry(cz-FZ,ch-.2), m, x,.12+(ch-.2)/2,(cz+FZ)/2).rotation.y=Math.PI/2; cyl(p, M.rust, .04,ch, x,ch/2,cz); cyl(p, M.rust, .03,cz-FZ, x,ch,(cz+FZ)/2,'z'); }
   cyl(p, M.rust, .03,cb-ca, (ca+cb)/2,ch,cz,'x'); cyl(p, M.rust, .025,cb-ca, (ca+cb)/2,.15,cz,'x');
@@ -772,7 +775,7 @@ function rackSite(p){
 
 // สะพานรางไฟ: จากลาน TR1–TR6 ข้ามถนน แล้วเดินรางหลัง TR7/TR8 เข้าอาคาร
 function cableBridge(p){
-  const xa=17.4, xb=18.8, xm=(xa+xb)/2, za=1.7, zb=27.2, yb=5.6, yt=7.1, T=M.truss;
+  const xa=17.4, xb=18.8, xm=(xa+xb)/2, za=2.5, zb=27.2, yb=5.6, yt=7.1, T=M.truss;
   function tower(z0,z1){
     const n=6, dy=yb/n, c=[[xa,z0],[xb,z0],[xb,z1],[xa,z1]];
     c.forEach(([x,z],k) => {
