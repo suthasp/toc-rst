@@ -1694,10 +1694,54 @@ function village(p){
   for(let r=0;r<4;r++) for(let c=0;c<13;c++) house(-27+c*10.5,-100-r*14,r%2?Math.PI:0,1);
   for(let r=0;r<3;r++) for(let c=0;c<5;c++) house(44+c*13+rnd(-1,1),-30-r*21,c%2?Math.PI/2:0,1.2);
   // หมู่บ้านหลังกำแพงด้านข้าง: ถนนเลียบกำแพง แล้วบ้านเรียงแถว หันหน้าเข้าถนนซอย
-  span(p, M.grass, EW+.2,EW+1.4, -.3,.04, -11.8,126); span(p, M.soi, EW+1.4,EW+7, -.3,0, -11.8,126);
-  for(let k=0;k<3;k++) span(p, M.soi, EW+7,130, -.3,0, 9+k*28,15+k*28);
-  for(let k=0;k<3;k++) for(let c=0;c<7;c++) for(const side of [-1,1])
-    house(EW+13+c*10.5, 12+k*28+side*9.5, side<0?0:Math.PI, 1);
+  span(p, M.grass, EW+.2,EW+1.4, -.3,.04, -11.8,126); span(p, M.soi, EW+1.4,EW+7, -.3,0, -11.8,43);
+  for(let k=0;k<3;k++) span(p, M.soi, k<2?EW+7:EW+24,130, -.3,0, 9+k*28,15+k*28);
+  for(let k=0;k<3;k++) for(let c=0;c<7;c++) for(const side of [-1,1]){
+    const z=12+k*28+side*9.5; if(c<2 && z>40) continue;                    // ชิดกำแพงเป็นทาวน์เฮาส์และบ้านสวน
+    house(EW+13+c*10.5, z, side<0?0:Math.PI, 1); }
+  // ทาวน์เฮาส์ 2 ชั้นเรียงชิดกำแพง หันหน้าออกถนนซอย (ทิศ -z)
+  { const tz0=44.2, tz1=53.6, n=5, uw=4.1, tx0=EW+1.6, cream=std(0xeee3cf,.8,0), trim=std(0xb8a68a,.8,0), gate=std(0x2d2f31,.5,.5);
+    span(p, M.conc, tx0-.2,tx0+n*uw+.2, -.3,.06, 43,tz0);
+    for(let i=0;i<n;i++){ const a=tx0+i*uw, b=a+uw, m=i%2?cream:M.house1;
+      span(p, m, a,b, 0,6.3, tz0+1.6,tz1);                                         // ตัวบ้าน (ชั้นล่างร่นเป็นที่จอดรถ)
+      span(p, trim, a,a+.15, 0,6.6, tz0,tz1); span(p, trim, b-.15,b, 0,6.6, tz0,tz1);  // ผนังกั้นห้อง
+      span(p, m, a,b, 3.0,3.25, tz0,tz0+1.6);                                         // ระเบียงชั้นบน
+      span(p, M.white, a+.15,b-.15, 3.25,4.25, tz0,tz0+.06);                          // ผนังระเบียง
+      span(p, M.glass, a+.5,b-.5, 3.6,5.6, tz0+1.58,tz0+1.62);                        // ประตูกระจกชั้นบน
+      span(p, M.glass, a+.4,a+1.6, .4,2.5, tz0+1.58,tz0+1.62); span(p, std(0x7a5a3c,.7,0), a+2.0,a+3.0, 0,2.3, tz0+1.58,tz0+1.62);
+      for(let x=a+.3;x<b-.2;x+=.18) span(p, gate, x,x+.04, .05,1.5, tz0+.02,tz0+.06);   // ประตูรั้วเหล็ก
+      span(p, gate, a+.2,b-.2, 1.45,1.52, tz0,tz0+.08);
+      span(p, M.white, a+.15,b-.15, 6.3,6.9, tz0+1.5,tz0+1.75); }
+    hip(p, M.tileB, n*uw+.6,tz1-tz0-1.1, 2.0, tx0+n*uw/2,6.3,(tz0+1.5+tz1)/2); }
+  // บ้านสวนแบบชนบท: เรือนไม้ยกใต้ถุนสูง หลังคาจั่วสังกะสี บันไดไม้ ในสวนผลไม้ชิดกำแพง
+  span(p, std(0x6f8a3c,.95,0), EW+1.4,EW+24, -.3,.035, 55,126);
+  { const wood=std(0x7b5236,.85,0), dark=std(0x4e3523,.85,0), zinc=std(0x9aa0a0,.5,.6), rust=std(0x8a5a3a,.7,.3);
+    const bh=(x,z,ry,rf)=>{ const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry; p.add(g);
+      for(const px of [-2.8,-.9,.9,2.8]) for(const pz of [-2,0,2]) span(g, dark, px-.12,px+.12, 0,2.3, pz-.12,pz+.12);   // เสาใต้ถุน
+      span(g, dark, -3.1,3.1, 2.2,2.4, -2.3,2.3); span(g, wood, -3.1,3.1, 2.4,2.45, 2.3,3.6);   // พื้นเรือน และชานหน้าบ้าน
+      span(g, wood, -3,3, 2.4,5.0, -2.2,2.2);
+      for(let x=-2.9;x<3;x+=.25) span(g, dark, x,x+.03, 2.45,5.0, 2.2,2.23);           // ฝาไม้ตีแนวตั้ง
+      for(const x of [-1.8,1.2]) span(g, std(0x2a1d14,.8,0), x,x+.9, 3.0,4.2, 2.23,2.26);  // หน้าต่างบานเปิด
+      span(g, std(0x2a1d14,.8,0), -.4,.5, 2.45,4.4, 2.23,2.26);
+      for(const x of [-3.05,3.05]) span(g, dark, x-.04,x+.04, 2.45,3.4, 2.3,3.6);       // ราวชาน
+      span(g, dark, -3.1,3.1, 3.35,3.42, 3.55,3.62);
+      for(let i=0;i<7;i++) span(g, wood, 1.6,2.6, i*.33+.28,i*.33+.33, 3.6+(6-i)*.3,3.9+(6-i)*.3);  // บันไดไม้
+      for(const x of [1.6,2.55]){ const sg=box(g, dark, .06,.18,Math.hypot(2.1,2.4), x+.02,1.2,3.6+1.05); sg.rotation.x=Math.atan2(2.4,2.1); }
+      const L=Math.hypot(2.9,2.1), ang=Math.atan2(2.1,2.9);
+      for(const s2 of [-1,1]){ const q=box(g, rf, 7.2,.06,L+.4, 0,5.0+1.05,s2*1.45); q.rotation.x=s2*ang; }   // หลังคาจั่ว
+      const tri=new THREE.Shape([[-2.9,0],[2.9,0],[0,2.1]].map(v=>new THREE.Vector2(v[0],v[1])));
+      for(const x of [-3,3]){ const t=mesh(g, new THREE.ShapeGeometry(tri), wood, x,5.0,0); t.rotation.y=Math.PI/2; t.material.side=THREE.DoubleSide; }
+      span(g, wood, -2,1, .45,.55, -1.5,-.5); for(const x of [-1.9,.9]) span(g, dark, x,x+.08, 0,.45, -1.4,-.6);   // แคร่ใต้ถุน
+      for(let i=0;i<3;i++) cyl(g, std(0x3a5d8a,.4,.1), .35,.9, -3.6,.45,-1.5+i*.8);   // โอ่งน้ำ
+    };
+    bh(EW+5.5,62,0,zinc); bh(EW+17,76,Math.PI/2,rust); bh(EW+5.5,92,0,rust); bh(EW+17,106,0,zinc); bh(EW+5.5,119,Math.PI,zinc);
+    // กล้วย: ลำต้นและใบยาว
+    const bl=std(0x6d9a3a,.8,0); bl.side=THREE.DoubleSide;
+    for(const [x,z] of [[EW+11,58],[EW+12,60],[EW+10.5,84],[EW+22,90],[EW+21,92.5],[EW+11,112],[EW+22,120],[EW+12,98]]){
+      const h=rnd(2.6,3.4); cyl(p, std(0x8c9a55,.8,0), .12,h, x,h/2,z,'',.09);
+      for(let i=0;i<6;i++){ const a=i/6*6.28+rnd(-.3,.3), lf=box(p, bl, .55,.02,2.0, x+Math.sin(a)*1.0,h+.05,z+Math.cos(a)*1.0); lf.rotation.order='YXZ'; lf.rotation.y=a; lf.rotation.x=.4; }
+    }
+  }
   for(const x of [EW+3,EW+17,EW+40]) for(const z of [0,30,60]) if(rnd()<.6){ cyl(p, M.white, .05,4.2, x,2.1,z); mesh(p, new THREE.SphereGeometry(.24,12,8), M.white, x,4.35,z); }
 }
 
@@ -1755,6 +1799,7 @@ function trees(){
   for(let i=0;i<26;i++) tree(6+(i%6)*5+rnd(-1.5,1.5), -24-(i/6|0)*6+rnd(-2,2), rnd(6,10.5), rnd(4,6));
   for(let i=0;i<16;i++) tree(38+rnd(0,62), -22-rnd(0,64), rnd(5,8), rnd(3,4.5));
   for(const x of [-50,-57,-64]) tree(x,-27.5,rnd(5,8),rnd(3.5,5));
+  for(const [x,z] of [[EW+12,68],[EW+21,64],[EW+3,76],[EW+12,102],[EW+21,82],[EW+4,106],[EW+21,124],[EW+13,124],[EW+3,49+60]]) tree(x,z,rnd(5,7.5),rnd(3,4.5));   // ไม้ผลในบ้านสวน
   for(let i=0;i<46;i++){ const a=i/46*6.283+rnd(-.05,.05), r=rnd(48,62), x=Math.cos(a)*r, z=Math.sin(a)*r;
     if(z<27+DZ || (x>BLD.x0+DX-28&&x<BLD.x1+DX+20)) continue;             // เว้นถนน อาคาร และหมู่บ้าน
     tree(x, z, rnd(6,10), rnd(4.5,6.5)); }
