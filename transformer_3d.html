@@ -279,6 +279,8 @@ const M = {
   qtc:   std(0xb3b1a6, .55, .1, gSoft, 2),
   brick: std(0xd9d3c4, .9, 0, gHard, 1),
   wood:  std(0x8a6c48, .9, 0, gHard, 1),
+  cdu:   std(0xdedfda, .55, .1, gSoft, 2), cduD: std(0xb9bbb6, .6, .1),
+  pipeG: std(0x7fae9c, .6, .05),
   copper:std(0xb8714a, .35, .8),
   fuse:  std(0x7a6e58, .45, .1),
   insul: std(0x33231f, .28, .05),
@@ -834,7 +836,7 @@ function roofTop(p){
   // ล่อฟ้าสั้นตามขอบหลังคา
   for(let x=x0+.15;x<11.4;x+=7.8) for(const z of [z0+.15,z1-.15]) cyl(p, M.galv, .02,1.6, x,H+.8,z, '', .012);
   // จานดาวเทียม บนขาตั้งสามขา
-  const d = new THREE.Group(); d.position.set(-15,y,31); d.rotation.y=2.6; p.add(d);
+  const d = new THREE.Group(); d.position.set(8.3,y,29.4); d.rotation.y=2.6; p.add(d);
   for(let k=0;k<3;k++){ const a=k*2.09; bar(d, M.galv, V(0,1.25,0), V(Math.cos(a)*.75,0,Math.sin(a)*.75), .03); }
   cyl(d, M.galv, .08,1.4, 0,.7,0); box(d, M.galv, .3,.25,.3, 0,1.45,0);
   const R=1.9, T=.55, dish = new THREE.Group(); dish.position.set(0,1.7,0); dish.rotation.x=-.95; d.add(dish);
@@ -852,7 +854,25 @@ function roofTop(p){
       for(let x=xa+.3;x<xb;x+=2.4){ span(p, M.galv, x-.03,x+.03, y,y+.36, z+.2,z+.26); span(p, M.galv, x-.03,x+.03, y,y+.76, z+1.76,z+1.82); }
     }
   };
-  solar(-19,9.6,54,65.5); solar(-11,9.6,25,36.5); solar(-19,-5,39,51.5); solar(-3,10.6,39,51.5);   // ใต้สายยึดเสาล่อฟ้า เว้นช่องรอบโคนเสา
+  solar(-11,5.8,25,36.5);
+  // ชุดคอนเดนซิ่งยูนิต (CDU) พัดลมบนหลังคา: ตู้บนขาเหล็ก พัดลม 2 ตัวมีตะแกรงครอบ
+  const cdu = (x,z) => {
+    for(const [a,b] of [[-1.05,-.45],[1.05,-.45],[-1.05,.45],[1.05,.45]]) span(p, M.galv, x+a-.04,x+a+.04, y,y+.6, z+b-.04,z+b+.04);
+    span(p, M.cdu, x-1.2,x+1.2, y+.6,y+1.45, z-.58,z+.58);
+    span(p, M.cduD, x-1.21,x+1.21, y+1.0,y+1.02, z-.59,z+.59);
+    span(p, M.black, x+.55,x+1.05, y+.9,y+1.3, z+.58,z+.6);                    // ป้ายชื่อเครื่อง
+    for(const fx of [-.58,.58]){
+      cyl(p, M.black, .43,.1, x+fx,y+1.5,z); cyl(p, M.cduD, .45,.04, x+fx,y+1.47,z);
+      for(const [rr,h] of [[.44,.06],[.32,.16],[.18,.22]]){ const t=mesh(p, new THREE.TorusGeometry(rr,.012,4,20), M.black, x+fx,y+1.5+h,z); t.rotation.x=Math.PI/2; }
+      for(let k=0;k<6;k++){ const a=k*Math.PI/3; bar(p, M.black, V(x+fx+Math.cos(a)*.45,y+1.53,z+Math.sin(a)*.45), V(x+fx+Math.cos(a)*.08,y+1.74,z+Math.sin(a)*.08), .012); }
+      box(p, M.black, .14,.06,.1, x+fx,y+1.76,z);
+    }
+  };
+  for(const z of [55.6,58.9,62.2]) for(let x=-17.6;x<9;x+=3.15) cdu(x,z);
+  // ท่อน้ำยาหุ้มฉนวนจากชุด CDU เดินบนหลังคาไปลงช่องท่อ
+  for(let k=0;k<6;k++) cyl(p, k%2?M.pipeG:M.black, .045,28.6, -4.4,y+.22,53.6+k*.13,'x');
+  for(let x=-18;x<10;x+=2.4) span(p, M.galv, x-.05,x+.05, y,y+.18, 53.45,54.35);
+  span(p, M.galv, 9.6,10.6, y,y+.7, 53.4,54.5); solar(-19,-5,39,51.5); solar(-3,10.6,39,51.5);   // ใต้สายยึดเสาล่อฟ้า เว้นช่องรอบโคนเสา
 }
 
 // อาคาร 4 ชั้น
