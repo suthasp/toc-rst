@@ -1120,7 +1120,7 @@ const bldBox = new THREE.Box3(V(BLD.x0+DX,0,BLD.z0), V(BLD.x1+DX,BLD.h+1.1,BLD.z
 const fenceSrc = new THREE.Group(); const linkMat = fence(fenceSrc);
 const fenceG = bake(fenceSrc);
 const gateSrc = new THREE.Group(); gateLeaf(gateSrc, linkMat);
-const gateG = bake(gateSrc); gateG.position.set(GATE.x,0,GATE.z); fenceG.add(gateG);
+const gateG = bake(gateSrc); gateG.position.set(GATE.x,0,GATE.z+GATE.w); gateG.rotation.y = Math.PI;   // บานพับอยู่ฝั่งมุมรั้ว ที่จับอยู่ฝั่งด้านใน fenceG.add(gateG);
 trees();
 
 // จอ LED 7-segment แสดงอุณหภูมิที่ตู้ของหม้อแปลงทุกเครื่อง (ค่าจำลอง: temp ใน TR ±5 °C)
@@ -1294,7 +1294,7 @@ function frame(now){
     let d=0; KEYS.forEach(q => { const s=goal[q]-cam[q]; d+=Math.abs(s); cam[q]+=s*(still?1:.22); });
     if(d>.0005) dirty=true;
   }
-  const gd=(gateOpen?1.75:0)-gateG.rotation.y;                // บานประตูเปิดออกด้านนอก
+  const gd=(gateOpen?Math.PI-1.75:Math.PI)-gateG.rotation.y;                // บานประตูเปิดออกด้านนอก
   if(gd){ gateG.rotation.y += Math.abs(gd)<.003||still ? gd : gd*.09; dirty=renderer.shadowMap.needsUpdate=true; }
   if(!dirty) return; dirty=false;
   const c=Math.cos(cam.el);
