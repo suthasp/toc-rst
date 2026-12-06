@@ -1252,7 +1252,7 @@ function buildingBack(p){
     span(p, M.gap, a,b, f-.3,h-.3, Z,Z+.01);
     for(let k=1;k<=3;k++) for(const y of [k*f+.5,k*f+1.0]) span(p, M.galv, a,b, y-.025,y+.025, Z+.5,Z+.55);
     for(let k=1;k<=3;k++) span(p, B, a-.1,b+.1, k*f-.25,k*f+.05, Z,Z+.6);
-    for(let i=0;i<n;i++){ const x=a+.35+i*(b-a-.7)/Math.max(1,n-1); pipe(x,Z+.3,a===7.0&&i<2?(i?6.2:6.7):4.8,H+1.3+(i%2)*.5); }   // 2 ท่อแรกต่อจากท่อไอเสีย Generator
+    for(let i=0;i<n;i++){ const x=a+.35+i*(b-a-.7)/Math.max(1,n-1); pipe(x,Z+.3,a===7.0&&i<2?(i?6.2:6.7):a===10.6&&i===1?7.3:4.8,H+1.3+(i%2)*.5); }   // 2 ท่อแรกต่อจากท่อไอเสีย Generator
   }
   for(const k of [1,2,3]) win(13.0,14.6, k*f+1.2,k*f+2.6);
   span(p, M.louv, 12.8,x1+.2, 2*f+.5,H+1.6, Z+.05,Z+.45);
@@ -1337,15 +1337,15 @@ function buildingBack(p){
     }
     span(p, M.galv, fx-.08,fx+.08, dy,dy+.16, za,zb);                                    // คานบนตามแนวเสา
     for(let z=zp+.2;z<=zb;z+=2.4) span(p, M.galv, fx,xa, dy,dy+.14, z-.05,z+.05);          // คานยึดเข้าผนัง
-    // ท่อไอเสีย Generator 2 ท่อ: ออกจากห้อง Generator ปลายอาคาร วางบนคานเหล็กขนานท่อลม แล้วโค้งขึ้นไปต่อท่อที่ขึ้นดาดฟ้า
-    for(let i=0;i<2;i++){
-      const xl=xa-(i?.9:1.35), yr=dy+.28, ze=zb-(i?1.6:1.1), zn=Z+(i?1.3:.9), yt=i?5.9:6.4, xr=7.35+i*.475;
-      tube(p, M.steel, [V(xa+.2,3.98,ze),V(xa-.3,3.98,ze),V(xl+.15,3.98,ze),V(xl,yr-.1,ze-.15),V(xl,yr,ze-.4),V(xl,yr,(ze+zn)/2),
+    // ท่อไอเสีย Generator 3 ท่อ: ออกจากห้อง Generator ปลายอาคาร วางบนคานเหล็ก แล้วโค้งขึ้นไปต่อท่อที่ขึ้นดาดฟ้า (ท่อนอกสุดข้ามไปช่องท่อขวา)
+    for(let i=0;i<3;i++){
+      const xl=i===2?fx:xa-(i?.9:1.35), yr=dy+.28, ze=zb-[1.1,1.6,.6][i], zn=Z+(i===1?1.3:.9), yt=[6.4,5.9,7.0][i], xr=i===2?12.25:7.35+i*.475;
+      const far = i===2 ? [V(xl,yr,zb+3),V(xl,yr,zb+1)]          // ท่อนอกสุดวิ่งตรงต่อออกไปปลายอาคาร ไม่โค้งเข้าห้อง
+        : [V(xa+.2,3.98,ze),V(xa-.3,3.98,ze),V(xl+.15,3.98,ze),V(xl,yr-.1,ze-.15),V(xl,yr,ze-.4)];
+      if(i===2){ span(p, M.galv, xl-.06,xl+.06, 0,yr-.14, zb+2.6,zb+2.72); span(p, M.galv, xl-.25,xl+.25, yr-.18,yr-.14, zb+2.5,zb+2.82); cyl(p, M.steel, .16,.06, xl,yr,zb+3,'z'); }
+      tube(p, M.steel, [...far,V(xl,yr,(ze+zn)/2),
         V(xl,yr,zn+.4),V(xl,yr+.15,zn+.05),V(xl,yr+.45,zn),V(xl,yt-.3,zn),V(xl+.25,yt,zn),V(xr-.3,yt,zn),V(xr,yt,zn-.25),V(xr,yt+.05,Z+.6),V(xr,yt+.3,Z+.3)], .14, 160);
     }
-    cyl(p, M.steel, .38,zb-za-.6, fx,dy+.5,(za+zb)/2+.3,'z');
-    for(let z=za+1;z<zb;z+=1.2) cyl(p, M.galv, .4,.04, fx,dy+.5,z,'z');
-    tube(p, M.steel, [V(fx,dy+.5,za+1),V(fx,dy+.5,za+.4),V(fx,dy+1.2,za-.05),V(fx,dy+2.2,za-.1)], .38, 12);
     // CDU บนดาดฟ้า: ตู้เหล็กชุบสังกะสีทรงสูง บนแท่นเหล็ก มีตะแกรงพัดลมด้านบน
     for(let z=za+1.3;z<zb-1;z+=2.2) for(let k=0;k<4;k++){ const cx=xa+2.2+k*3.4;        // CDU 4 แถว
       span(p, M.galv, cx-1.1,cx+1.1, ah+.06,ah+.3, z-.8,z+.8);
