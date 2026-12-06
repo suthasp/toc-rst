@@ -519,6 +519,13 @@ function disconnect(p, x, y, z){
   box(p, M.copper, .035,.7,.07, x+.63,y,z+.02);
   const eye=mesh(p, new THREE.TorusGeometry(.04,.01,6,12), M.galv, x+.68,y-.18,z+.02); eye.rotation.y=Math.PI/2;
 }
+function la22(p, x, y, z){
+  cyl(p, M.galv, .016,.1, x,y-.02,z); cyl(p, M.galv, .075,.06, x,y+.06,z,'',.085);
+  cyl(p, M.insul, .058,.46, x,y+.32,z);
+  for(let k=0;k<5;k++) cyl(p, M.insul, .1,.035, x,y+.15+k*.075,z,'',.07);
+  cyl(p, M.galv, .085,.06, x,y+.58,z,'',.072); cyl(p, M.galv, .014,.1, x,y+.66,z);
+  return y+.7;
+}
 function arrester(p, x, y, z){ cyl(p, M.insul, .045,.3, x,y+.2,z); cyl(p, M.galv, .02,.08, x,y+.38,z); }
 
 function highVoltage(p){
@@ -906,16 +913,18 @@ function rackSite(p){
     const x=sx+d;
     for(let i=0;i<4;i++) cyl(p, M.insul, .075,.05, x,top+.05,rz+.16+i*.14,'z');               // ลูกถ้วยแขวนรับแรงดึง
     sagWire(p, V(x,top+.05,zs[0]), V(x,top+.05,rz+.75), .45);
-    arrester(p, x+.2,8.6,rz);
-    // สายต่อตรงจากลูกถ้วยรับแรงดึงลงหัวเคเบิล (เทอร์มิเนชัน) ใต้คอนล่าง แล้วสายเคเบิลโค้งรวมลงท่อข้างเสา
-    const tx=x*.75+sx*.25;
-    tube(p, M.wire, [V(x,top+.05,rz+.2),V(x-.25,top-.35,rz+.3),V(x-.3,10.2,rz+.32),V(tx-.05,8.9,rz+.26),V(tx,7.95,rz+.22)], .017, 30);
-    cyl(p, M.insul, .05,.5, tx,7.7,rz+.22); for(let j=0;j<4;j++) cyl(p, M.insul, .085,.03, tx,7.55+j*.1,rz+.22);
-    tube(p, M.black, [V(tx,7.45,rz+.22),V(tx+(sx-tx)*.2,6.6,rz+.3),V(tx+(sx-tx)*.6,5.4,rz+.3),V(sx+(k-1)*.07,4.3,rz+.25)], .035, 24);
+    // ล่อฟ้า 22kV ตั้งบนคอนล่าง: สายต่อตรงจากลูกถ้วยรับแรงดึงลงขั้วบน
+    const ax=sx+d*.85, at=la22(p, ax,8.66,rz);
+    tube(p, M.wire, [V(x,top+.05,rz+.2),V(x-.15,top-.4,rz+.25),V(ax+(x-sx)*.12,9.9,rz+.2),V(ax,at+.12,rz+.05),V(ax,at,rz)], .017, 30);
+    // หัวเคเบิลต่อที่ขั้วบนล่อฟ้า สายเคเบิลโค้งข้ามคอนออกด้านข้าง แล้วลงรวมเข้าท่อใต้กรวยกันฝน
+    const o=Math.sign(d)||1, ox=ax+o*.22;
+    tube(p, M.black, [V(ax,at,rz+.04),V(ax+o*.06,at+.32,rz+.14),V(ox,at+.25,rz+.2),V(ox+o*.05,8.4,rz+.24),V(ox,7.4,rz+.26),
+      V(sx+(ox-sx)*.55,6.4,rz+.27),V(sx+(k-1)*.06,5.35,rz+.25),V(sx+(k-1)*.06,5.0,rz+.25)], .035, 50);
   });
-  box(p, M.galv, .5,.08,.14, sx,4.35,rz+.2);                                              // แคลมป์รวบสาย
-  cyl(p, M.galv, .12,4.3, sx,2.15,rz+.25);                                                // ท่อเหล็กป้องกันสายลงดิน
-  cyl(p, M.galv, .15,.1, sx,4.3,rz+.25);
+  box(p, M.galv, .44,.08,.14, sx,5.55,rz+.2);                                              // แคลมป์รวบสาย
+  const hood=mesh(p, new THREE.ConeGeometry(.42,.5,20,1,true), M.galv, sx,5.3,rz);   // กรวยกันฝนที่ปากท่อ
+  hood.material=M.galv;
+  cyl(p, M.galv, .12,5.0, sx,2.5,rz+.25);                                                 // ท่อเหล็กป้องกันสายลงดิน
   box(p, M.conc, .7,.12,.7, sx,.2,rz+.2);                                                  // ฐานท่อ
 }
 
