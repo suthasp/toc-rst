@@ -1025,8 +1025,8 @@ function buildingBack(p){
       for(const y of [k*f+.8,k*f+2.0,k*f+3.2]) span(p, M.white, x0-.08,x0, y-.04,y+.04, z,z+2.2);
     }
   }
-  for(let z=27.6;z<sz-1;z+=1.15){
-    const x=x0-.38-((z*7|0)%2)*.32;
+  for(let k=0,z=27.6;k<8;k++,z+=2.3){                          // ท่อไอเสีย Generator 8 ท่อ ระยะห่างเท่ากัน
+    const x=x0-.38;
     cyl(p, M.steel, .13,H-2.2, x,2.2+(H-2.2)/2,z);
     tube(p, M.steel, [V(x,2.3,z),V(x,1.6,z),V(x0-.05,1.2,z)], .13, 8);
     for(let y=f;y<H;y+=f) span(p, M.galv, x-.2,x0, y+.3,y+.38, z-.06,z+.06);
