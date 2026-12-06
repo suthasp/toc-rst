@@ -597,7 +597,9 @@ function site(p){
   span(p, M.road, -60,EW, -.4,0, 4.4,RZ);
   span(p, M.conc, -60,EW, -.4,.14, 3.95,4.4);
   span(p, M.grass, X0-.3,EW, -.4,.04, WZ,3.95);
-  span(p, M.soil, -60,X0-.3, -.4,.05, WZ,3.95);
+  span(p, M.conc, -60,X0-.3, -.4,.07, WZ,3.95);                  // ลานซีเมนต์ฝั่ง TR1 ถึงห้อง Fire Pump
+  for(let x=X0-.3-3;x>-60;x-=3) span(p, M.joint, x-.012,x+.012, .07,.074, WZ,3.95);
+  for(let z=3.95-3;z>WZ;z-=3) span(p, M.joint, -60,X0-.3, .07,.074, z-.012,z+.012);
   // พื้นซีเมนต์: ลานข้างลานหม้อแปลงฝั่ง TR6 ถึงกำแพงหมู่บ้าน และแนวหลังรั้วด้านหลังถึงกำแพง
   span(p, M.conc, X1+.6,EW, -.4,.07, WZ,3.95);
   span(p, M.conc, X0-.3,X1+.6, -.4,.07, WZ,BZ-.05);
@@ -663,12 +665,6 @@ function site(p){
   // ท่อดับเพลิงจากแนวกำแพงเข้าห้อง
   cyl(p, M.red, .12,WZ+.5-c+.1, -28.4,1.15,(WZ+.5+c)/2,'z'); cyl(p, M.red, .165,.07, -28.4,1.15,c-.1,'z');
 
-  // อิฐบนพาเลท
-  const g = new THREE.Group(); g.position.set(X0-3.2,.05,1.2); g.rotation.y=.12; p.add(g);
-  for(const z of [-.5,0,.5]) box(g, M.wood, 2.1,.09,.1, 0,.05,z);
-  for(let x=-.9;x<1;x+=.3) box(g, M.wood, .2,.025,1.2, x,.11,0);
-  for(let y=0;y<4;y++) for(let x=0;x<5;x++) for(let z=0;z<4;z++) if(y<3||rnd()>.35)
-    box(g, M.brick, .36,.13,.25, -.78+x*.385+rnd(-.015,.015),.19+y*.138,-.42+z*.28+rnd(-.01,.01));
 }
 const GATE = {x:X1+.6, z:FZ-1.1, w:1.1};                      // ประตูรั้ว: ด้านข้างฝั่ง TR6 ชิดมุมถนน (x,z = บานพับ)
 
