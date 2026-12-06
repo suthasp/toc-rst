@@ -1095,13 +1095,22 @@ function buildingBack(p){
   span(p, B, x0-.2,x0, 0,GR.h, gb,gz);                                                    // ผนังข้างห้อง
   span(p, M.white, x0,gx1, GR.h-.01,GR.h, gb,Z);                                          // ฝ้าเพดานช่องเว้าและในห้อง
   for(const z of [gz+1.6,gb+1.4]) span(p, M.white, gm-.6,gm+.6, GR.h-.04,GR.h-.01, z-.15,z+.15);   // โคมไฟเพดาน
-  span(p, B, gr,gx1, 0,GR.h, gb,gz);                                                      // ผนังทึบข้างห้อง รปภ. ถึงผนังประตูทางเข้า
+  // ประตูห้อง รปภ. ถัดจากกระจก: บานทึบมีช่องกระจกมองและมือจับ / ผนังข้างห้อง แล้วเป็นช่องว่างลึกถึงผนังหลังก่อนถึงประตูทางเข้า
+  const dw=.9, gd=gr+dw;
+  span(p, B, gd,gd+.2, 0,GR.h, gb,gz);
+  span(p, B, gr,gd, ly+2.15,GR.h, gz-.06,gz+.02);
+  for(const x of [gr+.03,gd-.03]) span(p, M.galv, x-.04,x+.04, ly,ly+2.15, gz-.05,gz+.03);
+  span(p, M.galv, gr,gd, ly+2.11,ly+2.19, gz-.05,gz+.03);
+  span(p, M.white, gr+.07,gd-.07, ly,ly+2.11, gz-.04,gz);
+  span(p, M.glass, gr+.3,gd-.3, ly+1.35,ly+1.85, gz,gz+.005);
+  span(p, M.steel, gd-.2,gd-.1, ly+1.0,ly+1.03, gz,gz+.06); span(p, M.steel, gd-.2,gd-.17, ly+.97,ly+1.06, gz,gz+.03);
+  span(p, M.white, gd+.6,gd+1.0, GR.h-.04,GR.h-.01, gb+.6,gz-.6);                        // โคมไฟในช่องว่าง
   span(p, clear, x0,gr, ly,GR.h, gz-.01,gz+.01);
   for(let k=0;k<=3;k++){ const x=x0+GR.r*k/3; span(p, M.galv, x-.04,x+.04, ly,GR.h, gz-.03,gz+.03); }
   for(const y of [ly+.05,GR.h-.05]) span(p, M.galv, x0,gr, y-.04,y+.04, gz-.03,gz+.03);
   span(p, M.galv, x0,gr, ly+.9,ly+.95, gz-.03,gz+.03);
   // ภายในห้อง: ผนังสีอ่อน ตู้เอกสาร โต๊ะ จอมอนิเตอร์กล้องวงจรปิด เก้าอี้ และเจ้าหน้าที่ รปภ.
-  span(p, M.white, x0,gr, ly,GR.h, gb,gb+.02);
+  span(p, M.white, x0,gr+.9, ly,GR.h, gb,gb+.02);
   span(p, M.cdu, x0+.1,x0+.6, ly,ly+1.8, gb+.1,gb+.6);
   const wood=std(0x9a7650,.7,0), navy=std(0x26324a,.8,0), skin=std(0xb98462,.75,0), shoe=std(0x111111,.5,0);
   span(p, wood, gm-1.1,gm+1.1, ly+.72,ly+.77, gz-.95,gz-.35);
