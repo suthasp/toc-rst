@@ -1141,13 +1141,16 @@ function buildingBack(p){
   cyl(p, navy, .13,.07, gm,ly+1.5,qz-.05); span(p, navy, gm-.11,gm+.11, ly+1.47,ly+1.49, qz+.05,qz+.17);   // หมวกแก๊ป
   span(p, M.galv, gm-.03,gm+.03, ly+1.5,ly+1.55, qz+.07,qz+.08);
   // หน้าร้านกระจกกรอบอะลูมิเนียมด้านขวาของห้อง รปภ. มีประกาศติดกระจก
-  const ga0=gx1+.2, ga1=-12.2, gn=2;
-  span(p, M.glass, ga0,ga1, .2,2.95, Z-.04,Z+.01);
-  for(let k=0;k<=gn;k++){ const x=ga0+(ga1-ga0)*k/gn; span(p, M.white, x-.05,x+.05, .2,2.95, Z,Z+.06); }
-  for(const y of [.2,2.2,2.95]) span(p, M.white, ga0-.05,ga1+.05, y-.04,y+.04, Z,Z+.06);
-  for(let k=0;k<gn;k++){ const x=ga0+(ga1-ga0)*(k+.5)/gn; if(k%3!==2) span(p, M.white, x-.32,x+.32, 1.25,2.05, Z+.02,Z+.04);
-    if(k%2===0) span(p, M.white, x-.2,x+.2, 2.35,2.8, Z+.02,Z+.04); }                    // ประกาศติดกระจก
-  span(p, B, ga0-.05,ga1+.05, 2.95,3.0, Z,Z+.08);
+  // หน้าร้านกระจก 2 ชุดเรียงกัน แต่ละชุด 2 ช่อง
+  for(const [ga0,ga1,pk] of [[gx1+.2,-12.2,0],[-11.6,-9.8,1]]){
+    const gn=2;
+    span(p, M.glass, ga0,ga1, .2,2.95, Z-.04,Z+.01);
+    for(let k=0;k<=gn;k++){ const x=ga0+(ga1-ga0)*k/gn; span(p, M.white, x-.05,x+.05, .2,2.95, Z,Z+.06); }
+    for(const y of [.2,2.2,2.95]) span(p, M.white, ga0-.05,ga1+.05, y-.04,y+.04, Z,Z+.06);
+    for(let k=0;k<gn;k++){ const x=ga0+(ga1-ga0)*(k+.5)/gn; if((k+pk)%2===0) span(p, M.white, x-.32,x+.32, 1.25,2.05, Z+.02,Z+.04);
+      if((k+pk)%2===0) span(p, M.white, x-.2,x+.2, 2.35,2.8, Z+.02,Z+.04); }              // ประกาศติดกระจก
+    span(p, B, ga0-.05,ga1+.05, 2.95,3.0, Z,Z+.08);
+  }
   // ประตูทางเข้าบนผนังขวาของช่องเว้า: วงกบอะลูมิเนียม ผนังเหนือประตู โถงด้านในสว่าง (บานประตูแยกไว้ให้คลิกเปิดปิดได้)
   { const va=Z-ENT.a, vb=Z-ENT.b, vx=gx1+ENT.v;
     span(p, B, gx1,gx1+.25, ly+ENT.dh,GR.h, va-.2,vb+.2);
