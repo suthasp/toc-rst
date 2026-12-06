@@ -589,6 +589,7 @@ function highVoltage(p){
 const X0 = trX(0)-2.9, X1 = trX(5)+2.6, XM = trX(3)+2.05, FZ = 3.1, WZ = -8.4;
 const EW = 27.6;                                              // กำแพงหมู่บ้านด้านข้าง (ปลายถนนฝั่ง TR7/TR8)
 const BZ = -6.6;                                             // แนวรั้วด้านหลัง: ระหว่างเสาไฟกับท่อดับเพลิง
+const SHED = {};                                                // ที่เก็บของ: ค่าที่ใช้สร้างประตูคู่แยกออกมาให้เปิดปิดได้
 function site(p){
   // พื้น
   span(p, M.field, -300,300, -.5,-.06, -300,300);
@@ -687,13 +688,40 @@ function site(p){
     for(const x of [sa,sb]) span(p, M.galv, x-.05,x+.05, .19,top(z), z-.05,z+.05);
     span(p, M.galv, sa,sb, top(z)-.08,top(z), z-.04,z+.04);
   }
-  // ประตูคู่ เหล็กกล่องกรอบรอบ มีคานกลาง กลอนและหูคล้องกุญแจ
-  for(const [a,b] of [[sm-gw+.05,sm-.02],[sm+.02,sm+gw-.05]]){
-    mesh(p, new THREE.PlaneGeometry(b-a,gh-.05), grid, (a+b)/2,ym,sd+.02);
-    for(const x of [a,b]) span(p, M.galv, x-.03,x+.03, y0,y1, sd-.01,sd+.05);
-    for(const y of [y0,ym,y1]) span(p, M.galv, a,b, y-.03,y+.03, sd-.01,sd+.05);
+  // ในที่เก็บของ: เรืออลูมิเนียมท้องแบนพร้อมเครื่องยนต์ติดท้าย วางบนขาตั้งเหล็ก หันท้ายเรือออกประตู
+  const alu = std(0xc3c7c9, .32, .8, gSoft, 1), tread = std(0xb2b6b8, .62, .45, gRib, .25), eng = std(0x4b525b, .38, .35), engD = std(0x2c3035, .5, .3);
+  const bz=-3.9, bh=.7, stand = [bz-1.2, bz+1.1];
+  for(const z of stand){                                         // ขาตั้งเรือ: คานขวางบุยาง ขาเฉียงสองข้าง
+    span(p, M.galv, sm-.9,sm+.9, bh-.1,bh-.02, z-.05,z+.05); span(p, M.black, sm-.6,sm+.6, bh-.02,bh, z-.06,z+.06);
+    for(const x of [sm-.8,sm+.8]){ bar(p, M.galv, V(x,bh-.06,z), V(x,.19,z-.35), .028); bar(p, M.galv, V(x,bh-.06,z), V(x,.19,z+.35), .028); }
   }
-  span(p, M.galv, sm-.25,sm+.25, 1.05,1.1, sd+.05,sd+.09); span(p, M.black, sm-.04,sm+.04, .95,1.05, sd+.06,sd+.1);
+  for(const x of [sm-.8,sm+.8]) span(p, M.galv, x-.025,x+.025, .19,.24, stand[0]-.35,stand[1]+.35);
+  const g = new THREE.Group(); g.position.set(sm,bh,bz); p.add(g);
+  const Lh=2.15, Wh=.72, D=.5;
+  box(g, alu, Wh*2-.12,.03,Lh*2-.65, 0,.015,.33);                 // ท้องเรือ
+  const bow=box(g, alu, Wh*2-.12,.03,Math.hypot(.65,.42), 0,.21,-Lh+.33); bow.rotation.x=Math.atan2(.42,.65);
+  for(const s of [-1,1]){
+    const sd=box(g, alu, .03,D,Lh*2, s*Wh,D/2,0); sd.rotation.z=-s*.1;              // ข้างเรือบานออก
+    box(g, alu, .09,.04,Lh*2, s*(Wh+.04),D,0);                                       // ขอบกราบ
+    box(g, alu, .42,.03,.42, s*.5,D-.04,Lh-.24);                                     // แผ่นมุมท้าย
+    const hd=new THREE.TorusGeometry(.1,.015,6,12,Math.PI); const t=mesh(g, hd, alu, s*.45,.18,Lh+.03); t.rotation.z=Math.PI;
+  }
+  box(g, alu, Wh*2,D,.04, 0,D/2,Lh);                                 // ท้ายเรือ
+  box(g, tread, Wh*2-.06,.03,.75, 0,D-.02,-Lh+.38);                  // ดาดฟ้าหัวเรือลายกันลื่น
+  for(const z of [-.75,.45]){                                         // ม้านั่ง 2 ตัว มีช่องเสียบ
+    box(g, alu, Wh*2-.1,.05,.36, 0,D-.14,z); box(g, alu, Wh*2-.1,.2,.03, 0,D-.26,z+.17);
+    for(const x of [-.55,.55]) cyl(g, M.black, .05,.01, x,D-.11,z);
+  }
+  for(let z=-1.3;z<Lh-.1;z+=.42) box(g, alu, Wh*2-.16,.06,.04, 0,.06,z);        // กงเรือ
+  // เครื่องยนต์ติดท้ายเรือ
+  box(g, engD, .16,.22,.14, 0,D-.02,Lh+.1);
+  box(g, eng, .36,.4,.5, 0,D+.38,Lh+.3);
+  const cap=mesh(g, new THREE.SphereGeometry(.25,14,8,0,Math.PI*2,0,Math.PI/2), eng, 0,D+.58,Lh+.3); cap.scale.set(.75,.45,1.05);
+  box(g, M.red, .37,.06,.3, 0,D+.38,Lh+.33);                          // แถบชื่อรุ่น
+  box(g, engD, .12,.95,.13, 0,D-.38,Lh+.32); box(g, engD, .1,.12,.34, 0,-.32,Lh+.36);
+  cyl(g, engD, .045,.22, 0,-.32,Lh+.56,'z');
+  for(let k=0;k<3;k++){ const b=box(g, M.galv, .03,.24,.11, 0,-.32,Lh+.64); b.rotation.z=k*2.094; b.translateY(.12); }
+  Object.assign(SHED, {m:sm, gw, d:sd, y0, y1, grid});            // ประตูคู่สร้างแยกหลัง bake
 
 }
 const GATE = {x:X1+.6, z:FZ-1.1, w:1.1};                      // ประตูรั้ว: ด้านข้างฝั่ง TR6 ชิดมุมถนน (x,z = บานพับ)
@@ -1368,6 +1396,21 @@ const hits = TR.map((t,i) => {
 const GATE_HIT = TR.length;
 const gateHit = new THREE.Mesh(new THREE.BoxGeometry(.2,2,GATE.w));
 gateHit.position.set(0,1,GATE.w/2); gateHit.visible = false; gateHit.userData.i = GATE_HIT; gateG.add(gateHit);
+// ประตูคู่ที่เก็บของ: บานพับที่ขอบนอก เปิดออกซ้าย-ขวาแบบตู้กับข้าว คลิกที่บานเพื่อเปิด/ปิด
+const SHED_HIT = TR.length+1;
+let shedOpen = false;
+const shedDoors = [-1,1].map(s => {
+  const {y0,y1,grid} = SHED, w=SHED.gw-.07, ym=(y0+y1)/2, lo=Math.min(0,-s*w), hi=Math.max(0,-s*w), src=new THREE.Group();
+  mesh(src, new THREE.PlaneGeometry(w,y1-y0-.05), grid, (lo+hi)/2,ym,.02);
+  for(const x of [lo,hi]) span(src, M.galv, x-.03,x+.03, y0,y1, -.01,.05);
+  for(const y of [y0,ym,y1]) span(src, M.galv, lo,hi, y-.03,y+.03, -.01,.05);
+  for(const y of [y0+.3,y1-.3]) cyl(src, M.galv, .03,.14, 0,y,.02);                          // บานพับ
+  if(s>0){ span(src, M.galv, -w-.06,-w+.22, 1.05,1.1, .05,.09); span(src, M.black, -w-.02,-w+.06, .95,1.05, .06,.1); }   // กลอนและกุญแจ
+  const g = bake(src); g.position.set(SHED.m+s*(SHED.gw-.05),0,SHED.d);
+  const hit = new THREE.Mesh(new THREE.BoxGeometry(w,y1-y0,.15)); hit.position.set(-s*w/2,ym,.05); hit.visible = false; hit.userData.i = SHED_HIT; g.add(hit);
+  return {g, s, hit};
+});
+const shedHits = shedDoors.map(d => d.hit);
 
 // ══════════════════════════════════════════════════
 //  CAMERA (ลาก=หมุน, คลิกขวา/Shift/สองนิ้ว=เลื่อน, ล้อ/บีบนิ้ว=ซูม)
@@ -1449,7 +1492,7 @@ const ray = new THREE.Raycaster();
 function pick(e){
   const b = canvas.getBoundingClientRect();
   ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1, y:1-(e.clientY-b.top)/b.height*2}, camera);
-  const h = ray.intersectObjects(fenceG.visible ? [...hits, gateHit] : hits)[0]; return h ? h.object.userData.i : -1;
+  const h = ray.intersectObjects(fenceG.visible ? [...hits, ...shedHits, gateHit] : [...hits, ...shedHits])[0]; return h ? h.object.userData.i : -1;
 }
 function pan(dx, dy){
   const k = goal.r*2*Math.tan(camera.fov*Math.PI/360)/canvas.clientHeight;
@@ -1476,7 +1519,7 @@ canvas.addEventListener('pointermove', e => {
 function up(e){
   if(!pts.delete(e.pointerId)) return;
   pinch = 0; if(!pts.size) canvas.classList.remove('drag');
-  if(e.type==='pointerup' && e.button===0 && moved<6){ const i=pick(e); if(i===GATE_HIT) toggleGate(); else if(i>=0) select(i); }
+  if(e.type==='pointerup' && e.button===0 && moved<6){ const i=pick(e); if(i===GATE_HIT) toggleGate(); else if(i===SHED_HIT){ shedOpen=!shedOpen; dirty=true; } else if(i>=0) select(i); }
 }
 canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
 canvas.addEventListener('contextmenu', e => e.preventDefault());
@@ -1507,6 +1550,10 @@ function frame(now){
   }
   const gd=(gateOpen?Math.PI-1.75:Math.PI)-gateG.rotation.y;                // บานประตูเปิดออกด้านนอก
   if(gd){ gateG.rotation.y += Math.abs(gd)<.003||still ? gd : gd*.09; dirty=renderer.shadowMap.needsUpdate=true; }
+  for(const d of shedDoors){                                           // ประตูที่เก็บของเปิดออกด้านนอก
+    const sd=(shedOpen?d.s*1.6:0)-d.g.rotation.y;
+    if(sd){ d.g.rotation.y += Math.abs(sd)<.003||still ? sd : sd*.09; dirty=renderer.shadowMap.needsUpdate=true; }
+  }
   if(!dirty) return; dirty=false;
   const c=Math.cos(cam.el);
   camera.position.set(cam.x+cam.r*c*Math.sin(cam.az), Math.max(.3,cam.y+cam.r*Math.sin(cam.el)), cam.z+cam.r*c*Math.cos(cam.az));
