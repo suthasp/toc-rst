@@ -2005,7 +2005,9 @@ function trees(){
   for(const [x,z] of [[EW+12,68],[EW+21,64],[EW+3,76],[EW+12,102],[EW+21,82],[EW+4,106],[EW+21,124],[EW+13,124],[EW+3,49+60]]) tree(x,z,rnd(5,7.5),rnd(3,4.5));   // ไม้ผลในบ้านสวน
   for(let i=0;i<46;i++){ const a=i/46*6.283+rnd(-.05,.05), r=rnd(48,62), x=Math.cos(a)*r, z=Math.sin(a)*r;
     if(z<27+DZ || (x>BLD.x0+DX-28&&x<BLD.x1+DX+20)) continue;             // เว้นถนน อาคาร และหมู่บ้าน
-    tree(x, z, rnd(6,10), rnd(4.5,6.5)); }
+    const n0=[P.length,N.length,U.length,C.length], k0=trunk.children.length;
+    tree(x, z, rnd(6,10), rnd(4.5,6.5));
+    if(x>EW){ P.length=n0[0]; N.length=n0[1]; U.length=n0[2]; C.length=n0[3]; trunk.children.length=k0; } }   // เอาต้นไม้ในหมู่บ้านออก (คงลำดับสุ่มเดิม)
   const g=new THREE.BufferGeometry();
   [['position',P,3],['normal',N,3],['uv',U,2],['color',C,3]].forEach(k=>g.setAttribute(k[0],new THREE.Float32BufferAttribute(k[1],k[2])));
   const m=new THREE.MeshStandardMaterial({map:leaf, alphaTest:.45, side:THREE.DoubleSide, vertexColors:true, roughness:.9});
