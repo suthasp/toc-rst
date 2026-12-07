@@ -1389,6 +1389,26 @@ function buildingBack(p){
   span(p, M.conc, lx-.3,lx+.3, .18,.75, lz-.3,lz+.3);
   cyl(p, M.galv, .1,lh, lx,.75+lh/2,lz, '', .07);
   for(const s of [-1,1]){ tube(p, M.galv, [V(lx,lh-.4,lz),V(lx+s*.9,lh+.3,lz),V(lx+s*2.6,lh+.55,lz)], .05, 10); span(p, M.galv, lx+s*2.6-.35,lx+s*2.6+.35, lh+.45,lh+.58, lz-.17,lz+.17); }
+  // หลังคาโรงจอดรถ: เสาเหล็กแถวกลาง คานยื่นสองข้าง หลังคาเมทัลชีทจั่วลาดต่ำ มีช่องจอดทั้งสองฝั่ง
+  const carport = (xa,xb,za,zb) => {
+    const st=std(0x7d848a,.5,.5), zc=(za+zb)/2, hw=(zb-za)/2, yc=3.5, ye=3.05, sl=Math.atan2(yc-ye,hw), L=Math.hypot(hw,yc-ye);
+    const n=Math.max(2,Math.round((xb-xa)/6.5));
+    for(let i=0;i<=n;i++){ const x=xa+.6+(xb-xa-1.2)*i/n;
+      span(p, M.conc, x-.3,x+.3, 0,.3, zc-.3,zc+.3);
+      span(p, st, x-.1,x+.1, .3,yc-.3, zc-.1,zc+.1);
+      for(const s of [-1,1]){ const b=box(p, st, .12,.32,L, x,(yc+ye)/2-.24,zc+s*hw/2); b.rotation.x=s*sl;
+        bar(p, st, V(x,yc-1.4,zc+s*.1), V(x,yc-.45,zc+s*2.2), .05); }
+    }
+    span(p, st, xa,xb, yc-.62,yc-.3, zc-.08,zc+.08);                                        // คานยาวแนวเสา
+    for(const s of [-1,1]){
+      for(let k=1;k<=5;k++){ const t=k/5, y=yc-(yc-ye)*t-.06; span(p, st, xa-.2,xb+.2, y-.1,y, zc+s*hw*t-.04,zc+s*hw*t+.04); }   // แป
+      const r=box(p, M.sheet, xb-xa+.5,.04,L+.2, (xa+xb)/2,(yc+ye)/2+.02,zc+s*hw/2); r.rotation.x=s*sl;
+      span(p, M.galv, xa-.25,xb+.25, ye-.18,ye+.02, zc+s*(hw+.1)-.1,zc+s*(hw+.1)+.1);      // รางน้ำขอบชายคา
+      for(let x=xa;x<=xb+.01;x+=2.5) span(p, M.paint, x-.06,x+.06, .01,.016, s>0?zc+.5:za+.3, s>0?zb-.3:zc-.5);   // เส้นช่องจอด
+    }
+    span(p, M.galv, xa-.25,xb+.25, yc-.02,yc+.08, zc-.22,zc+.22);                          // ครอบสันหลังคา
+  };
+  carport(-15,11.5,99.5,111.5); carport(-15,11.5,119.5,130);
   const coneM = std(0xd8743c, .7, 0);                                    // สีส้มซีดของกรวยยางกลางแดด
   for(const [x,z] of [[-2,Z+12],[3.2,Z+12.6],[-8.5,Z+5.6]]){
     // กรวยจราจร: ฐานสี่เหลี่ยมสีดำ ตัวกรวยปลายแหลมชี้ขึ้น แถบสะท้อนแสงสีเทา 2 แถบ
