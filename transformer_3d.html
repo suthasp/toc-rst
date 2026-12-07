@@ -342,6 +342,13 @@ function prism(p, m, q, za, zb){
   return mesh(p, new THREE.ExtrudeGeometry(new THREE.Shape(q.map(c=>new THREE.Vector2(c[0],c[1]))), {depth:zb-za, bevelEnabled:false}), m, 0,0,za);
 }
 const bar = (p,m,a,b,r) => tube(p, m, [a,b], r||.035, 1);
+// โลโก้ true สีแดง (มีข้อความบรรทัดล่างได้)
+const trueLogo = (sub, bg) => cv(1024, sub?600:440, (g,w,h) => {
+  if(bg){ g.fillStyle=bg; g.fillRect(0,0,w,h); }
+  g.fillStyle='#ec2129'; g.textAlign='center'; g.textBaseline='middle';
+  g.font='900 330px "Arial Black","Arial Rounded MT Bold",Arial,sans-serif'; g.fillText('true', w/2, 215, w-90);
+  if(sub){ g.fillStyle='#24303c'; g.font='800 120px Arial,sans-serif'; g.fillText(sub, w/2, 500, w-160); }
+});
 // แผ่นป้าย
 function decal(p, c, w, h, x, y, z, ry){
   const m = new THREE.MeshStandardMaterial({map:tex(c), roughness:.6, transparent:true, polygonOffset:true, polygonOffsetFactor:-2});
@@ -1173,6 +1180,7 @@ function buildingBack(p){
   span(p, M.galv, x0,gr+.9, ly+.9,ly+.95, gz-.03,gz+.03);
   // ภายในห้อง: ผนังสีอ่อน ตู้เอกสาร โต๊ะ จอมอนิเตอร์กล้องวงจรปิด เก้าอี้ และเจ้าหน้าที่ รปภ.
   span(p, M.white, x0,gr+.9, ly,GR.h, gb,gb+.02);
+  decal(p, trueLogo('TOC-RST'), 1.7,1.0, (x0+gr+.9)/2+.2,ly+2.45,gb+.03);                   // โลโก้ true และ TOC-RST ผนังหลัง รปภ.
   span(p, M.cdu, x0+.1,x0+.6, ly,ly+1.8, gb+.1,gb+.6);
   const wood=std(0x9a7650,.7,0), navy=std(0x26324a,.8,0), skin=std(0xb98462,.75,0), shoe=std(0x111111,.5,0);
   span(p, wood, gm-1.1,gm+1.1, ly+.72,ly+.77, gz-.95,gz-.35);
@@ -1647,7 +1655,8 @@ function buildingBack(p){
     span(p, M.tileG, cxr,nb1-.25, 0,FL, czr-8,czr);
     for(const z of [ez-2.5,ez+2.5]) span(p, M.white, cxr+2,cxr+3, 4.15,4.18, z-.3,z+.3);
     span(p, blueW, cxr-.02,cxr, 1.2,3.4, ez-2.2,ez+2.2);                              // ผนังโลโก้หลังเคาน์เตอร์ ตรงกับทางเข้า
-    span(p, M.white, cxr,cxr+.02, 2.2,2.6, ez-1.4,ez+1.4);
+    span(p, M.white, cxr,cxr+.02, 2.3,3.35, ez-1.5,ez+1.5);                             // แผ่นโลโก้ true หลังเคาน์เตอร์ (เหนือศีรษะพนักงาน)
+    decal(p, trueLogo(), 2.6,1.12, cxr+.03,2.83,ez, Math.PI/2);
     { const g=new THREE.Group(); g.position.set(cxr+1.4,FL,ez); g.rotation.y=Math.PI/2; p.add(g);   // เคาน์เตอร์หันหน้าหาประตู
       const wood=std(0xc9a27a,.6,0), top=std(0xf4f4f2,.3,.1), shirt=std(0x2a5fb0,.7,0), skin=std(0xc99a78,.7,0), hair=std(0x1c1a18,.8,0);
       span(g, wood, -1.8,1.8, 0,1.05, .3,.9); span(g, top, -1.9,1.9, 1.05,1.1, .25,1.0);
