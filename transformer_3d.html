@@ -1205,6 +1205,8 @@ function buildingBack(p){
   // ภายในห้อง: ผนังสีอ่อน ตู้เอกสาร โต๊ะ จอมอนิเตอร์กล้องวงจรปิด เก้าอี้ และเจ้าหน้าที่ รปภ.
   span(p, M.white, x0,gr+.9, ly,GR.h, gb,gb+.02);
   decal(p, trueLogo('TOC-RST'), 1.7,1.0, (x0+gr+.9)/2+.2,ly+2.45,gb+.03);                   // โลโก้ true และ TOC-RST ผนังหลัง รปภ.
+  decal(p, cv(1024,400,(g,w,h)=>{ g.fillStyle='#2f80c8'; g.textAlign='center'; g.textBaseline='middle'; g.font='bold 150px Arial, Helvetica, sans-serif';
+    g.fillText('081-631-0001',w/2,h*.28); g.fillText('081-808-1170',w/2,h*.74); }), 1.0,.39, (x0+gr+.9)/2+.2,ly+1.7,gb+.03);   // เบอร์ Hotline ใต้โลโก้
   span(p, M.cdu, x0+.1,x0+.6, ly,ly+1.8, gb+.1,gb+.6);
   const wood=std(0x9a7650,.7,0), navy=std(0x26324a,.8,0), skin=std(0xb98462,.75,0), shoe=std(0x111111,.5,0);
   span(p, wood, gm-1.1,gm+1.1, ly+.72,ly+.77, gz-.95,gz-.35);
