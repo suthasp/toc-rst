@@ -1536,7 +1536,7 @@ function buildingBack(p){
   for(let k=0;k<2;k++) for(let z=cf+1.5;z<zs-2;z+=3.6){
     span(p, M.glass, nb0-.01,nb0+.02, k*4.2+1.4,k*4.2+3.2, z,z+2.4); span(p, M.bldgD, nb0-.3,nb0, k*4.2+3.25,k*4.2+3.4, z-.1,z+2.5); }
   { const y=h2+.06, frame=std(0x3a4652,.6,.5), body=std(0xe9ecee,.45,.3), coil=std(0x6f8a7c,.6,.4);
-    for(const [cx,lbl] of [[nb0+4.2,0],[nb0+9.6,1]]){
+    for(const [cx,lbl] of [[nb0+7.3,0],[nb0+11.5,1]]){
       const z0=cf+5.4, z1=z0+8, w=1.15;
       for(const z of [z0+.3,z1-.3]) span(p, M.galv, cx-w-.1,cx+w+.1, y,y+.35, z-.15,z+.15);              // แท่นเหล็กรองเครื่อง
       span(p, frame, cx-w,cx+w, y+.35,y+.55, z0,z1);
@@ -1555,6 +1555,38 @@ function buildingBack(p){
         tube(p, c, [V(px,y+.9,z1),V(px,y+.9,z1+.5),V(px,y+.5,z1+.8),V(px,y+.25,z1+1.1),V(px,y+.25,zs-1.6)], .1, 20); }
       span(p, M.conc, cx-.9,cx+.9, y,y+.5, zs-1.8,zs-1.2);                                               // ช่องท่อลงอาคาร
     }
+
+    // ระบบ Chilled Water แบบระบายความร้อนด้วยน้ำ: Cooling Tower 2 ชุด และชุดปั๊มน้ำ ฝั่ง nb0
+    const frp=std(0xb9c4cc,.55,.15), frpD=std(0x8e9aa3,.6,.15), pipeG=std(0x3f7f5a,.5,.2), pump=std(0x2d5fa8,.45,.3);
+    for(const [tx,t0,t1] of [[nb0+1.9,cf+8.6,cf+13.6],[nb0+4.5,cf+6.8,cf+11.8]]){
+      const w=1.1;
+      for(const z of [t0+.4,t1-.4]) span(p, M.galv, tx-w-.1,tx+w+.1, y,y+.3, z-.12,z+.12);                // คานเหล็กรองเครื่อง
+      span(p, frpD, tx-w,tx+w, y+.3,y+.7, t0,t1);                                                         // อ่างน้ำด้านล่าง
+      for(const sx of [-1,1]) span(p, M.louv, tx+sx*w-.02,tx+sx*w+.02, y+.75,y+1.75, t0+.15,t1-.15);       // เกล็ดรับลมสองข้าง
+      span(p, frp, tx-w,tx+w, y+.7,y+2.6, t0,t0+.12); span(p, frp, tx-w,tx+w, y+.7,y+2.6, t1-.12,t1);
+      span(p, frp, tx-w+.02,tx+w-.02, y+.7,y+2.6, t0+.1,t1-.1);
+      span(p, frpD, tx-w-.03,tx+w+.03, y+1.75,y+1.82, t0-.03,t1+.03);
+      span(p, frp, tx-w,tx+w, y+2.6,y+2.7, t0,t1);                                                        // ดาดฟ้าพัดลม
+      for(const fz of [t0+1.25,t1-1.25]){ cyl(p, frp, .82,.7, tx,y+3.05,fz); cyl(p, M.black, .76,.02, tx,y+3.41,fz);   // ปล่องพัดลมใหญ่
+        span(p, M.galv, tx-.76,tx+.76, y+3.41,y+3.44, fz-.02,fz+.02); span(p, M.galv, tx-.02,tx+.02, y+3.41,y+3.44, fz-.76,fz+.76);
+        cyl(p, M.galv, .12,.06, tx,y+3.45,fz); }
+      span(p, M.galv, tx+w,tx+w+.04, y+.3,y+2.7, t0+.2,t0+.26);                                           // บันไดลิงข้างเครื่อง
+      for(let yy=y+.6;yy<y+2.7;yy+=.3) span(p, M.galv, tx+w,tx+w+.35, yy,yy+.03, t0+.2,t0+.6);
+      span(p, M.galv, tx+w+.31,tx+w+.35, y+.3,y+2.7, t0+.54,t0+.6);
+      // ท่อน้ำระบายความร้อน: ออกจากอ่างไปชุดปั๊ม และท่อกลับขึ้นบนเครื่อง
+      tube(p, pipeG, [V(tx,y+.45,t0),V(tx,y+.45,t0-.6),V(tx,y+.25,t0-1.0),V(nb0+5.4,y+.25,cf+4.6),V(nb0+5.4,y+.45,cf+4.1)], .1, 30);
+      tube(p, pipeG, [V(tx-.5,y+2.6,t1),V(tx-.5,y+2.9,t1+.3),V(tx-.5,y+.25,t1+.4),V(tx-.5,y+.25,zs-1.6)], .08, 20);
+      span(p, M.conc, tx-.9,tx-.1, y,y+.5, zs-1.8,zs-1.2);                                               // ช่องท่อลงอาคาร
+    }
+    // ชุดปั๊มน้ำ 2 ตัวบนแท่นปูน พร้อมท่อลงอาคาร
+    { const px0=nb0+4.4, px1=nb0+6.6, pz0=cf+2.4, pz1=cf+4.1;
+      span(p, M.conc, px0,px1, y,y+.2, pz0,pz1);
+      for(const px of [px0+.55,px1-.55]){ cyl(p, pump, .2,.5, px,y+.45,pz0+.85,'z'); cyl(p, M.galv, .16,.45, px,y+.45,pz0+.35,'z');
+        cyl(p, pump, .17,.35, px,y+.75,pz0+.85); span(p, M.galv, px-.25,px+.25, y+.2,y+.24, pz0+.2,pz1-.2); }
+      cyl(p, pipeG, .11,px1-px0, (px0+px1)/2,y+.45,pz1-.15,'x');
+      span(p, std(0x4a5560,.5,.3), px1-.1,px1+.4, y+.2,y+1.4, pz0+.2,pz0+.8);                            // ตู้ควบคุมปั๊ม
+      tube(p, pipeG, [V(px0+.2,y+.45,pz1-.15),V(px0-.4,y+.45,pz1-.15),V(px0-.6,y+.25,pz1-.4),V(px0-.6,y+.25,pz0-.6)], .1, 16);
+      span(p, M.conc, px0-1.1,px0-.1, y,y+.5, pz0-1.2,pz0-.4); }                                         // ช่องท่อลงห้อง Chiller
   }
   {
     const blueG=std(0x1a78bf,.06,.6), blueW=std(0x1f5fae,.5,.15), mul=std(0xdfe8ee,.4,.4), fin=std(0x8fa7bd,.5,.3);
