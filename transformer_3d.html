@@ -1389,19 +1389,23 @@ function buildingBack(p){
     const pw=2.4, zp=za+pw;
     // ช่องเว้าผนังข้างอาคาร (ฝั่งทางเดินข้าง ชิดมุมปลายอาคาร) สูงเต็มชั้น ด้านในมีประตูเหล็กและบันไดปูนขึ้นลง
     const rz0=zb-3.1, rz1=zb-.4, rd=1.8, rx=xb-rd, ry=ah-.35;
-    span(p, B, xa,xb, 0,ah, zp,rz0); span(p, B, xa,rx, 0,ah, rz0,zb); span(p, B, rx,xb, 0,ah, rz1,zb); span(p, B, rx,xb, ry,ah, rz0,rz1);
+    span(p, B, xa,xb, 0,ah, zp,rz0); span(p, B, xa,rx, 0,ah, rz0,zb); span(p, B, xb-.4,xb, 0,ah, rz1,zb); span(p, B, rx,xb, ry,ah, rz0,zb);   // ผนังปลายเจาะทะลุใต้บันได เหลือเสามุม
     span(p, B, xa,xb, ah-.55,ah, za,zp);
     { const sl=.6, dz0=rz0+.5, dz1=dz0+1.0, dM=std(0x7d858c,.5,.4);
-      span(p, M.conc, rx,xb, 0,.04, rz0,rz1);                                                         // พื้นช่องเว้า
-      span(p, M.conc, rx-.01,rx+.9, 0,sl, rz0,rz1);                                                   // ชานพักหน้าประตู
-      for(let i=0;i<2;i++) span(p, M.conc, rx+.9+i*.3,rx+1.2+i*.3, 0,sl-(i+1)*.2, rz0,rz1);            // ขั้นบันไดลง
+      span(p, M.conc, rx,xb-.4, 0,.04, rz0,zb); span(p, M.conc, xb-.4,xb, 0,.04, rz0,rz1);                                                         // พื้นช่องเว้า
+      span(p, M.conc, rx-.01,rx+.9, 0,sl, rz0,zb);                                                   // ชานพักหน้าประตู
+      for(let i=0;i<2;i++) span(p, M.conc, rx+.9+i*.3,rx+1.2+i*.3, 0,sl-(i+1)*.2, rz0,zb);            // ขั้นบันไดลง
       span(p, dM, rx-.05,rx, sl,sl+2.1, dz0,dz1);                                                      // ประตูเหล็ก
       for(const z of [dz0-.08,dz1]) span(p, M.galv, rx-.07,rx, sl,sl+2.18, z,z+.08); span(p, M.galv, rx-.07,rx, sl+2.1,sl+2.18, dz0-.08,dz1+.08);
       span(p, M.galv, rx,rx+.05, sl+1.0,sl+1.04, dz1-.25,dz1-.1);
       for(const z of [rz0+.12,rz1-.12]){ bar(p, M.galv, V(rx+.5,sl+.9,z), V(xb-.05,.9+.2,z), .022);   // ราวจับสองข้าง
         for(const [x,y] of [[rx+.5,sl],[xb-.05,.2]]) cyl(p, M.galv, .022,.9, x,y+.45,z); }
-      span(p, M.red, rx+.8,rx+1.15, sl+1.3,sl+1.75, rz1-.08,rz1);                                    // ตู้แจ้งเหตุเพลิงไหม้
-      span(p, M.galv, rx+.97,rx+1.0, .3,sl+1.3, rz1-.04,rz1);
+      span(p, M.red, rx,rx+.08, sl+1.3,sl+1.75, dz1+.35,dz1+.7);                                     // ตู้แจ้งเหตุเพลิงไหม้ข้างประตู
+      span(p, M.galv, rx,rx+.04, sl+1.75,ry-.1, dz1+.51,dz1+.54);
+      // ราวกั้นช่องเปิดฝั่งปลายอาคาร (ใต้บันไดเหล็ก)
+      { const zr=zb-.06, top=sl+1.0;
+        for(const x of [rx+.05,rx+.85,rx+1.5,xb-.45]) cyl(p, M.galv, .025,top-(x<rx+.9?sl:0), x,(top+(x<rx+.9?sl:0))/2,zr);
+        for(const y of [sl+.45,top]) cyl(p, M.galv, .022,xb-.4-rx, (rx+xb-.4)/2,y,zr,'x'); }
       bar(p, M.galv, V(rx,ry-.1,rz0+.03), V(xb,ry-.1,rz0+.03), .025);                                // ท่อร้อยสายใต้ฝ้า
       span(p, M.white, rx+.6,rx+.8, ry-.03,ry, (rz0+rz1)/2-.3,(rz0+rz1)/2+.3); }                      // โคมไฟ
     span(p, M.white, xa,xb, ah-.57,ah-.55, za,zp);
