@@ -627,7 +627,7 @@ function highVoltage(p){
 //  SITE
 // ══════════════════════════════════════════════════
 const X0 = trX(0)-2.9, X1 = trX(5)+2.6, XM = trX(3)+2.05, FZ = 3.1, WZ = -8.4;
-const EW = 27.6, WX = -64, WR = 24;   // WX: แนวกำแพงฝั่งอาคาร Call Center, WR: รัศมีโค้งมุมกำแพงหน้า
+const EW = 27.6, WX = -64, WR = 24, VR = {r1:27.4, r2:33.6};   // VR: รัศมีขอบถนนเข้าหมู่บ้านรอบมุมกำแพงโค้ง   // WX: แนวกำแพงฝั่งอาคาร Call Center, WR: รัศมีโค้งมุมกำแพงหน้า
 const WCX = WX+WR, WCZ = WZ+WR;                                     // จุดศูนย์กลางโค้งมุมกำแพง
 const wallArcX = z => z>=WCZ ? WX : WCX-Math.sqrt(Math.max(0,WR*WR-(z-WCZ)**2));   // แนวกำแพงโค้งที่ระยะ z
 const POND = {x:EW+12, z:84.6};                                   // บ่อปลาในบ้านสวนหลังกำแพง                                              // กำแพงหมู่บ้านด้านข้าง (ปลายถนนฝั่ง TR7/TR8)
@@ -1999,9 +1999,17 @@ function hip(p, m, w, d, h, x, y, z){                           // หลัง�
 }
 function village(p){
   // ถนนหมู่บ้าน
-  span(p, M.soi, -64,90, -.3,0, -18,-11.8); span(p, M.soi, -42,-34, -.3,0, -150,-18); span(p, M.soi, -64,-42, -.3,0, -25,-18);
+  span(p, M.soi, WCX,90, -.3,0, -18,-11.8); span(p, M.soi, -42,-34, -.3,0, -150,-18); span(p, M.soi, -52,-42, -.3,0, -25,-18);
+  // ถนนเข้าหมู่บ้าน: เลี้ยวโค้งเลียบนอกกำแพงโค้งของไซต์ แล้ววิ่งขึ้นเหนือขนานกำแพงฝั่ง Call Center
+  { const R1=VR.r1, R2=VR.r2, ring=new THREE.RingGeometry(R1,R2,64,1,Math.PI/2,Math.PI/2).rotateX(-Math.PI/2);
+    mesh(p, ring, M.soi, WCX,.001,WCZ);
+    mesh(p, new THREE.RingGeometry(WR+.2,R1,64,1,Math.PI/2,Math.PI/2).rotateX(-Math.PI/2), M.grass, WCX,.03,WCZ);   // แถบหญ้าระหว่างกำแพงกับถนน
+    span(p, M.soi, WCX-R2,WCX-R1, -.3,.001, WCZ,170); span(p, M.grass, WCX-R1,WX-.2, -.3,.03, WCZ,170);
+    for(let z=WCZ+2;z<170;z+=6) span(p, M.paint, WCX-(R1+R2)/2-.06,WCX-(R1+R2)/2+.06, 0,.006, z,z+3);                    // เส้นประกึ่งกลาง
+    for(let a=.05;a<Math.PI/2;a+=6/((R1+R2)/2)){ const rm=(R1+R2)/2, b=a+1.5/rm, q=box(p, M.paint, 3,.006,.12, WCX-rm*Math.sin((a+b)/2),.003,WCZ-rm*Math.cos((a+b)/2)); q.rotation.y=(a+b)/2; }
+    for(let z=WCZ+8;z<170;z+=30){ const x=WCX-R2-.8; cyl(p, M.white, .05,4.2, x,2.1,z); mesh(p, new THREE.SphereGeometry(.24,12,8), M.white, x,4.35,z); } }   // เสาไฟทางเท้า
   for(const q of [[-34,90,-18.2,-18],[-34,-33.8,-150,-18]]) span(p, M.conc, q[0],q[1], -.3,.14, q[2],q[3]);
-  span(p, M.grass, -64,90, -.3,.04, -11.8,WZ-.2);
+  span(p, M.grass, WCX,90, -.3,.04, -11.8,WZ-.2);
   span(p, M.lawn, -33.8,14, -.3,.03, -92,-18.2);
   for(const x of [-26,-4,18]){ cyl(p, M.white, .05,4.2, x,2.1,-11.2); mesh(p, new THREE.SphereGeometry(.24,12,8), M.white, x,4.35,-11.2); }
   // อาคารส่วนกลางชั้นเดียว หลังคาซ่อนหลังขอบผนัง
@@ -2157,7 +2165,8 @@ function trees(){
     if(z<27+DZ || (x>BLD.x0+DX-28&&x<BLD.x1+DX+20)) continue;             // เว้นถนน อาคาร และหมู่บ้าน
     const n0=[P.length,N.length,U.length,C.length], k0=trunk.children.length;
     tree(x, z, rnd(6,10), rnd(4.5,6.5));
-    if(x>EW){ P.length=n0[0]; N.length=n0[1]; U.length=n0[2]; C.length=n0[3]; trunk.children.length=k0; } }   // เอาต้นไม้ในหมู่บ้านออก (คงลำดับสุ่มเดิม)
+    const rr=Math.hypot(x-WCX,z-WCZ), road = x<WCX && (z<WCZ ? rr>VR.r1-2 && rr<VR.r2+2 : x>WCX-VR.r2-2 && x<WCX-VR.r1+2);
+    if(x>EW || road){ P.length=n0[0]; N.length=n0[1]; U.length=n0[2]; C.length=n0[3]; trunk.children.length=k0; } }   // เอาต้นไม้ในหมู่บ้านออก (คงลำดับสุ่มเดิม)
   const g=new THREE.BufferGeometry();
   [['position',P,3],['normal',N,3],['uv',U,2],['color',C,3]].forEach(k=>g.setAttribute(k[0],new THREE.Float32BufferAttribute(k[1],k[2])));
   const m=new THREE.MeshStandardMaterial({map:leaf, alphaTest:.45, side:THREE.DoubleSide, vertexColors:true, roughness:.9});
