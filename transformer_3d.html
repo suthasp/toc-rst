@@ -1191,22 +1191,15 @@ function buildingBack(p){
     for(const x of [a,(a+b)/2,b]) span(p, M.white, x-.04,x+.04, y0,y1, Z,Z+.06);
     for(const y of [y0,y0+(y1-y0)*.55,y1]) span(p, M.white, a-.04,b+.04, y-.04,y+.04, Z,Z+.06);
   };
-  // หน้าต่างชั้น 4 แบบเดียวกับชั้น 2: บานกว้าง กระจกสีฟ้าอมเขียว / ชั้น 3 ผนังทึบ มีกระถางต้นไม้บนกันสาด
-  const bglass = std(0x8db8c8, .15, .35);
-  for(const cx of [-14.45,-9.35,-4.25,.85]){
-    const a=cx-1.1, b=cx+1.1, y0=3*f+1.0, y1=3*f+2.6;
-    span(p, bglass, a,b, y0,y1, Z-.03,Z+.01);
-    for(const x of [a,cx,b]) span(p, M.white, x-.04,x+.04, y0,y1, Z,Z+.06);
-    for(const y of [y0,y0+(y1-y0)*.55,y1]) span(p, M.white, a-.04,b+.04, y-.04,y+.04, Z,Z+.06);
-  }
+  // ชั้น 3 ผนังทึบ มีกระถางต้นไม้บนกันสาด (หน้าต่างชั้น 2 และ 4 เป็นห้องทำงานด้านล่าง)
   { const px=-6.8, py=2*f+.05;                                       // กระถางต้นไม้ชั้น 3
     span(p, M.white, px-.25,px+.25, py,py+.35, Z+.1,Z+.45);
     const leaf=std(0x3f6b2e,.9,0);
     for(const [dx,dy,dz,rr] of [[0,.55,.27,.28],[-.2,.45,.25,.2],[.2,.48,.3,.2],[0,.75,.27,.18]]) mesh(p, new THREE.SphereGeometry(rr,10,8), leaf, px+dx,py+dy,Z+dz); }
-  // ── ห้องทำงานชั้น 2: หน้าต่างกระจกสีฟ้าขุ่น มองเห็นพนักงานนั่งทำงานหลายคน
-  {
-    const oy0=f+.05, oy1=2*f-.3, oz=Z-OF.d, wy0=f+1.0, wy1=f+2.6, wins=[-14.45,-9.35,-4.25,.85], ww=1.1;
-    const frost = std(0x9fcbe6, .35, .05); frost.transparent=true; frost.opacity=.5; frost.depthWrite=false; frost.userData.noCast=true;
+  // ── ห้องทำงานชั้น 2 (กระจกสีฟ้าขุ่น พนักงานหลายคน) และชั้น 4 (กระจกใส พนักงานหญิง)
+  const office = (lv, gc, op, fem) => {
+    const oy0=lv*f+.05, oy1=(lv+1)*f-.3, oz=Z-OF.d, wy0=lv*f+1.0, wy1=lv*f+2.6, wins=[-14.45,-9.35,-4.25,.85], ww=1.1;
+    const frost = std(gc, .3, .05); frost.transparent=true; frost.opacity=op; frost.depthWrite=false; frost.userData.noCast=true;
     // ผนังหน้าห้องเว้นช่องหน้าต่าง
     span(p, B, OF.a,OF.b, oy0,wy0, Z-.2,Z); span(p, B, OF.a,OF.b, wy1,oy1, Z-.2,Z);
     let x=OF.a; for(const cx of wins){ span(p, B, x,cx-ww, wy0,wy1, Z-.2,Z); x=cx+ww; } span(p, B, x,OF.b, wy0,wy1, Z-.2,Z);
@@ -1221,11 +1214,11 @@ function buildingBack(p){
     span(p, M.white, OF.a,OF.b, oy0,oy1, oz,oz+.02); for(const xx of [OF.a,OF.b-.02]) span(p, M.white, xx,xx+.02, oy0,oy1, oz,Z-.2);
     for(let xx=OF.a+1.5;xx<OF.b;xx+=3) for(const zz of [Z-1.4,Z-3.4]) span(p, M.white, xx-.6,xx+.6, oy1-.05,oy1-.02, zz-.15,zz+.15);
     // พนักงานนั่งโต๊ะทำงาน: โต๊ะ จอคอม เก้าอี้ และคน (สีเสื้อต่างกัน)
-    const desk=std(0xd9d4c8,.6,0), shirts=[0xf2f2f2,0x8fb3d9,0xd98f8f,0xe8d27a,0x6a8f6a,0x9a86c4,0xf0b27a,0x7aa0b8];
+    const desk=std(0xd9d4c8,.6,0), shirts=fem?[0xf4b8c8,0xffffff,0xe7a0b4,0xc9b6e4,0xf7d6a8,0xa8d4f0,0xf2c1d1,0xffffff]:[0xf2f2f2,0x8fb3d9,0xd98f8f,0xe8d27a,0x6a8f6a,0x9a86c4,0xf0b27a,0x7aa0b8];
     const skins=[0xc99a78,0xb98462,0xd8aa88,0xa87456];
     const worker = (wx,wz,ry,n) => {
       const g=new THREE.Group(); g.position.set(wx,oy0,wz); g.rotation.y=ry; p.add(g);
-      const sh=std(shirts[n%shirts.length],.8,0), sk=std(skins[n%skins.length],.75,0), pants=std(n%2?0x2b2f38:0x4a4a52,.8,0);
+      const sh=std(shirts[n%shirts.length],.8,0), sk=std(skins[n%skins.length],.75,0), pants=std(fem?(n%2?0x1f2430:0x3a3550):(n%2?0x2b2f38:0x4a4a52),.8,0);
       span(g, desk, -.7,.7, .72,.76, .25,.95); for(const xx of [-.67,.67]) span(g, M.galv, xx-.02,xx+.02, 0,.72, .3,.9);
       span(g, M.black, -.25,.25, .82,1.15, .78,.8); span(g, M.black, -.04,.04, .76,.82, .76,.82); span(g, M.black, -.2,.2, .76,.78, .45,.6);
       span(g, M.black, -.24,.24, .45,.52, -.25,.2); span(g, M.black, -.24,.24, .52,1.1, -.3,-.24); cyl(g, M.galv, .03,.4, 0,.24,0);
@@ -1237,11 +1230,15 @@ function buildingBack(p){
       }
       cyl(g, sk, .055,.1, 0,1.19,-.05);
       mesh(g, new THREE.SphereGeometry(.12,14,10), sk, 0,1.35,-.05).scale.set(1,1.12,1);
-      const hair=std(0x1c1814,.9,0); mesh(g, new THREE.SphereGeometry(.125,14,8,0,Math.PI*2,0,Math.PI*.55), hair, 0,1.37,-.07);
+      const hair=std(fem&&n%3===1?0x5a3622:0x1c1814,.9,0); mesh(g, new THREE.SphereGeometry(.125,14,8,0,Math.PI*2,0,Math.PI*.55), hair, 0,1.37,-.07);
+      if(fem){ span(g, hair, -.13,.13, 1.02,1.38, -.2,-.1); span(g, hair, -.135,-.1, 1.12,1.38, -.15,.02); span(g, hair, .1,.135, 1.12,1.38, -.15,.02);   // ผมยาวประบ่า
+        mesh(g, new THREE.SphereGeometry(.018,6,4), std(0xc0405a,.5,0), 0,1.27,.07); }                                                       // ลิปสติก
     };
     let n=0;
     for(const cx of wins){ worker(cx-.35,Z-2.0,0,n++); worker(cx+.5,Z-3.6,0,n++); }
-  }
+  };
+  office(1, 0x9fcbe6, .5, false);
+  office(3, 0xb8dcec, .22, true);
   // ชั้นล่าง: เกล็ดยาว ประตูกระจก หน้าต่างเล็ก และกันสาดเมทัลชีท
   span(p, M.louv, -8.6,-3.2, 3.0,3.9, Z,Z+.05);
   span(p, M.glass, -7.6,-4.3, .15,2.9, Z-.03,Z+.01); for(let k=0;k<=3;k++) span(p, M.white, -7.65+k*1.1,-7.55+k*1.1, .15,2.9, Z,Z+.05);
@@ -1538,9 +1535,10 @@ function building(p){
   { const gw=x0+GR.w, vx=gw+ENT.v, va=z1-ENT.a-.2, vb=z1-ENT.b+.2;                  // โถงทางเข้าหลังประตูบานผลัก
     const oy0=f+.05, oy1=2*f-.3, oz=z1-OF.d;                                          // เว้นห้องทำงานชั้น 2
     span(p, B, x0,OF.a, GR.h,h, z1-GR.d,z1); span(p, B, OF.a,gw, GR.h,h, z1-GR.d,oz);
-    span(p, B, OF.a,gw, GR.h,oy0, oz,z1); span(p, B, OF.a,gw, oy1,h, oz,z1);
+    const q0=3*f+.05, q1=4*f-.3;                                                       // เว้นห้องทำงานชั้น 4
+    span(p, B, OF.a,gw, GR.h,oy0, oz,z1); span(p, B, OF.a,gw, oy1,q0, oz,z1); span(p, B, OF.a,gw, q1,h, oz,z1);
     span(p, B, vx,nx, 0,h, z1-GR.d,oz); span(p, B, OF.b,nx, 0,h, oz,z1);
-    span(p, B, vx,OF.b, 0,oy0, oz,z1); span(p, B, gw,OF.b, oy1,h, oz,z1);
+    span(p, B, vx,OF.b, 0,oy0, oz,z1); span(p, B, gw,OF.b, oy1,q0, oz,z1); span(p, B, gw,OF.b, q1,h, oz,z1);
     span(p, B, gw,vx, 0,h, z1-GR.d,oz); span(p, B, gw,vx, 0,oy0, oz,va); span(p, B, gw,vx, 0,oy0, vb,z1); span(p, B, gw,vx, GR.h,oy0, va,vb); } span(p, B, nx,x1, 0,H, nz,fin); span(p, B, nx,rx, 0,H, fin,s0); span(p, B, nx,x1, 0,h, s0,z1);
   span(p, M.sheet, x0+.3,nx, h,h+.05, z0+.3,z1-.3); span(p, M.sheet, nx,x1-.3, h,h+.05, s0+.3,z1-.3);   // หลังคาเมทัลชีท
   roofTop(p); buildingBack(p);
