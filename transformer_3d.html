@@ -1062,6 +1062,7 @@ function cableBridge(p){
 }
 
 // บนหลังคา: เสาล่อฟ้ามีสายยึด 4 ทาง ล่อฟ้าตามขอบ จานดาวเทียม และเสาโครงไมโครเวฟ
+const PIT={z:27.6, d:1.3};
 function roofTop(p){
   const {x0,z0,z1,h} = BLD, y=h+.05, H=h+1.1;
   // เสาล่อฟ้ากลางหลังคา
@@ -1097,7 +1098,7 @@ function roofTop(p){
   solar(-11,5.8,27.9,36.5);
   // แถวหน้าสุด: ชุด CDU ทรงเตี้ยพัดลมเป่าขึ้น 2×3 ใบ (ตามรูปถ่าย) บนขาเหล็ก มีท่อน้ำยาสีเขียวเดินด้านหน้า
   const cduF = (x,z) => {
-    const w=1.95, d=1.25, b=y+.35, t=y+1.35;
+    const y=h-PIT.d+.02, w=1.95, d=1.25, b=y+.35, t=y+1.35;
     for(const sx of [-1,1]) for(const sz of [-1,1]) span(p, M.galv, x+sx*(w-.15)-.05,x+sx*(w-.15)+.05, y,b, z+sz*(d-.15)-.05,z+sz*(d-.15)+.05);
     for(const sz of [-1,1]) span(p, M.galv, x-w+.05,x+w-.05, b-.08,b, z+sz*(d-.15)-.05,z+sz*(d-.15)+.05);
     span(p, M.cduB, x-w,x+w, b,t, z-d,z+d);
@@ -1114,9 +1115,9 @@ function roofTop(p){
     // ท่อเข้าเครื่องด้านหน้า พร้อมวาล์ว
     for(const k of [0,1]){ const px=x-.8+k*.3; cyl(p, M.pipeG, .045,.9, px,y+.62,z-d-.3); cyl(p, M.pipeG, .045,.3, px,y+1.05,z-d-.15,'z'); cyl(p, M.rust, .07,.08, px,y+.85,z-d-.3); }
   };
-  for(let x=-15.9;x<9;x+=4.8) cduF(x,26.05);
-  for(const k of [0,1]) cyl(p, M.pipeG, .05,28.5, -3.9,y+.2,24.6+k*.15,'x');                 // ท่อน้ำยาเมนตามแนวขอบหน้า
-  for(let x=-18;x<10.5;x+=2.4) span(p, M.galv, x-.05,x+.05, y,y+.15, 24.5,24.9);
+  for(let x=-15.9;x<9;x+=4.8) cduF(x,26.15);
+  for(const k of [0,1]) cyl(p, M.pipeG, .05,28.5, -3.9,h-PIT.d+.22,24.6+k*.15,'x');                 // ท่อน้ำยาเมนตามแนวขอบหน้า
+  for(let x=-18;x<10.5;x+=2.4) span(p, M.galv, x-.05,x+.05, h-PIT.d,h-PIT.d+.15, 24.5,24.9);
   // ชุดคอนเดนซิ่งยูนิต (CDU) พัดลมบนหลังคา: ตู้บนขาเหล็ก พัดลม 2 ตัวมีตะแกรงครอบ
   const cdu = (x,z) => {
     for(const [a,b] of [[-1.05,-.45],[1.05,-.45],[-1.05,.45],[1.05,.45]]) span(p, M.galv, x+a-.04,x+a+.04, y,y+.6, z+b-.04,z+b+.04);
@@ -1752,7 +1753,12 @@ function buildingBack(p){
 function building(p){
   const {x0,x1,z0,z1,f,h,fin} = BLD, o=.012, H=h+1.1, nx=11.4, nz=z0+3.2, s0=39.5, rx=x1-1, B=M.bldg;
   // ตัวอาคาร: มุมถนนเว้าเป็นช่องบันได ผนังหลัง TR8 ร่นเข้าไป
-  span(p, B, x0,nx, 0,h, z0,z1-GR.d); 
+  const zp=PIT.z, dk=h-PIT.d;                                                            // บ่อ CDU ด้านหน้า: พื้นดาดฟ้าต่ำกว่าหลังคา
+  span(p, B, x0,nx, 0,dk, z0,zp); span(p, B, x0,nx, 0,h, zp,z1-GR.d);
+  span(p, B, x0,x0+.3, dk,h, z0,zp); span(p, B, x0+.3,nx, dk,h, z0,z0+.3); span(p, B, nx-.3,nx, dk,h, z0+.3,zp);
+  span(p, M.conc, x0+.3,nx-.3, dk,dk+.02, z0+.3,zp);
+  span(p, M.galv, x0+.3,nx-.3, h,h+.12, zp-.04,zp+.04);                                  // ครอบขอบแผ่นหลังคา
+  for(let x=x0+2;x<nx-1;x+=4.8) span(p, M.cduD, x,x+1.6, dk+.25,dk+.85, zp-.02,zp);     // ช่องเกล็ดระบายอากาศผนังบ่อ
   { const gw=x0+GR.w, vx=gw+ENT.v, va=z1-ENT.a-.2, vb=z1-ENT.b+.2;                  // โถงทางเข้าหลังประตูบานผลัก
     const oy0=f+.05, oy1=2*f-.3, oz=z1-OF.d;                                          // เว้นห้องทำงานชั้น 2
     span(p, B, x0,OF.a, GR.h,h, z1-GR.d,z1); span(p, B, OF.a,gw, GR.h,h, z1-GR.d,oz);
@@ -1761,7 +1767,7 @@ function building(p){
     span(p, B, vx,nx, 0,h, z1-GR.d,oz); span(p, B, OF.b,nx, 0,h, oz,z1);
     span(p, B, vx,OF.b, 0,oy0, oz,z1); span(p, B, gw,OF.b, oy1,q0, oz,z1); span(p, B, gw,OF.b, q1,h, oz,z1);
     span(p, B, gw,vx, 0,h, z1-GR.d,oz); span(p, B, gw,vx, 0,oy0, oz,va); span(p, B, gw,vx, 0,oy0, vb,z1); span(p, B, gw,vx, GR.h,oy0, va,vb); } span(p, B, nx,x1, 0,H, nz,fin); span(p, B, nx,rx, 0,H, fin,s0); span(p, B, nx,x1, 0,h, s0,z1);
-  span(p, M.sheet, x0+.3,nx, h,h+.05, z0+.3,z1-.3); span(p, M.sheet, nx,x1-.3, h,h+.05, s0+.3,z1-.3);   // หลังคาเมทัลชีท
+  span(p, M.sheet, x0+.3,nx, h,h+.05, zp,z1-.3); span(p, M.sheet, nx,x1-.3, h,h+.05, s0+.3,z1-.3);   // หลังคาเมทัลชีท
   roofTop(p); buildingBack(p);
   for(const q of [[x0,nx,z0,z0+.3],[x0,x1,z1-.3,z1],[x0,x0+.3,z0,z1],[x1-.3,x1,s0,z1]]) span(p, B, q[0],q[1], h,H, q[2],q[3]);
   // ร่องแผ่นผนัง
