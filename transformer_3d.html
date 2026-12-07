@@ -1816,8 +1816,9 @@ function building(p){
   span(p, B, rx,x1, 0,h, s0-.02,s0+.1);
 
   // บันไดภายนอกมุมอาคาร: ชานพักยื่นพ้นมุม ราวกันตกทึบ
-  const lx=15.4, ox=x1+1.15, fx=12.5, oz=z0-1.6, t=.14;
+  const sd=1.45, lx=15.4-sd, ox=x1-.3, fx=12.5-sd, oz=z0-1.6, t=.14, bx=fx-.6;   // เลื่อนบันไดเข้าจากมุมอาคาร ไม่ยื่นพ้นผนังข้าง
   span(p, B, 13.9,x1, 0,H, z0,z0+.3);                           // ผนังมุม
+  span(p, B, x1-.3,x1, 0,H, z0+.3,nz);                          // ผนังทึบด้านข้างช่องบันได (เดิมเป็นชานพักยื่นพ้นมุม)
   span(p, B, nx,x1, 0,1.15, z0,nz);
   const flight = (xa,ya,xb,yb,za,zb) => {
     const q=[[xa,ya-.3]], n=11;
@@ -1828,11 +1829,11 @@ function building(p){
     const a=k?k*f:1.15, c=(k+1)*f, b=(a+c)/2, r=1.05;
     flight(fx,a,lx,b, z0+.35,z0+1.75); flight(lx,b,fx,c, oz+t,z0-.05);
     span(p, B, lx,ox, b-.25,b, oz,nz-.3);                       // ชานพัก
-    span(p, B, ox-t,ox, b-.45,b+r, oz,nz-.3); span(p, B, x1,ox, b-.45,b+r, nz-.3-t,nz-.3);
-    span(p, B, nx-.4,fx, c-.25,c, oz,z0); if(k<3) span(p, B, nx,fx, c-.25,c, z0,nz);   // ระเบียงชั้น
-    span(p, B, nx-.4,nx-.4+t, c-.45,c+r, oz,z0);
-    prism(p, B, [[ox,b-.45],[ox,b+r],[lx,b+r],[fx,c+r],[nx-.4,c+r],[nx-.4,c-.45],[fx,c-.45],[lx,b-.45]], oz,oz+t);
-    for(const z of [z0-1.1,z0-.5]) span(p, B, nx-.4,fx, c-.42,c-.25, z-.08,z+.08);
+    span(p, B, ox-t,ox, b-.45,b+r, oz,z0);
+    span(p, B, bx,fx, c-.25,c, oz,z0);                          // ระเบียงชั้น
+    span(p, B, bx,bx+t, c-.45,c+r, oz,z0);
+    prism(p, B, [[ox,b-.45],[ox,b+r],[lx,b+r],[fx,c+r],[bx,c+r],[bx,c-.45],[fx,c-.45],[lx,b-.45]], oz,oz+t);
+    for(const z of [z0-1.1,z0-.5]) span(p, B, bx,fx, c-.42,c-.25, z-.08,z+.08);
   }
 
   // ชานรับของ ลิฟต์ ประตู และกันสาด
