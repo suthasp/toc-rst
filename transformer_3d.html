@@ -619,7 +619,9 @@ function highVoltage(p){
 //  SITE
 // ══════════════════════════════════════════════════
 const X0 = trX(0)-2.9, X1 = trX(5)+2.6, XM = trX(3)+2.05, FZ = 3.1, WZ = -8.4;
-const EW = 27.6, WX = -64;   // WX: แนวกำแพงฝั่งอาคาร Call Center
+const EW = 27.6, WX = -64, WR = 24;   // WX: แนวกำแพงฝั่งอาคาร Call Center, WR: รัศมีโค้งมุมกำแพงหน้า
+const WCX = WX+WR, WCZ = WZ+WR;                                     // จุดศูนย์กลางโค้งมุมกำแพง
+const wallArcX = z => z>=WCZ ? WX : WCX-Math.sqrt(Math.max(0,WR*WR-(z-WCZ)**2));   // แนวกำแพงโค้งที่ระยะ z
 const POND = {x:EW+12, z:84.6};                                   // บ่อปลาในบ้านสวนหลังกำแพง                                              // กำแพงหมู่บ้านด้านข้าง (ปลายถนนฝั่ง TR7/TR8)
 const BZ = -6.6;                                             // แนวรั้วด้านหลัง: ระหว่างเสาไฟกับท่อดับเพลิง
 const SHED = {};                                                // ที่เก็บของ: ค่าที่ใช้สร้างประตูคู่แยกออกมาให้เปิดปิดได้
@@ -628,26 +630,29 @@ function site(p){
   span(p, M.field, -300,300, -.5,-.06, -300,300);
   // ถนน 2 ช่องจราจร ชิดคันหินทางเท้าหน้าลานหม้อแปลง (z 4.4 ถึงขอบลานอาคาร)
   const RZ = 22+DZ, RM = (4.4+RZ)/2;
-  span(p, M.road, -60,EW, -.4,0, 4.4,RZ);
-  span(p, M.conc, -60,EW, -.4,.14, 3.95,4.4);
+  // พื้นส่วนมุมโค้ง: ตัดตามแนวกำแพงโค้ง (x จากแนวโค้งถึง WCX)
+  const band = (za,zb,y0,y1,m) => { const q=[[WCX,za],[WCX,zb]]; for(let i=0;i<=20;i++){ const z=zb-(zb-za)*i/20; q.push([wallArcX(z),z]); }
+    const o=mesh(p, new THREE.ExtrudeGeometry(new THREE.Shape(q.map(([x,z])=>new THREE.Vector2(x,-z))), {depth:y1-y0, bevelEnabled:false}), m, 0,y0,0); o.rotation.x=-Math.PI/2; };
+  span(p, M.road, WCX,EW, -.4,0, 4.4,RZ); band(4.4,RZ,-.4,0,M.road);
+  span(p, M.conc, WCX,EW, -.4,.14, 3.95,4.4); band(3.95,4.4,-.4,.14,M.conc);
   span(p, M.grass, X0-.3,EW, -.4,.04, WZ,3.95);
-  span(p, M.conc, -60,X0-.3, -.4,.07, WZ,3.95);                  // ลานซีเมนต์ฝั่ง TR1 ถึงห้อง Fire Pump
-  for(let x=X0-.3-3;x>-60;x-=3) span(p, M.joint, x-.012,x+.012, .07,.074, WZ,3.95);
-  for(let z=3.95-3;z>WZ;z-=3) span(p, M.joint, -60,X0-.3, .07,.074, z-.012,z+.012);
+  span(p, M.conc, WCX,X0-.3, -.4,.07, WZ,3.95); band(WZ,3.95,-.4,.07,M.conc);   // ลานซีเมนต์ฝั่ง TR1 ถึงห้อง Fire Pump
+  for(let x=X0-.3-3;x>WCX;x-=3) span(p, M.joint, x-.012,x+.012, .07,.074, WZ,3.95);
+  for(let z=3.95-3;z>WZ;z-=3) span(p, M.joint, wallArcX(z)+.3,X0-.3, .07,.074, z-.012,z+.012);
   // พื้นซีเมนต์: ลานข้างลานหม้อแปลงฝั่ง TR6 ถึงกำแพงหมู่บ้าน และแนวหลังรั้วด้านหลังถึงกำแพง
   span(p, M.conc, X1+.6,EW, -.4,.07, WZ,3.95);
   span(p, M.conc, X0-.3,X1+.6, -.4,.07, WZ,BZ-.05);
   for(let x=X1+.6+3;x<EW;x+=3) span(p, M.joint, x-.012,x+.012, .07,.074, WZ,3.95);
   for(let z=3.95-3;z>WZ;z-=3) span(p, M.joint, X1+.6,EW, .07,.074, z-.012,z+.012);
   for(let x=X0+2.7;x<X1;x+=3) span(p, M.joint, x-.012,x+.012, .07,.074, WZ,BZ-.05);
-  for(let x=-54;x<EW;x+=9) span(p, M.joint, x-.015,x+.015, 0,.004, 4.4,RZ);
-  span(p, M.joint, -60,EW, 0,.004, RM-.015,RM+.015);
+  for(let x=-54;x<EW;x+=9) if(x>WCX) span(p, M.joint, x-.015,x+.015, 0,.004, 4.4,RZ);
+  span(p, M.joint, wallArcX(RM)+.5,EW, 0,.004, RM-.015,RM+.015);
   // ลูกศรบนถนน
   const s = new THREE.Shape([[-3.2,-.16],[.5,-.16],[.5,-.55],[2.6,0],[.5,.55],[.5,.16],[-3.2,.16]].map(q=>new THREE.Vector2(q[0],q[1])));
   mesh(p, new THREE.ShapeGeometry(s).rotateX(-Math.PI/2), M.paint, -6.2,.008,(4.4+RM)/2);
   mesh(p, new THREE.ShapeGeometry(s).rotateX(-Math.PI/2), M.paint, 6,.008,(RM+RZ)/2).rotation.y=Math.PI;
   // ถนน 2 ช่องจราจร: เส้นแบ่งกึ่งกลางประ
-  for(let x=-58;x<EW-2;x+=6) span(p, M.paint, x,x+3, 0,.006, RM-.07,RM+.07);
+  for(let x=-58;x<EW-2;x+=6) if(x>wallArcX(RM)+1) span(p, M.paint, x,x+3, 0,.006, RM-.07,RM+.07);
 
   // ฐานคอนกรีต
   span(p, M.conc, X0+.7,XM, 0,PLINTH, -1.9,2.25);
@@ -661,9 +666,9 @@ function site(p){
   for(let x=X0;x<X1;x+=rnd(2,5)) span(p, M.cap, x,x+rnd(.4,1.4), .12,.124, FZ+.2,rnd(3.4,3.9));
 
   // กำแพงหลังและท่อดับเพลิง
-  span(p, M.wall, -60,EW+.2, 0,1.95, WZ-.2,WZ);
-  span(p, M.cap, -60,EW+.26, 1.95,2.07, WZ-.26,WZ+.06);
-  for(let x=-58;x<EW;x+=3.6) span(p, M.wall, x-.14,x+.14, 0,1.97, WZ-.2,WZ+.06);
+  span(p, M.wall, WCX,EW+.2, 0,1.95, WZ-.2,WZ);
+  span(p, M.cap, WCX,EW+.26, 1.95,2.07, WZ-.26,WZ+.06);
+  for(let x=-58;x<EW;x+=3.6) if(x>WCX+.2) span(p, M.wall, x-.14,x+.14, 0,1.97, WZ-.2,WZ+.06);
   // กำแพงหมู่บ้านด้านข้าง ต่อจากมุมกำแพงหลัง ยาวตลอดแนวอาคาร
   const WE = 126;                                                // ปลายกำแพงด้านข้าง (ต่อยาวเลยลานจอดหลังอาคาร)
   span(p, M.wall, EW,EW+.2, 0,1.95, WZ-.2,WE);
@@ -671,15 +676,16 @@ function site(p){
   for(let z=WZ+3.4;z<WE;z+=3.6) span(p, M.wall, EW-.06,EW+.2, 0,1.97, z-.14,z+.14);
   span(p, M.grass, EW-1.5,EW, -.4,.03, 40,WE);                       // แถบหญ้าเลียบกำแพง
   // กำแพงฝั่งอาคาร Call Center: ต่อจากปลายกำแพงหน้า โค้งเข้ามุม แล้ววิ่งไปทางทิศเหนือ
-  { const xe=WX, rc=4, cx=xe+rc, cz=WZ+rc;
-    for(let i=0;i<8;i++){ const a0=i/8*Math.PI/2, a1=(i+1)/8*Math.PI/2, am=(a0+a1)/2, L=rc*(a1-a0)+.06;
-      const mx=cx-(rc+.1)*Math.sin(am), mz=cz-(rc+.1)*Math.cos(am);
+  { const xe=WX, n=32;
+    for(let i=0;i<n;i++){ const a0=i/n*Math.PI/2, a1=(i+1)/n*Math.PI/2, am=(a0+a1)/2, L=(WR+.1)*(a1-a0)+.06;
+      const mx=WCX-(WR+.1)*Math.sin(am), mz=WCZ-(WR+.1)*Math.cos(am);
       const w=box(p, M.wall, L,1.95,.2, mx,.975,mz); w.rotation.y=am;
-      const c=box(p, M.cap, L,.12,.32, mx,2.01,mz); c.rotation.y=am; }
-    span(p, M.wall, xe-.2,xe, 0,1.95, cz,WE);
-    span(p, M.cap, xe-.26,xe+.06, 1.95,2.07, cz,WE);
-    for(let z=cz+3.6;z<WE;z+=3.6) span(p, M.wall, xe-.2,xe+.06, 0,1.97, z-.14,z+.14);
-    span(p, M.grass, xe,xe+3.2, -.4,.03, 18,WE); }                  // แถบหญ้าริมกำแพงใต้แนวต้นไม้
+      const c=box(p, M.cap, L,.12,.32, mx,2.01,mz); c.rotation.y=am;
+      if(i%3===1){ const pl=box(p, M.wall, .28,1.97,.26, WCX-(WR+.07)*Math.sin(am),.985,WCZ-(WR+.07)*Math.cos(am)); pl.rotation.y=am; } }
+    span(p, M.wall, xe-.2,xe, 0,1.95, WCZ,WE);
+    span(p, M.cap, xe-.26,xe+.06, 1.95,2.07, WCZ,WE);
+    for(let z=WCZ+3.6;z<WE;z+=3.6) span(p, M.wall, xe-.2,xe+.06, 0,1.97, z-.14,z+.14);
+    span(p, M.grass, xe,xe+3.2, -.4,.03, RZ,WE); }                     // แถบหญ้าริมกำแพงใต้แนวต้นไม้
   // ลานซีเมนต์หลังอาคาร: ต่อจากถนนลานจอด ข้างอาคาร 1 ชั้นถึงกำแพง และยาวออกไปจนสุดกำแพง
   { const xr=16+DX, zr=66+DZ, zf=96+DZ, xl=-44+DX;
     span(p, M.road, xr,EW, -.4,.012, zr,zf); span(p, M.road, xl,EW, -.4,.012, zf,WE);
@@ -931,7 +937,7 @@ const cQtc = cv(160,120,(g,w,h)=>{ g.fillStyle='#8e9091'; g.fillRect(0,0,w,h); g
 // พื้นที่ข้างอาคาร: ทางเท้า ถนน เสาต้นทาง
 function rackSite(p){
   const {x1,z0,z1} = BLD;
-  span(p, M.conc, -60,x1+5.6, -.4,.15, 22,z0);
+  span(p, M.conc, WX-DX,x1+5.6, -.4,.15, 22,z0);
   span(p, M.conc, x1,x1+5.6, -.4,.15, z0,z1+14);
   span(p, M.road, x1+5.6,x1+14, -.4,-.004, 21.9,z1+14);
   for(let z=30;z<z1+12;z+=8) span(p, M.joint, x1+5.6,x1+14, -.01,0, z-.015,z+.015);
@@ -1972,7 +1978,8 @@ function trees(){
     puff(x, rnd(.45,.6), z, rnd(.45,.55), 36, .22, green());
     puff(x, rnd(1.25,1.45), z+rnd(-.2,.2), rnd(.45,.6), 48, .22, green()); }
   // ต้นไม้ใหญ่สูงริมกำแพงฝั่งอาคาร Call Center
-  for(let z=WZ+3;z<124;z+=rnd(6.5,9)) tree(WX+1.8+rnd(-.3,.3), z, rnd(10,14), rnd(3.6,4.6));
+  for(let a=.12;a<Math.PI/2;a+=7.5/(WR-2)) tree(WCX-(WR-2)*Math.sin(a)+rnd(-.3,.3), WCZ-(WR-2)*Math.cos(a), rnd(10,14), rnd(3.6,4.6));   // ตามแนวโค้ง
+  for(let z=WCZ+4;z<124;z+=rnd(6.5,9)) tree(WX+1.8+rnd(-.3,.3), z, rnd(10,14), rnd(3.6,4.6));
   // ปาล์มริมทางเดินระหว่างอาคารกับตึกข้างเคียง
   for(let z=29;z<64;z+=rnd(3.5,5.5)) palm(BLD.x0+DX-8.6+rnd(-.4,.4), z+DZ, rnd(7,10));
   // เฟื่องฟ้าหลังกำแพง และแนวพุ่มไม้ริมถนนหมู่บ้าน
