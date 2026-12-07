@@ -619,7 +619,7 @@ function highVoltage(p){
 //  SITE
 // ══════════════════════════════════════════════════
 const X0 = trX(0)-2.9, X1 = trX(5)+2.6, XM = trX(3)+2.05, FZ = 3.1, WZ = -8.4;
-const EW = 27.6;
+const EW = 27.6, WX = -64;   // WX: แนวกำแพงฝั่งอาคาร Call Center
 const POND = {x:EW+12, z:84.6};                                   // บ่อปลาในบ้านสวนหลังกำแพง                                              // กำแพงหมู่บ้านด้านข้าง (ปลายถนนฝั่ง TR7/TR8)
 const BZ = -6.6;                                             // แนวรั้วด้านหลัง: ระหว่างเสาไฟกับท่อดับเพลิง
 const SHED = {};                                                // ที่เก็บของ: ค่าที่ใช้สร้างประตูคู่แยกออกมาให้เปิดปิดได้
@@ -670,6 +670,16 @@ function site(p){
   span(p, M.cap, EW-.06,EW+.26, 1.95,2.07, WZ-.26,WE);
   for(let z=WZ+3.4;z<WE;z+=3.6) span(p, M.wall, EW-.06,EW+.2, 0,1.97, z-.14,z+.14);
   span(p, M.grass, EW-1.5,EW, -.4,.03, 40,WE);                       // แถบหญ้าเลียบกำแพง
+  // กำแพงฝั่งอาคาร Call Center: ต่อจากปลายกำแพงหน้า โค้งเข้ามุม แล้ววิ่งไปทางทิศเหนือ
+  { const xe=WX, rc=4, cx=xe+rc, cz=WZ+rc;
+    for(let i=0;i<8;i++){ const a0=i/8*Math.PI/2, a1=(i+1)/8*Math.PI/2, am=(a0+a1)/2, L=rc*(a1-a0)+.06;
+      const mx=cx-(rc+.1)*Math.sin(am), mz=cz-(rc+.1)*Math.cos(am);
+      const w=box(p, M.wall, L,1.95,.2, mx,.975,mz); w.rotation.y=am;
+      const c=box(p, M.cap, L,.12,.32, mx,2.01,mz); c.rotation.y=am; }
+    span(p, M.wall, xe-.2,xe, 0,1.95, cz,WE);
+    span(p, M.cap, xe-.26,xe+.06, 1.95,2.07, cz,WE);
+    for(let z=cz+3.6;z<WE;z+=3.6) span(p, M.wall, xe-.2,xe+.06, 0,1.97, z-.14,z+.14);
+    span(p, M.grass, xe,xe+3.2, -.4,.03, 18,WE); }                  // แถบหญ้าริมกำแพงใต้แนวต้นไม้
   // ลานซีเมนต์หลังอาคาร: ต่อจากถนนลานจอด ข้างอาคาร 1 ชั้นถึงกำแพง และยาวออกไปจนสุดกำแพง
   { const xr=16+DX, zr=66+DZ, zf=96+DZ, xl=-44+DX;
     span(p, M.road, xr,EW, -.4,.012, zr,zf); span(p, M.road, xl,EW, -.4,.012, zf,WE);
@@ -1961,6 +1971,8 @@ function trees(){
   for(let z=44;z<125;z+=rnd(.7,1.1)){ const x=EW-.75+rnd(-.12,.12);
     puff(x, rnd(.45,.6), z, rnd(.45,.55), 36, .22, green());
     puff(x, rnd(1.25,1.45), z+rnd(-.2,.2), rnd(.45,.6), 48, .22, green()); }
+  // ต้นไม้ใหญ่สูงริมกำแพงฝั่งอาคาร Call Center
+  for(let z=WZ+3;z<124;z+=rnd(6.5,9)) tree(WX+1.8+rnd(-.3,.3), z, rnd(10,14), rnd(3.6,4.6));
   // ปาล์มริมทางเดินระหว่างอาคารกับตึกข้างเคียง
   for(let z=29;z<64;z+=rnd(3.5,5.5)) palm(BLD.x0+DX-8.6+rnd(-.4,.4), z+DZ, rnd(7,10));
   // เฟื่องฟ้าหลังกำแพง และแนวพุ่มไม้ริมถนนหมู่บ้าน
@@ -2098,7 +2110,7 @@ const KEYS = Object.keys(cam);
 let fly = null, dirty = true;
 const clamp = (v,a,b) => Math.min(b, Math.max(a, v));
 function limit(o){
-  o.r = clamp(o.r, 2.6, 130); o.x = clamp(o.x,-45,30); o.y = clamp(o.y,.4,22); o.z = clamp(o.z,-5,84);
+  o.r = clamp(o.r, 2.6, 130); o.x = clamp(o.x,-66,30); o.y = clamp(o.y,.4,22); o.z = clamp(o.z,-5,84);
   o.el = clamp(o.el, Math.max(-.6, Math.asin(clamp((.35-o.y)/o.r,-1,1))), 1.45);
 }
 function go(to, instant){
