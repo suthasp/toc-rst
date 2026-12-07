@@ -39,6 +39,12 @@ html,body{height:100%;overflow:hidden;background:#a9c4de;color:var(--ink);font-f
 .bar button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--ink)}
 .trs{display:flex;gap:4px}
 
+.compass{position:fixed;left:20px;top:96px;width:84px;height:84px;padding:0;border:0;border-radius:50%;background:rgba(243,242,234,.9);
+  box-shadow:0 4px 16px rgba(15,25,35,.28);cursor:pointer}
+.compass:focus-visible{outline:3px solid #1769c2;outline-offset:2px}
+.compass svg{display:block;width:100%;height:100%}
+.compass text{font:800 13px system-ui,sans-serif;fill:#2b3440;text-anchor:middle;dominant-baseline:central}
+.compass text.n{fill:#c62828}
 #msg{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;font-size:16px;line-height:1.7}
 #msg[hidden]{display:none}
 
@@ -50,6 +56,7 @@ html,body{height:100%;overflow:hidden;background:#a9c4de;color:var(--ink);font-f
   .bar{flex-wrap:wrap;justify-content:center;width:calc(100vw - 20px);bottom:10px;gap:6px}
   .trs{order:-1;width:100%;display:grid;grid-template-columns:repeat(4,1fr)}.trs .tr{padding:0}
   .bar>button{flex:1 1 auto;padding:0 4px;font-size:13px}
+  .compass{left:14px;top:76px;width:64px;height:64px}.compass text{font-size:11px}
 }
 </style>
 </head>
@@ -83,6 +90,20 @@ html,body{height:100%;overflow:hidden;background:#a9c4de;color:var(--ink);font-f
   <button id="bLang" type="button"></button>
 </nav>
 
+<button class="compass" id="compass" type="button" title="เข็มทิศ: คลิกเพื่อหันทิศเหนือขึ้นด้านบน" aria-label="เข็มทิศ">
+  <svg viewBox="-50 -50 100 100" aria-hidden="true">
+    <circle r="46" fill="none" stroke="#8a929a" stroke-width="1.5"/>
+    <g id="cRose">
+      <g stroke="#8a929a" stroke-width="1.2">
+        <line y1="-46" y2="-40"/><line y1="40" y2="46"/><line x1="-46" x2="-40"/><line x1="40" x2="46"/>
+      </g>
+      <polygon points="0,-30 6,0 0,4 -6,0" fill="#c62828"/>
+      <polygon points="0,30 6,0 0,-4 -6,0" fill="#5b6570"/>
+      <circle r="3" fill="#2b3440"/>
+    </g>
+    <text class="n" id="cN">N</text><text id="cE">E</text><text id="cS">S</text><text id="cW">W</text>
+  </svg>
+</button>
 <div id="msg" hidden></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -2102,6 +2123,7 @@ function setLang(){
   canvas.setAttribute('aria-label', L('โมเดล 3 มิติลานหม้อแปลง TR1 ถึง TR8','3D model of the transformer yard, TR1 to TR8'));
   document.querySelector('.bar').setAttribute('aria-label', L('มุมมอง','Views'));
   document.querySelectorAll('[data-en]').forEach(e => { e.dataset.th = e.dataset.th || e.textContent; e.textContent = L(e.dataset.th, e.dataset.en); });
+  $('compass').title = L('เข็มทิศ: คลิกเพื่อหันทิศเหนือขึ้นด้านบน','Compass: click to turn north up'); $('compass').setAttribute('aria-label', L('เข็มทิศ','Compass'));
   $('bLang').textContent = L('English','ไทย'); $('bLang').lang = L('en','th');
   gateText(); if(sel >= 0) $('cBrand').textContent = brandText(TR[sel]);
 }
@@ -2190,6 +2212,15 @@ addEventListener('resize', () => { resize(); if(!touched) go(sel<0?homeView():tr
 const sight = new THREE.Ray(), tmp = new THREE.Vector3();
 renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
 // วาดใหม่เฉพาะตอนที่ภาพเปลี่ยน
+// เข็มทิศ: ทิศเหนือ = แกน +z (ด้านหลังอาคาร) ทิศตะวันออก = แกน -x (ฝั่งอาคาร Call Center) หมุนตามมุมกล้อง
+const cRose=$('cRose'), cLbl=['cN','cE','cS','cW'].map(id=>$(id));
+let cLast=NaN;
+function compass(az){
+  const t=az+Math.PI; if(Math.abs(t-cLast)<1e-4) return; cLast=t;
+  cRose.setAttribute('transform', `rotate(${t*180/Math.PI})`);
+  cLbl.forEach((el,k)=>{ const a=t+k*Math.PI/2; el.setAttribute('x',(Math.sin(a)*36).toFixed(1)); el.setAttribute('y',(-Math.cos(a)*36).toFixed(1)); });
+}
+$('compass').onclick = () => { goal.az = Math.PI + Math.round((cam.az-Math.PI)/(2*Math.PI))*2*Math.PI; dirty = true; };
 function frame(now){
   requestAnimationFrame(frame);
   if(fly){
@@ -2224,6 +2255,7 @@ function frame(now){
   const c=Math.cos(cam.el);
   camera.position.set(cam.x+cam.r*c*Math.sin(cam.az), Math.max(.3,cam.y+cam.r*Math.sin(cam.el)), cam.z+cam.r*c*Math.cos(cam.az));
   camera.lookAt(cam.x,cam.y,cam.z);
+  compass(cam.az);
   // ถ้าอาคารบังจุดที่กำลังดู ให้ซ่อนอาคารชั่วคราว
   // แต่ถ้ากำลังดูตัวอาคารเอง (จุดมองอยู่ในอาคาร) หรือซูมออกไกล ให้แสดงอาคารเสมอ ยกเว้นกล้องเข้าไปอยู่ในอาคาร
   sight.origin.set(cam.x,cam.y,cam.z); sight.direction.subVectors(camera.position,sight.origin).normalize();
