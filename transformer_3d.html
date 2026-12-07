@@ -682,9 +682,17 @@ function site(p){
       const w=box(p, M.wall, L,1.95,.2, mx,.975,mz); w.rotation.y=am;
       const c=box(p, M.cap, L,.12,.32, mx,2.01,mz); c.rotation.y=am;
       if(i%3===1){ const pl=box(p, M.wall, .28,1.97,.26, WCX-(WR+.07)*Math.sin(am),.985,WCZ-(WR+.07)*Math.cos(am)); pl.rotation.y=am; } }
-    span(p, M.wall, xe-.2,xe, 0,1.95, WCZ,WE);
-    span(p, M.cap, xe-.26,xe+.06, 1.95,2.07, WCZ,WE);
-    for(let z=WCZ+3.6;z<WE;z+=3.6) span(p, M.wall, xe-.2,xe+.06, 0,1.97, z-.14,z+.14);
+    const zf=43.6+DZ;                                                // ตั้งแต่แนวตึก Call Center: กำแพงเตี้ยมีรั้วเหล็กราวเส้นด้านบน
+    span(p, M.wall, xe-.2,xe, 0,1.95, WCZ,zf);
+    span(p, M.cap, xe-.26,xe+.06, 1.95,2.07, WCZ,zf);
+    for(let z=WCZ+3.6;z<zf;z+=3.6) span(p, M.wall, xe-.2,xe+.06, 0,1.97, z-.14,z+.14);
+    span(p, M.wall, xe-.2,xe+.06, 0,1.97, zf-.28,zf);
+    span(p, M.wall, xe-.22,xe+.02, 0,.85, zf,WE); span(p, M.cap, xe-.25,xe+.05, .85,.92, zf,WE);
+    for(let z=zf+2.6;z<WE;z+=2.6) span(p, M.joint, xe-.23,xe+.03, .05,.85, z-.012,z+.012);           // ร่องแผ่นผนังเตี้ย
+    const fp=std(0xd5d9dc,.4,.5);
+    for(let z=zf+.1;z<=WE;z+=2.6){ span(p, fp, xe-.14,xe-.06, .92,1.85, z-.04,z+.04); span(p, fp, xe-.13,xe-.07, 1.85,1.87, z-.03,z+.03); }   // เสารั้วเหล็ก
+    for(const y of [.98,1.82]) cyl(p, fp, .025,WE-zf, xe-.1,y,(zf+WE)/2,'z');                        // ราวบนและล่าง
+    for(let y=1.06;y<1.8;y+=.075) cyl(p, M.galv, .006,WE-zf, xe-.1,y,(zf+WE)/2,'z');                  // ลวดสลิงแนวนอน
     span(p, M.grass, xe,xe+3.2, -.4,.03, RZ,WE); }                     // แถบหญ้าริมกำแพงใต้แนวต้นไม้
   // ลานซีเมนต์หลังอาคาร: ต่อจากถนนลานจอด ข้างอาคาร 1 ชั้นถึงกำแพง และยาวออกไปจนสุดกำแพง
   { const xr=16+DX, zr=66+DZ, zf=96+DZ, xl=-44+DX;
