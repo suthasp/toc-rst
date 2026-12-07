@@ -1480,6 +1480,8 @@ function buildingBack(p){
     for(const y of [ah+1.0,ah+1.48]) cyl(p, M.galv, .025,zb-za, xa+.05,y,(za+zb)/2,'z');
     for(let x=xa+.2;x<=xb;x+=1.5) cyl(p, M.galv, .025,1.0, x,ah+1.0,zb);
     for(const y of [ah+1.0,ah+1.48]) cyl(p, M.galv, .025,xb-xa, (xa+xb)/2,y,zb,'x');
+    for(let z=za+.2;z<=zb;z+=1.5) cyl(p, M.galv, .025,1.0, xb-.05,ah+1.0,z);                 // ราวกันตกฝั่งทางเดินข้าง
+    for(const y of [ah+1.0,ah+1.48]) cyl(p, M.galv, .025,zb-za, xb-.05,y,(za+zb)/2,'z');
   }
   // ── ด้านข้างฝั่ง x0: ท่อสแตนเลสเดินตามผนัง ช่องเกล็ดชั้นล่าง หน้าต่าง และของคลุมผ้าใบ
   for(let z=28;z<sz-1;z+=2.3){ span(p, B, x0-.45,x0, 0,f-.3, z-.3,z+.3); }
