@@ -1411,6 +1411,53 @@ function buildingBack(p){
     span(p, M.galv, xa-.25,xb+.25, yc-.02,yc+.08, zc-.22,zc+.22);                          // ครอบสันหลังคา
   };
   carport(-15,11.5,99.5,111.5); carport(-15,11.5,119.5,130);
+  // ── รถยนต์ใต้หลังคาที่จอด: กระบะตอนครึ่งสีขาวของ True (แร็คหลังคา บันไดอะลูมิเนียม โลโก้ที่ประตู) และรถยนต์ส่วนบุคคล
+  { const tint=std(0x1b2126,.12,.6), tyre=std(0x1c1c1c,.9,0), rim=std(0xb8bcc0,.35,.7), lamp=std(0xf2f2ea,.2,.3), tail=std(0xb3242a,.3,.2), trim=std(0x2a2d30,.6,.2);
+    const paint={}; const pm=c=>paint[c]||(paint[c]=std(c,.32,.35));
+    const ext=(g,m,pts,w,y0=0)=>{ const sh=new THREE.Shape(); sh.moveTo(...pts[0]); for(const q of pts.slice(1)) sh.lineTo(...q); sh.closePath();
+      const o=mesh(g, new THREE.ExtrudeGeometry(sh,{depth:w-.08,bevelEnabled:true,bevelThickness:.04,bevelSize:.04,bevelSegments:2,curveSegments:4}), m, 0,y0,-(w-.08)/2); return o; };
+    const wheels=(g,ax,W)=>{ for(const x of ax) for(const s of [-1,1]){ cyl(g, tyre, .33,.24, x,.33,s*(W/2-.14),'z'); cyl(g, rim, .2,.25, x,.33,s*(W/2-.14),'z'); } };
+    // type: sedan | suv | hatch | pickup ; nose ชี้ +x ในกลุ่ม
+    const car = (x,z,ry,type,col) => {
+      const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry; p.add(g);
+      const B=pm(col), pk=type==='pickup', L=pk?5.3:type==='suv'?4.75:type==='hatch'?4.0:4.6, W=pk?1.82:type==='hatch'?1.72:1.82, h=L/2;
+      const bl = pk||type==='suv' ? .98 : .9, base = pk||type==='suv' ? .42 : .3;
+      if(pk){
+        ext(g, B, [[-h,base],[h,base],[h,.78],[h-.1,bl-.04],[h-1.25,bl+.06],[-.35,bl+.06],[-.35,.8],[-h,.8]], W);       // ตัวรถถึงพื้นกระบะ
+        ext(g, tint, [[-.3,bl+.05],[h-1.25,bl+.05],[h-1.95,1.72],[-.2,1.74]], W-.14);                                     // กระจกห้องโดยสาร
+        span(g, B, -.22,h-1.98, 1.72,1.8, -W/2+.1,W/2-.1);                                                                 // หลังคาแค็บ
+        span(g, B, .3,.42, bl,1.74, -W/2+.05,W/2-.05);                                                                    // เสากลางประตู
+        for(const sz of [-1,1]) for(const dx of [.36,h-1.3]) span(g, trim, dx-.01,dx+.01, base+.12,bl+.02, sz*(W/2+.005)-.005,sz*(W/2+.005)+.005);   // ร่องประตู
+        for(const sz of [-1,1]) span(g, B, -h,-.38, .8,1.12, sz*W/2-(sz>0?.06:0),sz*W/2+(sz>0?0:.06));                     // แผงข้างกระบะ
+        span(g, B, -h,-h+.06, .8,1.12, -W/2,W/2); span(g, trim, -h+.06,-.38, .8,.84, -W/2+.06,W/2-.06);
+        span(g, B, -.4,-.3, bl,1.4, -W/2+.08,W/2-.08);                                                                    // ผนังหลังแค็บ
+        // แร็คหลังคาและบันไดอะลูมิเนียม
+        for(const rx of [-h+.25,-1.4,.2,1.1]){ const ry1 = rx>-.3?1.95:1.95; span(g, M.white, rx-.04,rx+.04, rx>-.3?1.8:1.12,ry1, -W/2+.06,-W/2+.12); span(g, M.white, rx-.04,rx+.04, rx>-.3?1.8:1.12,ry1, W/2-.12,W/2-.06); span(g, M.white, rx-.04,rx+.04, ry1,ry1+.05, -W/2+.06,W/2-.06); }
+        for(const sz of [-.2,.2]) span(g, M.galv, -h+.1,1.5, 2.0,2.05, sz-.03,sz+.03);
+        for(let lx=-h+.3;lx<1.4;lx+=.32) span(g, M.galv, lx-.015,lx+.015, 2.0,2.04, -.2,.2);
+        for(const sz of [-1,1]) decal(g, trueLogo(), .72,.31, .86,.8, sz*(W/2+.012), sz>0?0:Math.PI);                      // โลโก้ true ที่ประตู
+        for(const sz of [-1,1]) span(g, trim, h-1.4,h-1.3, 1.06,1.18, sz*(W/2+.02)-.05,sz*(W/2+.02)+.05);                  // กระจกมองข้าง
+        span(g, trim, h-.02,h+.04, base+.05,.6, -W/2+.15,W/2-.15);                                                         // กระจังหน้า
+      } else {
+        const sv=type==='suv', hb=type==='hatch', rb=sv||hb ? -h+.12 : -h+.75, top=sv?1.72:hb?1.48:1.42, hood=sv?h-1.0:hb?h-.9:h-1.1;
+        ext(g, B, [[-h,base],[h,base],[h,.66],[h-.12,bl-.06],[hood,bl],[rb,bl+.02],[-h+.05,bl-.02],[-h,.75]], W);
+        ext(g, tint, [[rb+.05,bl],[hood,bl],[hood-.7,top],[rb+(sv||hb?.2:.6),top]], W-.14);
+        span(g, B, rb+(sv||hb?.22:.62),hood-.72, top-.02,top+.05, -W/2+.12,W/2-.12);
+        const mp=(rb+hood)/2-.1; span(g, B, mp-.06,mp+.06, bl,top, -W/2+.05,W/2-.05);                                    // เสากลาง
+        for(const sz of [-1,1]) for(const dx of [mp,hood-.05,rb+(sv||hb?.4:.75)]) span(g, trim, dx-.01,dx+.01, base+.12,bl, sz*(W/2+.005)-.005,sz*(W/2+.005)+.005);
+        for(const sz of [-1,1]) span(g, trim, hood-.25,hood-.15, bl+.1,bl+.22, sz*(W/2+.02)-.05,sz*(W/2+.02)+.05);
+        span(g, trim, h-.02,h+.04, base+.08,.52, -W/2+.3,W/2-.3);
+        if(sv) for(const sz of [-.55,.55]) span(g, M.galv, -h+.4,hood-.9, top+.05,top+.1, sz-.03,sz+.03);              // ราวหลังคา SUV
+      }
+      for(const sz of [-1,1]){ span(g, lamp, h-.02,h+.03, .62,.74, sz*(W/2-.35)-.25,sz*(W/2-.35)+.25); span(g, tail, -h-.03,-h+.02, pk?.85:.65,pk?1.05:.8, sz*(W/2-.2)-.14,sz*(W/2-.2)+.14); }
+      span(g, trim, -h-.06,-h+.1, base-.02,base+.2, -W/2+.05,W/2-.05); span(g, trim, h-.1,h+.06, base-.02,base+.18, -W/2+.05,W/2-.05);   // กันชน
+      wheels(g, pk?[h-.95,-h+1.0]:[h-.85,-h+.85], W);
+    };
+    const st=(xa,k)=>xa+1.25+k*2.5, nose=s=>s<0?-Math.PI/2:Math.PI/2;
+    const park=(za,zb,list)=>{ const zc=(za+zb)/2; for(const [k,s,t,c] of list) car(st(-15,k), s<0?(za+zc)/2:(zc+zb)/2, nose(s), t, c); };
+    park(99.5,111.5, [[1,-1,'pickup',0xf4f4f1],[2,-1,'pickup',0xf4f4f1],[5,-1,'sedan',0x15171a],[3,1,'suv',0x4a4f55],[7,1,'sedan',0xb9bdc2]]);
+    park(119.5,130, [[2,-1,'suv',0xeeeeea],[6,1,'hatch',0x9c2a2a],[8,-1,'pickup',0xf4f4f1]]);
+  }
   const coneM = std(0xd8743c, .7, 0);                                    // สีส้มซีดของกรวยยางกลางแดด
   for(const [x,z] of [[-2,Z+12],[3.2,Z+12.6],[-8.5,Z+5.6]]){
     // กรวยจราจร: ฐานสี่เหลี่ยมสีดำ ตัวกรวยปลายแหลมชี้ขึ้น แถบสะท้อนแสงสีเทา 2 แถบ
