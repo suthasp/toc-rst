@@ -311,6 +311,7 @@ const M = {
   wood:  std(0x8a6c48, .9, 0, gHard, 1),
   cdu:   std(0xdedfda, .55, .1, gSoft, 2), cduD: std(0xb9bbb6, .6, .1),
   pipeG: std(0x7fae9c, .6, .05),
+  cduB:  std(0xd9cdb2, .7, .1, gSoft, 2), fanG: std(0x8a5e43, .6, .45),
   copper:std(0xb8714a, .35, .8),
   fuse:  std(0x7a6e58, .45, .1),
   insul: std(0x33231f, .28, .05),
@@ -1093,7 +1094,29 @@ function roofTop(p){
       for(let x=xa+.3;x<xb;x+=2.4){ span(p, M.galv, x-.03,x+.03, y,y+.36, z+.2,z+.26); span(p, M.galv, x-.03,x+.03, y,y+.76, z+1.76,z+1.82); }
     }
   };
-  solar(-11,5.8,25,36.5);
+  solar(-11,5.8,27.9,36.5);
+  // แถวหน้าสุด: ชุด CDU ทรงเตี้ยพัดลมเป่าขึ้น 2×3 ใบ (ตามรูปถ่าย) บนขาเหล็ก มีท่อน้ำยาสีเขียวเดินด้านหน้า
+  const cduF = (x,z) => {
+    const w=1.95, d=1.25, b=y+.35, t=y+1.35;
+    for(const sx of [-1,1]) for(const sz of [-1,1]) span(p, M.galv, x+sx*(w-.15)-.05,x+sx*(w-.15)+.05, y,b, z+sz*(d-.15)-.05,z+sz*(d-.15)+.05);
+    for(const sz of [-1,1]) span(p, M.galv, x-w+.05,x+w-.05, b-.08,b, z+sz*(d-.15)-.05,z+sz*(d-.15)+.05);
+    span(p, M.cduB, x-w,x+w, b,t, z-d,z+d);
+    for(const sx of [-1.3,0,1.3]) span(p, M.cduD, x+sx+.64,x+sx+.66, t,t+.01, z-d,z+d);   // รอยต่อแผ่นฝา
+    span(p, M.cduD, x-w,x+w, t,t+.01, z-.01,z+.01);
+    for(const fx of [-1.3,0,1.3]) for(const fz of [-.62,.62]){
+      const cx=x+fx, cz=z+fz;
+      cyl(p, M.fanG, .55,.08, cx,t+.04,cz); cyl(p, M.black, .5,.1, cx,t+.06,cz);   // ปากลม
+      for(const [rr,hh] of [[.52,.14],[.4,.2],[.27,.24],[.14,.26]]){ const g=mesh(p, new THREE.TorusGeometry(rr,.012,4,22), M.fanG, cx,t+hh,cz); g.rotation.x=Math.PI/2; }
+      for(let k=0;k<8;k++){ const a=k*Math.PI/4; bar(p, M.fanG, V(cx+Math.cos(a)*.54,t+.12,cz+Math.sin(a)*.54), V(cx+Math.cos(a)*.06,t+.27,cz+Math.sin(a)*.06), .01); }
+      for(let k=0;k<5;k++){ const a=k*Math.PI*.4+fx; const bl=box(p, M.cduD, .36,.015,.13, cx+Math.cos(a)*.22,t+.12,cz-Math.sin(a)*.22); bl.rotation.y=a; }
+      cyl(p, M.fanG, .06,.06, cx,t+.13,cz);
+    }
+    // ท่อเข้าเครื่องด้านหน้า พร้อมวาล์ว
+    for(const k of [0,1]){ const px=x-.8+k*.3; cyl(p, M.pipeG, .045,.9, px,y+.62,z-d-.3); cyl(p, M.pipeG, .045,.3, px,y+1.05,z-d-.15,'z'); cyl(p, M.rust, .07,.08, px,y+.85,z-d-.3); }
+  };
+  for(let x=-15.9;x<9;x+=4.8) cduF(x,26.05);
+  for(const k of [0,1]) cyl(p, M.pipeG, .05,28.5, -3.9,y+.2,24.6+k*.15,'x');                 // ท่อน้ำยาเมนตามแนวขอบหน้า
+  for(let x=-18;x<10.5;x+=2.4) span(p, M.galv, x-.05,x+.05, y,y+.15, 24.5,24.9);
   // ชุดคอนเดนซิ่งยูนิต (CDU) พัดลมบนหลังคา: ตู้บนขาเหล็ก พัดลม 2 ตัวมีตะแกรงครอบ
   const cdu = (x,z) => {
     for(const [a,b] of [[-1.05,-.45],[1.05,-.45],[-1.05,.45],[1.05,.45]]) span(p, M.galv, x+a-.04,x+a+.04, y,y+.6, z+b-.04,z+b+.04);
