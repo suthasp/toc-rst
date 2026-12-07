@@ -1269,11 +1269,29 @@ function buildingBack(p){
     for(const x of [a,(a+b)/2,b]) span(p, M.white, x-.04,x+.04, y0,y1, Z,Z+.06);
     for(const y of [y0,y0+(y1-y0)*.55,y1]) span(p, M.white, a-.04,b+.04, y-.04,y+.04, Z,Z+.06);
   };
-  // ชั้น 3 ผนังทึบ มีกระถางต้นไม้บนกันสาด (หน้าต่างชั้น 2 และ 4 เป็นห้องทำงานด้านล่าง)
-  { const px=-6.8, py=2*f+.05;                                       // กระถางต้นไม้ชั้น 3
-    span(p, M.white, px-.25,px+.25, py,py+.35, Z+.1,Z+.45);
-    const leaf=std(0x3f6b2e,.9,0);
-    for(const [dx,dy,dz,rr] of [[0,.55,.27,.28],[-.2,.45,.25,.2],[.2,.48,.3,.2],[0,.75,.27,.18]]) mesh(p, new THREE.SphereGeometry(rr,10,8), leaf, px+dx,py+dy,Z+dz); }
+  // ชั้น 3 ผนังทึบ มีนกพิราบและนกเขาเกาะบนกันสาด (หน้าต่างชั้น 2 และ 4 เป็นห้องทำงานด้านล่าง)
+  { const BM = {
+      pg: [std(0x8d9198,.8,0), std(0x5d6168,.8,0), std(0x56705f,.4,.3), std(0x6f7379,.8,0)],     // นกพิราบ: ตัว ปีก/หาง คอเหลือบเขียว หัว
+      dv: [std(0xa98f7d,.85,0), std(0x7d6656,.85,0), std(0x24221f,.8,0), std(0x9c9ea3,.85,0)] }; // นกเขา: ตัว ปีก/หาง ปลอกคอดำ หัวเทา
+    const beak=std(0x2d2a27,.6,0), leg=std(0xc25a5e,.7,0), eye=std(0xd8792c,.4,0);
+    const bird = (x,y,z,ry,t,peck) => {
+      const [bd,wg,nk,hd]=BM[t], g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=ry; p.add(g);
+      const sph=(m,r,sx,sy,sz,px,py,pz)=>{ const o=mesh(g, new THREE.SphereGeometry(r,12,8), m, px,py,pz); o.scale.set(sx,sy,sz); return o; };
+      for(const s of [-1,1]){ cyl(g, leg, .008,.06, .01,.03,s*.03); }
+      sph(bd, .1, 1.45,.95,1, 0,.13,0);                                    // ลำตัว
+      for(const s of [-1,1]){ const w=sph(wg, .085, 1.6,.6,.45, -.04,.15,s*.07); w.rotation.z=.25; }   // ปีกพับข้างตัว
+      if(t==='dv') for(const s of [-1,1]) for(let k=0;k<3;k++) sph(M.white, .012, 1,1,1, -.02-k*.04,.19-k*.01,s*.095);  // จุดลายปีก
+      const tl=box(g, wg, t==='dv'?.22:.16,.02,.08, -.2,.15,0); tl.rotation.z=.3;     // หาง
+      const hy=peck?.12:.27, hx=peck?.17:.12;
+      sph(nk, .06, 1,1.1,1, .08,(hy+.18)/2+.02,0);                         // คอ
+      if(t==='dv') sph(nk, .062, .8,.5,1.05, .07,(hy+.18)/2+.03,0);
+      sph(hd, .05, 1.1,1,1, hx,hy,0);                                      // หัว
+      const bk=mesh(g, new THREE.ConeGeometry(.012,.05,6), beak, hx+.065,hy-.008,0); bk.rotation.z=-Math.PI/2;
+      for(const s of [-1,1]) sph(eye, .009, 1,1,1, hx+.025,hy+.012,s*.042);
+    };
+    const py=2*f+.05;
+    bird(-7.1,py,Z+.25, -.4,'pg'); bird(-6.6,py,Z+.3, 2.6,'pg',true); bird(-5.9,py,Z+.22, -1.2,'dv');
+    bird(-11.4,py,Z+.27, .3,'dv'); bird(-2.8,3*f+.05,Z+.26, -2.2,'pg'); }
   // ── ห้องทำงานชั้น 2 (กระจกสีฟ้าขุ่น พนักงานหลายคน) และชั้น 4 (กระจกใส พนักงานหญิง)
   const office = (lv, gc, op, fem) => {
     const oy0=lv*f+.05, oy1=(lv+1)*f-.3, oz=Z-OF.d, wy0=lv*f+1.0, wy1=lv*f+2.6, wins=[-14.45,-9.35,-4.25,.85], ww=1.1;
