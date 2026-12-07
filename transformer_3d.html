@@ -116,6 +116,7 @@ const trX = i => (i - 2.5) * GAP + (i > 3 ? 0.4 : 0);
 // อาคาร 4 ชั้นฝั่งตรงข้ามถนน และ TR7/TR8 บนนั่งร้านข้างอาคาร
 const GR = {w:5.8, r:3.6, d:6.2, g:3.4, h:3.78};              // ช่องเว้ามุมอาคาร กว้าง w ลึก d / ห้อง รปภ. กว้าง r กระจกหน้าห้องลึก g
 const OF = {a:-16.8, b:3.4, d:4.5};                              // ห้องทำงานชั้น 2 หลังหน้าต่างด้านหลังอาคาร (x a..b ลึก d)
+const MDB = {x0:10.3, x1:16.3, za:66+16, zb:66+21, y0:.9, dz:66+19.65, dw:1.0, dh:2.1};   // ห้อง MDB ต่อปลายแท่น Generator (พิกัดในอาคาร)
 const ENT = {a:2.6, b:.8, v:2.4, dh:2.3};                      // ประตูทางเข้าบนผนังขวาของช่องเว้า: ช่วง z1-a ถึง z1-b โถงลึก v                                  // ห้อง รปภ. ยุบเข้าไปที่มุมชั้นล่างด้านหลังอาคาร
 const BLD = {x0:-20, x1:16, z0:24.2, z1:66, f:4.2, h:16.8, fin:32.2};
 // อาคาร TR7/TR8 สะพานรางเคเบิล และถนนข้างอาคาร สร้างในพิกัดเดิมแล้วเลื่อนทั้งชุดไปทางแกน x ด้วย DX
@@ -1341,7 +1342,7 @@ function buildingBack(p){
     const rail=(ax,az,bx,bz)=>{ const n=Math.max(1,Math.round(Math.hypot(bx-ax,bz-az)/1.6));
       for(let i=0;i<=n;i++){ const t=i/n; cyl(p, M.galv, .03,1.05, ax+(bx-ax)*t,ph+.52,az+(bz-az)*t); }
       for(const y of [ph+.55,ph+1.05]) bar(p, M.galv, V(ax,y,az), V(bx,y,bz), .025); };
-    rail(gx0+.1,gz1-.1,gx1-.1,gz1-.1); rail(gx0+.1,gz0+.1,gx1-.1,gz0+.1); rail(gx1-.1,gz0+.1,gx1-.1,gz1-.1);
+    rail(gx0+.1,gz1-.1,gx1-.1,gz1-.1); rail(gx0+.1,gz0+.1,gx1-.1,gz0+.1);
     rail(gx0+.1,gz0+.1,gx0+.1,sz0); rail(gx0+.1,sz1,gx0+.1,gz1-.1);
     // บันไดปูนขึ้นแท่น พร้อมราวจับ
     { const n=5, rs=ph/n, ru=.3;
@@ -1350,6 +1351,28 @@ function buildingBack(p){
         cyl(p, M.galv, .03,1.0, gx0-n*ru+.05,.5,z); } }
     // เสาหลักแดงขาวรอบแท่น
     for(let x=gx0+.3;x<=gx1;x+=1.3) for(const z of [gz1+.35,gz0-.35]){ cyl(p, M.white, .09,.9, x,.45,z); for(const y of [.25,.6]) cyl(p, M.red, .095,.14, x,y,z); }
+    // ห้อง MDB ต่อปลายแท่น: พื้นยกระดับเดียวกับแท่น เดินจากทางเดินข้างตู้ Generator เข้าประตูได้ (บานประตูแยกไว้เปิดปิด)
+    { const {x0:a,x1:b,za,zb,y0,dz,dw,dh}=MDB, H=y0+3.3, t=.2, Wm=M.bldg, d1=dz+dw;
+      span(p, M.conc, a,b, 0,y0, za,zb);
+      span(p, M.tileG, a+t,b-t, y0,y0+.02, za+t,zb-t);
+      span(p, Wm, a,b, y0,H, za,za+t); span(p, Wm, a,b, y0,H, zb-t,zb); span(p, Wm, b-t,b, y0,H, za,zb);
+      span(p, Wm, a,a+t, y0,H, za,dz); span(p, Wm, a,a+t, y0,H, d1,zb); span(p, Wm, a,a+t, y0+dh,H, dz,d1);   // ผนังด้านแท่น เว้นช่องประตู
+      span(p, Wm, a-.05,b+.05, H,H+.25, za-.05,zb+.05); span(p, M.sheet, a+.1,b-.1, H+.25,H+.28, za+.1,zb-.1);
+      span(p, M.white, a+t,b-t, H-.02,H, za+t,zb-t);
+      for(const z of [dz-.08,d1]) span(p, M.galv, a-.04,a+t, y0,y0+dh+.08, z,z+.08); span(p, M.galv, a-.04,a+t, y0+dh,y0+dh+.08, dz-.08,d1+.08);
+      span(p, M.paint, a-.03,a, y0+dh+.25,y0+dh+.65, dz-.2,d1+.2);                                         // ป้าย MDB
+      span(p, M.red, a-.035,a-.03, y0+dh+.3,y0+dh+.6, dz-.1,dz+.1);
+      span(p, M.louv, b,b+.03, y0+1.6,y0+2.6, za+1.2,za+2.6);                                             // เกล็ดระบายอากาศ
+      for(const zz of [za+1.5,zb-1.5]) span(p, M.white, (a+b)/2-.6,(a+b)/2+.6, H-.05,H-.02, zz-.15,zz+.15);  // โคมไฟ
+      // ตู้ MDB สีเทาเรียงชิดผนังด้านใน มีมือจับ มิเตอร์ และไฟแสดงสถานะ
+      const cab=std(0xb9c0c6,.5,.35), cabD=std(0x8d959c,.5,.35);
+      for(let i=0;i<4;i++){ const z0=za+t+.4+i*1.0, z1=z0+.96;
+        span(p, cab, b-t-.8,b-t, y0,y0+2.2, z0,z1); span(p, cabD, b-t-.82,b-t-.8, y0+.05,y0+2.15, z0+.03,z1-.03);
+        span(p, M.galv, b-t-.86,b-t-.82, y0+1.0,y0+1.25, z1-.15,z1-.11);
+        for(const [k,c] of [[0,M.red],[1,std(0x3fbf4f,.4,0,null,0,{emissive:0x1f8f2f})],[2,std(0xf2c230,.4,0)]]) cyl(p, c, .03,.03, b-t-.84,y0+1.8,z0+.25+k*.15,'x');
+        span(p, M.black, b-t-.84,b-t-.82, y0+1.4,y0+1.65, z0+.2,z0+.5); }
+      span(p, cab, a+t,a+t+.6, y0,y0+2.0, zb-t-1.4,zb-t-.4);                                              // ตู้ ATS ข้างประตู
+      span(p, std(0xd23a2a,.5,.1), a+t+.02,a+t+.25, y0+1.2,y0+1.7, za+t+.02,za+t+.2); }                    // ถังดับเพลิงแขวนผนัง
     // ปล่องไอเสียบนหลังคาตู้ (รับท่อที่วิ่งมาจากโครงเหล็ก)
     cyl(p, M.galv, .25,.12, 1.3,cy1+.06,(cz0+cz1)/2);
   }
@@ -1905,6 +1928,17 @@ const entDoors = [-1,1].map(s => {
   return {g, s, hit};
 });
 const entHits = entDoors.map(d => d.hit);
+const MDB_HIT = TR.length+3;
+let mdbOpen = false;
+const mdbDoor = (() => {                                              // ประตูห้อง MDB บานเดี่ยว เปิดเข้าด้านใน
+  const src=new THREE.Group(), {y0,dw,dh}=MDB, w=dw-.02, dm=std(0x6f7880,.5,.4);
+  span(src, dm, .02,.07, y0,y0+dh-.02, 0,w);
+  span(src, M.galv, .07,.1, y0+.95,y0+1.0, w-.2,w-.08); span(src, M.galv, -.03,.02, y0+.95,y0+1.0, w-.2,w-.08);
+  span(src, M.white, .065,.072, y0+1.4,y0+1.7, .25,w-.25);
+  const g=bake(src); g.position.set(MDB.x0+DX,0,MDB.dz+.01+DZ);
+  const hit=new THREE.Mesh(new THREE.BoxGeometry(.15,dh,w)); hit.position.set(.05,y0+dh/2,w/2); hit.visible=false; hit.userData.i=MDB_HIT; g.add(hit);
+  return {g, hit};
+})();
 // ปลาในบ่อน้ำ: ปลาคาร์พสีส้มขาว ว่ายวนเป็นวงรีคนละรัศมีและความเร็ว
 const fishes = Array.from({length:7}, (_,i) => {
   const g=new THREE.Group(), col=[0xff7a2a,0xf2f2ee,0xff9a3c,0xe8502a,0xffd27a,0xff7a2a,0xf2f2ee][i];
@@ -1994,7 +2028,7 @@ const ray = new THREE.Raycaster();
 function pick(e){
   const b = canvas.getBoundingClientRect();
   ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1, y:1-(e.clientY-b.top)/b.height*2}, camera);
-  const h = ray.intersectObjects([...hits, ...shedHits, ...(bldG.visible ? entHits : []), ...(fenceG.visible ? [gateHit] : [])])[0]; return h ? h.object.userData.i : -1;
+  const h = ray.intersectObjects([...hits, ...shedHits, ...(bldG.visible ? [...entHits, mdbDoor.hit] : []), ...(fenceG.visible ? [gateHit] : [])])[0]; return h ? h.object.userData.i : -1;
 }
 function pan(dx, dy){
   const k = goal.r*2*Math.tan(camera.fov*Math.PI/360)/canvas.clientHeight;
@@ -2021,7 +2055,7 @@ canvas.addEventListener('pointermove', e => {
 function up(e){
   if(!pts.delete(e.pointerId)) return;
   pinch = 0; if(!pts.size) canvas.classList.remove('drag');
-  if(e.type==='pointerup' && e.button===0 && moved<6){ const i=pick(e); if(i===GATE_HIT) toggleGate(); else if(i===SHED_HIT){ shedOpen=!shedOpen; dirty=true; } else if(i===ENT_HIT){ entOpen=!entOpen; dirty=true; } else if(i>=0) select(i); }
+  if(e.type==='pointerup' && e.button===0 && moved<6){ const i=pick(e); if(i===GATE_HIT) toggleGate(); else if(i===SHED_HIT){ shedOpen=!shedOpen; dirty=true; } else if(i===ENT_HIT){ entOpen=!entOpen; dirty=true; } else if(i===MDB_HIT){ mdbOpen=!mdbOpen; dirty=true; } else if(i>=0) select(i); }
 }
 canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
 canvas.addEventListener('contextmenu', e => e.preventDefault());
@@ -2056,6 +2090,8 @@ function frame(now){
     const ed=(entOpen?-d.s*1.45:0)-d.g.rotation.y;
     if(ed){ d.g.rotation.y += Math.abs(ed)<.003||still ? ed : ed*.09; dirty=renderer.shadowMap.needsUpdate=true; }
   }
+  { const md=(mdbOpen?1.45:0)-mdbDoor.g.rotation.y;                     // ประตูห้อง MDB
+    if(md){ mdbDoor.g.rotation.y += Math.abs(md)<.003||still ? md : md*.09; dirty=renderer.shadowMap.needsUpdate=true; } }
   for(const d of shedDoors){                                           // ประตูที่เก็บของเปิดออกด้านนอก
     const sd=(shedOpen?d.s*1.6:0)-d.g.rotation.y;
     if(sd){ d.g.rotation.y += Math.abs(sd)<.003||still ? sd : sd*.09; dirty=renderer.shadowMap.needsUpdate=true; }
@@ -2077,7 +2113,7 @@ function frame(now){
   sight.origin.set(cam.x,cam.y,cam.z); sight.direction.subVectors(camera.position,sight.origin).normalize();
   const camIn = bldBox.containsPoint(camera.position) && !recessBox.containsPoint(camera.position), onBld = bldBox.containsPoint(sight.origin) || cam.r > 40;
   const hit = !onBld && sight.intersectBox(bldBox, tmp), show = !camIn && !(hit && hit.distanceTo(sight.origin) < cam.r);
-  if(show !== bldG.visible){ bldG.visible = show; entDoors.forEach(d => d.g.visible = show); renderer.shadowMap.needsUpdate = true; }
+  if(show !== bldG.visible){ bldG.visible = show; entDoors.forEach(d => d.g.visible = show); mdbDoor.g.visible = show; renderer.shadowMap.needsUpdate = true; }
   renderer.render(scene,camera);
 }
 resize();
