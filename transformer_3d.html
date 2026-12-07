@@ -1601,6 +1601,32 @@ function buildingBack(p){
     for(const z of [ez-2.85,ez+2.85]) span(p, mul, nb1+2.4,nb1+2.5, .18,3.3, z-.05,z+.05);
     span(p, blueW, nb1+.01,nb1+.06, 3.6,4.1, ez-1.5,ez+1.5);
   }
+  // ด้านหลังอาคาร Call Center (ฝั่ง nb0): ผนังกระจกสีน้ำเงินโค้งนูน แผงกันแดดสีขาวทุกชั้น หลังคายื่นมีครีบ และครีบสีน้ำเงินสูงพ้นหลังคา
+  {
+    const z0=zr, z1=ze, zm=(z0+z1)/2, s=3, c=(z1-z0)/2, Rc=(c*c+s*s)/(2*s), Cx=nb0-s+Rc, a=Math.asin(c/Rc);
+    const gB=std(0x2f78c4,.08,.55), gD=std(0x24435f,.1,.5), spd=std(0xc9d0d6,.5,.2), shade=std(0xe6e9ec,.45,.3), bl=std(0x1f63b8,.35,.3);
+    const wall=(r,y0,y1,m)=>{ const o=mesh(p, new THREE.CylinderGeometry(r,r,y1-y0,64,1,true,-a-Math.PI/2,2*a), m, Cx,(y0+y1)/2,zm); return o; };
+    const arcPt=(r,f)=>[Cx-r*Math.cos(f), zm+r*Math.sin(f)];
+    const plate=(r,y0,y1,m,rin)=>{                                                 // แผ่นพื้นโค้งระหว่างแนวผนังเดิมกับขอบโค้ง (หรือแถบวงแหวนถ้ามี rin)
+      const pts=[]; for(let i=0;i<=48;i++){ const f=-a+2*a*i/48; pts.push(arcPt(r,f)); }
+      if(rin) for(let i=48;i>=0;i--){ const f=-a+2*a*i/48; pts.push(arcPt(rin,f)); } else { pts.push([nb0+.2,z1],[nb0+.2,z0]); }
+      const o=mesh(p, new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([x,z])=>new THREE.Vector2(x,-z))), {depth:y1-y0, bevelEnabled:false}), m, 0,y0,0);
+      o.rotation.x=-Math.PI/2; return o; };
+    wall(Rc-.6,.3,3.9,gD);                                                          // ชั้นล่างกระจกเข้มร่นเข้า
+    plate(Rc-.55,0,.3,M.conc);
+    for(let k=1;k<4;k++){ wall(Rc,k*4.2-.3,k*4.2+3.2,gB); wall(Rc+.02,k*4.2-.45,k*4.2-.3,spd); }   // แถบกระจกสีน้ำเงินแต่ละชั้น
+    for(let k=1;k<4;k++) for(let y=k*4.2+.75;y<k*4.2+3.2;y+=1.25) wall(Rc+.03,y-.03,y+.03,spd);   // เส้นกรอบกระจกแนวนอน
+    for(let i=0;i<=26;i++){ const f=-a+2*a*i/26, [x,z]=arcPt(Rc+.03,f); span(p, spd, x-.04,x+.04, 3.9,nh-1.2, z-.04,z+.04); }
+    for(let k=1;k<=4;k++) plate(Rc+1.1,k*4.2-.4,k*4.2-.3,shade,Rc-.05);              // แผงกันแดดยื่นทุกชั้น
+    for(let k=1;k<4;k++) for(let i=0;i<=40;i++){ const f=-a+2*a*i/40, [x,z]=arcPt(Rc+.6,f); span(p, shade, x-.5,x+.5, k*4.2+3.25,k*4.2+3.3, z-.03,z+.03); }
+    wall(Rc,nh-1.2,nh,spd); plate(Rc+2.2,nh,nh+.25,shade);                           // หลังคายื่นโค้ง
+    for(let i=0;i<=40;i++){ const f=-a+2*a*i/40, [x,z]=arcPt(Rc+1.1,f), g=box(p, shade, 2.2,.5,.06, x,nh-.2,z); g.rotation.y=f; }   // ครีบใต้หลังคา
+    plate(Rc,nh-.02,nh,M.sheet);
+    // ครีบสีน้ำเงินตั้งสูงพ้นหลังคา ค่อนไปทางปลายตึก
+    { const f=a*.45, [x,z]=arcPt(Rc,f), q=[[-.75,0],[.75,0],[.75,nh-1],[.45,nh+3.5],[-.05,nh+7.5],[-.4,nh+4.5],[-.75,nh]];   // เรียวแหลมเอียงเล็กน้อย
+      const o=mesh(p, new THREE.ExtrudeGeometry(new THREE.Shape(q.map(([u,v])=>new THREE.Vector2(u,v))), {depth:1.5, bevelEnabled:false}), bl, x-.9,0,z);
+      o.rotation.y=Math.PI/2; }
+  }
   // ผนังปลายตึกข้างเคียงด้านถนน: หน้าต่าง 4 ชั้น แถบคาดและเสาเอ็น
   for(let k=0;k<2;k++){
     for(let x=nb0+1.5;x<nb1-1;x+=2.8) span(p, M.glass, x,x+1.6, k*4.2+1.4,k*4.2+3.2, 25.99,26.02);
