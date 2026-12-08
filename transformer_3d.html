@@ -708,6 +708,18 @@ function site(p){
     for(let x=xl+4;x<EW;x+=4) span(p, M.joint, x-.012,x+.012, .012,.016, x<xr?zf:zr,WE);
     for(let z=zf+4;z<WE;z+=4) span(p, M.joint, xl,EW, .012,.016, z-.012,z+.012);
     for(let z=zr+4;z<zf;z+=4) span(p, M.joint, xr,EW, .012,.016, z-.012,z+.012); }
+  // ด้านเหนือตึก Call Center: สนามหญ้า ทางเท้าจากหน้าตึกเลี้ยวไปตามแนวถนน และถนนแยกจากถนนเข้าหมู่บ้านมาตามขอบลานจอด
+  { const wa=-35.5, wb=-33.5, za=96+DZ, zt=WE-2.4, zu=WE-.2, xg=WX+3.2;
+    span(p, M.grass, xg,wa, -.4,.035, za,zt);                                                         // สนามหญ้า
+    const pv=std(0xb9b5ab,.85,0,gHard,3), cb=std(0x9a9890,.85,0);
+    span(p, pv, wa,wb, -.4,.1, za,zu); span(p, pv, xg,wa, -.4,.1, zt,zu);                            // ทางเท้า
+    for(const [x0,x1,z0,z1] of [[wa-.15,wa,za,zt],[wb,wb+.15,za,zu],[xg,wa,zt-.15,zt],[xg,wb,zu,zu+.15]]) span(p, cb, x0,x1, -.4,.14, z0,z1);   // คันหินขอบ
+    for(let z=za+1;z<zu;z+=1) span(p, M.joint, wa,wb, .1,.104, z-.01,z+.01);
+    for(let x=wa-1;x>xg;x-=1) span(p, M.joint, x-.01,x+.01, .1,.104, zt,zu);
+    const r0=WE+.2, r1=r0+6.2, rx0=WCX-VR.r1, rx1=-23;
+    span(p, M.soi, rx0,rx1, -.3,.002, r0,r1);                                                          // ถนน
+    for(let x=rx1-2;x>rx0+1;x-=6) span(p, M.paint, x-3,x, 0,.008, (r0+r1)/2-.06,(r0+r1)/2+.06);
+    cyl(p, M.soi, 3.1,.302, rx1,-.149,(r0+r1)/2); }                                                   // ปลายถนนมน
   cyl(p, M.red, .12,30, -15.5,1.15,WZ+.5,'x');
   for(const x of [-30.5,-26,-19,-12,-5,-.6]) { cyl(p, M.red, .09,1.15, x,.57,WZ+.5); cyl(p, M.red, .16,.04, x,.06,WZ+.5); }
   for(const x of [-28,-22,-15.5,-9,-3]) cyl(p, M.red, .165,.07, x,1.15,WZ+.5,'x');
