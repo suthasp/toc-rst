@@ -981,8 +981,10 @@ function rackSite(p){
   const sx=x1+15.2, top=11.4, a=RACK.z(7)-2.5, b=RACK.z(6)-2.5, zs=[46,74];
   // เสาไฟฟ้าเลียบกำแพงหมู่บ้าน ตั้งแต่เสาต้นทางถึงลานหลังอาคาร 6 ต้น ระยะเท่ากัน
   const PL=[0,1,2,3,4,5].map(k=>zs[0]+k*(130-zs[0])/5);
-  const zN=canalEdgeZ(sx+DX)-DZ-3.5;                                 // ต่ออีก 6 ต้นเลียบกำแพงถึงริมถนนเลียบคลอง
-  for(let k=1;k<=6;k++) PL.push(130+k*(zN-130)/6);
+  const zN=canalEdgeZ(sx+DX)-DZ-.8;                                  // ต่ออีก 6 ต้นเลียบกำแพง ต้นสุดท้ายตั้งริมถนนเลียบคลอง
+  const z5=zN-18.5;                                                   // ต้นรองสุดท้ายขยับเข้าหาถนน
+  for(let k=1;k<=4;k++) PL.push(130+k*(z5-130)/5);
+  PL.push(z5, zN);
   PL.forEach((z,k) => { pole(p,sx,11.7,z); box(p, M.beam, 2.5,.12,.11, sx,top-.06,z); PH.forEach(d => pin(p,sx+d,top,z));
     if(k) PH.forEach(d => sagWire(p, V(sx+d,top+.25,PL[k-1]), V(sx+d,top+.25,z), .4)); });
   PH.forEach(d => {
