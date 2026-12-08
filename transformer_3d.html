@@ -2278,7 +2278,7 @@ function trees(){
 // ── ประกอบฉาก ──
 const root = new THREE.Group(), east = new THREE.Group(); east.position.set(DX,0,DZ); root.add(east);
 // ── คลองและถนนสายหลัก (ทล.305) ด้านหน้าไซต์ทางทิศเหนือ: แนวเฉียงตามแผนที่ ถนนเลียบคลองฝั่งใต้ สะพานจากถนนเข้าหมู่บ้าน
-const CN = {z:214, a:Math.atan(.18), hw:13};                 // z: แนวกึ่งกลางคลองที่ x=0, a: มุมเฉียง (ฝั่งตะวันออกเลื่อนขึ้นเหนือ), hw: ครึ่งความกว้างคลอง
+const CN = {z:245, a:Math.atan(.7), hw:13};                 // z: แนวกึ่งกลางคลองที่ x=0, a: มุมเฉียง (ฝั่งตะวันออกเลื่อนขึ้นเหนือ), hw: ครึ่งความกว้างคลอง
 function canal(p){
   const g=new THREE.Group(); g.position.set(0,0,CN.z); g.rotation.y=CN.a; p.add(g);
   const {hw}=CN, ca=Math.cos(CN.a), sa=Math.sin(CN.a);
@@ -2467,7 +2467,7 @@ const KEYS = Object.keys(cam);
 let fly = null, dirty = true;
 const clamp = (v,a,b) => Math.min(b, Math.max(a, v));
 function limit(o){
-  o.r = clamp(o.r, 2.6, 300); o.x = clamp(o.x,-110,60); o.y = clamp(o.y,.4,22); o.z = clamp(o.z,-5,230);
+  o.r = clamp(o.r, 2.6, 300); o.x = clamp(o.x,-110,60); o.y = clamp(o.y,.4,22); o.z = clamp(o.z,-5,300);
   o.el = clamp(o.el, Math.max(-.6, Math.asin(clamp((.35-o.y)/o.r,-1,1))), 1.45);
 }
 function go(to, instant){
