@@ -2371,6 +2371,22 @@ function canal(p){
     const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
     geo.setIndex(idx); geo.computeVertexNormals(); if(geo.attributes.normal.array[1]<0){ idx.reverse(); geo.setIndex(idx); geo.computeVertexNormals(); }
     mesh(p, geo, M.soi, 0,0,0);
+    // รั้วแบบเดียวกับแนวข้างตึก Call Center (กำแพงเตี้ย + รั้วเหล็กราวเส้น) ต่อในแนวเดิม x=WX หลังถนนแยกด้านเหนือลานจอด ตามแนวโค้งจนถึงถนนเลียบคลอง
+    { const xe=WX, fo=xe-.1-vx, fp=std(0xd5d9dc,.4,.5), line=[];
+      for(let z=126+6.8;z<zs;z+=2.6) line.push([xe-.1,z]);
+      pts.forEach((q,i)=>{ const a=pts[Math.max(0,i-1)], b=pts[Math.min(N,i+1)], tx=b[0]-a[0], tz=b[1]-a[1], l=Math.hypot(tx,tz);
+        const x=q[0]+fo*tz/l, z=q[1]-fo*tx/l; if(z<canalEdgeZ(x)-1) line.push([x,z]); });
+      span(p, M.wall, xe-.22,xe+.02, 0,.92, line[0][1]-.15,line[0][1]+.05);                                // หัวกำแพงฝั่งถนนแยก
+      for(let i=0;i<line.length-1;i++){ const [x0,z0]=line[i], [x1,z1]=line[i+1], L=Math.hypot(x1-x0,z1-z0)+.02, ry=Math.atan2(x1-x0,z1-z0), mx=(x0+x1)/2, mz=(z0+z1)/2;
+        box(p, M.wall, .24,.85,L, mx,.425,mz).rotation.y=ry; box(p, M.cap, .3,.07,L, mx,.885,mz).rotation.y=ry; }
+      let acc=0;
+      line.forEach((q,i)=>{ if(i) acc+=Math.hypot(q[0]-line[i-1][0],q[1]-line[i-1][1]);
+        if(i===0 || i===line.length-1 || acc>=2.55){ acc=0; span(p, M.joint, q[0]-.13,q[0]+.13, .05,.85, q[1]-.012,q[1]+.012);
+          span(p, fp, q[0]-.04,q[0]+.04, .92,1.85, q[1]-.04,q[1]+.04); span(p, fp, q[0]-.03,q[0]+.03, 1.85,1.87, q[1]-.03,q[1]+.03); } });
+      const run=(y,r,m)=>{ for(let i=0;i<line.length-1;i+=20){ const seg=line.slice(i,Math.min(line.length,i+21)); if(seg.length>1) tube(p, m, seg.map(q=>V(q[0],y,q[1])), r, seg.length*2); } };
+      for(const y of [.98,1.82]) run(y,.025,fp);
+      for(let y=1.06;y<1.8;y+=.075) run(y,.006,M.galv);
+    }
     let next=3;                                                                                        // เส้นประกึ่งกลางตามโค้ง
     for(let i=1;i<N;i++) if(dl[i]>=next && dl[i]<len-5){ const a=pts[i-1], b=pts[i+1], q=box(p, M.paint, .12,.006,3, pts[i][0],.004,pts[i][1]); q.rotation.y=Math.atan2(b[0]-a[0],b[1]-a[1]); next+=6; }
   }
