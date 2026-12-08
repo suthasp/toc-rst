@@ -2418,7 +2418,7 @@ function canal(p){
       for(let y=1.06;y<1.8;y+=.075) run(y,.006,M.galv);
     }
     // ถนนภายใน TOC-RST: ถนนคอนกรีต 2 ช่องจราจรสวนกัน จากปลายลานจอดด้านเหนือ ขนานถนนหมู่บ้านด้านในรั้วจนถึงถนนเลียบคลอง
-    { const hw2=IR.w/2, zb=126+.2+6.2+7+.3, line=[];
+    { const hw2=IR.w/2, zb=126+.2+6.2+7+.3, line=[], d0=zb+10.6, d1=zb+16.6;   // d0..d1: ทางรถแยกเข้าข้างอาคารชั้นเดียว (ตัดฟุตบาทฝั่งขอบแดง)
       // แนวตามแผนที่: กำหนดเป็นระยะห่างจากแนวรั้วฝั่งถนนหมู่บ้าน ณ ระดับ z ต่างๆ — ช่วงต้นห่างรั้วมาก โค้ง S เข้าชิดรั้วช่วงกลาง แล้วแยกห่างไปทางตะวันตกเข้าหาคลอง
       const villX=z=>{ if(z<=zs) return vx; for(let i=1;i<=N;i++) if(pts[i][1]>=z){ const a=pts[i-1], b=pts[i], t=(z-a[1])/(b[1]-a[1]); return a[0]+(b[0]-a[0])*t; } return pts[N][0]; };
       const fen=z=>villX(z)+(WX-.1-vx);                                                                  // แนวรั้วที่ระดับ z
@@ -2440,7 +2440,7 @@ function canal(p){
         acc+=d; const [nx,nz]=nrm[i];
         box(p, M.joint, .025,.004,d, mx,.016,mz).rotation.y=ry;
         if(mz<canalEdgeZ(mx)-.6)
-        for(const s of [-1,1]){ const cx=mx+s*(hw2+.12)*nx, cz=mz+s*(hw2+.12)*nz;
+        for(const s of [-1,1]){ const cx=mx+s*(hw2+.12)*nx, cz=mz+s*(hw2+.12)*nz; if(s<0 && cz>d0-.1 && cz<d1+.1) continue;
           box(p, k%2?(s<0?M.red:M.black):M.white, .24,.16,d+.01, cx,.08,cz).rotation.y=ry; }
         if(mz<canalEdgeZ(mx)-.6) box(p, M.conc, 1.8,.14,d+.02, mx+(hw2+1.14)*nx,.07,mz+(hw2+1.14)*nz).rotation.y=ry;             // ทางเท้าฝั่งขาวดำ
         k++;
@@ -2455,7 +2455,8 @@ function canal(p){
       for(let i=1;i<line.length;i++){ if(cum[i]>cEnd) break; const a=line[i-1], q=line[i], d=Math.hypot(q[0]-a[0],q[1]-a[1]);
         { const ox=q[0]-(cw+3.2)*nrm[i][0], oz=q[1]-(cw+3.2)*nrm[i][1]; if(oz>canalEdgeZ(ox)-.2) break; }   // หลังคายาวจนถึงถนนเลียบคลอง
         const g=new THREE.Group(); g.position.set((q[0]+a[0])/2,0,(q[1]+a[1])/2); g.rotation.y=Math.atan2(q[0]-a[0],q[1]-a[1]); p.add(g);
-        span(g, M.conc, -cw-3.2,-cw, -.3,.15, -d/2-.01,d/2+.01);                                         // พื้นทางเท้า
+        const gm=g.position.z; if(gm<d0-.2 || gm>d1+.2) span(g, M.conc, -cw-3.2,-cw, -.3,.15, -d/2-.01,d/2+.01);   // พื้นทางเท้า (เว้นช่องทางรถแยก)
+        if(q[1]<d1+1.2){ pk=4; continue; }                                                              // ช่วงข้างอาคารชั้นเดียวและทางรถแยกไม่มีหลังคา
         for(let k=0;k<ns;k++){ const t0=-A+2*A*k/ns, t1=-A+2*A*(k+1)/ns, tm=(t0+t1)/2, w=2*R*Math.sin((t1-t0)/2)+.02;
           const b=box(g, cov, w,.03,d+.02, ac+R*Math.sin(tm),2.15+R*Math.cos(tm),0); b.rotation.z=-tm; }
         pk+=d; if(pk>=4){ pk=0; for(const sx of [ac-R*Math.sin(A),ac+R*Math.sin(A)]) span(g, M.galv, sx-.04,sx+.04, .15,2.15+R*Math.cos(A), -.04,.04);
@@ -2478,6 +2479,20 @@ function canal(p){
         for(let i=0;i<4;i++) for(let k=0;k<(i%2?2:3);k++)                                                   // กล่องพัสดุวางหน้าห้อง
           span(p, box_, rx1+.3,rx1+.9, .3+k*.42,.7+k*.42, rz0+1.5+i*.62,rz0+2.08+i*.62);
         box(p, M.white, .04,.35,.25, rx1+.02,1.4,rz1-.6);                                                  // ตู้ไฟ
+      }
+      // ทางรถแยกจากถนนภายในเข้าข้างอาคารชั้นเดียว: ตัดฟุตบาทฝั่งขอบแดง ขอบคันหินแดงขาวเลี้ยวเข้า และป้ายจุดรวมพลที่ต้นหลังคาทางเดิน
+      { const rX=z=>{ let b=line[0]; for(const q of line) if(Math.abs(q[1]-z)<Math.abs(b[1]-z)) b=q; return b[0]; };
+        const dx0=fen(zb)+7.6, ex=rX((d0+d1)/2)-hw2;
+        span(p, M.road, dx0,ex+.05, -.3,.014, d0,d1);
+        for(let x=ex-4;x>dx0+.5;x-=4) span(p, M.joint, x-.012,x+.012, .014,.018, d0,d1);
+        for(const [z0,z1] of [[d0-.24,d0],[d1,d1+.24]]) for(let x=ex,k=0;x>dx0;x-=1,k++) span(p, k%2?M.white:M.red, Math.max(dx0,x-1),x, -.1,.16, z0,z1);
+        const sx=rX(d1+1.4)-hw2-.3-3.35, sz=d1+1.4;
+        span(p, M.white, sx-.05,sx+.05, 0,2.4, sz-.05,sz+.05);
+        const ap=tex(cv(512,256,(g,w,h)=>{ g.fillStyle='#0b8a3e'; g.fillRect(0,0,w,h); g.strokeStyle='#fff'; g.lineWidth=10; g.strokeRect(12,12,w-24,h-24);
+          g.fillStyle='#fff'; g.textAlign='center'; g.textBaseline='middle'; g.font='bold 92px Tahoma, "Noto Sans Thai", "Leelawadee UI", sans-serif'; g.fillText('จุดรวมพล',w/2,h*.42);
+          g.font='bold 40px Arial, sans-serif'; g.fillText('ASSEMBLY POINT',w/2,h*.76); }));
+        const pm=mesh(p, new THREE.PlaneGeometry(.9,.45), std(0xffffff,.6,0,ap), sx+.07,2.1,sz); pm.rotation.y=Math.PI/2;
+        span(p, M.white, sx+.055,sx+.065, 1.86,2.34, sz-.47,sz+.47);
       }
       // ป้ายชื่อ true ริมทางเข้าจากถนนเลียบคลอง ฝั่งขอบขาวดำ: แผ่นผนังสีขาว โลโก้ตัวอักษรสีแดง ชื่อบริษัทมุมบนขวา พุ่มไม้ที่ฐาน
       { let j=line.length-1, back=0; while(j>1 && back<9.5){ back+=Math.hypot(line[j][0]-line[j-1][0],line[j][1]-line[j-1][1]); j--; }
