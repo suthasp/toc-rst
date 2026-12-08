@@ -1062,6 +1062,12 @@ function cableBridge(p){
 }
 
 // บนหลังคา: เสาล่อฟ้ามีสายยึด 4 ทาง ล่อฟ้าตามขอบ จานดาวเทียม และเสาโครงไมโครเวฟ
+// บ่อน้ำหน้าตึก Call Center: แนวบ่อโค้งตามมุมอาคาร (u 0..1 จากผนังปลายอาคารไปตามโค้งกระจก, o = ระยะห่างจากผนัง)
+const CCP = {x0:BLD.x0-22.5, cx:BLD.x0-18, cz:88, R:8, ze:96, fm:1.134, oi:.9, xm:BLD.x0-10};
+const ccW = u => .5+5.2*Math.pow(Math.max(0,Math.sin(Math.PI*u)),.7);
+function ccPt(u,o,clip){ const {x0,cx,cz,R,ze,fm}=CCP, L1=cx-x0, u1=L1/(L1+R*fm); let x,z;
+  if(u<u1){ x=x0+L1*u/u1; z=ze+o; } else { const f=fm*(u-u1)/(1-u1); x=cx+(R+o)*Math.sin(f); z=cz+(R+o)*Math.cos(f); }
+  return [clip!==undefined?Math.min(x,CCP.xm+clip):x, z]; }
 const PIT={z:27.6, d:1.3}, RS={x0:13, x1:15.7, z0:60.4, z1:65.6};   // RS: ช่องบันไดลงจากดาดฟ้าไปชั้น 4
 function roofTop(p){
   const {x0,z0,z1,h} = BLD, y=h+.05, H=h+1.1;
@@ -1804,6 +1810,32 @@ function buildingBack(p){
     for(const z of [ez-2.85,ez+2.85]) span(p, mul, nb1+2.4,nb1+2.5, .2,3.3, z-.05,z+.05);
     span(p, blueW, nb1+.01,nb1+.06, 3.6,4.1, ez-1.5,ez+1.5);
   }
+  // ── บ่อน้ำหน้าตึก Call Center: ขอบหินขัด น้ำใส ดอกบัวแดง น้ำพุโค้งตามแนวอาคาร สนามหญ้ารอบบ่อ
+  { const {oi}=CCP, N=64, U=[...Array(N+1)].map((_,i)=>i/N);
+    const poly=(fi,fo,cl,pre=[],post=[])=>[...pre, ...U.map(u=>ccPt(u,fi(u),cl)), ...U.slice().reverse().map(u=>ccPt(u,fo(u),cl)), ...post];
+    const shp=pts=>new THREE.Shape(pts.map(([x,z])=>new THREE.Vector2(x,-z)));
+    const flat=(pts,m,y,holes)=>{ const sh=shp(pts); if(holes) sh.holes.push(new THREE.Path(holes.map(([x,z])=>new THREE.Vector2(x,-z)))); return mesh(p, new THREE.ShapeGeometry(sh).rotateX(-Math.PI/2), m, 0,y,0); };
+    const solid=(pts,m,y0,y1,holes)=>{ const sh=shp(pts); if(holes) sh.holes.push(new THREE.Path(holes.map(([x,z])=>new THREE.Vector2(x,-z))));
+      const o=mesh(p, new THREE.ExtrudeGeometry(sh,{depth:y1-y0,bevelEnabled:false}), m, 0,y0,0); o.rotation.x=-Math.PI/2; return o; };
+    const x0=CCP.x0-3.5, zE=CCP.ze;
+    flat(poly(u=>.05,u=>oi+ccW(u)+.6+2.6*Math.sqrt(1-u),.3,[[x0,zE+.05]],[[x0,zE+oi+3.6]]), M.grass, .05);                       // สนามหญ้า
+    const wPts=poly(u=>oi,u=>oi+ccW(u),-.2);
+    solid(poly(u=>oi-.35,u=>oi+ccW(u)+.35,.15), std(0xc9c3b6,.6,0,gSoft,2), 0,.42, wPts);                                      // ขอบบ่อหินขัด
+    flat(wPts, std(0x1f3a3c,.9,0), .06);                                                                                       // ก้นบ่อ
+    const wt=std(0x4f9aa6,.04,.3); wt.transparent=true; wt.opacity=.6; wt.depthWrite=false; wt.userData.noCast=true; flat(wPts, wt, .33);
+    // ดอกบัวสีแดงและใบบัว
+    const pad=std(0x3f7a34,.7,0), red=std(0xc8203a,.55,0), yel=std(0xf2c544,.5,0);
+    for(const [u,k] of [[.2,.45],[.27,.7],[.36,.3],[.42,.62],[.5,.8],[.58,.4],[.66,.7],[.73,.35],[.8,.55],[.33,.85],[.55,.2]]){
+      const w=ccW(u), [x,z]=ccPt(u,oi+.4+(w-.8)*k); cyl(p, pad, .32+k*.12,.02, x,.34,z);
+      if((u*100|0)%2===0){ const fy=.42; for(let i=0;i<8;i++){ const a=i/8*6.283, q=mesh(p, new THREE.SphereGeometry(.06,8,6), red, x+Math.cos(a)*.08,fy+.04,z+Math.sin(a)*.08); q.scale.set(.6,1.8,.9); q.rotation.set(Math.sin(a)*.6,-a,Math.cos(a)*.6); }
+        mesh(p, new THREE.SphereGeometry(.04,8,6), yel, x,fy+.05,z); } }
+    // น้ำพุ: หัวพ่นตามขอบด้านอาคาร พุ่งโค้งออกกลางบ่อ
+    const jet=std(0xeaf6fb,.1,0,null,0,{transparent:true,opacity:.55,depthWrite:false,emissive:0x8fb8c8,emissiveIntensity:.25}); jet.userData.noCast=true;
+    for(const u of [.12,.26,.4,.54,.68,.82]){ const [ax,az]=ccPt(u,oi+.3), [bx,bz]=ccPt(u,oi+.3+Math.min(2.2,ccW(u)*.65));
+      cyl(p, M.galv, .04,.12, ax,.36,az);
+      const pts=[]; for(let i=0;i<=12;i++){ const t=i/12; pts.push(V(ax+(bx-ax)*t, .4+1.25*4*t*(1-t), az+(bz-az)*t)); } tube(p, jet, pts, .03, 16);
+      cyl(p, jet, .16,.03, bx,.345,bz); }
+  }
   // ด้านหลังอาคาร Call Center (ฝั่ง nb0): ผนังกระจกสีน้ำเงินโค้งนูน แผงกันแดดสีขาวทุกชั้น หลังคายื่นมีครีบ และครีบสีน้ำเงินสูงพ้นหลังคา
   {
     const z0=zr, z1=ze, zm=(z0+z1)/2, s=3, c=(z1-z0)/2, Rc=(c*c+s*s)/(2*s), Cx=nb0-s+Rc, a=Math.asin(c/Rc);
@@ -2169,6 +2201,9 @@ function trees(){
     tree(x, z, rnd(6,10), rnd(4.5,6.5));
     const rr=Math.hypot(x-WCX,z-WCZ), road = x<WCX && (z<WCZ ? rr>VR.r1-2 && rr<VR.r2+2 : x>WCX-VR.r2-2 && x<WCX-VR.r1+2);
     if(x>EW || road){ P.length=n0[0]; N.length=n0[1]; U.length=n0[2]; C.length=n0[3]; trunk.children.length=k0; } }   // เอาต้นไม้ในหมู่บ้านออก (คงลำดับสุ่มเดิม)
+  { const sv=seed;                                                   // ปาล์มรอบบ่อน้ำหน้าตึก Call Center (คงลำดับสุ่มเดิมของฉาก)
+    for(const [u,e,h] of [[.04,2.2,9.5],[.3,2.4,10.5],[.62,2.2,9],[.9,1.6,8.5]]){ const [x,z]=ccPt(u,CCP.oi+ccW(u)+e,-.5); palm(x+DX, z+DZ, h); }
+    seed=sv; }
   const g=new THREE.BufferGeometry();
   [['position',P,3],['normal',N,3],['uv',U,2],['color',C,3]].forEach(k=>g.setAttribute(k[0],new THREE.Float32BufferAttribute(k[1],k[2])));
   const m=new THREE.MeshStandardMaterial({map:leaf, alphaTest:.45, side:THREE.DoubleSide, vertexColors:true, roughness:.9});
@@ -2292,6 +2327,16 @@ const fishes = Array.from({length:7}, (_,i) => {
   const tail=new THREE.Mesh(new THREE.ConeGeometry(.08,.16,6), std(col,.5,.1)); tail.rotation.z=Math.PI/2; tail.position.x=-.2; tail.scale.z=.3; g.add(tail);
   if(i%2){ const spot=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6), std(0xd23a1e,.5,.1)); spot.position.set(.04,.05,0); spot.scale.set(1,.4,.8); g.add(spot); }
   scene.add(g); return {g, rx:.9+i*.22, rz:.7+i*.2, w:(.25+i*.05)*(i%3?1:-1), ph:i*.9};
+});
+
+// ปลาตัวใหญ่ในบ่อน้ำหน้าตึก Call Center: ว่ายไปมาตามแนวบ่อโค้ง
+const bigFish = [[0xf0f0ec,0xe0502a],[0xff8a2a,0xffffff],[0x2c2f33,0xd8a040],[0xf4f2ea,0x222222]].map(([c1,c2],i) => {
+  const g=new THREE.Group(), m=std(c1,.45,.15), m2=std(c2,.45,.15);
+  const body=new THREE.Mesh(new THREE.SphereGeometry(.3,14,10), m); body.scale.set(1,.38,.42); g.add(body);
+  const sp=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8), m2); sp.position.set(.06,.07,0); sp.scale.set(1.3,.35,.7); g.add(sp);
+  const tail=new THREE.Mesh(new THREE.ConeGeometry(.14,.28,8), m); tail.rotation.z=Math.PI/2; tail.position.x=-.38; tail.scale.z=.25; g.add(tail);
+  for(const s of [-1,1]){ const fin=new THREE.Mesh(new THREE.SphereGeometry(.08,8,6), m); fin.position.set(.08,-.04,s*.12); fin.scale.set(.9,.15,.7); g.add(fin); }
+  g.position.set(0,-5,0); scene.add(g); return {g, w:.07+i*.018, ph:i*1.7, k:.3+(i%3)*.2};
 });
 
 // ══════════════════════════════════════════════════
@@ -2460,6 +2505,14 @@ function frame(now){
       f.g.position.set(x,.11+.015*Math.sin(t*3+f.ph),z);
       f.g.rotation.y=Math.atan2(-(Math.cos(a)*f.rz)*Math.sign(f.w), -(Math.sin(a)*f.rx*1.1)*Math.sign(f.w)) ;
       f.g.children[1].rotation.y=Math.sin(t*9+f.ph)*.4; }
+    dirty=true;
+  }
+  if(bldG.visible && Math.hypot(cam.x-(CCP.cx+DX), cam.z-(CCP.cz+DZ)) < 90){   // ปลาใหญ่ว่ายไปมาตามแนวบ่อ
+    const t=now/1000;
+    for(const f of bigFish){ const ph=t*f.w+f.ph, u=.14+.72*(.5+.5*Math.sin(ph)), o=CCP.oi+ccW(u)*(f.k+.12*Math.sin(t*.7+f.ph));
+      const [x,z]=ccPt(u,o), [x2,z2]=ccPt(Math.min(1,u+.01*Math.sign(Math.cos(ph))||.01),o);
+      f.g.position.set(x+DX,.2+.02*Math.sin(t*2+f.ph),z+DZ); f.g.rotation.y=Math.atan2(-(z2-z),x2-x);
+      f.g.children[2].rotation.y=Math.sin(t*6+f.ph)*.35; }
     dirty=true;
   }
   if(!dirty) return; dirty=false;
