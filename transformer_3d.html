@@ -1806,9 +1806,23 @@ function buildingBack(p){
     span(p, M.bldg2, nb1-.25,nb1, 0,4.2, czr-8,ez-2); span(p, M.bldg2, nb1-.25,nb1, 0,4.2, ez+2,czr); span(p, M.bldg2, nb1-.25,nb1, 3.0,4.2, ez-2,ez+2);   // ผนังข้างประตู
     for(const z of [ez-2,ez-1,ez,ez+1,ez+2]) span(p, mul, nb1,nb1+.08, FL,3.0, z-.04,z+.04);
     for(const y of [FL,2.4,3.0]) span(p, mul, nb1,nb1+.08, y-.04,y+.04, ez-2,ez+2);
-    span(p, M.white, nb1,nb1+2.6, 3.3,3.55, ez-3,ez+3);
-    for(const z of [ez-2.85,ez+2.85]) span(p, mul, nb1+2.4,nb1+2.5, .2,3.3, z-.05,z+.05);
-    span(p, blueW, nb1+.01,nb1+.06, 3.6,4.1, ez-1.5,ez+1.5);
+    // จุดรถเทียบหน้าตึก (porte-cochère): กันสาดแผ่นอะลูมิเนียมคอมโพสิตสีเทาหนา ยื่นข้ามช่องรถ เสากลมคู่บนเกาะคอนกรีตปลายมน
+    { const cg=std(0x8f959a,.4,.55), cgD=std(0x5d6267,.5,.4), cl=std(0xd9dcde,.7,0), cx1=nb1+9.2, cy0=3.55, cy1=4.15, za=ez-4, zb=ez+4;
+      span(p, cg, nb1,cx1, cy0,cy1, za,zb); span(p, cl, nb1,cx1-.15, cy0-.02,cy0, za+.15,zb-.15);                        // แผ่นกันสาด + ฝ้าใต้
+      for(let x=nb1+1.4;x<cx1;x+=1.4) for(const z of [za,zb]) span(p, cgD, x-.012,x+.012, cy0,cy1, z-.006,z+.006);       // รอยต่อแผ่นด้านข้าง
+      span(p, cgD, cx1-.006,cx1+.006, cy0,cy1, za,zb);
+      { const sh=new THREE.Shape([[0,0],[1.4,.0],[0,.9]].map(q=>new THREE.Vector2(q[0],q[1])));                         // ปลายกันสาดเฉียงขึ้น
+        const o=mesh(p, new THREE.ExtrudeGeometry(sh,{depth:zb-za,bevelEnabled:false}), cg, cx1,cy1-.6,za); o.scale.set(1,1,1); }
+      for(const x of [nb1+2.5,nb1+5,nb1+7.5]) span(p, M.white, x-.5,x+.5, cy0-.04,cy0-.02, ez-.25,ez+.25);         // โคมไฟใต้กันสาด
+      const ix=nb1+7.8, iw=.9, iL=4.6;                                                                               // เกาะคอนกรีตใต้เสา ปลายมน
+      const isl=(w,L,y0,y1,m)=>{ const q=new THREE.Shape(); q.absarc(0,-L+w,w,Math.PI,2*Math.PI,false); q.absarc(0,L-w,w,0,Math.PI,false); q.closePath();
+        const o=mesh(p, new THREE.ExtrudeGeometry(q,{depth:y1-y0,bevelEnabled:false,curveSegments:14}), m, ix,y0,ez); o.rotation.x=-Math.PI/2; };
+      isl(iw,iL,0,.22,std(0x9fa19e,.85,0,gHard,3)); isl(iw-.12,iL-.12,0,.24,std(0xb2b3ae,.9,0,gHard,3));
+      for(const z of [ez-2.2,ez+2.2]){ cyl(p, cg, .26,cy0-.24, ix,.24+(cy0-.24)/2,z); cyl(p, cgD, .3,.08, ix,.28,z); }   // เสากลมคู่
+      // ขอบคันหินลาดจากชานบันไดไปตามแนวผนัง และฝาท่อบนทางรถ
+      span(p, std(0x9fa19e,.85,0), nb1+2.6,nb1+2.8, 0,.16, ez+3,czr-.3);
+      span(p, cgD, nb1+4.4,nb1+5.4, .012,.022, ez+4.6,ez+5.6); }
+    span(p, blueW, nb1+.01,nb1+.06, 4.25,4.6, ez-1.5,ez+1.5);
   }
   // ── บ่อน้ำหน้าตึก Call Center: ขอบหินขัด น้ำใส ดอกบัวแดง น้ำพุโค้งตามแนวอาคาร สนามหญ้ารอบบ่อ
   { const {oi}=CCP, N=64, U=[...Array(N+1)].map((_,i)=>i/N);
