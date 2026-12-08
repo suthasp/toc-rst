@@ -2319,11 +2319,27 @@ function canal(p){
   span(g, M.conc, -L,L, -.5,-.03, r3,r3+2.2);                                                        // ทางเท้าฝั่งเหนือ
   // ถนนเข้าหมู่บ้านต่อขึ้นไปบรรจบถนนเลียบคลอง และสะพานข้ามคลองไปถนนสายหลัก
   const vx=WCX-(VR.r1+VR.r2)/2, [bx]=toL(vx,0);
-  const zf=CN.z-vx*Math.tan(CN.a)-(hw+3.5)/ca;                                                        // จุดกึ่งกลางถนนเลียบคลองบนแนวถนนหมู่บ้าน
-  span(p, M.soi, WCX-VR.r2,WCX-VR.r1, -.3,.001, 170,zf);
-  for(let z=172;z<zf-4;z+=6) span(p, M.paint, vx-.06,vx+.06, 0,.006, z,z+3);
-  span(p, M.grass, WCX-VR.r1,WX-.2, -.3,.03, 170,zf-3.5/ca-.5);
-  const [lx]=toL(vx,zf), bw=4;                                                                       // สะพานคอนกรีตตั้งฉากกับคลอง
+  // ช่วงตรงต่อจากเดิม แล้วโค้งเบี่ยงไปทางตะวันตกเข้าหาคลอง ปลายถนนตั้งฉากกับถนนเลียบคลอง
+  const zs=200, ex=vx+14, zf=CN.z-ex*Math.tan(CN.a)-(hw+3.5)/ca, rw=(VR.r2-VR.r1)/2;
+  span(p, M.soi, WCX-VR.r2,WCX-VR.r1, -.3,.001, 170,zs);
+  for(let z=172;z<zs-3;z+=6) span(p, M.paint, vx-.06,vx+.06, 0,.006, z,z+3);
+  span(p, M.grass, WCX-VR.r1,WX-.2, -.3,.03, 170,zs);
+  { const D=Math.hypot(ex-vx,zf-zs), P=[[vx,zs],[vx,zs+.45*D],[ex-sa*.4*D,zf-ca*.4*D],[ex,zf]], N=48;
+    const bz=t=>{ const u=1-t; return [0,1].map(i=>u*u*u*P[0][i]+3*u*u*t*P[1][i]+3*u*t*t*P[2][i]+t*t*t*P[3][i]); };
+    const pts=[], pos=[], uv=[], idx=[];
+    for(let i=0;i<=N;i++) pts.push(bz(i/N));
+    let len=0, dl=[0];
+    for(let i=1;i<=N;i++){ len+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]); dl.push(len); }
+    pts.forEach((q,i)=>{ const a=pts[Math.max(0,i-1)], b=pts[Math.min(N,i+1)], tx=b[0]-a[0], tz=b[1]-a[1], l=Math.hypot(tx,tz), nx=tz/l, nz=-tx/l;
+      for(const s of [-1,1]){ const x=q[0]+s*rw*nx, z=q[1]+s*rw*nz; pos.push(x,.001,z); uv.push(x/60,z/60); }
+      if(i<N) idx.push(2*i,2*i+2,2*i+1, 2*i+1,2*i+2,2*i+3); });
+    const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+    geo.setIndex(idx); geo.computeVertexNormals(); if(geo.attributes.normal.array[1]<0){ idx.reverse(); geo.setIndex(idx); geo.computeVertexNormals(); }
+    mesh(p, geo, M.soi, 0,0,0);
+    let next=3;                                                                                        // เส้นประกึ่งกลางตามโค้ง
+    for(let i=1;i<N;i++) if(dl[i]>=next && dl[i]<len-5){ const a=pts[i-1], b=pts[i+1], q=box(p, M.paint, .12,.006,3, pts[i][0],.004,pts[i][1]); q.rotation.y=Math.atan2(b[0]-a[0],b[1]-a[1]); next+=6; }
+  }
+  const [lx]=toL(ex,zf), bw=4;                                                                       // สะพานคอนกรีตตั้งฉากกับคลอง
   span(g, M.conc, lx-bw,lx+bw, .05,.55, -hw-.6,r0);
   span(g, M.soi, lx-bw+.5,lx+bw-.5, .55,.57, -hw-.6,r0);
   for(const s of [-1,1]){ span(g, M.white, lx+s*(bw-.25)-.2,lx+s*(bw-.25)+.2, .55,1.45, -hw-.6,r0); span(g, M.red, lx+s*(bw-.25)-.21,lx+s*(bw-.25)+.21, 1.2,1.3, -hw-.6,r0); }
