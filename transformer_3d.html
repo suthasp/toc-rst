@@ -2475,6 +2475,31 @@ function canal(p){
           const rr=rnd(.32,.5), b=mesh(sg, new THREE.IcosahedronGeometry(rr,1), (i+dz*3|0)%3==0?lv3:m, x+(dz>1?.3:0)+rnd(-.12,.12),rr*.7,dz+rnd(-.1,.1)); b.scale.set(rnd(.9,1.2),rnd(.75,.95),rnd(.9,1.2)); b.rotation.y=rnd(0,3); } }
         seed=sv;
         span(sg, M.soil, -W/2+1.75,W/2+.2, -.2,.04, T/2+.1,T/2+1.8);                            // แปลงดิน
+        // จุดตรวจทางเข้า (พิกัดตามแนวป้าย: x ตั้งฉากถนน, z ตามถนนไปทางคลอง): ไม้กั้นรถ กรวยจราจร ประตูเลื่อนเปิดเก็บหลังป้าย โต๊ะ รปภ.
+        const rc=-off, zb=-T/2-1.6, wht=std(0xf2f3f1,.5,.1), blu=std(0x2b63b5,.45,.2), org=std(0xf06a1a,.6,0);
+        for(const [sd,bz] of [[1,zb],[-1,zb-.9]]){                                                          // ไม้กั้นแยกช่องเข้า/ออก ช่องละอัน ตู้อยู่คนละฝั่งถนน
+          const px=rc+sd*(hw2+.55);
+          span(sg, M.conc, px-.3,px+.3, .14,.3, bz-.3,bz+.3);                                               // ฐานตู้ไม้กั้น
+          span(sg, wht, px-.22,px+.22, .3,1.25, bz-.2,bz+.2); span(sg, blu, px-.24,px+.24, 1.25,1.33, bz-.22,bz+.22);
+          for(let k=0;k<7;k++){ const x1=px-sd*(.25+k*.5), x2=x1-sd*.5; span(sg, k%2?wht:M.red, Math.min(x1,x2),Math.max(x1,x2), 1.02,1.12, bz-.04,bz+.04); } }   // แขนลายแดงขาวยาวถึงกึ่งกลางถนน
+        for(const dz of [-1.6,-3.2,-4.8]){ const cz=zb+dz;                                                // กรวยจราจรตามแนวกึ่งกลาง
+          span(sg, M.black, rc-.2,rc+.2, .013,.05, cz-.2,cz+.2);
+          mesh(sg, new THREE.ConeGeometry(.15,.7,12), org, rc,.4,cz); mesh(sg, new THREE.CylinderGeometry(.095,.12,.1,12), wht, rc,.42,cz); }
+        // โต๊ะ รปภ. ใต้หลังคาทางเดินฝั่งขอบแดง และ รปภ. นั่งหันหน้าเข้าหาถนน
+        { const dx=rc-cw-1.9, dz=zb+.4, wood=std(0x8b6a48,.7,0), nav=std(0x1f2a44,.8,0), skin=std(0xc08a62,.7,0), pant=std(0x2a2d33,.85,0);
+          span(sg, wood, dx+.35,dx+.95, .74,.78, dz-.6,dz+.6);                                             // โต๊ะ
+          for(const [x,z] of [[dx+.4,dz-.55],[dx+.9,dz-.55],[dx+.4,dz+.55],[dx+.9,dz+.55]]) span(sg, M.galv, x-.02,x+.02, .14,.74, z-.02,z+.02);
+          span(sg, M.black, dx+.5,dx+.8, .78,.8, dz+.15,dz+.45);                                           // สมุดลงชื่อ
+          span(sg, blu, dx-.55,dx-.1, .44,.48, dz-.22,dz+.22); span(sg, blu, dx-.58,dx-.53, .48,.95, dz-.22,dz+.22);   // เก้าอี้
+          for(const [x,z] of [[dx-.53,dz-.2],[dx-.12,dz-.2],[dx-.53,dz+.2],[dx-.12,dz+.2]]) span(sg, M.galv, x-.015,x+.015, .14,.44, z-.015,z+.015);
+          for(const z of [dz-.1,dz+.1]){ span(sg, pant, dx-.45,dx+.05, .48,.62, z-.07,z+.07);              // ต้นขา
+            span(sg, pant, dx-.02,dx+.1, .16,.6, z-.06,z+.06); span(sg, M.black, dx-.02,dx+.2, .14,.2, z-.06,z+.06); }   // แข้ง รองเท้า
+          span(sg, nav, dx-.5,dx-.25, .6,1.15, dz-.2,dz+.2);                                               // ลำตัวเสื้อ รปภ.
+          for(const z of [dz-.26,dz+.26]){ span(sg, nav, dx-.42,dx-.32, .85,1.12, z-.06,z+.06); span(sg, nav, dx-.38,dx+.42, .8,.88, z-.055,z+.055);
+            span(sg, skin, dx+.42,dx+.52, .8,.87, z-.05,z+.05); }                                          // แขนวางบนโต๊ะ
+          span(sg, skin, dx-.42,dx-.33, 1.15,1.2, dz-.05,dz+.05);
+          mesh(sg, new THREE.SphereGeometry(.12,12,10), skin, dx-.37,1.3,dz);                              // ศีรษะ
+          cyl(sg, nav, .13,.07, dx-.37,1.41,dz); span(sg, M.black, dx-.3,dx-.15, 1.38,1.4, dz-.1,dz+.1); }   // หมวก
       }
     }
     let next=3;                                                                                        // เส้นประกึ่งกลางตามโค้ง
