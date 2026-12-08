@@ -2334,7 +2334,7 @@ function trees(){
 const root = new THREE.Group(), east = new THREE.Group(); east.position.set(DX,0,DZ); root.add(east);
 // ── คลองและถนนสายหลัก (ทล.305) ด้านหน้าไซต์ทางทิศเหนือ: แนวเฉียงตามแผนที่ ถนนเลียบคลองฝั่งใต้ สะพานจากถนนเข้าหมู่บ้าน
 const canalEdgeZ = x => CN.z+(-CN.hw-6.5-x*Math.sin(CN.a))/Math.cos(CN.a);   // ขอบใต้ถนนเลียบคลองที่ x (พิกัดโลก)
-const IR = {o:33, w:7};                                    // ถนนภายใน TOC-RST: ระยะเยื้องจากแนวกลางถนนหมู่บ้าน (ไปทาง +x) และความกว้าง 2 ช่องจราจร
+const IR = {o:31.3, w:7};                                    // ถนนภายใน TOC-RST: ระยะเยื้องจากแนวกลางถนนหมู่บ้าน (ไปทาง +x) และความกว้าง 2 ช่องจราจร
 const CN = {z:295, a:Math.atan(.7), hw:13};                 // z: แนวกึ่งกลางคลองที่ x=0, a: มุมเฉียง (ฝั่งตะวันออกเลื่อนขึ้นเหนือ), hw: ครึ่งความกว้างคลอง
 function canal(p){
   const g=new THREE.Group(); g.position.set(0,0,CN.z); g.rotation.y=CN.a; p.add(g);
@@ -2406,12 +2406,12 @@ function canal(p){
     }
     // ถนนภายใน TOC-RST: ถนนคอนกรีต 2 ช่องจราจรสวนกัน จากปลายลานจอดด้านเหนือ ขนานถนนหมู่บ้านด้านในรั้วจนถึงถนนเลียบคลอง
     { const hw2=IR.w/2, zb=126+.2+6.2+7+.3, line=[];
-      // ออกจากลานจอดแนวตั้งฉาก โค้ง S เบี่ยงไปทางตะวันออก แล้ววิ่งขึ้นเหนือ หักโค้งไปทางตะวันตกช่วงปลาย บรรจบถนนเลียบคลองแบบตั้งฉาก
-      const Mi=[vx+16,zb+40], E=[vx+34, CN.z-(vx+34)*Math.tan(CN.a)-(hw+3.5)/ca], L=E[1]-Mi[1];
-      const curve=(Q,n,first)=>{ for(let i=first?0:1;i<=n;i++){ const t=i/n, u=1-t, x=u*u*u*Q[0][0]+3*u*u*t*Q[1][0]+3*u*t*t*Q[2][0]+t*t*t*Q[3][0], z=u*u*u*Q[0][1]+3*u*u*t*Q[1][1]+3*u*t*t*Q[2][1]+t*t*t*Q[3][1];
-        if(z<canalEdgeZ(x)+.3) line.push([x,z]); } };
-      curve([[vx+IR.o,zb],[vx+IR.o,zb+20],[Mi[0],Mi[1]-20],Mi], 24, true);
-      curve([Mi,[Mi[0],Mi[1]+.5*L],[E[0]-sa*.25*L,E[1]-ca*.25*L],E], 70, false);
+      // แนวตามแผนที่: กำหนดเป็นระยะห่างจากแนวรั้วฝั่งถนนหมู่บ้าน ณ ระดับ z ต่างๆ — ช่วงต้นห่างรั้วมาก โค้ง S เข้าชิดรั้วช่วงกลาง แล้วแยกห่างไปทางตะวันตกเข้าหาคลอง
+      const villX=z=>{ if(z<=zs) return vx; for(let i=1;i<=N;i++) if(pts[i][1]>=z){ const a=pts[i-1], b=pts[i], t=(z-a[1])/(b[1]-a[1]); return a[0]+(b[0]-a[0])*t; } return pts[N][0]; };
+      const fen=z=>villX(z)+(WX-.1-vx);                                                                  // แนวรั้วที่ระดับ z
+      const key=[[25,zb],[24.3,176],[7,213],[7,231],[20,268],[29,297],[33,315],[36,332]].map(([o,z])=>V(fen(z)+o,0,z));
+      const crv=new THREE.CatmullRomCurve3(key,false,'centripetal');
+      for(let i=0;i<=120;i++){ const q=crv.getPoint(i/120); if(q.z<canalEdgeZ(q.x)+.3) line.push([q.x,q.z]); }
       const nrm=line.map((q,i)=>{ const a=line[Math.max(0,i-1)], b=line[Math.min(line.length-1,i+1)], tx=b[0]-a[0], tz=b[1]-a[1], l=Math.hypot(tx,tz); return [tz/l,-tx/l]; });
       const pos=[], uv=[], idx=[];
       line.forEach((q,i)=>{ for(const s of [-1,1]){ const x=q[0]+s*hw2*nrm[i][0], z=q[1]+s*hw2*nrm[i][1]; pos.push(x,.013,z); uv.push(x/20,z/20); }
@@ -2434,7 +2434,7 @@ function canal(p){
       // ทางเดินมีหลังคาโค้งฝั่งขอบสีแดง (-x ด้านรั้ว): พื้นทางเท้า เสาเหล็กคู่ หลังคาโค้ง
       const cov=std(0xdfe3e4,.35,.45), cw=hw2+.3, ac=-(cw+1.6), R=1.7, A=1.05, ns=6;
       let pk=0;
-      for(let i=1;i<line.length-4;i++){ const a=line[i-1], q=line[i], d=Math.hypot(q[0]-a[0],q[1]-a[1]);
+      for(let i=1;i<line.length-4;i++){ const a=line[i-1], q=line[i], d=Math.hypot(q[0]-a[0],q[1]-a[1]); if(q[1]>186) break;   // หลังคาเฉพาะช่วงต้นที่ห่างรั้วพอ
         const g=new THREE.Group(); g.position.set((q[0]+a[0])/2,0,(q[1]+a[1])/2); g.rotation.y=Math.atan2(q[0]-a[0],q[1]-a[1]); p.add(g);
         span(g, M.conc, -cw-3.2,-cw, -.3,.15, -d/2-.01,d/2+.01);                                         // พื้นทางเท้า
         for(let k=0;k<ns;k++){ const t0=-A+2*A*k/ns, t1=-A+2*A*(k+1)/ns, tm=(t0+t1)/2, w=2*R*Math.sin((t1-t0)/2)+.02;
