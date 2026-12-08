@@ -1612,17 +1612,22 @@ function buildingBack(p){
       span(p, dM, xa-.06,xa, py,py+2.1, dz0,dz1);
       span(p, M.white, xa-.09,xa, py,py+2.2, dz0-.08,dz0); span(p, M.white, xa-.09,xa, py,py+2.2, dz1,dz1+.08); span(p, M.white, xa-.09,xa, py+2.1,py+2.2, dz0,dz1);
       span(p, M.galv, xa-.1,xa-.06, py+1.0,py+1.04, dz1-.25,dz1-.1);
-      // บันไดเหล็ก: ชานพักหน้าประตู ขั้นบันไดลงสู่ลานจอด ราวจับสองข้าง
-      const lx=xa-1.1, n=5, rs=py/(n+1), ru=.28, sx=lx-n*ru, za0=dz0-.1, za1=dz1+.1;
-      span(p, M.galv, lx,xa-.25, py-.06,py, za0,za1);
-      for(const z of [za0,za1]) for(const x of [lx+.04,xa-.3]) span(p, M.galv, x-.04,x+.04, 0,py, z-.03,z+.03);
-      for(let i=0;i<n;i++){ const x=lx-(i+1)*ru; span(p, M.galv, x,x+ru+.03, py-(i+1)*rs-.04,py-(i+1)*rs, za0,za1); }
-      for(const z of [za0+.02,za1-.02]){
-        bar(p, M.galv, V(sx,0,z), V(lx,py,z), .03);
-        for(const dy of [.5,.95]) bar(p, M.galv, V(sx,dy,z), V(lx,py+dy,z), .02);
-        for(const dy of [.5,.95]) span(p, M.galv, lx,xa-.25, py+dy-.02,py+dy+.02, z-.02,z+.02);
-        for(const x of [sx,lx,xa-.27]) cyl(p, M.galv, .022,.95, x,(x===sx?0:py)+.475,z);
+      // บันไดเหล็กแนบผนัง: ชานพักหน้าประตู ขั้นบันไดลงขนานผนังไปทาง -z สู่ลานจอด ราวจับสองข้าง ฐานปูนที่เสาและตีนบันได
+      const lx=xa-1.15, ix=xa-.22, n=6, rs=py/(n+1), ru=.27, za0=dz0-.25, za1=dz1+.25, sz=za0-n*ru;
+      span(p, M.galv, lx,ix, py-.06,py, za0,za1);                                                         // พื้นชานพัก
+      for(const z of [za0+.04,za1-.04]){ span(p, M.galv, lx,lx+.08, 0,py-.06, z-.04,z+.04); span(p, M.conc, lx-.12,lx+.2, 0,.12, z-.16,z+.16); }   // เสาชานพัก
+      for(let i=0;i<n;i++){ const z=za0-(i+1)*ru; span(p, M.galv, lx,ix, py-(i+1)*rs-.04,py-(i+1)*rs, z,z+ru+.03); }   // ลูกขั้น
+      span(p, M.conc, lx-.15,ix+.05, 0,.1, sz-.35,sz+.25);                                                // ฐานปูนตีนบันได
+      for(const x of [lx+.03,ix-.03]) bar(p, M.galv, V(x,0,sz), V(x,py,za0), .035);                         // แม่บันได
+      for(const x of [lx+.02,ix-.02]){
+        for(const dy of [.5,.95]) bar(p, M.galv, V(x,dy,sz), V(x,py+dy,za0), .02);                          // ราวจับตามแนวบันได
+        cyl(p, M.galv, .022,.95, x,.475,sz); cyl(p, M.galv, .022,.95, x,py+.475,za0);
       }
+      for(const dy of [.5,.95]){
+        span(p, M.galv, lx,lx+.04, py+dy-.02,py+dy+.02, za0,za1);                                           // ราวกันตกชานพักด้านนอก
+        span(p, M.galv, lx,ix, py+dy-.02,py+dy+.02, za1-.04,za1);                                           // ราวปลายชานพัก
+      }
+      for(const z of [za1-.02]) for(const x of [lx+.02,ix-.02]) cyl(p, M.galv, .022,.95, x,py+.475,z);
     }
     for(let x=xa;x<xb;x+=3.6) span(p, M.bldgD, x-.012,x+.012, 0,ah, zb,zb+.012);          // ผนังปลายเป็นผนังปูนทึบ มีร่องแผ่นผนัง
     span(p, M.bldgD, xa,xb, 2.1-.012,2.1+.012, zb,zb+.012);
