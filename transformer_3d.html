@@ -974,14 +974,11 @@ function meterPole(p, x, top, z){
   for(const y of [ys,yc]) for(const s of [-1,1]) tube(p, steel, [V(x+s*.95,y-.05,z),V(x,y-.75,z)], .022, 2);   // ค้ำคอน
   PH.forEach(d => {
     const px=x+d;
-    // สวิตช์ใบมีด: ฐานเหล็กตามแนวสาย ลูกถ้วยตั้ง 2 ต้น ใบมีดพาดระหว่างหัวลูกถ้วย ก้านโยกด้านข้าง
-    span(p, steel, px-.05,px+.05, ys+.06,ys+.1, z-.42,z+.42);
-    for(const dz of [-.33,.33]){ cyl(p, M.insul, .06,.42, px,ys+.31,z+dz); for(let i=0;i<4;i++) cyl(p, M.insul, .1,.03, px,ys+.16+i*.09,z+dz); span(p, steel, px-.05,px+.05, ys+.52,ys+.56, z+dz-.06,z+dz+.06); }
-    bar(p, M.galv, V(px,ys+.6,z-.33), V(px,ys+.62,z+.36), .022);
-    bar(p, steel, V(px,ys+.6,z+.36), V(px+.08,ys+.78,z+.4), .012);
-    // จัมเปอร์: สายบน → หัวสวิตช์ → CT
-    tube(p, M.black, [V(px,top+.25,z-.35),V(px,top-.1,z-.42),V(px,ys+.58,z-.4)], .012, 6);
-    tube(p, M.black, [V(px,ys+.58,z+.4),V(px+.02,ys-.4,z+.5),V(px,yc+.85,z+.15)], .012, 6);
+    // ดิสคอนเนกติงสวิตช์แบบเดียวกับเสาสวิตช์ตัดตอนหน้าลาน: รางตั้ง ลูกถ้วยนอน 2 ลูก ใบมีดทองแดง (หมุนให้ลูกถ้วยชี้ตามแนวสาย)
+    { const g=new THREE.Group(); g.position.set(px,ys,z); g.rotation.y=-Math.PI/2; p.add(g); disconnect(g,0,0,0); }
+    // จัมเปอร์: สายบน → หัวสวิตช์ → ท้ายสวิตช์ → CT
+    tube(p, M.wire||M.black, [V(px,top+.25,z-.35),V(px+.05,top-.2,z+.5),V(px,ys+.38,z+.68)], .017, 10);
+    tube(p, M.wire||M.black, [V(px,ys-.38,z+.68),V(px+.05,ys-.8,z+.6),V(px,yc+.75,z+.08)], .017, 10);
     // CT: ตัวทรงกระบอกสีน้ำตาลมีครีบ บุชชิ่งบน 2 ขั้ว
     cyl(p, ctM, .17,.55, px,yc+.34,z); for(let i=0;i<4;i++) cyl(p, ctM, .2,.025, px,yc+.14+i*.13,z);
     cyl(p, steel, .2,.05, px,yc+.085,z);
