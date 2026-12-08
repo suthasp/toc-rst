@@ -748,7 +748,7 @@ function site(p){
     span(p, M.paint, sx0,sx0+n*sw, .012,.02, zc-.06,zc+.06);
     for(let i=0;i<n;i++){ const x=sx0+(i+.5)*sw; span(p, M.conc, x-.8,x+.8, .012,.15, zc-.9,zc-.7); }
     { const ix=WCX-(VR.r1+VR.r2)/2+IR.o;                                                              // ขอบคันหินปลายลาน เว้นช่องถนนภายในไปคลอง
-      span(p, M.conc, x0,ix-IR.w/2, -.4,.16, zb,zb+.25); span(p, M.conc, ix+IR.w/2,x1, -.4,.16, zb,zb+.25);
+      span(p, M.conc, x0,ix-IR.w/2, -.4,.16, zb,zb+.25); const ea=ix+IR.w/2+9.35, eb=ea+6.2; span(p, M.conc, ix+IR.w/2,ea, -.4,.16, zb,zb+.25); span(p, M.conc, eb,x1, -.4,.16, zb,zb+.25); span(p, M.road, ea,eb, -.4,.05, zb-.05,zb+.5);   // เว้นช่องทางเข้าลานจอดหินคลุก
       span(p, M.road, ix-IR.w/2,ix+IR.w/2, -.4,.012, zb,zb+.3); }
   }                                                   // ปลายถนนมน
   cyl(p, M.red, .12,30, -15.5,1.15,WZ+.5,'x');
@@ -2492,6 +2492,23 @@ function canal(p){
           g.font='bold 40px Arial, sans-serif'; g.fillText('ASSEMBLY POINT',w/2,h*.76); }));
         const pm=mesh(p, new THREE.PlaneGeometry(.9,.45), std(0xffffff,.6,0,ap), sx+.07,2.1,sz); pm.rotation.y=Math.PI/2;
         span(p, M.white, sx+.055,sx+.065, 1.86,2.34, sz-.47,sz+.47);
+      }
+      // ลานจอดรถหินคลุกเหนือลานปูน ฝั่งขอบขาวดำถึงกำแพงด้านข้าง: รั้วตาข่ายเหล็กรอบลาน (เว้นช่องทางเข้าจากลานปูน) ช่องจอด 2 แถวหันหน้าเข้าหารั้ว
+      { const rX=z=>{ let b=line[0]; for(const q of line) if(Math.abs(q[1]-z)<Math.abs(b[1]-z)) b=q; return b[0]; };
+        const z0=zb+.45, z1=zb+19.5, x1=EW-.4, fo=z=>rX(z)+hw2+2.35, xg=fo((z0+z1)/2)+.1;
+        span(p, std(0xa39b8c,1,0,gHard,3), xg,x1, -.3,.02, zb+.2,z1);                                          // หินคลุก
+        const msh=tex(cv(128,128,(g,w,h)=>{ g.clearRect(0,0,w,h); g.strokeStyle='#c9ced2'; g.lineWidth=5; for(let i=0;i<=w;i+=32){ g.beginPath(); g.moveTo(i,0); g.lineTo(i,h); g.stroke(); } for(let j=0;j<=h;j+=64){ g.beginPath(); g.moveTo(0,j); g.lineTo(w,j); g.stroke(); } }), true);
+        const mm=std(0xffffff,.5,.6,msh); mm.transparent=true; mm.alphaTest=.35; mm.side=THREE.DoubleSide; mm.userData.noCast=true;
+        const run=pts=>{ for(let i=0;i<pts.length;i++){ const [x,z]=pts[i]; cyl(p, M.galv, .04,1.95, x,.98,z); span(p, M.conc, x-.12,x+.12, 0,.12, z-.12,z+.12);
+          if(i){ const [a,b]=pts[i-1], L=Math.hypot(x-a,z-b); if(L<.05) continue; const pg=new THREE.PlaneGeometry(L,1.8), uv=pg.attributes.uv; for(let k=0;k<uv.count;k++) uv.setXY(k, uv.getX(k)*L/.5, uv.getY(k)*1.8);
+            const pl=mesh(p, pg, mm, (x+a)/2,1.05,(z+b)/2); pl.rotation.y=-Math.atan2(z-b,x-a); } } };
+        const seg=(xa,za,xb,zb2)=>{ const n=Math.max(1,Math.round(Math.hypot(xb-xa,zb2-za)/2.5)), o=[]; for(let i=0;i<=n;i++) o.push([xa+(xb-xa)*i/n, za+(zb2-za)*i/n]); return o; };
+        const ga=xg+7, gb=ga+6;                                                                             // ช่องทางเข้าจากลานปูน
+        run(seg(xg,z0,ga,z0)); run(seg(gb,z0,x1,z0)); run(seg(xg,z1,x1,z1));
+        const side=line.filter(q=>q[1]>=z0-.5 && q[1]<=z1+15).map(q=>[q[0]+hw2+2.35,q[1]]); run(side);   // แนวรั้วเลียบถนนภายใน
+        const ws=std(0xb9b6ad,.9,0);
+        for(const [zs,dir] of [[z0,1],[z1,-1]]){ const zw=zs+dir*.9; for(let x=xg+1.2;x+2.5<x1-.5;x+=2.5){ if(dir>0 && x+2.5>ga-.3 && x<gb+.3) continue;
+          span(p, ws, x+.45,x+2.05, .02,.15, Math.min(zw,zw+dir*.2),Math.max(zw,zw+dir*.2)); } }           // แผงกั้นล้อคอนกรีต 2 แถว
       }
       // ป้ายชื่อ true ริมทางเข้าจากถนนเลียบคลอง ฝั่งขอบขาวดำ: แผ่นผนังสีขาว โลโก้ตัวอักษรสีแดง ชื่อบริษัทมุมบนขวา พุ่มไม้ที่ฐาน
       { let j=line.length-1, back=0; while(j>1 && back<9.5){ back+=Math.hypot(line[j][0]-line[j-1][0],line[j][1]-line[j-1][1]); j--; }
