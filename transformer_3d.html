@@ -2460,21 +2460,21 @@ function canal(p){
       }
       // ป้ายชื่อ true ริมทางเข้าจากถนนเลียบคลอง ฝั่งขอบขาวดำ: แผ่นผนังสีขาว โลโก้ตัวอักษรสีแดง ชื่อบริษัทมุมบนขวา พุ่มไม้ที่ฐาน
       { let j=line.length-1, back=0; while(j>1 && back<16){ back+=Math.hypot(line[j][0]-line[j-1][0],line[j][1]-line[j-1][1]); j--; }
-        const q=line[j], [nx,nz]=nrm[j], tx=-nz, tz=nx, off=hw2+1.8+3.4, sg=new THREE.Group();
+        const q=line[j], [nx,nz]=nrm[j], tx=-nz, tz=nx, off=hw2+.36+2.8, sg=new THREE.Group();
         sg.position.set(q[0]+off*nx,0,q[1]+off*nz); sg.rotation.y=Math.atan2(line[j+1][0]-line[j-1][0],line[j+1][1]-line[j-1][1]); p.add(sg);
         const W=5.6, H=3.2, T=.45;
-        span(sg, M.conc, -W/2-.1,W/2+.1, -.2,.2, -T/2-.1,T/2+.1);                                       // ฐาน
+        span(sg, M.conc, -W/2,W/2+.1, -.2,.2, -T/2-.1,T/2+.1);                                          // ฐาน
         span(sg, std(0xf4f5f3,.55,0), -W/2,W/2, .2,.2+H, -T/2,T/2);                                    // แผ่นผนังป้าย
         const face=tex(cv(1024,586,(g,w,h)=>{ g.fillStyle='#f6f7f5'; g.fillRect(0,0,w,h);
-          g.fillStyle='#c8101e'; g.strokeStyle='#c8101e'; g.lineWidth=14; g.lineJoin='round'; g.font='900 300px "Arial Rounded MT Bold", "Nunito", "Arial Black", Arial, sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.strokeText('true',w*.53,h*.56); g.fillText('true',w*.53,h*.56);
+          g.fillStyle='#8a000c'; g.strokeStyle='#8a000c'; g.lineWidth=14; g.lineJoin='round'; g.font='900 300px "Arial Rounded MT Bold", "Nunito", "Arial Black", Arial, sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.strokeText('true',w*.53,h*.56); g.fillText('true',w*.53,h*.56);
           g.fillStyle='#222'; g.font='600 30px Tahoma, "Noto Sans Thai", sans-serif'; g.textAlign='right'; g.fillText('บริษัท ทรู คอร์ปอเรชั่น จำกัด (มหาชน)',w-40,48); }));
         mesh(sg, new THREE.PlaneGeometry(W-.04,H-.04), std(0xffffff,.55,0,face), 0,.2+H/2,T/2+.006);
         for(const sx of [-1,1]) box(sg, M.black, .1,.1,.04, sx*(W/2-.35),.2+H*.68,T/2+.03);   // ไฟส่องป้าย
         const lv=std(0x3f6e2c,.9,0), lv2=std(0x5a8a36,.9,0), lv3=std(0x7a9a3c,.9,0); const sv=seed;
-        for(let i=0;i<7;i++){ const x=-W/2+.4+i*(W-.8)/6; for(const [dz,m] of [[T/2+.6,lv],[T/2+1.2,lv2]]){
+        for(let i=0;i<5;i++){ const x=-W/2+2.2+i*(W-2.5)/4; for(const [dz,m] of [[T/2+.6,lv],[T/2+1.2,lv2]]){
           const rr=rnd(.32,.5), b=mesh(sg, new THREE.IcosahedronGeometry(rr,1), (i+dz*3|0)%3==0?lv3:m, x+(dz>1?.3:0)+rnd(-.12,.12),rr*.7,dz+rnd(-.1,.1)); b.scale.set(rnd(.9,1.2),rnd(.75,.95),rnd(.9,1.2)); b.rotation.y=rnd(0,3); } }
         seed=sv;
-        span(sg, M.soil, -W/2-.2,W/2+.2, -.2,.04, T/2+.1,T/2+1.8);                            // แปลงดิน
+        span(sg, M.soil, -W/2+1.75,W/2+.2, -.2,.04, T/2+.1,T/2+1.8);                            // แปลงดิน
       }
     }
     let next=3;                                                                                        // เส้นประกึ่งกลางตามโค้ง
