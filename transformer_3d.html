@@ -2409,7 +2409,7 @@ function canal(p){
       // แนวตามแผนที่: กำหนดเป็นระยะห่างจากแนวรั้วฝั่งถนนหมู่บ้าน ณ ระดับ z ต่างๆ — ช่วงต้นห่างรั้วมาก โค้ง S เข้าชิดรั้วช่วงกลาง แล้วแยกห่างไปทางตะวันตกเข้าหาคลอง
       const villX=z=>{ if(z<=zs) return vx; for(let i=1;i<=N;i++) if(pts[i][1]>=z){ const a=pts[i-1], b=pts[i], t=(z-a[1])/(b[1]-a[1]); return a[0]+(b[0]-a[0])*t; } return pts[N][0]; };
       const fen=z=>villX(z)+(WX-.1-vx);                                                                  // แนวรั้วที่ระดับ z
-      const key=[[25,zb],[24.3,176],[7.6,213],[7.6,231],[20,268],[29,297],[33,315],[36,332],[39,350]].map(([o,z])=>V(fen(z)+o,0,z));
+      const key=[[25,zb],[24.3,176],[10.6,213],[10.6,231],[20,268],[29,297],[33,315],[36,332],[39,350]].map(([o,z])=>V(fen(z)+o,0,z));
       const crv=new THREE.CatmullRomCurve3(key,false,'centripetal');
       for(let i=0;i<=120;i++){ const q=crv.getPoint(i/120); if(q.z<canalEdgeZ(q.x)+.3) line.push([q.x,q.z]); }
       { const [x1,z1]=line[line.length-1], [x0,z0]=line[line.length-2], l=Math.hypot(x1-x0,z1-z0), ux=(x1-x0)/l, uz=(z1-z0)/l; let t=0;   // ต่อปลายถนนให้ทับขอบถนนเลียบคลองเต็มความกว้าง
