@@ -2467,7 +2467,7 @@ function canal(p){
         span(sg, std(0xf4f5f3,.55,0), -W/2,W/2, .2,.2+H, -T/2,T/2);                                    // แผ่นผนังป้าย
         const face=tex(cv(1024,586,(g,w,h)=>{ g.fillStyle='#f6f7f5'; g.fillRect(0,0,w,h);
           g.fillStyle='#8a000c'; g.strokeStyle='#8a000c'; g.lineWidth=14; g.lineJoin='round'; g.font='900 300px "Arial Rounded MT Bold", "Nunito", "Arial Black", Arial, sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.strokeText('true',w*.53,h*.56); g.fillText('true',w*.53,h*.56);
-          g.fillStyle='#222'; g.font='600 30px Tahoma, "Noto Sans Thai", sans-serif'; g.textAlign='right'; g.fillText('บริษัท ทรู คอร์ปอเรชั่น จำกัด (มหาชน)',w-40,48); }));
+          g.fillStyle='#000'; g.font='bold 50px Tahoma, "Noto Sans Thai", "Leelawadee UI", sans-serif'; g.textAlign='right'; g.fillText('บริษัท ทรู คอร์ปอเรชั่น จำกัด (มหาชน)',w-36,64); }));
         mesh(sg, new THREE.PlaneGeometry(W-.04,H-.04), std(0xffffff,.55,0,face), 0,.2+H/2,T/2+.006);
         for(const sx of [-1,1]) box(sg, M.black, .1,.1,.04, sx*(W/2-.35),.2+H*.68,T/2+.03);   // ไฟส่องป้าย
         const lv=std(0x3f6e2c,.9,0), lv2=std(0x5a8a36,.9,0), lv3=std(0x7a9a3c,.9,0); const sv=seed;
