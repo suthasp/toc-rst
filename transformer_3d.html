@@ -975,14 +975,11 @@ function rackSite(p){
   }
   // สายป้อน: เสาต้นทางฝั่งตรงข้าม → TR8 → TR7
   const sx=x1+15.2, top=11.4, a=RACK.z(7)-2.5, b=RACK.z(6)-2.5, zs=[46,74];
-  zs.forEach(z => { pole(p,sx,11.7,z); box(p, M.beam, 2.5,.12,.11, sx,top-.06,z); PH.forEach(d => pin(p,sx+d,top,z)); });
-  // เสาไฟฟ้าต่อแนวเดิมเลียบกำแพงหมู่บ้าน ออกไปทางลานหลังอาคาร
-  for(const [za,zb] of [[74,102],[102,130]]){
-    pole(p,sx,11.7,zb); box(p, M.beam, 2.5,.12,.11, sx,top-.06,zb); PH.forEach(d => pin(p,sx+d,top,zb));
-    PH.forEach(d => sagWire(p, V(sx+d,top+.25,za), V(sx+d,top+.25,zb), .5));
-  }
+  // เสาไฟฟ้าเลียบกำแพงหมู่บ้าน ตั้งแต่เสาต้นทางถึงลานหลังอาคาร 6 ต้น ระยะเท่ากัน
+  const PL=[0,1,2,3,4,5].map(k=>zs[0]+k*(130-zs[0])/5);
+  PL.forEach((z,k) => { pole(p,sx,11.7,z); box(p, M.beam, 2.5,.12,.11, sx,top-.06,z); PH.forEach(d => pin(p,sx+d,top,z));
+    if(k) PH.forEach(d => sagWire(p, V(sx+d,top+.25,PL[k-1]), V(sx+d,top+.25,z), .4)); });
   PH.forEach(d => {
-    sagWire(p, V(sx+d,top+.25,zs[0]), V(sx+d,top+.25,zs[1]), .5);
     sagWire(p, V(sx+d,top+.25,zs[0]), V(RACK.x+d,top,a+.9), .45);
     sagWire(p, V(RACK.x+d,top,a-.6), V(RACK.x+d,top,b+.9), .1);
   });
