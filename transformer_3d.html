@@ -683,6 +683,10 @@ function site(p){
   span(p, M.cap, EW-.06,EW+.26, 1.95,2.07, WZ-.26,WE);
   for(let z=WZ+3.4;z<WE;z+=3.6) span(p, M.wall, EW-.06,EW+.2, 0,1.97, z-.14,z+.14);
   span(p, M.grass, EW-1.5,EW, -.4,.03, 40,WE);                       // แถบหญ้าเลียบกำแพง
+  { const WN=canalEdgeZ(EW+.2)-.3;                                  // กำแพงต่อยาวถึงริมถนนเลียบคลอง
+    span(p, M.wall, EW,EW+.2, 0,1.95, WE,WN); span(p, M.cap, EW-.06,EW+.26, 1.95,2.07, WE,WN);
+    for(let z=WE+3.6;z<WN;z+=3.6) span(p, M.wall, EW-.06,EW+.2, 0,1.97, z-.14,z+.14);
+    span(p, M.wall, EW-.1,EW+.3, 0,2.15, WN-.4,WN); }
   // กำแพงฝั่งอาคาร Call Center: ต่อจากปลายกำแพงหน้า โค้งเข้ามุม แล้ววิ่งไปทางทิศเหนือ
   { const xe=WX, n=32;
     for(let i=0;i<n;i++){ const a0=i/n*Math.PI/2, a1=(i+1)/n*Math.PI/2, am=(a0+a1)/2, L=(WR+.1)*(a1-a0)+.06;
@@ -977,6 +981,8 @@ function rackSite(p){
   const sx=x1+15.2, top=11.4, a=RACK.z(7)-2.5, b=RACK.z(6)-2.5, zs=[46,74];
   // เสาไฟฟ้าเลียบกำแพงหมู่บ้าน ตั้งแต่เสาต้นทางถึงลานหลังอาคาร 6 ต้น ระยะเท่ากัน
   const PL=[0,1,2,3,4,5].map(k=>zs[0]+k*(130-zs[0])/5);
+  const zN=canalEdgeZ(sx+DX)-DZ-3.5;                                 // ต่ออีก 6 ต้นเลียบกำแพงถึงริมถนนเลียบคลอง
+  for(let k=1;k<=6;k++) PL.push(130+k*(zN-130)/6);
   PL.forEach((z,k) => { pole(p,sx,11.7,z); box(p, M.beam, 2.5,.12,.11, sx,top-.06,z); PH.forEach(d => pin(p,sx+d,top,z));
     if(k) PH.forEach(d => sagWire(p, V(sx+d,top+.25,PL[k-1]), V(sx+d,top+.25,z), .4)); });
   PH.forEach(d => {
@@ -2276,6 +2282,7 @@ function trees(){
 // ── ประกอบฉาก ──
 const root = new THREE.Group(), east = new THREE.Group(); east.position.set(DX,0,DZ); root.add(east);
 // ── คลองและถนนสายหลัก (ทล.305) ด้านหน้าไซต์ทางทิศเหนือ: แนวเฉียงตามแผนที่ ถนนเลียบคลองฝั่งใต้ สะพานจากถนนเข้าหมู่บ้าน
+const canalEdgeZ = x => CN.z+(-CN.hw-6.5-x*Math.sin(CN.a))/Math.cos(CN.a);   // ขอบใต้ถนนเลียบคลองที่ x (พิกัดโลก)
 const CN = {z:295, a:Math.atan(.7), hw:13};                 // z: แนวกึ่งกลางคลองที่ x=0, a: มุมเฉียง (ฝั่งตะวันออกเลื่อนขึ้นเหนือ), hw: ครึ่งความกว้างคลอง
 function canal(p){
   const g=new THREE.Group(); g.position.set(0,0,CN.z); g.rotation.y=CN.a; p.add(g);
