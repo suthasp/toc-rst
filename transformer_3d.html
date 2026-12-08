@@ -2409,9 +2409,11 @@ function canal(p){
       // แนวตามแผนที่: กำหนดเป็นระยะห่างจากแนวรั้วฝั่งถนนหมู่บ้าน ณ ระดับ z ต่างๆ — ช่วงต้นห่างรั้วมาก โค้ง S เข้าชิดรั้วช่วงกลาง แล้วแยกห่างไปทางตะวันตกเข้าหาคลอง
       const villX=z=>{ if(z<=zs) return vx; for(let i=1;i<=N;i++) if(pts[i][1]>=z){ const a=pts[i-1], b=pts[i], t=(z-a[1])/(b[1]-a[1]); return a[0]+(b[0]-a[0])*t; } return pts[N][0]; };
       const fen=z=>villX(z)+(WX-.1-vx);                                                                  // แนวรั้วที่ระดับ z
-      const key=[[25,zb],[24.3,176],[7,213],[7,231],[20,268],[29,297],[33,315],[36,332]].map(([o,z])=>V(fen(z)+o,0,z));
+      const key=[[25,zb],[24.3,176],[7.6,213],[7.6,231],[20,268],[29,297],[33,315],[36,332],[39,350]].map(([o,z])=>V(fen(z)+o,0,z));
       const crv=new THREE.CatmullRomCurve3(key,false,'centripetal');
       for(let i=0;i<=120;i++){ const q=crv.getPoint(i/120); if(q.z<canalEdgeZ(q.x)+.3) line.push([q.x,q.z]); }
+      { const [x1,z1]=line[line.length-1], [x0,z0]=line[line.length-2], l=Math.hypot(x1-x0,z1-z0), ux=(x1-x0)/l, uz=(z1-z0)/l; let t=0;   // ต่อปลายถนนให้ทับขอบถนนเลียบคลองเต็มความกว้าง
+        while(z1+uz*t<canalEdgeZ(x1+ux*t)+2.6) t+=.2; line.push([x1+ux*t,z1+uz*t]); }
       const nrm=line.map((q,i)=>{ const a=line[Math.max(0,i-1)], b=line[Math.min(line.length-1,i+1)], tx=b[0]-a[0], tz=b[1]-a[1], l=Math.hypot(tx,tz); return [tz/l,-tx/l]; });
       const pos=[], uv=[], idx=[];
       line.forEach((q,i)=>{ for(const s of [-1,1]){ const x=q[0]+s*hw2*nrm[i][0], z=q[1]+s*hw2*nrm[i][1]; pos.push(x,.013,z); uv.push(x/20,z/20); }
@@ -2424,8 +2426,10 @@ function canal(p){
       line.forEach((q,i)=>{ if(!i) return; const a=line[i-1], d=Math.hypot(q[0]-a[0],q[1]-a[1]), ry=Math.atan2(q[0]-a[0],q[1]-a[1]), mx=(q[0]+a[0])/2, mz=(q[1]+a[1])/2;
         acc+=d; const [nx,nz]=nrm[i];
         box(p, M.joint, .025,.004,d, mx,.016,mz).rotation.y=ry;
+        if(mz<canalEdgeZ(mx)-.6)
         for(const s of [-1,1]){ const cx=mx+s*(hw2+.12)*nx, cz=mz+s*(hw2+.12)*nz;
           box(p, k%2?(s<0?M.red:M.black):M.white, .24,.16,d+.01, cx,.08,cz).rotation.y=ry; }
+        if(mz<canalEdgeZ(mx)-.6) box(p, M.conc, 1.8,.14,d+.02, mx+(hw2+1.14)*nx,.07,mz+(hw2+1.14)*nz).rotation.y=ry;             // ทางเท้าฝั่งขาวดำ
         k++;
         if(acc>=5){ acc=0; box(p, M.joint, IR.w,.004,.025, q[0],.016,q[1]).rotation.y=ry; }
         lamp-=d; if(lamp<=0){ lamp=30; const lx=q[0]+(hw2+.8)*nx, lz=q[1]+(hw2+.8)*nz;
@@ -2434,7 +2438,8 @@ function canal(p){
       // ทางเดินมีหลังคาโค้งฝั่งขอบสีแดง (-x ด้านรั้ว): พื้นทางเท้า เสาเหล็กคู่ หลังคาโค้ง
       const cov=std(0xdfe3e4,.35,.45), cw=hw2+.3, ac=-(cw+1.6), R=1.7, A=1.05, ns=6;
       let pk=0;
-      for(let i=1;i<line.length-4;i++){ const a=line[i-1], q=line[i], d=Math.hypot(q[0]-a[0],q[1]-a[1]); if(q[1]>186) break;   // หลังคาเฉพาะช่วงต้นที่ห่างรั้วพอ
+      for(let i=1;i<line.length;i++){ const a=line[i-1], q=line[i], d=Math.hypot(q[0]-a[0],q[1]-a[1]);
+        { const ox=q[0]-(cw+3.2)*nrm[i][0], oz=q[1]-(cw+3.2)*nrm[i][1]; if(oz>canalEdgeZ(ox)-.2) break; }   // หลังคายาวจนถึงถนนเลียบคลอง
         const g=new THREE.Group(); g.position.set((q[0]+a[0])/2,0,(q[1]+a[1])/2); g.rotation.y=Math.atan2(q[0]-a[0],q[1]-a[1]); p.add(g);
         span(g, M.conc, -cw-3.2,-cw, -.3,.15, -d/2-.01,d/2+.01);                                         // พื้นทางเท้า
         for(let k=0;k<ns;k++){ const t0=-A+2*A*k/ns, t1=-A+2*A*(k+1)/ns, tm=(t0+t1)/2, w=2*R*Math.sin((t1-t0)/2)+.02;
