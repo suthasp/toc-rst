@@ -1063,8 +1063,9 @@ function cableBridge(p){
 
 // บนหลังคา: เสาล่อฟ้ามีสายยึด 4 ทาง ล่อฟ้าตามขอบ จานดาวเทียม และเสาโครงไมโครเวฟ
 // บ่อน้ำหน้าตึก Call Center: แนวบ่อโค้งตามมุมอาคาร (u 0..1 จากผนังปลายอาคารไปตามโค้งกระจก, o = ระยะห่างจากผนัง)
-const CCP = {x0:BLD.x0-22.5, cx:BLD.x0-18, cz:88, R:8, ze:96, fm:1.134, oi:.9, xm:BLD.x0-10};
-const ccW = u => .5+5.2*Math.pow(Math.max(0,Math.sin(Math.PI*u)),.7);
+const CCP = {x0:BLD.x0-22.5, cx:BLD.x0-18, cz:88, R:8, ze:96, fm:1.0, oi:.9, xm:BLD.x0-10};
+const ccW = u => { const {x0,cx,R,fm,oi,xm}=CCP, L1=cx-x0, u1=L1/(L1+R*fm), w=.5+5.2*Math.pow(Math.max(0,Math.sin(Math.PI*u)),.7);
+  if(u<=u1) return w; const sf=Math.sin(fm*(u-u1)/(1-u1)); return sf<.01 ? w : Math.max(.3, Math.min(w, (xm-.35-cx)/sf-R-oi)); };   // แคบลงปลายโค้ง ไม่ล้ำแนวทางรถ
 function ccPt(u,o,clip){ const {x0,cx,cz,R,ze,fm}=CCP, L1=cx-x0, u1=L1/(L1+R*fm); let x,z;
   if(u<u1){ x=x0+L1*u/u1; z=ze+o; } else { const f=fm*(u-u1)/(1-u1); x=cx+(R+o)*Math.sin(f); z=cz+(R+o)*Math.cos(f); }
   return [clip!==undefined?Math.min(x,CCP.xm+clip):x, z]; }
@@ -1839,7 +1840,7 @@ function buildingBack(p){
     // ดอกบัวสีแดงและใบบัว
     const pad=std(0x3f7a34,.7,0), red=std(0xc8203a,.55,0), yel=std(0xf2c544,.5,0);
     for(const [u,k] of [[.2,.45],[.27,.7],[.36,.3],[.42,.62],[.5,.8],[.58,.4],[.66,.7],[.73,.35],[.8,.55],[.33,.85],[.55,.2]]){
-      const w=ccW(u), [x,z]=ccPt(u,oi+.4+(w-.8)*k); cyl(p, pad, .32+k*.12,.02, x,.34,z);
+      const w=ccW(u); if(w<1.7) continue; const [x,z]=ccPt(u,oi+.45+(w-.9)*k); cyl(p, pad, .32+k*.12,.02, x,.34,z);
       if((u*100|0)%2===0){ const fy=.42; for(let i=0;i<8;i++){ const a=i/8*6.283, q=mesh(p, new THREE.SphereGeometry(.06,8,6), red, x+Math.cos(a)*.08,fy+.04,z+Math.sin(a)*.08); q.scale.set(.6,1.8,.9); q.rotation.set(Math.sin(a)*.6,-a,Math.cos(a)*.6); }
         mesh(p, new THREE.SphereGeometry(.04,8,6), yel, x,fy+.05,z); } }
     // น้ำพุ: หัวพ่นตามขอบด้านอาคาร พุ่งโค้งออกกลางบ่อ
