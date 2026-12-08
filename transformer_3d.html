@@ -966,6 +966,41 @@ function trRack(root, i){
 }
 const cQtc = cv(160,120,(g,w,h)=>{ g.fillStyle='#8e9091'; g.fillRect(0,0,w,h); g.fillStyle='#22262b'; g.font='900 62px Arial'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('QTC',w/2,h/2+3); });
 
+// เสาติดตั้งชุดมิเตอร์แรงสูง: สวิตช์ใบมีดตัดตอน (Disconnect switch) 3 เฟส, CT 3 ลูก, VT 2 ลูก บนคอนชั้นล่าง และโคมไฟถนน
+function meterPole(p, x, top, z){
+  const ctM=std(0x7a5a44,.45,.05), vtM=std(0x8f8a80,.5,.1), steel=M.galv;
+  const ys=top-1.05, yc=top-2.35;
+  box(p, M.beam, 2.6,.12,.11, x,ys,z); box(p, M.beam, 2.9,.12,.11, x,yc,z);                     // คอนสวิตช์ และคอน CT/VT
+  for(const y of [ys,yc]) for(const s of [-1,1]) tube(p, steel, [V(x+s*.95,y-.05,z),V(x,y-.75,z)], .022, 2);   // ค้ำคอน
+  PH.forEach(d => {
+    const px=x+d;
+    // สวิตช์ใบมีด: ฐานเหล็กตามแนวสาย ลูกถ้วยตั้ง 2 ต้น ใบมีดพาดระหว่างหัวลูกถ้วย ก้านโยกด้านข้าง
+    span(p, steel, px-.05,px+.05, ys+.06,ys+.1, z-.42,z+.42);
+    for(const dz of [-.33,.33]){ cyl(p, M.insul, .06,.42, px,ys+.31,z+dz); for(let i=0;i<4;i++) cyl(p, M.insul, .1,.03, px,ys+.16+i*.09,z+dz); span(p, steel, px-.05,px+.05, ys+.52,ys+.56, z+dz-.06,z+dz+.06); }
+    bar(p, M.galv, V(px,ys+.6,z-.33), V(px,ys+.62,z+.36), .022);
+    bar(p, steel, V(px,ys+.6,z+.36), V(px+.08,ys+.78,z+.4), .012);
+    // จัมเปอร์: สายบน → หัวสวิตช์ → CT
+    tube(p, M.black, [V(px,top+.25,z-.35),V(px,top-.1,z-.42),V(px,ys+.58,z-.4)], .012, 6);
+    tube(p, M.black, [V(px,ys+.58,z+.4),V(px+.02,ys-.4,z+.5),V(px,yc+.85,z+.15)], .012, 6);
+    // CT: ตัวทรงกระบอกสีน้ำตาลมีครีบ บุชชิ่งบน 2 ขั้ว
+    cyl(p, ctM, .17,.55, px,yc+.34,z); for(let i=0;i<4;i++) cyl(p, ctM, .2,.025, px,yc+.14+i*.13,z);
+    cyl(p, steel, .2,.05, px,yc+.085,z);
+    for(const dz of [-.08,.08]) cyl(p, M.insul, .03,.14, px,yc+.68,z+dz);
+    tube(p, M.black, [V(px,yc+.75,z-.08),V(px+.05,yc+.1,z-.55),V(px,top+.25,z-1.2)], .012, 6);   // ออกกลับขึ้นสายด้านโหลด
+  });
+  // VT 2 ลูก ระหว่างเฟส: ตัวกล่องเทาเหลี่ยมมุมมน บุชชิ่งบน
+  for(const d of [(PH[0]+PH[1])/2, (PH[1]+PH[2])/2]){
+    const px=x+d; span(p, vtM, px-.16,px+.16, yc+.06,yc+.46, z-.15,z+.15); span(p, vtM, px-.13,px+.13, yc+.46,yc+.52, z-.12,z+.12);
+    cyl(p, M.insul, .05,.22, px,yc+.63,z); for(let i=0;i<3;i++) cyl(p, M.insul, .08,.025, px,yc+.56+i*.06,z);
+  }
+  // สายลงกล่องมิเตอร์ และกล่องมิเตอร์บนเสา
+  tube(p, M.black, [V(x,yc-.05,z+.12),V(x+.05,yc-1.5,z+.16),V(x+.02,3.4,z+.16)], .02, 6);
+  span(p, std(0x9aa0a2,.5,.3), x-.28,x+.28, 2.4,3.3, z+.15,z+.42);
+  // โคมไฟถนนแขนยื่นออกฝั่งทุ่ง
+  bar(p, steel, V(x,6.2,z), V(x-1.5,6.5,z), .035); span(p, M.white, x-1.85,x-1.25, 6.38,6.5, z-.15,z+.15);
+  cyl(p, M.white, .17,.17, x-.5,5.6,z+.18);
+}
+
 // พื้นที่ข้างอาคาร: ทางเท้า ถนน เสาต้นทาง
 function rackSite(p){
   const {x1,z0,z1} = BLD;
@@ -987,6 +1022,7 @@ function rackSite(p){
   PL.push(z5, zN);
   PL.forEach((z,k) => { pole(p,sx,11.7,z); box(p, M.beam, 2.5,.12,.11, sx,top-.06,z); PH.forEach(d => pin(p,sx+d,top,z));
     if(k) PH.forEach(d => sagWire(p, V(sx+d,top+.25,PL[k-1]), V(sx+d,top+.25,z), .4)); });
+  meterPole(p, sx, top, PL[PL.length-2]);
   PH.forEach(d => {
     sagWire(p, V(sx+d,top+.25,zs[0]), V(RACK.x+d,top,a+.9), .45);
     sagWire(p, V(RACK.x+d,top,a-.6), V(RACK.x+d,top,b+.9), .1);
