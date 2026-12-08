@@ -1819,9 +1819,8 @@ function buildingBack(p){
         const o=mesh(p, new THREE.ExtrudeGeometry(q,{depth:y1-y0,bevelEnabled:false,curveSegments:14}), m, ix,y0,ez); o.rotation.x=-Math.PI/2; };
       isl(iw,iL,0,.22,std(0x9fa19e,.85,0,gHard,3)); isl(iw-.12,iL-.12,0,.24,std(0xb2b3ae,.9,0,gHard,3));
       for(const z of [ez-2.2,ez+2.2]){ cyl(p, cg, .26,cy0-.24, ix,.24+(cy0-.24)/2,z); cyl(p, cgD, .3,.08, ix,.28,z); }   // เสากลมคู่
-      // ขอบคันหินลาดจากชานบันไดไปตามแนวผนัง และฝาท่อบนทางรถ
-      span(p, std(0x9fa19e,.85,0), nb1+2.6,nb1+2.8, 0,.16, ez+3,czr-.3);
-      span(p, cgD, nb1+4.4,nb1+5.4, .012,.022, ez+4.6,ez+5.6); }
+      // ขอบคันหินลาดจากชานบันไดไปตามแนวผนัง
+      span(p, std(0x9fa19e,.85,0), nb1+2.6,nb1+2.8, 0,.16, ez+3,czr-.3); }
     span(p, blueW, nb1+.01,nb1+.06, 4.25,4.6, ez-1.5,ez+1.5);
   }
   // ── บ่อน้ำหน้าตึก Call Center: ขอบหินขัด น้ำใส ดอกบัวแดง น้ำพุโค้งตามแนวอาคาร สนามหญ้ารอบบ่อ
