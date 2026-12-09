@@ -2468,7 +2468,7 @@ function trees(){
     const rr=Math.hypot(x-WCX,z-WCZ), road = x<WCX && (z<WCZ ? rr>VR.r1-2 && rr<VR.r2+2 : x>WCX-VR.r2-2 && x<WCX-VR.r1+2);
     if(x>EW || road){ P.length=n0[0]; N.length=n0[1]; U.length=n0[2]; C.length=n0[3]; trunk.children.length=k0; } }   // เอาต้นไม้ในหมู่บ้านออก (คงลำดับสุ่มเดิม)
   { const sv=seed;                                                   // ปาล์มรอบบ่อน้ำหน้าตึก Call Center (คงลำดับสุ่มเดิมของฉาก)
-    for(const [u,e,h] of [[.04,2.2,9.5],[.3,2.4,10.5],[.62,2.2,9],[.9,1.6,8.5]]){ const [x,z]=ccPt(u,CCP.oi+ccW(u)+e,-.5); palm(x+DX, z+DZ, h); }
+    for(const [u,e,h] of [[.06,1.8,9.5],[.26,2.0,10.5],[.46,2.0,9],[.64,1.8,8.5]]){ const [x,z]=ccPt(u,CCP.oi+ccW(u)+e); palm(x+DX, z+DZ, h); }   // ปลูกนอกขอบบ่อ (ไม่บีบเข้าแนวทางรถ)
     seed=sv; }
   const g=new THREE.BufferGeometry();
   [['position',P,3],['normal',N,3],['uv',U,2],['color',C,3]].forEach(k=>g.setAttribute(k[0],new THREE.Float32BufferAttribute(k[1],k[2])));
