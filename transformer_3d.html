@@ -1188,11 +1188,11 @@ function cableBridge(p){
 
 // บนหลังคา: เสาล่อฟ้ามีสายยึด 4 ทาง ล่อฟ้าตามขอบ จานดาวเทียม และเสาโครงไมโครเวฟ
 // บ่อน้ำหน้าตึก Call Center: แนวบ่อโค้งตามมุมอาคาร (u 0..1 จากผนังปลายอาคารไปตามโค้งกระจก, o = ระยะห่างจากผนัง)
-const CCP = {x0:BLD.x0-18.4, cx:BLD.x0-18.1, cz:90.1, R:5.9, ze:96, fm:1.25, oi:.9, xm:BLD.x0-10};
-const ccW = u => { const {x0,cx,R,fm,oi,xm}=CCP, L1=cx-x0, u1=L1/(L1+R*fm), w=.5+5.2*Math.pow(Math.max(0,Math.sin(Math.PI*u)),.7);
-  if(u<=u1) return w; const sf=Math.sin(fm*(u-u1)/(1-u1)); return sf<.01 ? w : Math.max(.3, Math.min(w, (xm-.35-cx)/sf-R-oi)); };   // แคบลงปลายโค้ง ไม่ล้ำแนวทางรถ
-function ccPt(u,o,clip){ const {x0,cx,cz,R,ze,fm}=CCP, L1=cx-x0, u1=L1/(L1+R*fm); let x,z;
-  if(u<u1){ x=x0+L1*u/u1; z=ze+o; } else { const f=fm*(u-u1)/(1-u1); x=cx+(R+o)*Math.sin(f); z=cz+(R+o)*Math.cos(f); }
+const CCP = {x0:BLD.x0-18.1, cx:BLD.x0-18.1, cz:90.1, R:5.9, ze:96, a0:-1.5, fm:1.5, oi:.9, xm:BLD.x0-10};
+const ccW = u => { const {x0,cx,R,a0,fm,oi,xm}=CCP, L1=cx-x0, u1=L1/(L1+R*fm), w=.5+5.2*Math.pow(Math.max(0,Math.sin(Math.PI*u)),.7);
+  if(u<=u1) return w; const sf=Math.sin(a0+(fm-a0)*(u-u1)/(1-u1)); return sf<.01 ? w : Math.max(.3, Math.min(w, (xm-.35-cx)/sf-R-oi)); };   // แคบลงปลายโค้ง ไม่ล้ำแนวทางรถ
+function ccPt(u,o,clip){ const {x0,cx,cz,R,ze,a0,fm}=CCP, L1=cx-x0, u1=L1/(L1+R*fm); let x,z;
+  if(u<u1){ x=x0+L1*u/u1; z=ze+o; } else { const f=a0+(fm-a0)*(u-u1)/(1-u1); x=cx+(R+o)*Math.sin(f); z=cz+(R+o)*Math.cos(f); }
   return [clip!==undefined?Math.min(x,CCP.xm+clip):x, z]; }
 const PIT={z:27.6, d:1.3}, RS={x0:13, x1:15.7, z0:60.4, z1:65.6};   // RS: ช่องบันไดลงจากดาดฟ้าไปชั้น 4
 function roofTop(p){
@@ -2083,7 +2083,7 @@ function buildingBack(p){
     const solid=(pts,m,y0,y1,holes)=>{ const sh=shp(pts); if(holes) sh.holes.push(new THREE.Path(holes.map(([x,z])=>new THREE.Vector2(x,-z))));
       const o=mesh(p, new THREE.ExtrudeGeometry(sh,{depth:y1-y0,bevelEnabled:false}), m, 0,y0,0); o.rotation.x=-Math.PI/2; return o; };
     const x0=CCP.x0-3.5, zE=CCP.ze;
-    flat(poly(u=>.05,u=>oi+ccW(u)+.6+2.6*Math.sqrt(1-u),.3,[[x0,zE+.05]],[[x0,zE+oi+3.6]]), M.grass, .05);                       // สนามหญ้า
+    flat(poly(u=>.05,u=>oi+ccW(u)+.6+2.6*Math.sqrt(1-u),.3), M.grass, .05);                       // สนามหญ้า
     const wPts=poly(u=>oi,u=>oi+ccW(u),-.2);
     solid(poly(u=>oi-.35,u=>oi+ccW(u)+.35,.15), std(0xc9c3b6,.6,0,gSoft,2), 0,.42, wPts);                                      // ขอบบ่อหินขัด
     flat(wPts, std(0x1f3a3c,.9,0), .06);                                                                                       // ก้นบ่อ
