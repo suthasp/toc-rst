@@ -2619,6 +2619,18 @@ function canal(p){
             const he=pd0-.95;
             hedge([wp(he,.65), wp(he,9.4), line.fE]);
             hedge([wp(W/2+.5,T/2+.4), line.fW]);
+            // แปลงไม้ดอกหน้าแปลงไม้พุ่มป้าย ระหว่างขอบทางกับแนวโมก ถึงปลายรั้ว
+            { const A=wp(-.9,T/2+1.9), B=wp(W/2+.3,T/2+.5), C=line.fW, tri=[A,B,C];
+              const g=new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(tri.flatMap(q=>[q[0],.035,q[1]]),3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(tri.flatMap(q=>[q[0]/4,q[1]/4]),2)); g.setIndex([0,2,1]); g.computeVertexNormals();
+              if(g.attributes.normal.array[1]<0){ g.setIndex([0,1,2]); g.computeVertexNormals(); }
+              mesh(p, g, M.soil, 0,0,0);
+              const lfm=std(0x3f7a30,.9,0), cols=[0xd8243a,0xf2b81c,0xe8579a,0xf07a1a,0xfafafa,0xb43ab8].map(c=>std(c,.6,0));
+              const dl=(x,z)=>{ const [a,b]=B, [c,d]=C, L=Math.hypot(c-a,d-b); return Math.abs((c-a)*(z-b)-(d-b)*(x-a))/L; };   // ระยะจากแนวโมก
+              for(let n=0;n<160;n++){ let u=rnd(), v=rnd(); if(u+v>1){ u=1-u; v=1-v; }
+                const x=A[0]+(B[0]-A[0])*u+(C[0]-A[0])*v, z=A[1]+(B[1]-A[1])*u+(C[1]-A[1])*v; if(dl(x,z)<.45) continue;
+                const h=rnd(.18,.3), m=mesh(p, new THREE.IcosahedronGeometry(rnd(.13,.18),0), lfm, x,h*.6,z); m.scale.y=.8;
+                const cm=cols[Math.floor(rnd()*cols.length)];
+                for(let k=0;k<4;k++) mesh(p, new THREE.SphereGeometry(.045,6,4), cm, x+rnd(-.12,.12),h+rnd(-.03,.05),z+rnd(-.12,.12)); } }
             seed=sv; }                                             // ทางเท้าจากประตูถึงถนนเลียบคลอง ข้างขอบคันหินแดงขาว
           { const ds=new THREE.Group(), gs=std(0xd9dcdc,.5,.5), w=1.14;                                     // บานประตูเหล็กโปร่ง บานพับฝั่งถนน เปิดเข้าด้านใน
             for(const y of [.3,1.2,2.1]) span(ds, gs, -w,0, y-.04,y+.04, -.03,.03);
