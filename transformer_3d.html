@@ -2538,7 +2538,9 @@ function canal(p){
         const ga=xg+9.5, gb=ga+6, oa=x1-11, ob=x1-2.5;                                       // ช่องทางเข้าจากลานปูน 2 ช่อง                                                                             // ช่องทางเข้าจากลานปูน
         const zp=z0; run(seg(xg,zp,ga,zp)); run(seg(gb,z0,oa,z0)); run(seg(ob,z0,x1,z0));   // ช่วงซ้ายถอยเข้าหลังแปลงหญ้า
         const pa=x1-12, pb=x1-4.5; run(seg(xg,z1,pa,z1)); run(seg(pb,z1,x1,z1));   // รั้วด้านไกล เว้นช่องเปิด
-        const side=line.filter(q=>q[1]>=zp-.3 && q[1]<=z1+15).map(q=>[q[0]+hw2+2.35,q[1]]); run(side);   // แนวรั้วเลียบถนนภายใน
+        let je=line.length-1; for(let bk=0; je>1 && bk<9.5; je--) bk+=Math.hypot(line[je][0]-line[je-1][0],line[je][1]-line[je-1][1]);
+        const [enx,enz]=nrm[je], fe=hw2+2.35, E=[line[je][0]+fe*enx+.45*enz, line[je][1]+fe*enz-.45*enx];   // ปลายรั้วชนด้านหลังกำแพงป้าย (แนวตั้งฉากถนน)
+        const side=line.filter(q=>q[1]>=zp-.3 && q[1]<E[1]-.3).map(q=>[q[0]+fe,q[1]]); side.push(E); run(side);   // แนวรั้วเลียบถนนภายใน ยาวถึงหลังกำแพงป้าย true ที่ประตูหน้า
         const ws=std(0xb9b6ad,.9,0);
         for(const [zs,dir] of [[z0,1],[z1,-1]]) for(let x=xg+1.2;x+2.5<x1-.5;x+=2.5){ const zw=zs+dir*.9; { if(dir>0 && ((x+2.5>ga-.3 && x<gb+.3) || (x+2.5>oa-.3 && x<ob+.3))) continue; if(dir<0 && x+2.5>pa-.3 && x<pb+.3) continue;
           span(p, ws, x+.45,x+2.05, .02,.15, Math.min(zw,zw+dir*.2),Math.max(zw,zw+dir*.2)); } }           // แผงกั้นล้อคอนกรีต 2 แถว
