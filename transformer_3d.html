@@ -2371,7 +2371,7 @@ function trees(){
   for(let a=.12;a<Math.PI/2;a+=7.5/(WR-2)) tree(WCX-(WR-2)*Math.sin(a)+rnd(-.3,.3), WCZ-(WR-2)*Math.cos(a), rnd(10,14), rnd(3.6,4.6));   // ตามแนวโค้ง
   for(let z=WCZ+4;z<124;z+=rnd(6.5,9)) tree(WX+1.8+rnd(-.3,.3), z, rnd(10,14), rnd(3.6,4.6));
   // ปาล์มริมทางเดินระหว่างอาคารกับตึกข้างเคียง
-  for(let z=29;z<64;z+=rnd(3.5,5.5)) palm(BLD.x0+DX-8.6+rnd(-.4,.4), z+DZ, rnd(7,10));
+  for(let z=29;z<64;z+=rnd(3.5,5.5)){ const x=BLD.x0+DX-8.6+rnd(-.4,.4), h=rnd(7,10); if(z>36 && z<40) continue; palm(x, z+DZ, h); }   // เว้นต้นหน้าทางเข้าโรงอาหาร
   // เฟื่องฟ้าหลังกำแพง และแนวพุ่มไม้ริมถนนหมู่บ้าน
   for(let x=-17;x<13;x+=.8){
     const z=rnd(-10.9,-9.6), h=rnd(1.2,1.9);
