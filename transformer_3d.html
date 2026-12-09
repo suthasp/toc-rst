@@ -2527,11 +2527,25 @@ function canal(p){
             const pl=mesh(p, pg, mm, (x+a)/2,1.05,(z+b)/2); pl.rotation.y=-Math.atan2(z-b,x-a); } } };
         const seg=(xa,za,xb,zb2)=>{ const n=Math.max(1,Math.round(Math.hypot(xb-xa,zb2-za)/2.5)), o=[]; for(let i=0;i<=n;i++) o.push([xa+(xb-xa)*i/n, za+(zb2-za)*i/n]); return o; };
         const ga=xg+9.5, gb=ga+6, oa=x1-11, ob=x1-2.5;                                       // ช่องทางเข้าจากลานปูน 2 ช่อง                                                                             // ช่องทางเข้าจากลานปูน
-        run(seg(xg,z0,ga,z0)); run(seg(gb,z0,oa,z0)); run(seg(ob,z0,x1,z0)); const pa=x1-12, pb=x1-4.5; run(seg(xg,z1,pa,z1)); run(seg(pb,z1,x1,z1));   // รั้วด้านไกล เว้นช่องเปิด
-        const side=line.filter(q=>q[1]>=z0-.5 && q[1]<=z1+15).map(q=>[q[0]+hw2+2.35,q[1]]); run(side);   // แนวรั้วเลียบถนนภายใน
+        const zp=z0; run(seg(xg,zp,ga,zp)); run(seg(gb,z0,oa,z0)); run(seg(ob,z0,x1,z0));   // ช่วงซ้ายถอยเข้าหลังแปลงหญ้า
+        const pa=x1-12, pb=x1-4.5; run(seg(xg,z1,pa,z1)); run(seg(pb,z1,x1,z1));   // รั้วด้านไกล เว้นช่องเปิด
+        const side=line.filter(q=>q[1]>=zp-.3 && q[1]<=z1+15).map(q=>[q[0]+hw2+2.35,q[1]]); run(side);   // แนวรั้วเลียบถนนภายใน
         const ws=std(0xb9b6ad,.9,0);
-        for(const [zs,dir] of [[z0,1],[z1,-1]]){ const zw=zs+dir*.9; for(let x=xg+1.2;x+2.5<x1-.5;x+=2.5){ if(dir>0 && ((x+2.5>ga-.3 && x<gb+.3) || (x+2.5>oa-.3 && x<ob+.3))) continue; if(dir<0 && x+2.5>pa-.3 && x<pb+.3) continue;
+        for(const [zs,dir] of [[z0,1],[z1,-1]]) for(let x=xg+1.2;x+2.5<x1-.5;x+=2.5){ const zw=zs+dir*.9; { if(dir>0 && ((x+2.5>ga-.3 && x<gb+.3) || (x+2.5>oa-.3 && x<ob+.3))) continue; if(dir<0 && x+2.5>pa-.3 && x<pb+.3) continue;
           span(p, ws, x+.45,x+2.05, .02,.15, Math.min(zw,zw+dir*.2),Math.max(zw,zw+dir*.2)); } }           // แผงกั้นล้อคอนกรีต 2 แถว
+        // แปลงหญ้าขอบคันหินชิดรั้วช่วงซ้าย (ฝั่งถนนภายใน) และต้นหูกระจง 2 ต้น กิ่งแผ่เป็นชั้น
+        { const pz0=zb-1.75, pz1=zb+.25, px0=xg-.35, px1=ga-.15;   // แปลงอยู่นอกรั้ว บนขอบลานปูนแนวเดียวกับขอบลาน
+          span(p, M.conc, px0,px1, -.1,.18, pz0,pz1); span(p, M.grass, px0+.15,px1-.15, -.1,.2, pz0+.15,pz1-.15);
+          const bark=std(0x6b5a48,.95,0), lf=std(0x3a6e2a,.95,0), lf2=std(0x4f8634,.95,0), sv=seed;
+          for(const tx of [px0+2.6,px0+7]){ const tz=(pz0+pz1)/2;
+            cyl(p, bark, .14,3.4, tx,1.85,tz,'',.2);
+            for(const [ty,R,nb] of [[3.0,2.7,5],[4.1,2.1,5],[5.1,1.4,4],[5.9,.8,3]]){                     // ชั้นกิ่งแผ่ราบ
+              cyl(p, bark, .1,ty-3, tx,ty/2+.75,tz);
+              for(let b=0;b<nb;b++){ const a=b/nb*6.283+ty, ex=tx+Math.cos(a)*R*.8, ez=tz+Math.sin(a)*R*.8;
+                bar(p, bark, V(tx,ty-.15,tz), V(ex,ty,ez), .045);
+                for(let k=0;k<3;k++){ const rr=R*rnd(.22,.32), c=mesh(p, new THREE.IcosahedronGeometry(rr,1), (b+k)%2?lf:lf2, ex+rnd(-.5,.5)*R*.35,ty+.1+rnd(-.08,.12),ez+rnd(-.5,.5)*R*.35); c.scale.set(1.3,.42,1.3); c.rotation.y=rnd(0,3); } }
+              const c=mesh(p, new THREE.IcosahedronGeometry(R*.55,1), lf, tx,ty+.15,tz); c.scale.set(1.2,.3,1.2); }
+          } seed=sv; }
       }
       // ป้ายชื่อ true ริมทางเข้าจากถนนเลียบคลอง ฝั่งขอบขาวดำ: แผ่นผนังสีขาว โลโก้ตัวอักษรสีแดง ชื่อบริษัทมุมบนขวา พุ่มไม้ที่ฐาน
       { let j=line.length-1, back=0; while(j>1 && back<9.5){ back+=Math.hypot(line[j][0]-line[j-1][0],line[j][1]-line[j-1][1]); j--; }
