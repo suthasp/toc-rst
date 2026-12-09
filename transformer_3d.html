@@ -1833,15 +1833,59 @@ function buildingBack(p){
   for(let k=0;k<4;k++) for(let z=cf+1.5;z<czr-2;z+=3.6){
     if(k===0 && z+2.4>czr-8.2 && z<czr-1.8) continue;                      // เว้นช่องทางเข้าอาคาร
     if(z+2.5>zs && z-.1<zr) continue; if(z<zs && k>1) continue;            // ช่องว่างระหว่างอาคาร / อาคารหน้ามี 2 ชั้น
+    if(k===1 && z+2.4>cf+4.0 && z<cf+10.4) continue;                         // ระเบียงชั้นบนเว้าด้านข้าง
+    if(k===0 && z+2.4>zs-7.2 && z<zs-.6) continue;                          // โถงทางเข้าเว้าด้านข้างใกล้ช่องว่างระหว่างอาคาร
     span(p, M.glass, nb1-.02,nb1+.01, k*4.2+1.4,k*4.2+3.2, z,z+2.4);
     span(p, M.bldgD, nb1,nb1+.3, k*4.2+3.25,k*4.2+3.4, z-.1,z+2.5);
   }
-  for(let z=cf+2;z<czr-1;z+=7) if(z<zs-.2||z>zr) span(p, M.white, nb1-.05,nb1+.02, 1,z<zs?h2:nh-1, z,z+.08);
+  for(let z=cf+2;z<czr-1;z+=7) if((z<zs-.2||z>zr) && !(z>cf+4 && z<cf+10.4) && !(z>zs-7.4 && z<zs)) span(p, M.white, nb1-.05,nb1+.02, 1,z<zs?h2:nh-1, z,z+.08);
   // อาคาร 2 ชั้นส่วนหน้า: ตัวอาคาร ผนังกันตก หน้าต่างฝั่ง nb0 และ Air Cooled Chiller 2 ชุดบนดาดฟ้า
-  span(p, M.bldg2, nb0,nb1, 0,h2, cf,zs);
-  for(const [a,b,c,d] of [[nb0-.05,nb1+.05,cf-.05,cf+.2],[nb0-.05,nb1+.05,zs-.2,zs+.05],[nb0-.05,nb0+.2,cf+.2,zs-.2],[nb1-.2,nb1+.05,cf+.2,zs-.2]]){
+  const cp=cf-.7;
+  // อาคารโรงอาหาร (2 ชั้น) ด้านหน้า cf ฝั่ง nb0 ผนังทึบ ตู้ดับเพลิง / ทางเข้าเว้าอยู่ด้านข้าง nb1 ใกล้ช่องว่างระหว่างอาคาร (เสากลม บันไดขอบเหลืองดำ ประตูกระจก)
+  //   ชั้นบนฝั่ง nb0 ยื่นออกมา หน้าต่างแถวยาว ฝั่ง nb1 เป็นระเบียงถอยเข้า หลังคาคลุม ท่อลมใหญ่แนวตั้งที่มุม nb0 กล่องเกล็ดบนดาดฟ้า
+  { const ex0=nb1-5.6, rec=3.2, yf=4.2, gy=std(0xc3c8ca,.9,0,gRain,8), yel=std(0xf2c230,.6,0), col=std(0xeef0ef,.5,0);
+    const rs=2.6, ze1=zs-.8, ze0=ze1-6;                                                                         // โถงทางเข้าเว้าด้านข้าง nb1 ใกล้ช่องว่างระหว่างอาคาร
+    span(p, gy, nb0,nb1-rs, 0,yf, cf,zs); span(p, gy, nb1-rs,nb1, 0,yf, cf,ze0); span(p, gy, nb1-rs,nb1, 0,yf, ze1,zs);   // ชั้นล่าง
+    const bz0=cf+4.2, bz1=cf+10.2, bd=1.9;                                                                     // ระเบียงชั้นบนเว้าด้านข้าง nb1
+    span(p, gy, nb0,nb1, yf,h2, cp,bz0); span(p, gy, nb0,nb1-bd, yf,h2, bz0,bz1); span(p, gy, nb0,nb1, yf,h2, bz1,zs);   // ชั้นบน (ด้านหน้ายื่นเต็มแนว)
+    span(p, gy, nb1-.22,nb1, yf,yf+1.0, bz0,bz1); span(p, M.white, nb1-.24,nb1+.02, yf+1.0,yf+1.06, bz0,bz1);     // ผนังกันตกระเบียง
+    span(p, gy, nb1-bd,nb1, h2-.55,h2, bz0,bz1);                                                                // คานทับหลังระเบียง
+    for(const z of [bz0+1.5,bz1-1.5]) span(p, M.glass, nb1-bd-.02,nb1-bd, yf+.9,yf+3.0, z-1,z+1);               // ประตู/หน้าต่างหลังระเบียง
+    for(let i=0;i<4;i++){ const x=nb0+2.3+i*1.55; span(p, M.glass, x-.7,x+.7, yf+1.0,yf+2.5, cp-.02,cp); span(p, M.white, x-.72,x+.72, yf+1.75,yf+1.8, cp-.04,cp); }   // หน้าต่างแถวชั้นบน
+    span(p, M.bldgD, nb0,nb1, yf-.05,yf, cp,cf);                                                                // ท้องชั้นบนที่ยื่น
+    // ปล่องระบายควันครัว: ท่อเหลี่ยมสแตนเลสออกจากผนังชั้นล่างมุม nb1 ขึ้นแนบผนังจนพ้นดาดฟ้า หมวกครอบกันฝน
+    { const kx=nb1-1.3, kz=cp-.4, ks=std(0xbfc4c7,.35,.75), w=.35;
+      span(p, ks, kx-w,kx+w, 2.4,3.1, kz-w,cf);                                                                 // ข้องอออกจากผนังครัว
+      span(p, ks, kx-w,kx+w, 2.4,h2+2.2, kz-w,kz+w);                                                            // ท่อแนวตั้ง
+      for(let y=3.4;y<h2+1.5;y+=1.6) span(p, M.galv, kx-w-.04,kx+w+.04, y,y+.06, kz-w-.04,kz+w+.04);           // ปลอกรัดท่อ
+      for(const y of [3,6.2]) span(p, M.galv, kx-.04,kx+.04, y,y+.06, kz+w,cp);                                 // ขายึดผนัง
+      span(p, ks, kx-w-.25,kx+w+.25, h2+2.5,h2+2.58, kz-w-.25,kz+w+.25);                                         // หมวกครอบ
+      for(const [dx,dz] of [[-1,-1],[1,-1],[-1,1],[1,1]]) span(p, M.galv, kx+dx*w-.02,kx+dx*w+.02, h2+2.2,h2+2.5, kz+dz*w-.02,kz+dz*w+.02); }
+    // โถงทางเข้าด้านข้าง: กันสาดยื่น เสากลมคู่ ชานพักยกสูง บันได 5 ขั้นขอบเหลืองดำ ประตูกระจก ผนังเตี้ยข้างบันได กระถางต้นไม้
+    const yp=.75, stc=std(0xc9c7bf,.85,0,gHard,3), zm=(ze0+ze1)/2;
+    span(p, gy, nb1-rs,nb1+2.5, yf-.45,yf, ze0-.4,ze1+.4); span(p, col, nb1,nb1+2.5, yf-.47,yf-.45, ze0-.4,ze1+.4);
+    for(const z of [ze0-.1,ze1+.1]) cyl(p, col, .22,yf-.45, nb1+2.15,(yf-.45)/2,z);
+    span(p, stc, nb1-rs,nb1+.9, 0,yp, ze0+.1,ze1-.1);
+    for(let k=0;k<5;k++){ const xb=nb1+.9+(5-k)*.28, y1=(k+1)*.15; span(p, stc, nb1+.9,xb, 0,y1, ze0+.9,ze1-.7);
+      let j=0; for(let z=ze0+1.0;z<ze1-.8;z+=.5,j++) span(p, j%2?yel:M.black, xb-.06,xb, y1,y1+.006, z,Math.min(z+.5,ze1-.8)); }
+    span(p, M.glass, nb1-rs,nb1-rs+.02, yp,yf-.5, ze0+.9,ze1-.9); span(p, M.galv, nb1-rs,nb1-rs+.05, yp,yf-.5, zm-.03,zm+.03);
+    span(p, M.galv, nb1-rs,nb1-rs+.05, yp+2.3,yp+2.36, ze0+.9,ze1-.9); span(p, std(0x8a2a2a,.8,0), nb1-rs+.05,nb1-rs+1.0, yp,yp+.01, zm-1,zm+1);   // พรมหน้าประตู
+    span(p, col, nb1-.4,nb1+.9, 0,1.6, ze0+.1,ze0+.85); span(p, col, nb1-.4,nb1+.9, 0,1.2, ze1-.65,ze1-.1);         // ผนังเตี้ยข้างบันได
+    bar(p, M.galv, V(nb1+.85,yp+.9,ze0+.95), V(nb1+2.2,.95,ze0+.95), .025);
+    { const pl=std(0x3e7a34,.8,0); span(p, std(0xb5652f,.8,0), nb1+2.6,nb1+3.0, 0,.4, ze0-.9,ze0-.5); for(let i=0;i<6;i++){ const a=i*1.05; bar(p, pl, V(nb1+2.8,.4,ze0-.7), V(nb1+2.8+Math.cos(a)*.35,1.1,ze0-.7+Math.sin(a)*.35), .03); } }
+    // ด้านหน้า ฝั่ง nb0: ตู้ดับเพลิงแดง ท่อระบายน้ำ
+    span(p, M.red, nb0+6.4,nb0+6.8, 1.25,1.75, cf-.08,cf); span(p, M.white, nb0+6.47,nb0+6.73, 1.4,1.6, cf-.09,cf-.08);
+    for(const x of [nb0+.35,ex0-.25]) cyl(p, M.white, .05,h2, x,h2/2,cp-.08);                                    // ท่อน้ำฝน
+    // ท่อลมใหญ่แนวตั้งที่มุม nb0 ด้านหน้า ขึ้นไปเลี้ยวเข้าดาดฟ้า
+    { const dx=nb0-.55, dz=cf+.9, dm=std(0xd6dadd,.45,.6);
+      cyl(p, dm, .42,h2+.3, dx,1.4+(h2+.3)/2-.6,dz); tube(p, dm, [V(dx,h2+.9,dz),V(dx,h2+1.4,dz),V(dx+.5,h2+1.6,dz),V(dx+1.3,h2+1.6,dz)], .42, 12);
+      for(let y=2;y<h2;y+=2.2) span(p, M.galv, dx-.05,nb0, y,y+.08, dz-.05,dz+.05); span(p, dm, dx-.5,dx+.5, .8,1.0, dz-.5,dz+.5); }
+    // กล่องเกล็ดระบายอากาศบนดาดฟ้ามุมหน้า
+    span(p, gy, nb0+.6,nb0+4, h2,h2+1.5, cp+.3,cp+2.2); span(p, M.louv, nb0+.8,nb0+3.8, h2+.2,h2+1.3, cp+.28,cp+.3); span(p, M.bldgD, nb0+.5,nb0+4.1, h2+1.5,h2+1.62, cp+.2,cp+2.3);
+  }
+  for(const [a,b,c,d] of [[nb0-.05,nb1+.3,cp-.05,cp+.2],[nb0-.05,nb1+.05,zs-.2,zs+.05],[nb0-.05,nb0+.2,cp+.2,zs-.2],[nb1-.2,nb1+.3,cp+.2,zs-.2]]){
     span(p, M.bldg2, a,b, h2,h2+.9, c,d); span(p, M.white, a,b, h2+.9,h2+.98, c,d); }                // ผนังกันตกรอบดาดฟ้า
-  span(p, M.sheet, nb0+.2,nb1-.2, h2+.02,h2+.06, cf+.2,zs-.2);
+  span(p, M.sheet, nb0+.2,nb1-.2, h2+.02,h2+.06, cp+.2,zs-.2);
   span(p, M.bldgD, nb0,nb1, h2-.02,h2+.02, zs,zs+.02);
   for(let k=0;k<2;k++) for(let z=cf+1.5;z<zs-2;z+=3.6){
     span(p, M.glass, nb0-.01,nb0+.02, k*4.2+1.4,k*4.2+3.2, z,z+2.4); span(p, M.bldgD, nb0-.3,nb0, k*4.2+3.25,k*4.2+3.4, z-.1,z+2.5); }
@@ -2013,12 +2057,7 @@ function buildingBack(p){
       const o=mesh(p, new THREE.ExtrudeGeometry(new THREE.Shape(q.map(([u,v])=>new THREE.Vector2(u,v))), {depth:1.5, bevelEnabled:false}), bl, x-.9,0,z);
       o.rotation.y=Math.PI/2; }
   }
-  // ผนังปลายตึกข้างเคียงด้านถนน: หน้าต่าง 4 ชั้น แถบคาดและเสาเอ็น
-  for(let k=0;k<2;k++){
-    for(let x=nb0+1.5;x<nb1-1;x+=2.8) span(p, M.glass, x,x+1.6, k*4.2+1.4,k*4.2+3.2, cf-.01,cf+.02);
-    span(p, M.bldgD, nb0,nb1, k*4.2+3.25,k*4.2+3.4, cf-.3,cf);
-  }
-  for(let x=nb0+.8;x<nb1;x+=5.6) span(p, M.white, x,x+.1, 1,h2, cf-.05,cf+.02);
+  // (ผนังด้านหน้าอาคารโรงอาหารสร้างแยกไว้ในส่วนอาคาร 2 ชั้นด้านบน)
 }
 
 // อาคาร 4 ชั้น
