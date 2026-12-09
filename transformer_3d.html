@@ -2610,7 +2610,7 @@ function canal(p){
         const dx0=fen(zb)+7.6, ex=rX((d0+d1)/2)-hw2;
         span(p, M.road, dx0,ex+.05, -.3,.014, d0,d1);
         for(let x=ex-4;x>dx0+.5;x-=4) span(p, M.joint, x-.012,x+.012, .014,.018, d0,d1);
-        for(const [z0,z1] of [[d0-.24,d0],[d1,d1+.24]]) for(let x=ex,k=0;x>dx0;x-=1,k++) span(p, k%2?M.white:M.red, Math.max(dx0,x-1),x, -.1,.16, z0,z1);
+        for(const [z0,z1] of [[d0-.24,d0]]) for(let x=ex,k=0;x>dx0;x-=1,k++) span(p, k%2?M.white:M.red, Math.max(dx0,x-1),x, -.1,.16, z0,z1);
         const sx=rX(d1+1.4)-hw2-.3-3.35, sz=d1+1.4;
         span(p, M.white, sx-.05,sx+.05, 0,2.4, sz-.05,sz+.05);
         const ap=tex(cv(512,256,(g,w,h)=>{ g.fillStyle='#0b8a3e'; g.fillRect(0,0,w,h); g.strokeStyle='#fff'; g.lineWidth=10; g.strokeRect(12,12,w-24,h-24);
@@ -2619,6 +2619,36 @@ function canal(p){
         const pm=mesh(p, new THREE.PlaneGeometry(.9,.45), std(0xffffff,.6,0,ap), sx+.07,2.1,sz); pm.rotation.y=Math.PI/2;
         span(p, M.white, sx+.055,sx+.065, 1.86,2.34, sz-.47,sz+.47);
       }
+      // ที่จอดรถมอเตอร์ไซค์ระหว่างทางเดินมีหลังคากับรั้วหมู่บ้าน (เหนือทางรถแยก): ลานปูน โรงจอดโครงเหล็กสีขาวหลังคาเพิงลาดเดียว ค้ำยันทแยง รถจอดเรียงใต้หลังคา คานกั้นเหลืองดำที่หัวแถว
+      { const rX=z=>{ let b=line[0]; for(const q of line) if(Math.abs(q[1]-z)<Math.abs(b[1]-z)) b=q; return b[0]; };
+        const wf=std(0xf2f2ee,.45,.2), rfm=std(0xc9ccc9,.5,.35), yb=std(0xf0a020,.5,.1), tyre=std(0x1c1c1c,.9,0), sv=seed;
+        const bc=[std(0xa3262a,.35,.3),std(0x1d1f22,.35,.3),std(0xe8e8e4,.35,.3),std(0x2f3d6b,.35,.3),std(0x8b8f93,.35,.4)];
+        const L=2.6, z00=d1+2.2, uP=[2.3,3.9], yR0=2.45, yR1=2.75;
+        const bike=(g,u,v,ry,m)=>{ const b=new THREE.Group(); b.position.set(u,0,v); b.rotation.y=ry; g.add(b);
+          for(const x of [-.62,.62]){ cyl(b, tyre, .28,.09, x,.28,0,'z'); cyl(b, M.galv, .12,.1, x,.28,0,'z'); }
+          span(b, m, -.55,.35, .38,.72, -.15,.15); span(b, M.black, -.6,.05, .72,.82, -.14,.14);                       // ตัวถัง เบาะ
+          span(b, m, .25,.5, .45,.95, -.17,.17); bar(b, M.galv, V(.62,.28,0), V(.42,1.0,0), .025);                     // บังลมหน้า โช๊ค
+          span(b, M.black, .38,.46, .98,1.02, -.34,.34); span(b, m, -.75,-.55, .55,.62, -.12,.12); };              // แฮนด์ ท้าย
+        let n=0;
+        for(let z=z00; n<14; z+=L, n++){ const zc=z+L/2, f0=fen(zc), w=rX(zc)-hw2-3.6-f0; if(w<7.2) break;
+          const tx=fen(zc+1)-fen(zc-1), g=new THREE.Group(); g.position.set(f0,0,zc); g.rotation.y=Math.atan2(tx,2); p.add(g);
+          span(g, M.conc, .5,w+.3, -.2,.08, -L/2-.01,L/2+.01); span(g, M.joint, .5,w+.3, .08,.085, L/2-.012,L/2+.012);   // ลานปูน
+          for(let k=0;k<2;k++){ const v=-L/2+.65+k*1.3; span(g, M.paint, 1.3,4.9, .08,.087, v+.6,v+.66); }          // เส้นแบ่งช่อง
+          const r=box(g, rfm, Math.hypot(4.6,yR1-yR0)+.2,.04,L+.02, 3.1,(yR0+yR1)/2+.12,0); r.rotation.z=Math.atan2(yR1-yR0,4.6);   // หลังคาเมทัลชีทลาดลงฝั่งรั้ว
+          span(g, wf, .8,5.4, yR0+.02,yR0+.08, -L/2,L/2); span(g, wf, .8,5.4, yR1-.06+.1,yR1+.1, -L/2,L/2);           // แปหัวท้าย
+          span(g, wf, .8,.86, yR0-.1,yR0+.08, -L/2,L/2); span(g, wf, 5.34,5.4, yR1-.08,yR1+.12, -L/2,L/2);           // ขอบชายคา
+          // โครงเสาคู่ทุกช่อง: เสา คานยื่นรับหลังคา คานกลาง ค้ำยันทแยง
+          const yb2=u=>yR0+(yR1-yR0)*(u-.8)/4.6;
+          for(const u of uP){ span(g, wf, u-.05,u+.05, 0,yb2(u), -L/2+.05,-L/2+.15); span(g, M.conc, u-.15,u+.15, .08,.16, -L/2-.0,-L/2+.2); }
+          bar(g, wf, V(.8,yR0-.02,-L/2+.1), V(5.4,yR1-.02,-L/2+.1), .05);
+          span(g, wf, uP[0],uP[1], 1.05,1.13, -L/2+.06,-L/2+.14);
+          bar(g, wf, V(uP[0],1.13,-L/2+.1), V(uP[1],yb2(uP[1])-.08,-L/2+.1), .035); bar(g, wf, V(uP[0],.2,-L/2+.1), V(uP[1],1.05,-L/2+.1), .035);
+          for(const s2 of [-1,1]) bar(g, wf, V(uP[s2>0?1:0],yb2(uP[s2>0?1:0])-.6,-L/2+.1), V(s2>0?5.2:.95,yb2(s2>0?5.2:.95)-.06,-L/2+.1), .03);   // ค้ำปลายคานยื่น
+          if(n===0){ span(g, yb, 2.0,4.2, .75,.85, -L/2-.25,-L/2-.17); for(const u of [2.05,4.15]) span(g, yb, u-.05,u+.05, 0,.85, -L/2-.26,-L/2-.16);   // คานกั้นเหลืองดำหัวแถว
+            for(let u=2.2;u<4.1;u+=.4) span(g, M.black, u,u+.2, .74,.86, -L/2-.27,-L/2-.15); }
+          for(let k=0;k<3;k++) if(rnd()<.75) bike(g, 3.1+rnd(-.2,.3), -L/2+.45+k*.85, rnd(-.15,.15)+(rnd()<.85?0:Math.PI), bc[Math.floor(rnd()*bc.length)]);
+        }
+        seed=sv; }
       // ลานจอดรถหินคลุกเหนือลานปูน ฝั่งขอบขาวดำถึงกำแพงด้านข้าง: รั้วตาข่ายเหล็กรอบลาน (เว้นช่องทางเข้าจากลานปูน) ช่องจอด 2 แถวหันหน้าเข้าหารั้ว
       { const rX=z=>{ let b=line[0]; for(const q of line) if(Math.abs(q[1]-z)<Math.abs(b[1]-z)) b=q; return b[0]; };
         const z0=zb+.45, z1=zb+19.5, x1=EW-.4, fo=z=>rX(z)+hw2+2.35, xg=fo((z0+z1)/2)+.1;
