@@ -1834,10 +1834,11 @@ function buildingBack(p){
     }
   }
   for(let k=0,z=27.6;k<8;k++,z+=2.3){                          // ท่อไอเสีย Generator 8 ท่อ ระยะห่างเท่ากัน
+    if(k===4 || k===6) continue;                                // เอาออก 2 ท่อ
     const x=x0-.38;
-    const yt=H+1.2+(k%2)*.4;                                     // ปลายท่อพ้นหลังคาแล้วโค้งออกนอกอาคาร
+    const yt=H+1.2+(k%2)*.4;                                     // ปลายท่อพ้นหลังคาแล้วโค้งกลับเข้าหาตัวอาคาร
     cyl(p, M.steel, .13,yt-2.2, x,2.2+(yt-2.2)/2,z);
-    tube(p, M.steel, [V(x,yt-.05,z),V(x,yt+.3,z),V(x-.15,yt+.5,z),V(x-.55,yt+.6,z)], .13, 12);
+    tube(p, M.steel, [V(x,yt-.05,z),V(x,yt+.3,z),V(x+.18,yt+.55,z),V(x+.6,yt+.6,z),V(x+.9,yt+.4,z)], .13, 14);
     tube(p, M.steel, [V(x,2.3,z),V(x,1.6,z),V(x0-.05,1.2,z)], .13, 8);
     for(let y=f;y<H;y+=f) span(p, M.galv, x-.2,x0, y+.3,y+.38, z-.06,z+.06);
   }
