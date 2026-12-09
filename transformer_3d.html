@@ -2645,10 +2645,10 @@ function canal(p){
           span(g, wf, uP[0],uP[1], 1.05,1.13, -L/2+.06,-L/2+.14);
           bar(g, wf, V(uP[0],1.13,-L/2+.1), V(uP[1],yb2(uP[1])-.08,-L/2+.1), .035); bar(g, wf, V(uP[0],.2,-L/2+.1), V(uP[1],1.05,-L/2+.1), .035);
           for(const s2 of [-1,1]) bar(g, wf, V(uP[s2>0?1:0],yb2(uP[s2>0?1:0])-.6,-L/2+.1), V(s2>0?5.2:.95,yb2(s2>0?5.2:.95)-.06,-L/2+.1), .03);   // ค้ำปลายคานยื่น
-          if(n===0){ // รั้วแผงตาข่ายเหล็กเชื่อมชุบกัลวาไนซ์ วางบนฐานคอนกรีตสี่เหลี่ยม มุมลานฝั่งทางรถแยก/ทางเดินมีหลังคา (รูปตัว L)
+          if(n===0){ // รั้วแผงตาข่ายเหล็กเชื่อมชุบกัลวาไนซ์ วางบนฐานคอนกรีตสี่เหลี่ยม มุมลานฝั่งทางรถแยก/ทางเดินมีหลังคา (คอกสี่เหลี่ยม มีช่องทางเข้าออก)
             const pm=tex(cv(128,128,(c,W2,H2)=>{ c.clearRect(0,0,W2,H2); c.strokeStyle='#c4c9cc'; c.lineWidth=4; for(let i=0;i<=W2;i+=16){ c.beginPath(); c.moveTo(i,0); c.lineTo(i,H2); c.stroke(); } for(let j=0;j<=H2;j+=42){ c.beginPath(); c.moveTo(0,j); c.lineTo(W2,j); c.stroke(); } }), true);
             const pmm=std(0xffffff,.45,.6,pm); pmm.transparent=true; pmm.alphaTest=.35; pmm.side=THREE.DoubleSide; pmm.userData.noCast=true;
-            const vz=-L/2-.35, ux=w+.05, pts=[[w-4.6,vz],[w-2.3,vz],[ux,vz],[ux,vz+2.3],[ux,vz+4.6]];
+            const vz=-L/2-.35, ux=w+.05, ul=w-4.6, pts=[[w-2.3,vz],[ux,vz],[ux,vz+2.3],[ux,vz+4.6],[w-2.3,vz+4.6],[ul,vz+4.6],[ul,vz+2.3],[ul,vz]];   // ล้อมเป็นคอก เว้นช่องทางเข้าออก ul..w-2.3 ด้านทางรถแยก
             pts.forEach(([u,v],i)=>{ span(g, M.conc, u-.14,u+.14, .08,.3, v-.14,v+.14); span(g, M.galv, u-.03,u+.03, .3,2.1, v-.03,v+.03);
               if(i){ const [a2,b2]=pts[i-1], Lp=Math.hypot(u-a2,v-b2), pg=new THREE.PlaneGeometry(Lp-.08,1.75), uvp=pg.attributes.uv; for(let k=0;k<uvp.count;k++) uvp.setXY(k, uvp.getX(k)*Lp/.6, uvp.getY(k)*2);
                 const pl=mesh(g, pg, pmm, (u+a2)/2,1.2,(v+b2)/2); pl.rotation.y=-Math.atan2(v-b2,u-a2);
