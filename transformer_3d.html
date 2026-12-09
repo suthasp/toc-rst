@@ -1970,17 +1970,18 @@ function buildingBack(p){
     // บันไดเหล็กขึ้นลาน (ฝั่งประตู)
     for(let k=0;k<5;k++){ const y=.26*(k+1), z=qz0-1.4+k*.27; span(p, M.galv, qb-1.3,qb-.2, y-.03,y, z,z+.27); }
     for(const x of [qb-1.32,qb-.18]){ bar(p, M.galv, V(x,0,qz0-1.45), V(x,qh,qz0), .03); bar(p, M.galv, V(x,.95,qz0-1.45), V(x,qh+.95,qz0), .025); cyl(p, M.galv, .025,.95, x,.475,qz0-1.45); }
-    // หม้อแปลงน้ำมัน 1000 kVA 2 ลูก: ถังหลัก ครีบระบายความร้อน ตู้เคเบิลด้านบน แท่นเหล็ก
+    // หม้อแปลงน้ำมัน 1000 kVA 2 ลูก (ฝั่ง qz0 ยี่ห้อเอกรัฐ EKARAT, ฝั่ง qz1 ยี่ห้อ QTC): ถังหลัก ครีบระบายความร้อน ตู้เคเบิลด้านบน แท่นเหล็ก
     const tk=std(0xd3d2c8,.55,.3), skid=std(0xc4c6c4,.5,.5);
-    const plate=std(0xffffff,.6,0,tex(cv(256,192,(g,w,h)=>{ g.fillStyle='#e4e3da'; g.fillRect(0,0,w,h); g.strokeStyle='#222'; g.lineWidth=6; g.strokeRect(20,10,w-40,80); g.fillStyle='#111'; g.font='bold 64px Arial'; g.textAlign='center'; g.fillText('1000',w/2,74); g.fillStyle='#b01818'; g.font='bold 52px Arial'; g.fillText('QTC',w/2,160); })));
-    for(const tz of [qz0+1.9, qz1-1.9]){ const tx=(qa+qb)/2, y=qh+.05;
+    const plateOf=(brand,col)=>std(0xffffff,.6,0,tex(cv(256,192,(g,w,h)=>{ g.fillStyle='#e4e3da'; g.fillRect(0,0,w,h); g.strokeStyle='#222'; g.lineWidth=6; g.strokeRect(20,10,w-40,80); g.fillStyle='#111'; g.font='bold 64px Arial'; g.textAlign='center'; g.fillText('1000',w/2,74); g.fillStyle=col; g.font='bold 46px Arial'; g.fillText(brand,w/2,158); })));
+    const plates=[plateOf('EKARAT','#1d4f9c'), plateOf('QTC','#b01818')];
+    for(const [ti,tz] of [qz0+1.9, qz1-1.9].entries()){ const tx=(qa+qb)/2, y=qh+.05;
       for(const dz of [-.65,.65]) span(p, skid, tx-.85,tx+.85, y,y+.45, tz+dz-.06,tz+dz+.06);
       span(p, tk, tx-.7,tx+.7, y+.45,y+1.75, tz-.6,tz+.6);                                                          // ถังหลัก
       for(let i=0;i<9;i++){ const x=tx-.62+i*.155; for(const s of [-1,1]) span(p, tk, x-.02,x+.02, y+.55,y+1.65, tz+s*.6,tz+s*.98); }   // ครีบ
       span(p, tk, tx-.75,tx+.75, y+1.75,y+1.82, tz-.65,tz+.65);
       span(p, tk, tx-.05,tx+.7, y+1.82,y+2.85, tz-.55,tz+.55);                                                       // ตู้เคเบิลด้านบน
       for(const z of [tz-.27,tz+.27]) span(p, std(0xb9b8ae,.6,.3), tx+.7,tx+.71, y+1.9,y+2.75, z-.25,z+.25);
-      mesh(p, new THREE.PlaneGeometry(.42,.32), plate, tx-.705,y+1.35,tz).rotation.y=-Math.PI/2;
+      mesh(p, new THREE.PlaneGeometry(.42,.32), plates[ti], tx-.705,y+1.35,tz).rotation.y=-Math.PI/2;
       cyl(p, tk, .14,.55, tx-.35,y+2.1,tz+.2); cyl(p, M.insul, .05,.25, tx-.35,y+2.0,tz-.3); }
   }
   // ดาดฟ้าโรงอาหาร: พื้นปูนแนวฝั่ง nb0 และ Air Cooled Chiller 3 เครื่องวางขวางบนพื้นปูน
