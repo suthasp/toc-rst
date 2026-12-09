@@ -1812,7 +1812,13 @@ function buildingBack(p){
       span(p, M.cdu, cx-1.0,cx+1.0, ah+.3,ah+1.5, z-.75,z+.75);
       span(p, M.galv, cx-.95,cx+.95, ah+1.5,ah+2.4, z-.7,z+.7);
       span(p, M.cduD, cx-1.01,cx+1.01, ah+1.48,ah+1.52, z-.76,z+.76);
-      for(const s of [-1,1]){ cyl(p, M.black, .3,.04, cx+s*.45,ah+2.42,z); const t=mesh(p, new THREE.TorusGeometry(.3,.012,4,18), M.black, cx+s*.45,ah+2.45,z); t.rotation.x=Math.PI/2; }
+      for(const s of [-1,1]){ const hx=cx+s*.46, y0=ah+2.4;                              // ปล่องลมร้อนเหล็กชุบสังกะสีครอบพัดลมแต่ละตัว: ฐานสอบ แล้วตั้งตรงสูงขึ้นไป ปลายเปิด
+        const fg=new THREE.CylinderGeometry(.5*Math.SQRT2*.84, .5*Math.SQRT2, .4, 4); fg.rotateY(Math.PI/4);
+        const fl=mesh(p, fg, M.galv, hx,y0+.2,z); fl.scale.set(.92,1,1.42);
+        span(p, M.galv, hx-.39,hx+.39, y0+.4,y0+1.85, z-.6,z+.6);
+        span(p, M.cduD, hx-.4,hx+.4, y0+.4,y0+.45, z-.61,z+.61);                         // รอยต่อหน้าแปลน
+        span(p, M.cduD, hx-.41,hx+.41, y0+1.8,y0+1.87, z-.62,z+.62);                     // ขอบปากปล่อง
+        span(p, M.black, hx-.33,hx+.33, y0+1.86,y0+1.88, z-.54,z+.54); }                   // ช่องเปิดด้านบน
     }
     // ราวกันตกบนผนังกันตก
     for(let z=za+.2;z<=zb;z+=1.5) cyl(p, M.galv, .025,1.0, xa+.05,ah+1.0,z);
