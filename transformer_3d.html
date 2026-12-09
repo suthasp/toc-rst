@@ -2562,15 +2562,16 @@ function canal(p){
       { const ca=Math.cos(CN.a), sa=Math.sin(CN.a), fz=x=>canalEdgeZ(x)-.8;
         const msh=tex(cv(128,128,(g,w,h)=>{ g.clearRect(0,0,w,h); g.strokeStyle='#c9ced2'; g.lineWidth=5; for(let i=0;i<=w;i+=32){ g.beginPath(); g.moveTo(i,0); g.lineTo(i,h); g.stroke(); } for(let j=0;j<=h;j+=64){ g.beginPath(); g.moveTo(0,j); g.lineTo(w,j); g.stroke(); } }), true);
         const mm=std(0xffffff,.5,.6,msh); mm.transparent=true; mm.alphaTest=.35; mm.side=THREE.DoubleSide; mm.userData.noCast=true;
-        const fence=(xa,xb)=>{ const n=Math.max(1,Math.round((xb-xa)*1/ca/2.5)), pts=[]; for(let i=0;i<=n;i++){ const x=xa+(xb-xa)*i/n; pts.push([x,fz(x)]); }
+        const fence=(xa,xb,pre)=>{ const n=Math.max(1,Math.round((xb-xa)*1/ca/2.5)), pts=pre?[pre]:[]; for(let i=0;i<=n;i++){ const x=xa+(xb-xa)*i/n; pts.push([x,fz(x)]); }
           pts.forEach(([x,z],i)=>{ cyl(p, M.galv, .04,1.95, x,.98,z); span(p, M.conc, x-.12,x+.12, 0,.12, z-.12,z+.12);
             if(i){ const [a,b]=pts[i-1], L=Math.hypot(x-a,z-b), pg=new THREE.PlaneGeometry(L,1.8), uv=pg.attributes.uv; for(let k=0;k<uv.count;k++) uv.setXY(k, uv.getX(k)*L/.5, uv.getY(k)*1.8);
               const pl=mesh(p, pg, mm, (x+a)/2,1.05,(z+b)/2); pl.rotation.y=-Math.atan2(z-b,x-a); } }); };
         let xc=line[0][0]; for(let i=1;i<line.length;i++) if(line[i][1]>=fz(line[i][0])){ xc=line[i][0]; break; }      // ถนนภายในตัดแนวรั้ว
-        const fo=WX-.1-vx; let xv=WX;                                                                    // ปลายกำแพงหมู่บ้านริมถนนเลียบคลอง
-        pts.forEach((q,i)=>{ const a=pts[Math.max(0,i-1)], b=pts[Math.min(N,i+1)], tx=b[0]-a[0], tz=b[1]-a[1], l=Math.hypot(tx,tz), x=q[0]+fo*tz/l, z=q[1]-fo*tx/l; if(z<canalEdgeZ(x)-1) xv=x; });
+        const fo=WX-.1-vx; let xv=WX, zv=0;                                                                    // ปลายกำแพงหมู่บ้านริมถนนเลียบคลอง
+        pts.forEach((q,i)=>{ const a=pts[Math.max(0,i-1)], b=pts[Math.min(N,i+1)], tx=b[0]-a[0], tz=b[1]-a[1], l=Math.hypot(tx,tz), x=q[0]+fo*tz/l, z=q[1]-fo*tx/l; if(z<canalEdgeZ(x)-1){ xv=x; zv=z; } });
         const gx0=EW-17.5, gx1=EW-11.5;                                                                   // ช่องประตูเลื่อน
-        fence(xv+.2, xc-hw2-2.7); fence(xc+hw2+.7, gx0); fence(gx1, EW-.05);
+        fence(xv+.6, xc-hw2-2.7, [xv+.05,zv]);   // ต่อจากหัวกำแพงหมู่บ้านไม่ให้มีช่องว่าง
+        fence(xc+hw2+.7, gx0); fence(gx1, EW-.05);
         for(const x of [gx0,gx1]){ span(p, M.galv, x-.08,x+.08, 0,2.1, fz(x)-.08,fz(x)+.08); }
         const L=gx1-gx0, Lg=L/ca, src=new THREE.Group(), gs=std(0xd9dcdc,.5,.5), gd=std(0x6d7175,.5,.5);
         for(const y of [.32,1.25,2.0]) span(src, gs, 0,Lg, y-.05,y+.05, -.05,.05);
