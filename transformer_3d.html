@@ -2579,8 +2579,8 @@ function canal(p){
         { const rc=-off, wl=std(0xf2f3f1,.55,0), xw0=rc-hw2-cw-3.6, xw1=rc-hw2-.3, gz=-T/2-.3;
           span(sg, M.conc, xw0-.1,xw1+.1, -.2,.15, -.3,.3);
           const pd1=xw1-.35, pd0=pd1-1.2;                                                                 // ช่องประตูคนเดินในกำแพง ใกล้ประตูเลื่อน
-          span(sg, wl, xw0,pd0, .15,2.6, -.2,.2); span(sg, wl, pd1,xw1, .15,2.6, -.2,.2); span(sg, wl, pd0,pd1, 2.25,2.6, -.2,.2);
-          span(sg, std(0xd9dcdc,.5,.2), xw0-.04,xw1+.04, 2.6,2.66, -.24,.24);
+          span(sg, wl, xw0,pd0, .15,2.6, -.2,.2); span(sg, wl, pd1,xw1, .15,2.6, -.2,.2);
+          for(const [a,b] of [[xw0-.04,pd0],[pd1,xw1+.04]]) span(sg, std(0xd9dcdc,.5,.2), a,b, 2.6,2.66, -.24,.24);   // ไม่มีทับหลังเหนือประตู
           for(const x of [pd0,pd1]) span(sg, M.galv, x-.04,x+.04, .15,2.25, -.2,.2);                           // วงกบเหล็ก
           span(sg, M.conc, pd0-.6,rc-hw2-.25, -.02,.13, .3,10.0);                                             // ทางเท้าจากประตูถึงถนนเลียบคลอง ข้างขอบคันหินแดงขาว
           { const ds=new THREE.Group(), gs=std(0xd9dcdc,.5,.5), w=1.14;                                     // บานประตูเหล็กโปร่ง บานพับฝั่งถนน เปิดเข้าด้านใน
