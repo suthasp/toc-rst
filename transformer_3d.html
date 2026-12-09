@@ -569,7 +569,18 @@ function highVoltage(p){
   // วงจรบน: ตลอดแนว
   all.forEach(x => { armZ(p,x,YA-.3); PH.forEach(z => pin(p,x,YA-.24,PZ+z)); });
   for(let i=0;i<all.length-1;i++) PH.forEach(z => sagWire(p, V(all[i],YA,PZ+z), V(all[i+1],YA,PZ+z), .16));
-  PH.forEach(z => { sagWire(p, V(x1-24,YA-1,PZ+z), V(x1,YA,PZ+z), .6); strain(p,x1,YA-.02,PZ+z,-1); strain(p,x10,YA-.02,PZ+z,-1); });
+  const xr=-33;                                                  // เสาริมกำแพงหน้า: ดรอปเอาต์ + กับดักฟ้าผ่า + เคเบิลลงใต้ดิน (เสาต้นทางบนแนวสายเข้า)
+  PH.forEach(z => { sagWire(p, V(xr+.75,YA,PZ+z), V(x1,YA,PZ+z), .2); strain(p,xr,YA-.02,PZ+z,1); strain(p,x1,YA-.02,PZ+z,-1); strain(p,x10,YA-.02,PZ+z,-1); });   // สายสุดที่เสาริมกำแพง (ปลายสายยึดลูกถ้วยแขวน)
+  pole(p, xr, 11.7); armZ(p,xr,YA-.3);
+  for(const y of [9.3,7.5]) for(const dx of [-.07,.07]) box(p, M.beam, .06,.1,2.4, xr+dx,y,PZ);           // คอนคู่ชุดดรอปเอาต์ / ชุดกับดัก
+  for(const y of [9.0,7.2]) for(const s of [-1,1]) bar(p, M.galv, V(xr,y-.7,PZ), V(xr,y,PZ+s*.9), .025);  // ขาค้ำคอน
+  PH.forEach((z0,k) => { const z=PZ+z0*.95, f=xr+.12;
+    cutout(p,f,9.3,z); arrester(p,xr+.1,7.5,z);
+    tube(p, M.wire, [V(xr+.25,YA-.05,PZ+z0),V(xr+.55,YA-.5,PZ+z0*.98),V(f+.3,10.05,z+.1),V(f,9.72,z+.24)], .018, 20);          // สายแยกจากสายเมนลงดรอปเอาต์
+    tube(p, M.black, [V(f,8.9,z+.22),V(f+.35,8.4,z+.15),V(xr+.45,7.9,z),V(xr+.2,7.75,z),V(xr+.38,6.6,PZ+z0*.6),V(xr+.3,5.0,PZ+.3+k*.06),V(xr+.24,3.9,PZ+.22)], .03, 40);   // เคเบิลลงผ่านกับดัก
+  });
+  cyl(p, M.galv, .09,3.9, xr+.24,1.95,PZ+.22); cyl(p, M.galv, .11,.1, xr+.24,3.9,PZ+.22);           // ท่อร้อยเคเบิลลงดิน
+  for(const y of [1.2,2.6]) span(p, M.galv, xr+.12,xr+.36, y,y+.05, PZ+.1,PZ+.34);
   // วงจรล่าง: P3 ถึงกลางโครง
   const low=[x2,x3,FX[0],FX[1],FX[2]];
   low.forEach(x => { armZ(p,x,YB-.3); PH.forEach(z => pin(p,x,YB-.24,PZ+z)); });
@@ -802,6 +813,20 @@ function site(p){
   span(p, M.galv, b-1.5,b-1.1, P+1.0,P+1.5, d,d+.16); cyl(p, M.black, .035,P+1.0, b-1.3,(P+1.0)/2,d+.1);
   cyl(p, M.blue, .06,b-a+.2, (a+b)/2,.4,d+.28,'x'); cyl(p, M.blue, .06,.5, b+.05,.4,d+.05,'z');
   for(const x of [a+.6,a+1.4]){ cyl(p, M.red, .09,.4, x,.55,d+.35,'z'); cyl(p, M.galv, .11,.06, x,.55,d+.56,'z'); }
+  // ห้องปั๊มน้ำโครงเหล็กผนังตะแกรง หลังคาแบน ชิดกำแพงหน้า ข้างเสาไฟริมกำแพง
+  { const x0=-32.4, x1=-29.6, z0=WZ+.25, z1=WZ+1.9, hh=2.25, fr=std(0x8a8f92,.5,.6);
+    const gm=new THREE.MeshStandardMaterial({map:tex(cv(64,64,g=>{ g.strokeStyle='#a9aeb0'; g.lineWidth=4; g.strokeRect(2,2,60,60); }),true), transparent:true, side:THREE.DoubleSide, roughness:.5, metalness:.5, depthWrite:false}); gm.userData={uv:.08, noCast:true};
+    span(p, M.conc, x0-.15,x1+.15, 0,.18, z0-.1,z1+.15);
+    for(const x of [x0,x1]) for(const z of [z0,z1]) span(p, fr, x-.04,x+.04, .18,hh, z-.04,z+.04);
+    for(const y of [.25,hh-.05]){ span(p, fr, x0,x1, y-.03,y+.03, z1-.03,z1+.03); for(const x of [x0,x1]) span(p, fr, x-.03,x+.03, y-.03,y+.03, z0,z1); }
+    span(p, fr, (x0+x1)/2-.03,(x0+x1)/2+.03, .18,hh, z1-.03,z1+.03);
+    mesh(p, new THREE.PlaneGeometry(x1-x0,hh-.3), gm, (x0+x1)/2,(hh+.3)/2,z1);
+    for(const x of [x0,x1]) mesh(p, new THREE.PlaneGeometry(z1-z0,hh-.3), gm, x,(hh+.3)/2,(z0+z1)/2).rotation.y=Math.PI/2;
+    span(p, M.sheet, x0-.2,x1+.2, hh,hh+.06, z0-.05,z1+.25); span(p, fr, x0-.2,x1+.2, hh-.08,hh, z1+.2,z1+.25);   // หลังคาแบน
+    cyl(p, std(0x6f7478,.6,.4), .13,1.5, x0+1.4,.93,z0+.5); cyl(p, M.galv, .17,.06, x0+1.4,1.7,z0+.5);       // ท่อดิ่งหัวบ่อ
+    cyl(p, std(0x2d5fa8,.45,.3), .16,.55, x0+.7,.5,z0+.75,'x'); span(p, M.galv, x0+.35,x0+1.05, .18,.3, z0+.5,z0+1.0);   // ปั๊มน้ำ
+    span(p, std(0xe8b81c,.6,.1), x1-.7,x1-.3, .4,.75, z0+.6,z0+.9);                                                         // ตู้ควบคุมสีเหลือง
+    span(p, std(0x2a2d30,.6,.3), x1-.75,x1-.25, .18,.4, z0+.5,z0+1.0); }
   // ท่อดับเพลิงจากแนวกำแพงเข้าห้อง
   cyl(p, M.red, .12,WZ+.5-c+.1, -23.9,1.15,(WZ+.5+c)/2,'z'); cyl(p, M.red, .165,.07, -23.9,1.15,c-.1,'z');
 
