@@ -1188,7 +1188,7 @@ function cableBridge(p){
 
 // บนหลังคา: เสาล่อฟ้ามีสายยึด 4 ทาง ล่อฟ้าตามขอบ จานดาวเทียม และเสาโครงไมโครเวฟ
 // บ่อน้ำหน้าตึก Call Center: แนวบ่อโค้งตามมุมอาคาร (u 0..1 จากผนังปลายอาคารไปตามโค้งกระจก, o = ระยะห่างจากผนัง)
-const CCP = {x0:BLD.x0-25.5, cx:BLD.x0-24, cz:84.2, R:11.8, ze:96, fm:1.0, oi:.9, xm:BLD.x0-10};
+const CCP = {x0:BLD.x0-18.4, cx:BLD.x0-18.1, cz:90.1, R:5.9, ze:96, fm:1.25, oi:.9, xm:BLD.x0-10};
 const ccW = u => { const {x0,cx,R,fm,oi,xm}=CCP, L1=cx-x0, u1=L1/(L1+R*fm), w=.5+5.2*Math.pow(Math.max(0,Math.sin(Math.PI*u)),.7);
   if(u<=u1) return w; const sf=Math.sin(fm*(u-u1)/(1-u1)); return sf<.01 ? w : Math.max(.3, Math.min(w, (xm-.35-cx)/sf-R-oi)); };   // แคบลงปลายโค้ง ไม่ล้ำแนวทางรถ
 function ccPt(u,o,clip){ const {x0,cx,cz,R,ze,fm}=CCP, L1=cx-x0, u1=L1/(L1+R*fm); let x,z;
@@ -1868,10 +1868,10 @@ function buildingBack(p){
   span(p, M.conc, x0-3.6,x0-3.45, .04,.14, BLD.z0,Z); span(p, M.conc, x0-7.15,x0-7, .04,.14, BLD.z0,Z);
   span(p, M.tileB, x0-2.6,x0, .04,.08, BLD.z0,Z);
   const nb0=x0-24, nb1=x0-10, nh=17.6;                              // ตึกข้างเคียง
-  const di=2.2, nbE=nb1-di, R=nbE-nb0, ze=96, cxr=nb0, czr=ze-R;   // ปลายด้านลานจอด: อาคาร Call Center ปลายโค้งเต็มความกว้าง (กระจกสีฟ้า) ผนังฝั่งทางเข้าร่นเข้า di จากแนว czr-8 (ตามผังจริง)
+  const di=2.2, nbE=nb1-di, R=(nbE-nb0)/2, ze=96, cxr=nb0+R, czr=ze-11.8, zc2=ze-R;   // ปลายด้านลานจอด: อาคาร Call Center ปลายกระจกโค้งครึ่งวงกลมเต็มความกว้าง (ศูนย์กลาง cxr,zc2) ผนังฝั่งทางเข้าร่นเข้า di จากแนว czr-8 (ตามผังจริง)
   const zs=42, zr=43.6, h2=8.4, cf=20;   // cf: ด้านหน้าอาคาร 2 ชั้น ยื่นออกมาทางลานหน้า                                     // ส่วนหน้า: อาคาร 2 ชั้นแยกต่างหาก (z 26..zs) เว้นช่องว่างถึงตึก 4 ชั้น
-  span(p, M.bldg2, nb0,nb1, 0,nh, zr,czr-8); span(p, M.bldg2, cxr,nbE, 4.2,nh, czr-8,czr);   // เว้นโถงต้อนรับชั้นล่างหลังทางเข้า
-  for(let k=0;k<4;k++) for(let z=cf+1.5;z<czr-2;z+=3.6){
+  span(p, M.bldg2, nb0,nb1, 0,nh, zr,czr-8); span(p, M.bldg2, nb0,nbE, 4.2,nh, czr-8,czr); span(p, M.bldg2, nb0,nbE, 0,nh, czr,zc2);   // เว้นโถงต้อนรับชั้นล่างหลังทางเข้า
+  for(let k=0;k<4;k++) for(let z=cf+1.5;z<zc2-2.6;z+=3.6){
     if(k===0 && z+2.4>czr-8.2 && z<czr-1.8) continue;                      // เว้นช่องทางเข้าอาคาร
     if(z+2.5>zs && z-.1<zr) continue; if(z<zs && k>1) continue;            // ช่องว่างระหว่างอาคาร / อาคารหน้ามี 2 ชั้น
     if(k===1 && z+2.4>cf+4.0 && z<cf+10.4) continue;                         // ระเบียงชั้นบนเว้าด้านข้าง
@@ -2010,14 +2010,14 @@ function buildingBack(p){
   }
   {
     const blueG=std(0x1a78bf,.06,.6), blueW=std(0x1f5fae,.5,.15), mul=std(0xdfe8ee,.4,.4), fin=std(0x8fa7bd,.5,.3);
-    const q=(r,h,y,m,open)=>mesh(p, new THREE.CylinderGeometry(r,r,h,40,1,open,0,Math.PI/2), m, cxr,y,czr);
+    const q=(r,h,y,m,open)=>mesh(p, new THREE.CylinderGeometry(r,r,h,40,1,open,-Math.PI/2,Math.PI), m, cxr,y,zc2);
     const clr=std(0x3d9ee6,.05,.1); clr.transparent=true; clr.opacity=.38; clr.depthWrite=false; clr.userData.noCast=true;
     const FL=.6;                                                                       // พื้นชั้นล่างยกสูงเท่าบันไดขั้นบนสุด
     q(R-.05,nh-1.7-FL,FL+(nh-1.7-FL)/2,clr,true);                                           // ผนังกระจกโค้งสีฟ้าใส มองเห็นภายใน
     // ภายในโถงมุมโค้ง: พื้น พื้นชั้นบน โคมไฟ ผนังโลโก้ เคาน์เตอร์ต้อนรับ และพนักงาน
     q(R-.1,FL,FL/2,M.tileG,false);
     for(let k=1;k<=3;k++){ q(R-.1,.3,k*4.2-.05,M.white,false);
-      for(const [u,v] of [[.3,.3],[.6,.25],[.25,.6],[.55,.55]]) span(p, M.white, cxr+R*u-.3,cxr+R*u+.3, k*4.2-.23,k*4.2-.2, czr+R*v-.3,czr+R*v+.3); }
+      for(const [u,v] of [[.3,.3],[.6,.25],[.25,.6],[.55,.55]]) span(p, M.white, cxr+R*u-.3,cxr+R*u+.3, k*4.2-.23,k*4.2-.2, zc2+R*v-.3,zc2+R*v+.3); }
     const ez=czr-5;                                                                  // ทางเข้าด้านลานจอด
     span(p, M.tileG, cxr,nbE-.25, 0,FL, czr-8,czr);
     for(const z of [ez-2.5,ez+2.5]) span(p, M.white, cxr+2,cxr+3, 4.15,4.18, z-.3,z+.3);
@@ -2034,15 +2034,15 @@ function buildingBack(p){
         span(g, M.black, x-.25,x+.25, 1.1,1.4, .55,.58); }
       for(const x of [-2.6,2.6]){ cyl(g, M.white, .22,.45, x,.22,.6); mesh(g, new THREE.SphereGeometry(.4,10,8), std(0x3f6b2e,.9,0), x,.8,.6); } }
     // ชั้นบน: โต๊ะทำงานริมกระจก
-    for(let k=1;k<=3;k++) for(const a of [.35,.85,1.25]){ const x=cxr+(R-1.8)*Math.sin(a), z=czr+(R-1.8)*Math.cos(a);
+    for(let k=1;k<=3;k++) for(const a of [-1.1,-.4,.4,1.1]){ const x=cxr+(R-1.6)*Math.sin(a), z=zc2+(R-1.6)*Math.cos(a);
       span(p, std(0xd9d4c8,.6,0), x-.6,x+.6, k*4.2+.1+.72,k*4.2+.1+.76, z-.4,z+.4); span(p, M.black, x-.3,x+.3, k*4.2+.86,k*4.2+1.2, z-.03,z+.03); }
     for(let y=FL;y<=nh-1.7;y+=1.4) q(R,.05,y,mul,true);                               // เส้นกรอบกระจกแนวนอน
     for(let k=1;k<=4;k++) q(R+.02,.22,k*4.2-.1,mul,true);                              // แนวพื้นแต่ละชั้น
-    for(let a=0;a<=Math.PI/2+1e-3;a+=Math.PI/2/9) span(p, mul, cxr+R*Math.sin(a)-.05,cxr+R*Math.sin(a)+.05, FL,nh-1.7, czr+R*Math.cos(a)-.05,czr+R*Math.cos(a)+.05);
+    for(let a=-Math.PI/2;a<=Math.PI/2+1e-3;a+=Math.PI/14) span(p, mul, cxr+R*Math.sin(a)-.05,cxr+R*Math.sin(a)+.05, FL,nh-1.7, zc2+R*Math.cos(a)-.05,zc2+R*Math.cos(a)+.05);
     q(R+.15,1.7,nh-.85,M.white,false);                                                 // แถบปูนสีขาวด้านบน
     q(R+.2,FL,FL/2,M.conc,false);                                                     // ฐาน
     // ผนังทึบสีน้ำเงิน มีแผงกันแดดแนวนอนยื่นออกมา
-    if(cxr-nb0>1){ span(p, blueW, nb0,cxr, .5,nh-1.7, ze,ze+.05);
+    if(false){ span(p, blueW, nb0,cxr, .5,nh-1.7, ze,ze+.05);
     span(p, M.white, nb0,cxr, nh-1.7,nh, ze,ze+.15);
     for(let k=1;k<=4;k++) for(const dy of [0,.45,.9]){ span(p, fin, nb0+.8,cxr-.6, k*4.2-1.2+dy,k*4.2-1.12+dy, ze+.05,ze+.75); } }
     // ทางเข้าอาคารด้านลานจอด (ฝั่ง +x): ประตูกระจก กันสาด บันไดขึ้น
@@ -2125,10 +2125,10 @@ function buildingBack(p){
   }
   // ผนังฝั่ง nb0 ของส่วนปลายโค้ง (czr..ze): ผนังทึบ แถบกระจกสีน้ำเงินแต่ละชั้น แผงกันแดด ต่อแนวจากผนังกระจกโค้งด้านหลัง
   { const gB=std(0x2f78c4,.08,.55), shade=std(0xe6e9ec,.45,.3);
-    span(p, M.bldg2, nb0,nb0+.3, 0,nh, czr,ze);
-    for(let k=1;k<4;k++){ span(p, gB, nb0-.02,nb0, k*4.2-.3,k*4.2+3.2, czr+.3,ze-.3); span(p, shade, nb0-.6,nb0, k*4.2-.4,k*4.2-.3, czr,ze-.1); }
-    for(let z=czr+.3;z<=ze-.2;z+=1.4) span(p, std(0xc9d0d6,.5,.2), nb0-.05,nb0, 3.9,nh-1.2, z-.04,z+.04);
-    span(p, M.white, nb0-.15,nb0+.3, nh-1.2,nh, czr,ze); }
+    span(p, M.bldg2, nb0,nb0+.3, 0,nh, czr,zc2);
+    for(let k=1;k<4;k++){ span(p, gB, nb0-.02,nb0, k*4.2-.3,k*4.2+3.2, czr+.3,zc2-.3); span(p, shade, nb0-.6,nb0, k*4.2-.4,k*4.2-.3, czr,zc2); }
+    for(let z=czr+.3;z<=zc2-.2;z+=1.4) span(p, std(0xc9d0d6,.5,.2), nb0-.05,nb0, 3.9,nh-1.2, z-.04,z+.04);
+    span(p, M.white, nb0-.15,nb0+.3, nh-1.2,nh, czr,zc2); }
   // (ผนังด้านหน้าอาคารโรงอาหารสร้างแยกไว้ในส่วนอาคาร 2 ชั้นด้านบน)
 }
 
