@@ -774,9 +774,9 @@ function site(p){
       for(const [a,b] of [[ea,eb],[fa,fb]]) span(p, M.road, a,b, -.4,.05, zb-.05,zb+.5);   // เว้นช่องทางเข้าลานจอดหินคลุก
       span(p, M.road, ix-IR.w/2,ix+IR.w/2, -.4,.012, zb,zb+.3); }
   }                                                   // ปลายถนนมน
-  cyl(p, M.red, .12,30, -15.5,1.15,WZ+.5,'x');
-  for(const x of [-30.5,-26,-19,-12,-5,-.6]) { cyl(p, M.red, .09,1.15, x,.57,WZ+.5); cyl(p, M.red, .16,.04, x,.06,WZ+.5); }
-  for(const x of [-28,-22,-15.5,-9,-3]) cyl(p, M.red, .165,.07, x,1.15,WZ+.5,'x');
+  cyl(p, M.red, .12,23.5, -12.15,1.15,WZ+.5,'x'); mesh(p, new THREE.SphereGeometry(.13,12,8), M.red, -23.9,1.15,WZ+.5);   // สุดที่หลังห้อง Fire Pump
+  for(const x of [-23.2,-19,-12,-5,-.6]) { cyl(p, M.red, .09,1.15, x,.57,WZ+.5); cyl(p, M.red, .16,.04, x,.06,WZ+.5); }
+  for(const x of [-21.5,-15.5,-9,-3]) cyl(p, M.red, .165,.07, x,1.15,WZ+.5,'x');
 
   // ห้องเครื่องสูบน้ำดับเพลิง (Fire Pump): ตั้งบนฐานยกสูง ประตูและบันไดด้านปลายถนน
   const a=-27.1, b=-22.4, c=-3.3, d=FZ, P=.85, H=5.4, F=M.house;      // ด้านติดถนนเสมอแนวรั้วหน้าลาน
