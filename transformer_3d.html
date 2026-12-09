@@ -2036,6 +2036,7 @@ function buildingBack(p){
         span(g, M.black, x-.25,x+.25, 1.1,1.4, .55,.58); }
       for(const x of [-2.6,2.6]){ cyl(g, M.white, .22,.45, x,.22,.6); mesh(g, new THREE.SphereGeometry(.4,10,8), std(0x3f6b2e,.9,0), x,.8,.6); } } };
     reception(cxr,ez,0);
+    span(p, M.bldg2, cxr-.25,cxr-.02, 0,4.2, zc2-8,zc2); span(p, M.bldg2, nb0,cxr, 0,4.2, zc2-.25,zc2); span(p, M.bldg2, nb0,nb0+.3, 0,4.2, zc2-8,czr);   // ผนังทึบหลังเคาน์เตอร์ ปิดโถงซีกตะวันออก
     // ชั้นบน: โต๊ะทำงานริมกระจก
     for(let k=1;k<=3;k++) for(const a of [-1.1,-.4,.4,1.1]){ const x=cxr+(R-1.6)*Math.sin(a), z=zc2+(R-1.6)*Math.cos(a);
       span(p, std(0xd9d4c8,.6,0), x-.6,x+.6, k*4.2+.1+.72,k*4.2+.1+.76, z-.4,z+.4); span(p, M.black, x-.3,x+.3, k*4.2+.86,k*4.2+1.2, z-.03,z+.03); }
