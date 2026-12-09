@@ -1587,7 +1587,7 @@ function buildingBack(p){
       span(g, trim, -h-.06,-h+.1, base-.02,base+.2, -W/2+.05,W/2-.05); span(g, trim, h-.1,h+.06, base-.02,base+.18, -W/2+.05,W/2-.05);   // กันชน
       wheels(g, pk?[h-.95,-h+1.0]:[h-.85,-h+.85], W);
     };
-    const st=(xa,k)=>xa+1.25+k*2.5, nose=s=>s<0?-Math.PI/2:Math.PI/2;
+    const st=(xa,k)=>xa+1.25+k*2.5, nose=s=>s<0?Math.PI/2:-Math.PI/2;   // ถอยหลังเข้าจอด: หัวรถหันออกทางวิ่ง
     const park=(za,zb,list)=>{ const zc=(za+zb)/2; for(const [k,s,t,c] of list) car(st(-15,k), s<0?(za+zc)/2:(zc+zb)/2, nose(s), t, c); };
     park(99.5,111.5, [[1,-1,'pickup',0xf4f4f1],[2,-1,'pickup',0xf4f4f1],[5,-1,'sedan',0x15171a],[3,1,'suv',0x4a4f55],[7,1,'sedan',0xb9bdc2]]);
     park(119.5,130, [[2,-1,'suv',0xeeeeea],[6,1,'hatch',0x9c2a2a],[8,-1,'pickup',0xf4f4f1]]);
