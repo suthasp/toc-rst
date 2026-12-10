@@ -2342,9 +2342,10 @@ function village(p){
   span(p, M.soi, WCX,90, -.3,0, -18,-11.8); span(p, M.soi, -42,-34, -.3,0, -150,-18); span(p, M.soi, -52,-42, -.3,0, -25,-18);
   // ถนนเข้าหมู่บ้าน: เลี้ยวโค้งเลียบนอกกำแพงโค้งของไซต์ แล้ววิ่งขึ้นเหนือขนานกำแพงฝั่ง Call Center
   { const R1=VR.r1, R2=VR.r2, ring=new THREE.RingGeometry(R1,R2,64,1,Math.PI/2,Math.PI/2).rotateX(-Math.PI/2);
-    mesh(p, ring, M.soi, WCX,.001,WCZ);
+    const vcc=std(0xb4b1a9,.92,0,gHard,6);                                                           // ถนนคอนกรีตสีเทาอ่อน เหมือนช่วงทางเข้าหมู่บ้าน
+    mesh(p, ring, vcc, WCX,.001,WCZ);
     mesh(p, new THREE.RingGeometry(WR+.2,R1,64,1,Math.PI/2,Math.PI/2).rotateX(-Math.PI/2), M.grass, WCX,.03,WCZ);   // แถบหญ้าระหว่างกำแพงกับถนน
-    span(p, M.soi, WCX-R2,WCX-R1, -.3,.001, WCZ,170); span(p, M.grass, WCX-R1,WX-.2, -.3,.03, WCZ,170);
+    span(p, vcc, WCX-R2,WCX-R1, -.3,.001, WCZ,170); span(p, M.grass, WCX-R1,WX-.2, -.3,.03, WCZ,170);
     for(let z=WCZ+2;z<170;z+=6) span(p, M.paint, WCX-(R1+R2)/2-.06,WCX-(R1+R2)/2+.06, 0,.006, z,z+3);                    // เส้นประกึ่งกลาง
     for(let a=.05;a<Math.PI/2;a+=6/((R1+R2)/2)){ const rm=(R1+R2)/2, b=a+1.5/rm, q=box(p, M.paint, 3,.006,.12, WCX-rm*Math.sin((a+b)/2),.003,WCZ-rm*Math.cos((a+b)/2)); q.rotation.y=(a+b)/2; }
     for(let z=WCZ+8;z<170;z+=30){ const x=WCX-R2-.8; cyl(p, M.white, .05,4.2, x,2.1,z); mesh(p, new THREE.SphereGeometry(.24,12,8), M.white, x,4.35,z); } }   // เสาไฟทางเท้า
@@ -2608,7 +2609,9 @@ function canal(p){
       const Wb=2*xo+2.2-.2, cxb=(-xo-1.3+xo+.9)/2;
       for(const sz of [1,-1]){ const m=mesh(g, new THREE.PlaneGeometry(Wb*.62,bh*.8), std(0xffffff,.6,0,tx), cxb,H-bh/2,sz*.56); if(sz<0) m.rotation.y=Math.PI; } }
     // ทางเข้าหมู่บ้านแบบรูปถ่าย: รอยต่อพื้นคอนกรีต ทางเท้าทั้งสองฝั่งขอบคันหินแดงขาว และเสาไฟฟ้าฝั่งซ้าย (มองจากถนนเลียบคลองเข้าหมู่บ้าน)
-    { const path=[]; for(let z=170;z<zs;z+=3) path.push([vx,z]); pts.forEach((q,i)=>{ if(dl[i]<len-2.5) path.push(q); });
+    { const path=[], rm=(VR.r1+VR.r2)/2;                                                                // เริ่มจากในหมู่บ้าน: โค้งมุมกำแพง → ช่วงตรง → โค้งเข้าถนนเลียบคลอง
+      for(let k=0;k<16;k++){ const t=k/16*Math.PI/2; path.push([WCX-rm*Math.sin(t), WCZ-rm*Math.cos(t)]); }
+      for(let z=WCZ;z<zs;z+=3) path.push([vx,z]); pts.forEach((q,i)=>{ if(dl[i]<len-2.5) path.push(q); });
       const M2=path.length, nrm=path.map((q,i)=>{ const a=path[Math.max(0,i-1)], b=path[Math.min(M2-1,i+1)], tx=b[0]-a[0], tz=b[1]-a[1], l=Math.hypot(tx,tz); return [tz/l,-tx/l]; });
       const ac=[0]; for(let i=1;i<M2;i++) ac.push(ac[i-1]+Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]));
       const LT=ac[M2-1], at=d=>{ let i=1; while(i<M2-1 && ac[i]<d) i++; const t=Math.min(1,Math.max(0,(d-ac[i-1])/(ac[i]-ac[i-1]))), a=path[i-1], b=path[i];
