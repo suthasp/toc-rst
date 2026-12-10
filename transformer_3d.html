@@ -2510,6 +2510,14 @@ function trees(){
     for(const [u,e,h] of [[.06,1.8,9.5],[.26,2.0,10.5],[.46,2.0,9],[.64,1.8,8.5]]){ const [x,z]=ccPt(u,CCP.oi+ccW(u)+e); palm(x+DX, z+DZ, h); }   // ปลูกนอกขอบบ่อ (ไม่บีบเข้าแนวทางรถ)
     seed=sv; }
   for(const [x,z] of XTREE) tree(x, z, rnd(8,10), rnd(4,5));
+  // ต้นหูกระจงใหญ่ 5 ต้น บนแถบหญ้าระหว่างถนนหมู่บ้านกับรั้วฝั่งลานจอดมอเตอร์ไซค์: ลำต้นตรงสูง กิ่งแผ่ออกเป็นชั้นแนวนอน พุ่มแบนซ้อนเป็นชั้นๆ ใบเล็กละเอียด
+  { const hk=(x,z,h)=>{ cyl(trunk, M.wood, .24,h, x,h/2,z,'',.13);
+      const nt=5; for(let t=0;t<nt;t++){ const y=h*(.42+.135*t), R=4.6*(1-t*.17), nb=6, ph=rnd(0,1);
+        for(let k=0;k<nb;k++){ const a=(k+ph)/nb*6.283+rnd(-.2,.2), r=R*rnd(.75,.95), ex=x+Math.cos(a)*r, ez=z+Math.sin(a)*r;
+          bar(trunk, M.wood, V(x,y-.25,z), V(ex,y+.1,ez), .06*(1-t*.12));
+          for(let j=0;j<3;j++){ const u=.45+j*.25; puff(x+(ex-x)*u, y+.15, z+(ez-z)*u, R*.2, 16, .45, [.42*rnd(.9,1.1),.6,.32]); } }
+        puff(x, y+.2, z, R*.25, 14, .45, [.45,.62,.33]); } };
+    for(let k=0;k<5;k++) hk(WX-1.7+rnd(-.15,.15), 145+k*11.25, rnd(11,13)); }
   const g=new THREE.BufferGeometry();
   [['position',P,3],['normal',N,3],['uv',U,2],['color',C,3]].forEach(k=>g.setAttribute(k[0],new THREE.Float32BufferAttribute(k[1],k[2])));
   const m=new THREE.MeshStandardMaterial({map:leaf, alphaTest:.45, side:THREE.DoubleSide, vertexColors:true, roughness:.9});
