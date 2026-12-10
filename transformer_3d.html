@@ -2729,6 +2729,24 @@ function canal(p){
         let je=line.length-1; for(let bk=0; je>1 && bk<9.5; je--) bk+=Math.hypot(line[je][0]-line[je-1][0],line[je][1]-line[je-1][1]);
         const [enx,enz]=nrm[je], fe=hw2+2.35, E=[line[je][0]+fe*enx+.45*enz, line[je][1]+fe*enz-.45*enx];   // ปลายรั้วชนด้านหลังกำแพงป้าย (แนวตั้งฉากถนน)
         const side=line.filter(q=>q[1]>=zp-.3 && q[1]<E[1]-.3).map(q=>[q[0]+fe,q[1]]); side.push(E); run(side);   // แนวรั้วเลียบถนนภายใน ยาวถึงหลังกำแพงป้าย true ที่ประตูหน้า
+        // แถวต้นไม้ตัดแต่งกิ่งริมถนนภายในฝั่งขอบขาวดำ (นอกรั้วเลียบถนน ฝั่งทุ่งหญ้า) จากมุมลานหินคลุกถึงประตูหน้า (ตามรูปถ่าย)
+        { const bark=std(0x7d7266,.95,0), bk2=std(0x6a6056,.95,0), lf=std(0x5f8a3a,.9,0), lf2=std(0x7aa046,.9,0), sv=seed;
+          const cl=[0]; for(let i=1;i<line.length;i++) cl.push(cl[i-1]+Math.hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]));
+          for(let i=0, nx=0;i<je;i++){ if(line[i][1]<zp+2 || cl[i]<nx || cl[i]>cl[je]-5) continue;   // เว้นช่วงหลังป้าย true nx=cl[i]+7.5;
+            const tx=line[i][0]+fe+1.1, tz=line[i][1];   // นอกรั้ว (รั้วเยื้องตามแกน x) ฝั่งทุ่งหญ้า
+            span(p, M.soil, tx-.3,tx+.3, 0,.03, tz-.3,tz+.3);
+            const th=rnd(2.8,3.6); cyl(p, bark, .16,th, tx,th/2,tz,'',.22);
+            const nl=4+Math.floor(rnd()*2);
+            for(let k0=0;k0<nl;k0++){ const a=k0/nl*6.283+rnd(-.4,.4), lean=rnd(.2,.45), L=rnd(3,4.4);
+              let p0=V(tx,th-.2,tz), r=.12;
+              for(let k=0;k<3;k++){ const sg=L/3, p1=p0.clone().add(V(Math.cos(a)*lean*sg+rnd(-.2,.2), sg*rnd(.8,1), Math.sin(a)*lean*sg+rnd(-.2,.2)));
+                bar(p, k%2?bk2:bark, p0, p1, r); r*=.78;
+                if(k>0 && rnd()<.7){ const tw=p1.clone().add(V(rnd(-.7,.7),rnd(.4,.9),rnd(-.7,.7))); bar(p, bark, p0.clone().lerp(p1,.6), tw, .03);
+                  for(let j=0;j<3;j++){ const c=mesh(p, new THREE.IcosahedronGeometry(rnd(.14,.24),0), rnd()<.5?lf:lf2, tw.x+rnd(-.25,.25),tw.y+rnd(-.15,.2),tw.z+rnd(-.25,.25)); c.rotation.y=rnd(0,3); } }
+                p0=p1; }
+              cyl(p, bk2, r*1.05,.03, p0.x,p0.y+.01,p0.z);
+              for(let j=0;j<4;j++){ const c=mesh(p, new THREE.IcosahedronGeometry(rnd(.15,.28),0), rnd()<.5?lf:lf2, p0.x+rnd(-.4,.4),p0.y-rnd(.1,1.2),p0.z+rnd(-.4,.4)); c.scale.y=.7; } } }
+          seed=sv; }
         // แนวต้นโมก ปลูกชิดรั้วเลียบถนนภายในฝั่งถนน สูงเท่ารั้ว ตลอดแนวถึงประตูหน้า: กอบางโปร่ง ลำต้นเล็กหลายลำ พุ่มใบเล็กสีเขียวเข้มเป็นกระจุก ดอกขาวเล็กประปราย
         { const sv=seed, lg=new THREE.IcosahedronGeometry(1,0), lc=[std(0x2f5a26,.8,0),std(0x3b6d2e,.8,0),std(0x274c20,.8,0)], fw=std(0xf6f4ea,.6,0), stm=std(0x6b5c4a,.9,0);
           let acc=0;
