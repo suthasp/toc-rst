@@ -1657,12 +1657,12 @@ function buildingBack(p){
         for(let y=cy1+.32;y<cy1+1.42;y+=.1) span(p, M.gap, u+.08,u+pw-.08, y,y+.03, zs-.01,zs+.06);
       } }
     // ราวกันตกรอบแท่น เว้นช่องบันไดปลายด้าน -x
-    const sz0=(gz0+gz1)/2-.7, sz1=(gz0+gz1)/2+.7;
+    const sz0=gz0+.2, sz1=sz0+1.4;                                                     // ช่องบันไดชิดมุมด้านใต้ (-z) ของปลาย -x
     const rail=(ax,az,bx,bz)=>{ const n=Math.max(1,Math.round(Math.hypot(bx-ax,bz-az)/1.6));
       for(let i=0;i<=n;i++){ const t=i/n; cyl(p, M.galv, .03,1.05, ax+(bx-ax)*t,ph+.52,az+(bz-az)*t); }
       for(const y of [ph+.55,ph+1.05]) bar(p, M.galv, V(ax,y,az), V(bx,y,bz), .025); };
     rail(gx0+.1,gz1-.1,gx1-.1,gz1-.1); rail(gx0+.1,gz0+.1,gx1-.1,gz0+.1);
-    rail(gx0+.1,gz0+.1,gx0+.1,sz0); rail(gx0+.1,sz1,gx0+.1,gz1-.1);
+    if(sz0-gz0-.1>.3) rail(gx0+.1,gz0+.1,gx0+.1,sz0); rail(gx0+.1,sz1,gx0+.1,gz1-.1);
     // บันไดปูนขึ้นแท่น พร้อมราวจับ
     { const n=5, rs=ph/n, ru=.3;
       for(let i=0;i<n;i++) span(p, M.conc, gx0-(n-i)*ru,gx0, 0,(i+1)*rs, sz0,sz1);
