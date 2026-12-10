@@ -1524,10 +1524,12 @@ function buildingBack(p){
   span(p, M.conc, -10.5,7.5, .01,.13, Z,Z+5.2);
   for(let x=-1.5;x<xg1;x+=2.6) span(p, M.paint, x-.06,x+.06, .01,.016, Z+6.2,Z+11);
   for(let x=-.2;x<6;x+=2.6) span(p, M.conc, x-.6,x+.6, .01,.14, Z+6.5,Z+6.7);
-  const ia=-17.2, ib=-14.8, iz0=Z+17, iz1=Z+28;                  // เกาะกลาง (ย้ายออกห่างตึก ชิดซ้าย)
-  span(p, M.conc, ia,ib, .01,.18, iz0,iz1);
-  for(let z=iz0+.2;z<iz1;z+=.7) span(p, (z-iz0)/.7%2<1?M.red:M.white, ib-.06,ib+.04, .01,.24, z,Math.min(z+.7,iz1));
-  for(let x=ia;x<ib;x+=.6) span(p, ((x-ia)/.6|0)%2?M.red:M.white, x,x+.6, .01,.24, iz1-.1,iz1);
+  const ia=-17.2, ib=-14.8, iz0=Z+15.6, iz1=Z+28.4;              // เกาะกลาง (ย้ายออกห่างตึก ชิดซ้าย) ยืดทั้งสองปลาย ปลายด้านเหนือโค้งมน
+  { const R=(ib-ia)/2, cx=(ia+ib)/2, cz=iz1-R;
+    span(p, M.conc, ia,ib, .01,.18, iz0,cz);
+    mesh(p, new THREE.CylinderGeometry(R,R,.17,28,1,false,-Math.PI/2,Math.PI), M.conc, cx,.095,cz);
+    for(let z=iz0+.2;z<cz;z+=.7) span(p, (z-iz0)/.7%2<1?M.red:M.white, ib-.06,ib+.04, .01,.24, z,Math.min(z+.7,cz));
+    const n=7; for(let k=0;k<n;k++){ const a=(k+.5)/n*Math.PI, b=box(p, k%2?M.white:M.red, Math.PI*R/n+.02,.23,.1, cx+(R-.01)*Math.cos(a),.125,cz+(R-.01)*Math.sin(a)); b.rotation.y=-(a+Math.PI/2); } }
   { // ตู้สายฉีดน้ำดับเพลิง (fire hose cabinet) สีแดงบนขาเหล็ก ปลายเกาะด้านตึก พร้อมท่อน้ำดับเพลิงสีแดงลงดิน
     const fr=std(0xa3252e,.55,.25), fz=iz0+.9, fx=(ia+ib)/2-.2, y0=.18;
     span(p, fr, fx-.55,fx+.55, y0+.45,y0+1.75, fz-.13,fz+.13);
@@ -1538,7 +1540,7 @@ function buildingBack(p){
     tube(p, fr, [V(fx+.55,y0+.9,fz),V(fx+.9,y0+.9,fz),V(fx+1.0,y0+.8,fz),V(fx+1.0,y0,fz)], .045, 16);
     cyl(p, fr, .07,.12, fx+1.0,y0+.06,fz);
   }
-  const lx=ia+1.8, lz=iz1-1, lh=11;                                // เสาไฟกิ่งคู่
+  const lx=ib-.4, lz=Z+27, lh=11;                                // เสาไฟกิ่งคู่
   span(p, M.conc, lx-.3,lx+.3, .18,.75, lz-.3,lz+.3);
   cyl(p, M.galv, .1,lh, lx,.75+lh/2,lz, '', .07);
   for(const s of [-1,1]){ tube(p, M.galv, [V(lx,lh-.4,lz),V(lx+s*.9,lh+.3,lz),V(lx+s*2.6,lh+.55,lz)], .05, 10); span(p, M.galv, lx+s*2.6-.35,lx+s*2.6+.35, lh+.45,lh+.58, lz-.17,lz+.17); }
