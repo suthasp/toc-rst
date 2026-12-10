@@ -158,8 +158,8 @@ renderer.toneMappingExposure = .8;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0xc3d5e6, 220, 900);
-const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 1400);
+scene.fog = new THREE.Fog(0xc3d5e6, 300, 1250);
+const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 1800);
 const ANISO = renderer.capabilities.getMaxAnisotropy();
 
 // random แบบคงที่ ให้ฉากเหมือนเดิมทุกครั้ง
@@ -203,7 +203,8 @@ const rnd = (a=0, b=1) => { seed = (seed * 16807) % 2147483647; return a + (b - 
 
   const dome = new THREE.Mesh(new THREE.SphereGeometry(300, 48, 24),
     new THREE.MeshBasicMaterial({map:rt.texture, side:THREE.BackSide, fog:false, toneMapped:false, depthWrite:false}));
-  dome.renderOrder = -1; scene.add(dome);
+  dome.renderOrder = -1; dome.frustumCulled = false; scene.add(dome);
+  dome.onBeforeRender = (r, sc, cam) => dome.matrixWorld.makeTranslation(cam.position.x, cam.position.y, cam.position.z);   // โดมฟ้าตามกล้อง (ซูมออกไกลได้ไม่หลุดโดม)
 
   const pm = new THREE.PMREMGenerator(renderer);
   scene.environment = pm.fromEquirectangular(rt.texture).texture;
@@ -3136,7 +3137,7 @@ const KEYS = Object.keys(cam);
 let fly = null, dirty = true;
 const clamp = (v,a,b) => Math.min(b, Math.max(a, v));
 function limit(o){
-  o.r = clamp(o.r, 2.6, 300); o.x = clamp(o.x,-110,60); o.y = clamp(o.y,.4,22); o.z = clamp(o.z,-5,340);
+  o.r = clamp(o.r, 2.6, 520); o.x = clamp(o.x,-110,60); o.y = clamp(o.y,.4,22); o.z = clamp(o.z,-5,340);
   o.el = clamp(o.el, Math.max(-.6, Math.asin(clamp((.35-o.y)/o.r,-1,1))), 1.45);
 }
 function go(to, instant){
