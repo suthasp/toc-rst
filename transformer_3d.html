@@ -2574,7 +2574,8 @@ function canal(p){
   const vx=WCX-(VR.r1+VR.r2)/2, [bx]=toL(vx,0);
   // ช่วงตรงต่อจากเดิม แล้วโค้งเบี่ยงไปทางตะวันตกเข้าหาคลอง ปลายถนนตั้งฉากกับถนนเลียบคลอง
   const zs=200, ex=vx+14, zf=CN.z-ex*Math.tan(CN.a)-(hw+3.5)/ca, rw=(VR.r2-VR.r1)/2;
-  span(p, M.soi, WCX-VR.r2,WCX-VR.r1, -.3,.001, 170,zs);
+  const vcc=std(0xb4b1a9,.92,0,gHard,6);                                                             // ถนนคอนกรีตสีเทาอ่อนแบบรูปถ่ายทางเข้าหมู่บ้าน
+  span(p, vcc, WCX-VR.r2,WCX-VR.r1, -.3,.001, 170,zs);
   for(let z=172;z<zs-3;z+=6) span(p, M.paint, vx-.06,vx+.06, 0,.006, z,z+3);
   span(p, M.grass, WCX-VR.r1,WX-.2, -.3,.03, 170,zs);
   { const D=Math.hypot(ex-vx,zf-zs), P=[[vx,zs],[vx,zs+.45*D],[ex-sa*.4*D,zf-ca*.4*D],[ex,zf]], N=48;
@@ -2588,7 +2589,7 @@ function canal(p){
       if(i<N) idx.push(2*i,2*i+2,2*i+1, 2*i+1,2*i+2,2*i+3); });
     const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
     geo.setIndex(idx); geo.computeVertexNormals(); if(geo.attributes.normal.array[1]<0){ idx.reverse(); geo.setIndex(idx); geo.computeVertexNormals(); }
-    mesh(p, geo, M.soi, 0,0,0);
+    mesh(p, geo, vcc, 0,0,0);
     // ซุ้มประตูทางเข้าหมู่บ้าน "สารินปาร์ค": เสาเหลี่ยมสีขาวสองข้าง (ฝั่งขวามีเสาเตี้ยคู่) คานบนหนา ตัวอักษรนูนสีเทาเข้มทั้งสองด้าน
     { let i=N; while(i>1 && len-dl[i]<13) i--;
       const q=pts[i], a=pts[i-1], b=pts[i+1], g=new THREE.Group(); g.position.set(q[0],0,q[1]); g.rotation.y=Math.atan2(b[0]-a[0],b[1]-a[1]); p.add(g);
@@ -2606,6 +2607,33 @@ function canal(p){
         c.fillStyle='#a9a9a2'; c.fillText('สารินปาร์ค', w/2+5, h/2+8); c.fillStyle='#43474b'; c.fillText('สารินปาร์ค', w/2, h/2+3); }));
       const Wb=2*xo+2.2-.2, cxb=(-xo-1.3+xo+.9)/2;
       for(const sz of [1,-1]){ const m=mesh(g, new THREE.PlaneGeometry(Wb*.62,bh*.8), std(0xffffff,.6,0,tx), cxb,H-bh/2,sz*.56); if(sz<0) m.rotation.y=Math.PI; } }
+    // ทางเข้าหมู่บ้านแบบรูปถ่าย: รอยต่อพื้นคอนกรีต ทางเท้าทั้งสองฝั่งขอบคันหินแดงขาว และเสาไฟฟ้าฝั่งซ้าย (มองจากถนนเลียบคลองเข้าหมู่บ้าน)
+    { const path=[]; for(let z=170;z<zs;z+=3) path.push([vx,z]); pts.forEach((q,i)=>{ if(dl[i]<len-2.5) path.push(q); });
+      const M2=path.length, nrm=path.map((q,i)=>{ const a=path[Math.max(0,i-1)], b=path[Math.min(M2-1,i+1)], tx=b[0]-a[0], tz=b[1]-a[1], l=Math.hypot(tx,tz); return [tz/l,-tx/l]; });
+      const ac=[0]; for(let i=1;i<M2;i++) ac.push(ac[i-1]+Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]));
+      const LT=ac[M2-1], at=d=>{ let i=1; while(i<M2-1 && ac[i]<d) i++; const t=Math.min(1,Math.max(0,(d-ac[i-1])/(ac[i]-ac[i-1]))), a=path[i-1], b=path[i];
+        const n=[nrm[i-1][0]+(nrm[i][0]-nrm[i-1][0])*t, nrm[i-1][1]+(nrm[i][1]-nrm[i-1][1])*t], l=Math.hypot(n[0],n[1]);
+        return {x:a[0]+(b[0]-a[0])*t, z:a[1]+(b[1]-a[1])*t, nx:n[0]/l, nz:n[1]/l, ry:Math.atan2(b[0]-a[0],b[1]-a[1])}; };
+      for(let d=4;d<LT-.5;d+=5){ const q=at(d); box(p, M.joint, 2*rw-.2,.004,.03, q.x,.004,q.z).rotation.y=q.ry; }   // รอยต่อแผ่นคอนกรีต
+      const so=Math.sign(WX-.1-vx)||1, red=std(0xb8323a,.6,0), wht=std(0xf2f2ee,.6,0);
+      for(const s of [so,-so]){
+        const w=s===so? Math.max(.8,Math.min(1.6,Math.abs(WX-.1-vx)-rw-.4)) : 1.8, o0=rw+.2, o1=rw+w;
+        const pos=[], uv=[], idx=[];                                                                     // พื้นทางเท้าคอนกรีต
+        path.forEach((q,i)=>{ const [nx,nz]=nrm[i]; for(const o of [o0,o1]){ const x=q[0]+s*o*nx, z=q[1]+s*o*nz; pos.push(x,.15,z); uv.push(x/60,z/60); } if(i<M2-1) idx.push(2*i,2*i+2,2*i+1, 2*i+1,2*i+2,2*i+3); });
+        const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); geo.setIndex(idx); geo.computeVertexNormals();
+        if(geo.attributes.normal.array[1]<0){ idx.reverse(); geo.setIndex(idx); geo.computeVertexNormals(); }
+        mesh(p, geo, M.conc, 0,0,0);
+        let k=0; for(let d=0;d<LT-.05;d+=1,k++){ const a=at(d), b=at(Math.min(d+1,LT)), L=Math.hypot(b.x-a.x,b.z-a.z);   // คันหินทาสีแดงขาวสลับทุก 1 ม.
+          box(p, k%2?wht:red, .2,.2,L+.01, (a.x+b.x)/2+s*(rw+.1)*a.nx,.1,(a.z+b.z)/2+s*(rw+.1)*a.nz).rotation.y=a.ry; }
+      }
+      // เสาไฟฟ้าคอนกรีตคอน 3 เฟส ฝั่งซ้าย ระยะราว 32 ม. (เลี่ยงตำแหน่งเสาซุ้ม)
+      const top=11.4, PLs=[];
+      for(let d=LT-5;d>0;d-=32){ if(Math.abs(d-(LT-10.5))<3) d-=3.5; PLs.push(at(d)); }
+      PLs.forEach((q,k)=>{ const o=-so*(rw+2.7), x=q.x+o*q.nx, z=q.z+o*q.nz;
+        pole(p,x,11.7,z); box(p, M.beam, 2.5,.12,.11, x,top-.06,z).rotation.y=q.ry;
+        q.ph=PH.map(dd=>[x+dd*q.nx, z+dd*q.nz]); q.ph.forEach(([u,v])=>pin(p,u,top,v));
+        if(k) q.ph.forEach(([u,v],j)=>sagWire(p, V(PLs[k-1].ph[j][0],top+.25,PLs[k-1].ph[j][1]), V(u,top+.25,v), .45)); });
+    }
     // รั้วแบบเดียวกับแนวข้างตึก Call Center (กำแพงเตี้ย + รั้วเหล็กราวเส้น) ต่อในแนวเดิม x=WX หลังถนนแยกด้านเหนือลานจอด ตามแนวโค้งจนถึงถนนเลียบคลอง
     { const xe=WX, fo=xe-.1-vx, fp=std(0xd5d9dc,.4,.5), line=[];
       for(let z=126+6.8;z<zs;z+=2.6) line.push([xe-.1,z]);
