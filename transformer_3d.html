@@ -1566,6 +1566,14 @@ function buildingBack(p){
     span(p, M.galv, xa-.25,xb+.25, yc-.02,yc+.08, zc-.22,zc+.22);                          // ครอบสันหลังคา
   };
   carport(-15,18,99.5,111.5); carport(-15,18,119.5,130);
+  // ทางเท้ายกขอบแดงขาวข้างปลายหลังคาจอดรถฝั่งตะวันออก (-x) ทั้งสองหลัง ปลายโค้งมนทั้งสองด้าน
+  const footway=(xa,xb,za,zb)=>{ const R=(xb-xa)/2, cx=(xa+xb)/2, c0=za+R, c1=zb-R;
+    span(p, M.conc, xa,xb, .01,.18, c0,c1);
+    for(const [cz,t0] of [[c1,-Math.PI/2],[c0,Math.PI/2]]){
+      mesh(p, new THREE.CylinderGeometry(R,R,.17,28,1,false,t0,Math.PI), M.conc, cx,.095,cz);
+      const n=7, sg=cz===c1?1:-1; for(let k=0;k<n;k++){ const a=(k+.5)/n*Math.PI, b=box(p, k%2?M.white:M.red, Math.PI*R/n+.02,.23,.1, cx+(R-.01)*Math.cos(a),.125,cz+sg*(R-.01)*Math.sin(a)); b.rotation.y=-sg*(a+Math.PI/2); } }
+    for(let z=c0;z<c1;z+=.7) for(const [u,v] of [[xb-.06,xb+.04],[xa-.04,xa+.06]]) span(p, ((z-c0)/.7|0)%2?M.white:M.red, u,v, .01,.24, z,Math.min(z+.7,c1)); };
+  footway(-18.6,-16.2,99.5,111.5); footway(-18.6,-16.2,119.5,130);
   // ── รถยนต์ใต้หลังคาที่จอด: กระบะตอนครึ่งสีขาวของ True (แร็คหลังคา บันไดอะลูมิเนียม โลโก้ที่ประตู) และรถยนต์ส่วนบุคคล
   { const tint=std(0x1b2126,.12,.6), tyre=std(0x1c1c1c,.9,0), rim=std(0xb8bcc0,.35,.7), lamp=std(0xf2f2ea,.2,.3), tail=std(0xb3242a,.3,.2), trim=std(0x2a2d30,.6,.2);
     const paint={}; const pm=c=>paint[c]||(paint[c]=std(c,.32,.35));
