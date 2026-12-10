@@ -2732,8 +2732,10 @@ function canal(p){
         // แถวต้นไม้ตัดแต่งกิ่งริมถนนภายในฝั่งขอบขาวดำ (นอกรั้วเลียบถนน ฝั่งทุ่งหญ้า) จากมุมลานหินคลุกถึงประตูหน้า (ตามรูปถ่าย)
         { const bark=std(0x7d7266,.95,0), bk2=std(0x6a6056,.95,0), lf=std(0x5f8a3a,.9,0), lf2=std(0x7aa046,.9,0), sv=seed;
           const cl=[0]; for(let i=1;i<line.length;i++) cl.push(cl[i-1]+Math.hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]));
-          for(let i=0, nx=0;i<je;i++){ if(line[i][1]<zp+2 || cl[i]<nx || cl[i]>cl[je]-5) continue;   // เว้นช่วงหลังป้าย true nx=cl[i]+7.5;
-            const tx=line[i][0]+fe+1.1, tz=line[i][1];   // นอกรั้ว (รั้วเยื้องตามแกน x) ฝั่งทุ่งหญ้า
+          let i0=0; while(i0<je && line[i0][1]<zp+2) i0++;
+          const s0=cl[i0], s1=cl[je]-5, NT=24;                                                            // 24 ต้น ระยะเท่ากัน (เว้นช่วงหลังป้าย true)
+          for(let n=0;n<NT;n++){ const d=s0+(s1-s0)*n/(NT-1); let i=i0; while(i<je-1 && cl[i+1]<d) i++; const f=Math.min(1,Math.max(0,(d-cl[i])/(cl[i+1]-cl[i])));
+            const tx=line[i][0]+(line[i+1][0]-line[i][0])*f+fe+1.1, tz=line[i][1]+(line[i+1][1]-line[i][1])*f;   // นอกรั้ว ฝั่งทุ่งหญ้า (รั้วเยื้องตามแกน x)
             span(p, M.soil, tx-.3,tx+.3, 0,.03, tz-.3,tz+.3);
             const th=rnd(2.8,3.6); cyl(p, bark, .16,th, tx,th/2,tz,'',.22);
             const nl=4+Math.floor(rnd()*2);
