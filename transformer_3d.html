@@ -2589,6 +2589,23 @@ function canal(p){
     const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
     geo.setIndex(idx); geo.computeVertexNormals(); if(geo.attributes.normal.array[1]<0){ idx.reverse(); geo.setIndex(idx); geo.computeVertexNormals(); }
     mesh(p, geo, M.soi, 0,0,0);
+    // ซุ้มประตูทางเข้าหมู่บ้าน "สารินปาร์ค": เสาเหลี่ยมสีขาวสองข้าง (ฝั่งขวามีเสาเตี้ยคู่) คานบนหนา ตัวอักษรนูนสีเทาเข้มทั้งสองด้าน
+    { let i=N; while(i>1 && len-dl[i]<13) i--;
+      const q=pts[i], a=pts[i-1], b=pts[i+1], g=new THREE.Group(); g.position.set(q[0],0,q[1]); g.rotation.y=Math.atan2(b[0]-a[0],b[1]-a[1]); p.add(g);
+      const wh=std(0xeeeeea,.6,0), wh2=std(0xdcdcd6,.65,0), xo=rw+.9, H=5.6, bh=1.25;
+      span(g, wh, -xo-1.3,-xo, 0,H, -.6,.6);                                   // เสาซ้ายใหญ่
+      span(g, wh2, -xo-1.36,-xo+.06, 0,.25, -.66,.66);
+      span(g, wh, xo,xo+.9, 0,H, -.45,.45);                                    // เสาขวา
+      span(g, wh2, xo-.06,xo+.96, 0,.25, -.51,.51);
+      span(g, wh, xo+1.6,xo+2.4, 0,2.2, -.4,.4); span(g, wh2, xo+1.5,xo+2.5, 2.2,2.35, -.5,.5);   // เสาเตี้ยข้างเสาขวา (กระถางบนหัวเสา)
+      span(g, wh, xo+.9,xo+1.6, 1.9,2.15, -.3,.3);
+      span(g, wh, -xo-1.3,xo+.9, H-bh,H, -.55,.55);                             // คานบน
+      span(g, wh2, -xo-1.36,xo+.96, H-.08,H+.02, -.6,.6);
+      const tx=tex(cv(1024,160,(c,w,h)=>{ c.fillStyle='#eeeeea'; c.fillRect(0,0,w,h);
+        c.font='bold 118px Tahoma, "Noto Sans Thai", "Leelawadee UI", sans-serif'; c.textAlign='center'; c.textBaseline='middle';
+        c.fillStyle='#a9a9a2'; c.fillText('สารินปาร์ค', w/2+5, h/2+8); c.fillStyle='#43474b'; c.fillText('สารินปาร์ค', w/2, h/2+3); }));
+      const Wb=2*xo+2.2-.2, cxb=(-xo-1.3+xo+.9)/2;
+      for(const sz of [1,-1]){ const m=mesh(g, new THREE.PlaneGeometry(Wb*.62,bh*.8), std(0xffffff,.6,0,tx), cxb,H-bh/2,sz*.56); if(sz<0) m.rotation.y=Math.PI; } }
     // รั้วแบบเดียวกับแนวข้างตึก Call Center (กำแพงเตี้ย + รั้วเหล็กราวเส้น) ต่อในแนวเดิม x=WX หลังถนนแยกด้านเหนือลานจอด ตามแนวโค้งจนถึงถนนเลียบคลอง
     { const xe=WX, fo=xe-.1-vx, fp=std(0xd5d9dc,.4,.5), line=[];
       for(let z=126+6.8;z<zs;z+=2.6) line.push([xe-.1,z]);
