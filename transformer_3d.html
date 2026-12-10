@@ -1531,7 +1531,7 @@ function buildingBack(p){
     for(let z=iz0+.2;z<cz;z+=.7) for(const [u,v] of [[ib-.06,ib+.04],[ia-.04,ia+.06]]) span(p, (z-iz0)/.7%2<1?M.red:M.white, u,v, .01,.24, z,Math.min(z+.7,cz));   // ขอบแดงขาวทั้งสองข้าง
     const n=7; for(let k=0;k<n;k++){ const a=(k+.5)/n*Math.PI, b=box(p, k%2?M.white:M.red, Math.PI*R/n+.02,.23,.1, cx+(R-.01)*Math.cos(a),.125,cz+(R-.01)*Math.sin(a)); b.rotation.y=-(a+Math.PI/2); } }
   { // ตู้สายฉีดน้ำดับเพลิง (fire hose cabinet) สีแดงบนขาเหล็ก ปลายเกาะด้านตึก พร้อมท่อน้ำดับเพลิงสีแดงลงดิน
-    const fr=std(0xa3252e,.55,.25), fz=iz0+.9, fx=(ia+ib)/2-.2, y0=.18;
+    const fr=std(0xa3252e,.55,.25), fz=iz0+5, fx=(ia+ib)/2-.2, y0=.18;
     span(p, fr, fx-.55,fx+.55, y0+.45,y0+1.75, fz-.13,fz+.13);
     span(p, std(0x8c1e26,.6,.2), fx-.5,fx+.5, y0+.5,y0+1.7, fz-.15,fz-.13);
     span(p, M.galv, fx+.3,fx+.38, y0+1.0,y0+1.15, fz-.18,fz-.15);
