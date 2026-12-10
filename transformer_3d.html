@@ -2727,6 +2727,19 @@ function canal(p){
         let je=line.length-1; for(let bk=0; je>1 && bk<9.5; je--) bk+=Math.hypot(line[je][0]-line[je-1][0],line[je][1]-line[je-1][1]);
         const [enx,enz]=nrm[je], fe=hw2+2.35, E=[line[je][0]+fe*enx+.45*enz, line[je][1]+fe*enz-.45*enx];   // ปลายรั้วชนด้านหลังกำแพงป้าย (แนวตั้งฉากถนน)
         const side=line.filter(q=>q[1]>=zp-.3 && q[1]<E[1]-.3).map(q=>[q[0]+fe,q[1]]); side.push(E); run(side);   // แนวรั้วเลียบถนนภายใน ยาวถึงหลังกำแพงป้าย true ที่ประตูหน้า
+        // แนวต้นพุทธรักษา (canna) ปลูกชิดรั้วเลียบถนนภายในฝั่งถนน สูงเท่ารั้ว ตลอดแนวถึงประตูหน้า: กอใบหอกใหญ่สีเขียว ช่อดอกแดง/ส้ม/เหลืองบนยอด
+        { const sv=seed, lg=new THREE.SphereGeometry(1,8,6), lc=[std(0x3f7d34,.7,0),std(0x4d8f3a,.7,0),std(0x356b2c,.7,0)], fc=[std(0xd8262a,.6,0),std(0xe8631c,.6,0),std(0xf0b81e,.6,0)], stl=std(0x4a7a32,.8,0);
+          let acc=0;
+          for(let k=1;k<side.length;k++){ const [ax,az]=side[k-1], [bx,bz]=side[k], L=Math.hypot(bx-ax,bz-az); if(L<.05) continue;
+            const ux=(bx-ax)/L, uz=(bz-az)/L, nx=-uz, nz=ux, sg=(nx<0)?1:-1;                       // ฝั่งถนน = -x
+            for(let t=acc; t<L; t+=.7){ const cx=ax+ux*t+sg*nx*.5, cz=az+uz*t+sg*nz*.5;
+              for(let i=0;i<9;i++){ const h=rnd(1.0,1.6), a=rnd(0,6.283), tilt=rnd(.2,.6);
+                const o=mesh(p, lg, lc[i%3], cx+Math.cos(a)*.08, h*.55, cz+Math.sin(a)*.08); o.scale.set(.17,h*.5,.025); o.rotation.set(0,a,0); o.rotateX(tilt); }
+              for(let i=0;i<2;i++){ const fx=cx+rnd(-.15,.15), fz=cz+rnd(-.15,.15), fh=rnd(1.65,1.9);
+                cyl(p, stl, .015,fh-.2, fx,(fh-.2)/2,fz); const fm=fc[Math.floor(rnd()*3)];
+                for(let j=0;j<3;j++){ const c=mesh(p, lg, fm, fx+rnd(-.06,.06), fh-.12+j*.08, fz+rnd(-.06,.06)); c.scale.set(.07,.09,.05); c.rotation.y=rnd(0,3); } } }
+            acc=(acc-L)%.7; if(acc<0) acc+=.7; }
+          seed=sv; }
         const ws=std(0xb9b6ad,.9,0), hx1=oa-.6, hx0=hx1-6.2, hz0=z0+1.7, hz1=hz0+3.2;
         // ต้นไม้ตัดแต่งกิ่ง (ตัดยอดเหลือกิ่งใหญ่ มีใบแตกใหม่ประปราย) 5 ต้น ในกระบะปลูกริมขอบลานปูนแนวรั้ว
         { const bark=std(0x7d7266,.95,0), bk2=std(0x6a6056,.95,0), lf=std(0x5f8a3a,.9,0), lf2=std(0x7aa046,.9,0), sv=seed;
@@ -2746,9 +2759,9 @@ function canal(p){
           seed=sv; }
         // แถวต้นไม้ตัดแต่งกิ่ง เรียงตามแนวหลังคาทางเดินฝั่งรั้วหมู่บ้าน (ตั้งแต่ลานจอดมอเตอร์ไซค์ถึงถนนเลียบคลอง) แบบเดียวกับข้างบน
         { const bark=std(0x7d7266,.95,0), bk2=std(0x6a6056,.95,0), lf=std(0x5f8a3a,.9,0), lf2=std(0x7aa046,.9,0), sv=seed;
-          const tp=[]; for(let i=1, nx=0;i<line.length;i++){ if(line[i][1]<d1+3.5) continue; if(cum[i]>cEnd) break; if(cum[i]<nx) continue; nx=cum[i]+7.5;
+          const tp=[]; let nb=0; for(let i=1, nx=0;i<line.length;i++){ if(line[i][1]<d1+3.5) continue; if(cum[i]>cEnd) break; if(cum[i]<nx) continue; nx=cum[i]+7.5;
             const o=cw+3.2+.7, tx=line[i][0]-o*nrm[i][0], tz=line[i][1]-o*nrm[i][1]; if(tz>canalEdgeZ(tx)-5) break;
-            const w=line[i][0]-hw2-3.6-fen(line[i][1]); if(!(w>=4 && line[i][1]<d1+2.2+14*2.6)) tp.push([tx,tz]); }   // ตามแนวหลังคาทางเดิน (เว้นช่วงลานจอดมอเตอร์ไซค์)
+            const w=line[i][0]-hw2-3.6-fen(line[i][1]); if(!(w>=4 && line[i][1]<d1+2.2+14*2.6)) tp.push([tx,tz]); else if(nb++<3) tp.push([line[i][0]-(cw+3.65)*nrm[i][0], line[i][1]-(cw+3.65)*nrm[i][1]]); }   // ตามแนวหลังคาทางเดิน (ช่วงลานจอดมอเตอร์ไซค์มีแค่ 3 ต้นแรก ชิดขอบทางเท้า)
           { let j=0; for(let i=0;i<line.length;i++) if(Math.abs(line[i][1]-(d1+1.2))<Math.abs(line[j][1]-(d1+1.2))) j=i;   // ต้นมุมทางรถแยก ข้างคอกรั้วตาข่าย ต้นหลังคาทางเดิน
             tp.push([line[j][0]-hw2-3.5-1.0, d1+1.2]); }
           for(const [tx,tz] of tp){
