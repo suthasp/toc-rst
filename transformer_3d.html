@@ -1708,8 +1708,9 @@ function buildingBack(p){
       for(let k=0;k<4;k++) door(cx0+7.3+k*.98,cx0+8.24+k*.98);
       span(p, navy, cx0+6.0,cx0+6.15, cy1-.32,cy1-.18, ...zo(.07));                     // โลโก้ AP
       // ตัวอักษร AP และชื่อเว็บไซต์ทั้งสองด้านของตู้ ด้านใต้ (หันเข้าตึก) สลับซ้ายขวาให้อ่านจากด้านใต้ได้ถูกต้อง
-      for(const [x0,x1,y0,y1] of [[7.05,7.15,-.75,-.25],[7.35,7.45,-.75,-.25],[7.1,7.4,-.32,-.25],[7.1,7.4,-.55,-.48],[7.6,7.7,-.75,-.25],[7.6,7.9,-.32,-.25],[7.85,7.95,-.5,-.25],[7.6,7.9,-.52,-.45]])
-        span(p, navy, cx0+(d>0?x0:15-x1),cx0+(d>0?x1:15-x0), cy1+y0,cy1+y1, ...(d>0?[zf+.07,zf+.08]:[zf-.08,zf-.07]));
+      decal(p, cv(256,128,(c,w,h)=>{ c.clearRect(0,0,w,h); c.fillStyle='#1d2b55'; c.font='italic 900 120px Arial Black, Arial, sans-serif'; c.textAlign='center'; c.textBaseline='middle';
+        c.setTransform(1,0,-.28,1,18,0); c.fillText('AP', w/2, h/2+6); }),                                         // ตัวอักษร AP ตัวเอียง
+        1.04,.52, cx0+7.5,cy1-.5, zf+.09*d, d>0?0:Math.PI);
       decal(p, cv(1024,96,(c,w,h)=>{ c.clearRect(0,0,w,h); c.fillStyle='#22262b'; c.font='bold 70px Arial, sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('www.atlantapower.com', w/2, h/2+3); }),
         2.2,.21, cx0+(d>0?1.6:2.2),cy1-.29, zf+.05*d, d>0?0:Math.PI);                       // ชื่อเว็บไซต์ผู้ผลิตบนผนังตู้
     }
