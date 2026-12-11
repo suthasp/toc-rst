@@ -594,7 +594,7 @@ function arrester(p, x, y, z){ cyl(p, M.insul, .045,.3, x,y+.2,z); cyl(p, M.galv
 function highVoltage(p){
   const x1=FX[0]-9.7, x2=FX[0]-6.6, x3=FX[0]-3.5, x9=trX(4)+1.3, x10=trX(5)+1.1;
   const all=[x1,x2,x3,...FX,x9,x10];
-  all.forEach(x => pole(p, x, 11.7, undefined, (FX.includes(x) || x===x9 || x===x10) ? 3.6 : 0));   // ที่ป้องกันสัตว์เฉพาะเสาหม้อแปลง TR1–TR6
+  all.forEach(x => pole(p, x, 11.7, undefined, 3.6));   // ที่ป้องกันสัตว์ทุกต้นในแนวเสาหม้อแปลง TR1–TR6 (รวม 3 ต้นต้นสายฝั่งอาคาร)
 
   // วงจรบน: ตลอดแนว
   all.forEach(x => { armZ(p,x,YA-.3); PH.forEach(z => pin(p,x,YA-.24,PZ+z)); });
@@ -1122,7 +1122,8 @@ function rackSite(p){
   const z5=zN-18.5;                                                   // ต้นรองสุดท้ายขยับเข้าหาถนน
   for(let k=1;k<=4;k++) PL.push(130+k*(z5-130)/5);
   PL.push(z5, zN);
-  PL.forEach((z,k) => { pole(p,sx,11.7,z); box(p, M.beam, 2.5,.12,.11, sx,top-.06,z); PH.forEach(d => pin(p,sx+d,top,z));
+  PL.forEach((z,k) => { pole(p,sx,11.7,z, k===PL.length-2 ? 4.0 : 0);   // ที่ป้องกันสัตว์เฉพาะเสาชุดมิเตอร์แรงสูง
+    box(p, M.beam, 2.5,.12,.11, sx,top-.06,z); PH.forEach(d => pin(p,sx+d,top,z));
     if(k) PH.forEach(d => sagWire(p, V(sx+d,top+.25,PL[k-1]), V(sx+d,top+.25,z), .4)); });
   meterPole(p, sx, top, PL[PL.length-2]);
   PH.forEach(d => {
