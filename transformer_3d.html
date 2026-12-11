@@ -776,6 +776,48 @@ function site(p){
       for(const z of [g0+.6,gm,g1-.6]) cyl(p, gd, .09,.06, gx,.11,z,'x');                             // ล้อประตู
       box(p, M.red, .01,.35,.9, gx-.05,1.45,gm);                                                      // ป้ายห้ามเข้า
     } }
+  // ศาลพระพรหมบนสนามหญ้าหน้าตึก Call Center (แบบรูปถ่าย): ลานหินขัด 2 ชั้นมีบันไดด้านเหนือ แท่นเสาหินอ่อนขาวคาดทอง ศาลทรงปราสาทยอดทอง
+  //   องค์พระพรหมสีทอง โต๊ะหมู่บูชาด้านหน้า ป้ายประวัติดำขอบทองบนเสาสแตนเลส พุ่มไม้ตัดแต่งโค้งล้อมด้านหลังและด้านข้าง (หันหน้าทิศเหนือ)
+  { const sx=-55, sz=119.6, gran=std(0xb7b3aa,.55,.05,gHard,2), tile=std(0xd2cdc3,.35,.05), mar=std(0xf4f2ed,.3,.05),
+      gold=std(0xdcaa2e,.28,.85), goldD=std(0xb27f1a,.35,.8), hedge=std(0x3d6a2b,.95,0), hedgeL=std(0x4f7d33,.95,0);
+    span(p, gran, sx-2.3,sx+2.3, 0,.2, sz-2.3,sz+2.4); span(p, tile, sx-2.2,sx+2.2, .2,.21, sz-2.2,sz+2.3);   // ลานชั้นล่าง
+    span(p, gran, sx-1.5,sx+1.5, .2,.42, sz-1.9,sz+.9); span(p, tile, sx-1.42,sx+1.42, .42,.43, sz-1.82,sz+.82);  // ลานชั้นบน
+    span(p, gran, sx-.9,sx+.9, .2,.31, sz+.9,sz+1.2);                                                   // ขั้นบันไดหน้า
+    for(const [x,z] of [[sx-1.1,sz+.5],[sx+1.1,sz+.5]]) cyl(p, M.galv, .1,.02, x,.44,z);               // ไฟส่องพื้น
+    // แท่นเสาหินอ่อน + ช่องคาดทองด้านหน้า + หัวเสา
+    const cz=sz-.5;
+    span(p, mar, sx-.45,sx+.45, .43,1.75, cz-.4,cz+.4);
+    span(p, gold, sx-.3,sx+.3, .95,1.4, cz+.4,cz+.42); span(p, goldD, sx-.34,sx+.34, .9,.95, cz+.4,cz+.43); span(p, goldD, sx-.34,sx+.34, 1.4,1.45, cz+.4,cz+.43);
+    span(p, mar, sx-.6,sx+.6, 1.75,1.9, cz-.55,cz+.55);
+    // ตัวศาล: ฐาน เสามุมขาวหัวเสาทอง ผนังหลังทอง องค์พระพรหม
+    span(p, mar, sx-.5,sx+.5, 1.9,2.05, cz-.5,cz+.5);
+    span(p, gold, sx-.55,sx+.55, 2.03,2.07, cz-.55,cz+.55);
+    for(const dx of [-.42,.42]) for(const dz of [-.42,.42]){ span(p, mar, sx+dx-.07,sx+dx+.07, 2.07,2.85, cz+dz-.07,cz+dz+.07);
+      span(p, gold, sx+dx-.09,sx+dx+.09, 2.75,2.88, cz+dz-.09,cz+dz+.09); span(p, gold, sx+dx-.09,sx+dx+.09, 2.07,2.15, cz+dz-.09,cz+dz+.09); }
+    span(p, goldD, sx-.36,sx+.36, 2.07,2.82, cz-.42,cz-.38);                                            // ผนังหลังลายทอง
+    cyl(p, gold, .13,.12, sx,2.13,cz); cyl(p, gold, .1,.32, sx,2.35,cz,'',.07);                          // ฐานบัว + องค์
+    mesh(p, new THREE.SphereGeometry(.085,12,10), gold, sx,2.58,cz);                                    // พระพักตร์
+    mesh(p, new THREE.ConeGeometry(.06,.16,10), gold, sx,2.72,cz);                                      // ชฎา
+    for(const s of [-1,1]) bar(p, gold, V(sx+s*.08,2.45,cz), V(sx+s*.2,2.35,cz+.08), .025);            // พระกร
+    // หลังคาทรงปราสาทซ้อนชั้น ยอดแหลมทอง ช่อฟ้ามุม
+    for(const [w,y,h] of [[1.08,2.88,.1],[.9,2.98,.1],[.72,3.08,.12],[.52,3.2,.14]]) span(p, gold, sx-w/2,sx+w/2, y,y+h, cz-w/2,cz+w/2);
+    for(const dx of [-.5,.5]) for(const dz of [-.5,.5]) mesh(p, new THREE.ConeGeometry(.05,.28,8), gold, sx+dx,3.08,cz+dz);
+    for(const [dx,dz] of [[0,.36],[0,-.36],[.36,0],[-.36,0]]){ const t=mesh(p, new THREE.ConeGeometry(.16,.34,4), gold, sx+dx,3.25,cz+dz); t.rotation.y=Math.PI/4; }   // ซุ้มหน้าบันสี่ทิศ
+    cyl(p, gold, .2,.18, sx,3.43,cz,'',.14); mesh(p, new THREE.ConeGeometry(.15,.95,12), gold, sx,3.99,cz);   // ยอดปราสาท
+    mesh(p, new THREE.ConeGeometry(.03,.35,8), gold, sx,4.6,cz);
+    // โต๊ะหมู่บูชาด้านหน้า: หน้าโต๊ะหินอ่อนขาว ขาทอง เครื่องบูชา พวงมาลัยดาวเรือง
+    span(p, gold, sx-.18,sx+.18, .43,1.0, sz+.18,sz+.5); span(p, mar, sx-.75,sx+.75, 1.0,1.1, sz+.05,sz+.65);
+    for(const [dx,c] of [[-.55,0xa06ad0],[.55,0xa06ad0],[-.2,0xf08a1c],[.2,0xf08a1c],[0,0xf2b21c]]) mesh(p, new THREE.SphereGeometry(.09,8,6), std(c,.8,0), sx+dx,1.2,sz+.35);
+    cyl(p, gold, .14,.08, sx,1.14,sz+.35); for(const dx of [-.35,.35]) cyl(p, std(0xd2222a,.5,0), .03,.22, sx+dx,1.21,sz+.25);
+    // ป้ายประวัติศาลสีดำขอบทอง บนเสาสแตนเลส
+    const sp=std(0xdfe3e6,.15,.9);
+    for(const dx of [-.55,.55]) cyl(p, sp, .025,1.0, sx+dx,.71,sz+1.75);
+    { const pl=box(p, std(0x111214,.4,.2), 1.0,.62,.03, sx,.98,sz+1.75); pl.rotation.x=-.25;
+      const pg=box(p, gold, 1.05,.67,.02, sx,.98,sz+1.735); pg.rotation.x=-.25; }
+    // พุ่มไม้ตัดแต่งทรงโค้งล้อมด้านหลังและด้านข้าง
+    for(const [x,z,r,h] of [[sx-2.0,sz-3.0,1.3,1.5],[sx,sz-3.3,1.4,1.7],[sx+2.0,sz-3.0,1.3,1.5],[sx+3.2,sz-1.6,1.1,1.3],[sx-3.2,sz-1.6,1.1,1.3],[sx+3.3,sz+.4,.9,1.0],[sx-3.3,sz+.4,.9,1.0]]){
+      const b=mesh(p, new THREE.SphereGeometry(1,16,10,0,Math.PI*2,0,Math.PI/2), r>1.2?hedge:hedgeL, x,0,z); b.scale.set(r,h,r*.85); }
+  }
   // ลานปูนเหนือถนนแยก: ตั้งแต่แนวรั้วฝั่งถนนเข้าหมู่บ้านถึงกำแพงด้านข้าง มีที่จอดรถกลางแจ้งแถวเดียวชิดขอบเหนือ
   { const r0=WE+.2, r1=r0+6.2, zb=r1+7, x0=WX, x1=EW, rx1=-23;
     span(p, M.road, x0,x1, -.4,.012, r1,zb);                                                          // ลานปูนเหนือถนน
