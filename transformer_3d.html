@@ -816,7 +816,8 @@ function site(p){
       const pg=box(p, gold, 1.05,.67,.02, sx,.98,sz+1.735); pg.rotation.x=-.25; }
     // พุ่มไม้ตัดแต่งทรงโค้งล้อมด้านหลังและด้านข้าง
     for(const [x,z,r,h] of [[sx-2.0,sz-3.0,1.3,1.5],[sx,sz-3.3,1.4,1.7],[sx+2.0,sz-3.0,1.3,1.5],[sx+3.2,sz-1.6,1.1,1.3],[sx-3.2,sz-1.6,1.1,1.3],[sx+3.3,sz+.4,.9,1.0],[sx-3.3,sz+.4,.9,1.0]]){
-      const b=mesh(p, new THREE.SphereGeometry(1,16,10,0,Math.PI*2,0,Math.PI/2), r>1.2?hedge:hedgeL, x,0,z); b.scale.set(r,h,r*.85); }
+      const b=mesh(p, new THREE.SphereGeometry(1,16,10,0,Math.PI*2,0,Math.PI/2), hedge, x,0,z); b.scale.set(r*.82,h*.82,r*.7);   // แกนพุ่มทึบด้านใน
+      SHRUB.push([x,z,r,h]); }                                                                         // ใบไม้คลุมผิวพุ่ม (สร้างใน trees())
   }
   // ลานปูนเหนือถนนแยก: ตั้งแต่แนวรั้วฝั่งถนนเข้าหมู่บ้านถึงกำแพงด้านข้าง มีที่จอดรถกลางแจ้งแถวเดียวชิดขอบเหนือ
   { const r0=WE+.2, r1=r0+6.2, zb=r1+7, x0=WX, x1=EW, rx1=-23;
@@ -2582,6 +2583,14 @@ function trees(){
           for(let j=0;j<3;j++){ const u=.45+j*.25; puff(x+(ex-x)*u, y+.15, z+(ez-z)*u, R*.2, 16, .45, [.42*rnd(.9,1.1),.6,.32]); } }
         puff(x, y+.2, z, R*.25, 14, .45, [.45,.62,.33]); } };
     for(let k=0;k<5;k++) hk(WX-1.7+rnd(-.15,.15), 145+k*11.25, rnd(11,13)); }
+  { const sv=seed; seed=777;                                         // พุ่มไม้ตัดแต่งทรงโค้งคลุมด้วยใบไม้ (ไม่กระทบลำดับสุ่มส่วนอื่น)
+    for(const [x,z,r,h] of SHRUB){ const cnt=Math.round(260*r*r);
+      for(let i=0;i<cnt;i++){ n.set(rnd(-1,1),rnd(0,1),rnd(-1,1)).normalize(); const k=rnd(.9,1.02), s=rnd(.14,.24);
+        const px=x+n.x*r*k, py=n.y*h*k+.05, pz=z+n.z*r*.85*k, sh=.6+.4*n.y, gv=rnd(.9,1.1);
+        e.set(rnd(-.9,.9),rnd(0,6.28),rnd(0,6.28)); q.setFromEuler(e);
+        for(const c of [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){ v.set(c[0]*s,c[1]*s,0).applyQuaternion(q);
+          P.push(px+v.x,py+v.y,pz+v.z); N.push(n.x*.7,n.y*.7+.4,n.z*.7); U.push(c[0]*.5+.5,c[1]*.5+.5); C.push(sh*.4*gv,sh*.62*gv,sh*.3*gv); } } }
+    seed=sv; }
   const g=new THREE.BufferGeometry();
   [['position',P,3],['normal',N,3],['uv',U,2],['color',C,3]].forEach(k=>g.setAttribute(k[0],new THREE.Float32BufferAttribute(k[1],k[2])));
   const m=new THREE.MeshStandardMaterial({map:leaf, alphaTest:.45, side:THREE.DoubleSide, vertexColors:true, roughness:.9});
@@ -2594,6 +2603,7 @@ function trees(){
 // ── ประกอบฉาก ──
 const root = new THREE.Group(), east = new THREE.Group(); east.position.set(DX,0,DZ); root.add(east);
 // ── คลองและถนนสายหลัก (ทล.305) ด้านหน้าไซต์ทางทิศเหนือ: แนวเฉียงตามแผนที่ ถนนเลียบคลองฝั่งใต้ สะพานจากถนนเข้าหมู่บ้าน
+const SHRUB = [];                                              // พุ่มไม้ตัดแต่งใบไม้ [x,z,r,h] (พิกัดโลก) สร้างใน trees()
 const XTREE = [];                                              // ต้นไม้ใหญ่เพิ่มเติม (พิกัดโลก) ปลูกใน trees()
 const canalEdgeZ = x => CN.z+(-CN.hw-6.5-x*Math.sin(CN.a))/Math.cos(CN.a);   // ขอบใต้ถนนเลียบคลองที่ x (พิกัดโลก)
 const booms = []; let boomOpen = false; const slideGates = []; let slideOpen = false; const walkDoors = []; let walkOpen = false;   // ไม้กั้นรถ / ประตูเลื่อนทางเข้า: คลิกเพื่อเปิด-ปิด
