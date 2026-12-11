@@ -3107,18 +3107,29 @@ function canal(p){
     for(let i=1;i<N;i++) if(dl[i]>=next && dl[i]<len-5){ const a=pts[i-1], b=pts[i+1], q=box(p, M.paint, .12,.006,3, pts[i][0],.004,pts[i][1]); q.rotation.y=Math.atan2(b[0]-a[0],b[1]-a[1]); next+=6; }
   }
   const [lx]=toL(ex,zf), bw=4;                                                                       // สะพานคอนกรีตตั้งฉากกับคลอง
-  // พื้นสะพานโก่งกลางคลองแบบรูปถ่าย: ผิวลาดยาง เส้นกึ่งกลางเหลือง เส้นขอบขาว ราวกันตกขาวคาดแดงไล่ตามความโค้ง
-  { const z0=-hw-.6, z1=r0, Hh=1.2, yd=z=>.57+Hh*(1-((2*z-z0-z1)/(z1-z0))**2), NS=18, yel=std(0xe2b324,.6,0);
+  // สะพานโค้งสูงข้ามคลองแบบรูปถ่าย: เริ่มจากระดับถนนทั้งสองฝั่ง โก่งสูงกลางคลอง ผิวลาดยาง เส้นกึ่งกลางเหลือง เส้นขอบขาว
+  //   กำแพงกันตกคอนกรีตเตี้ย + ราวท่อเหล็ก ตอม่อเสาเข็มเรียวหลายแถว ซุ้มคอนกรีตจำกัดความสูงที่ทางขึ้น
+  { const z0=-hw-.6, z1=r0, Hh=2.4, yd=z=>Hh*Math.sin(Math.PI*(z-z0)/(z1-z0))**2-.03, NS=30, yel=std(0xe2b324,.6,0), rail=std(0x8fa3ad,.4,.6), blu=std(0x2f6db5,.5,.4);
     for(let i=0;i<NS;i++){ const za=z0+(z1-z0)*i/NS, zb=z0+(z1-z0)*(i+1)/NS, ya=yd(za), yb=yd(zb), Ls=Math.hypot(zb-za,yb-ya)+.02, zm=(za+zb)/2, ym=(ya+yb)/2, rx=-Math.atan2(yb-ya,zb-za);
       const sg=(m,w,h,x,dy)=>{ const b=box(g, m, w,h,Ls, x,ym+dy,zm); b.rotation.x=rx; return b; };
-      sg(M.conc, 2*bw,.55, lx,-.29);                                                                 // ตัวพื้นสะพาน
+      sg(M.conc, 2*bw,.6, lx,-.31);                                                                  // ตัวพื้นสะพาน
       sg(asphalt, 2*bw-1,.04, lx,0);                                                                  // ผิวลาดยาง
       if(i%2===0) sg(yel, .12,.01, lx,.025);                                                          // เส้นกึ่งกลางสีเหลือง (ประ)
       for(const s of [-1,1]){ sg(M.paint, .12,.01, lx+s*(bw-1.0),.025);                               // เส้นขอบทางขาว
-        sg(M.white, .4,.9, lx+s*(bw-.25),.45); sg(M.red, .42,.1, lx+s*(bw-.25),.7); } } }
-  for(const z of [-hw+3,0,hw-3]) span(g, M.conc, lx-bw+.6,lx+bw-.6, -1.6,.05, z-.4,z+.4);            // ตอม่อ
-  // ทางลาดขึ้นสะพานจากถนนเลียบคลอง
-  { const t=box(g, asphalt, 2*bw-1,.3,3.2, lx,.2,-hw-2.0); t.rotation.x=-.17; }
+        sg(M.conc, .3,.6, lx+s*(bw-.2),.3);                                                           // กำแพงกันตกคอนกรีตเตี้ย
+        for(const dy of [.85,1.1]) sg(rail, .06,.06, lx+s*(bw-.2),dy); }                             // ราวท่อเหล็ก
+      if(i%2===0) for(const s of [-1,1]) span(g, rail, lx+s*(bw-.2)-.03,lx+s*(bw-.2)+.03, ya+.6,ya+1.13, za-.03,za+.03);   // เสาราว
+    }
+    // ตอม่อเสาเข็มเรียว 4 ต้นต่อแถว พร้อมคานหัวเสา ถี่ราว 3 ม. ตั้งจากก้นคลอง/ตลิ่งขึ้นรับพื้นสะพาน
+    for(let z=z0+2.6;z<z1-2;z+=3){ const yt=yd(z)-.6; if(yt<.2) continue; const yb0=Math.abs(z)<hw?-1.6:-.05;
+      for(const dx of [-3,-1,1,3]) span(g, M.conc, lx+dx-.15,lx+dx+.15, yb0,yt, z-.15,z+.15);
+      span(g, M.conc, lx-bw+.2,lx+bw-.2, yt-.35,yt, z-.3,z+.3); }
+    // ซุ้มคอนกรีตจำกัดความสูง (เสาคู่ + คานบน) ที่ทางขึ้นทั้งสองฝั่ง
+    for(const [zg,zp] of [[z0+1.2,z0+3.2],[z1-1.2,z1-3.2]]){
+      const yg=yd(zg), yp=yd(zp);
+      for(const s of [-1,1]) span(g, M.conc, lx+s*(bw+.05)-.2,lx+s*(bw+.05)+.2, yp-.6,yp+4.6, zp-.2,zp+.2);
+      span(g, M.conc, lx-bw-.25,lx+bw+.25, yp+4.2,yp+4.7, zp-.22,zp+.22);
+    } }
   // ต้นไม้ริมคลองและในทุ่ง (สุ่มตายตัวไม่กระทบค่าสุ่มส่วนอื่น)
   const sv=seed; seed=4242;
   const top=std(0x4f7a32,1,0), trunk=std(0x6b5236,1,0);
