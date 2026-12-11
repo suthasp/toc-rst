@@ -2832,7 +2832,7 @@ function canal(p){
           if(i){ const [a,b]=pts[i-1], L=Math.hypot(x-a,z-b); if(L<.05) continue; const pg=new THREE.PlaneGeometry(L,1.8), uv=pg.attributes.uv; for(let k=0;k<uv.count;k++) uv.setXY(k, uv.getX(k)*L/.5, uv.getY(k)*1.8);
             const pl=mesh(p, pg, mm, (x+a)/2,1.05,(z+b)/2); pl.rotation.y=-Math.atan2(z-b,x-a); } } };
         const seg=(xa,za,xb,zb2)=>{ const n=Math.max(1,Math.round(Math.hypot(xb-xa,zb2-za)/2.5)), o=[]; for(let i=0;i<=n;i++) o.push([xa+(xb-xa)*i/n, za+(zb2-za)*i/n]); return o; };
-        const ga=xg+9.5, gb=ga+6, oa=x1-11, ob=x1-2.5;                                       // ช่องทางเข้าจากลานปูน 2 ช่อง                                                                             // ช่องทางเข้าจากลานปูน
+        const ga=xg+9.5, gb=ga+3.5, oa=x1-11, ob=x1-2.5;                                       // ช่องทางเข้าจากลานปูน 2 ช่อง                                                                             // ช่องทางเข้าจากลานปูน
         const zp=z0; run(seg(xg,zp,ga,zp)); run(seg(gb,z0,oa,z0)); run(seg(ob,z0,x1,z0));   // ช่วงซ้ายถอยเข้าหลังแปลงหญ้า
         const pa=x1-12, pb=x1-4.5; run(seg(xg,z1,pa,z1)); run(seg(pb,z1,x1,z1));   // รั้วด้านไกล เว้นช่องเปิด
         let je=line.length-1; for(let bk=0; je>1 && bk<9.5; je--) bk+=Math.hypot(line[je][0]-line[je-1][0],line[je][1]-line[je-1][1]);
