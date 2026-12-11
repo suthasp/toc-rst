@@ -2664,6 +2664,31 @@ function canal(p){
       span(p, wh, cx+hw+1,cx+hw+1.1+(WX-.1-vx-hw-1.3>0?WX-.1-vx-hw-1.3:0), 0,1.9, gf-.6,gf+.3);
       for(const [x,z] of [[cx-hw+.9,gf+.6],[cx+hw-1.5,gf+.6]]){ mesh(p, new THREE.ConeGeometry(.17,.6,12), org, x,.3,z); span(p, M.black, x-.2,x+.2, 0,.04, z-.2,z+.2); }
     }
+    // ป้อมยามเล็กกลางถนนเข้าหมู่บ้าน (แบบรูปถ่าย): ป้อมขาวหลังคาจั่วสีเขียว ประตูเลื่อนเหล็กท่อสีขาว ป้ายหยุด กระบะต้นไม้หน้าป้อม บานประตูทึบสีขาวเปิดค้างฝั่งซ้าย
+    { const gz=32, cx=vx, wht=std(0xf1f1ee,.5,.2), grn=std(0x2f8f86,.6,.1), gl=std(0x2a3036,.15,.3), red=std(0xc8222c,.5,0);
+      span(p, M.conc, cx-1.25,cx+1.25, 0,.2, gz-1.6,gz+1.6);                                         // เกาะใต้ป้อม
+      span(p, wht, cx-.95,cx+.95, .2,1.15, gz-.95,gz+.95);                                            // ผนังทึบส่วนล่าง
+      span(p, gl, cx-.9,cx+.9, 1.15,2.2, gz-.9,gz+.9);                                                // กระจกส่วนบน
+      for(const sx of [-1,1]) for(const sz of [-1,1]) span(p, wht, cx+sx*.95-.05,cx+sx*.95+.05, 1.15,2.3, gz+sz*.95-.05,gz+sz*.95+.05);   // เสามุม
+      for(const sz of [-1,1]) for(const dx of [-.3,.3]) span(p, wht, cx+dx-.025,cx+dx+.025, 1.15,2.2, gz+sz*.93-.02,gz+sz*.93+.02);       // ลูกฟักหน้าต่าง
+      for(const sx of [-1,1]) for(const dz of [-.3,.3]) span(p, wht, cx+sx*.93-.02,cx+sx*.93+.02, 1.15,2.2, gz+dz-.025,gz+dz+.025);
+      span(p, wht, cx-1.0,cx+1.0, 2.2,2.38, gz-1.0,gz+1.0);                                           // คานรับหลังคา
+      for(const sx of [-1,1]){ const r=box(p, grn, 1.45,.07,2.5, cx+sx*.6,2.72,gz); r.rotation.z=-sx*.62; }   // หลังคาจั่วสีเขียว สันหลังคาแนวถนน
+      for(const sz of [-1,1]){ const sh=new THREE.Shape([new THREE.Vector2(-1.05,0),new THREE.Vector2(1.05,0),new THREE.Vector2(0,.78)]);   // หน้าจั่วขาว
+        const m=mesh(p, new THREE.ShapeGeometry(sh), wht, cx,2.38,gz+sz*1.0); if(sz<0) m.rotation.y=Math.PI; }
+      // กระบะต้นไม้หน้าป้อม + ป้ายเล็ก
+      span(p, M.conc, cx-1.1,cx+1.1, 0,.35, gz+1.6,gz+2.6); span(p, M.grass, cx-1.0,cx+1.0, .35,.42, gz+1.7,gz+2.5);
+      span(p, M.galv, cx-.03,cx+.03, .35,1.2, gz+2.2,gz+2.26); span(p, wht, cx-.3,cx+.3, .9,1.3, gz+2.26,gz+2.29);
+      // ประตูเลื่อนเหล็กท่อสีขาวปิดทั้งสองช่องจราจร
+      const gf=gz+1.25, gate=(x0,x1)=>{ for(const y of [.12,.65,1.25]) span(p, wht, x0,x1, y-.03,y+.03, gf-.03,gf+.03);
+        for(let x=x0;x<=x1+.001;x+=.32) span(p, wht, x-.02,x+.02, .1,1.28, gf-.02,gf+.02);
+        bar(p, wht, V(x0,.12,gf), V(x1,1.25,gf), .015); };
+      gate(cx-rw-.1,cx-1.3); gate(cx+1.3,cx+rw+.1);
+      mesh(p, new THREE.CylinderGeometry(.3,.3,.03,8).rotateX(Math.PI/2).rotateZ(Math.PI/8), red, cx-rw/2-.6,.95,gf+.05);   // ป้ายหยุด
+      // บานประตูทึบสีขาวเปิดค้างชิดทางเท้าซ้าย
+      span(p, wht, cx-rw-1.9,cx-rw-1.82, 0,1.5, gf,gf+2.6);
+      span(p, wht, cx-rw-2.05,cx-rw-1.67, 0,1.7, gf-.2,gf);
+    }
     // รั้วแบบเดียวกับแนวข้างตึก Call Center (กำแพงเตี้ย + รั้วเหล็กราวเส้น) ต่อในแนวเดิม x=WX หลังถนนแยกด้านเหนือลานจอด ตามแนวโค้งจนถึงถนนเลียบคลอง
     { const xe=WX, fo=xe-.1-vx, fp=std(0xd5d9dc,.4,.5), line=[];
       for(let z=126+6.8;z<zs;z+=2.6) line.push([xe-.1,z]);
