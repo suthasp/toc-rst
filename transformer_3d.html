@@ -1667,17 +1667,16 @@ function buildingBack(p){
         span(p, navy, cx0+x0,cx0+x1, cy1+y0,cy1+y1, zf+.07,zf+.08);
         span(p, navy, cx0+.6,cx0+2.6, cy1-.32,cy1-.26, zf+.03,zf+.04); }
     }
-    // ฝาครอบหม้อน้ำปลายตู้ฝั่งซ้าย (เหนือเกล็ดใหญ่): ปลายนอกโค้งต่ำ สูงขึ้นไปหาหน้าเกล็ดเอียงที่หันเข้ากลางตู้
-    { const sh=new THREE.Shape(), a=cx0+.05, b=cx0+3.5;
-      sh.moveTo(a,0); sh.lineTo(b,0); sh.lineTo(b-.65,1.9); sh.lineTo(a+.9,1.75); sh.quadraticCurveTo(a,1.6,a,.9); sh.lineTo(a,0);
-      mesh(p, new THREE.ExtrudeGeometry(sh,{depth:cz1-cz0-.1,bevelEnabled:false,curveSegments:8}), W, 0,cy1,cz0+.05);
-      // ตะแกรงเกล็ดระบายลมหม้อน้ำ 3 แผง ที่ด้านข้างฝาครอบ (ทั้งสองด้าน)
-      const pw=(b-a-1.5)/3;
-      for(const [z0,z1,zs] of [[cz1-.05,cz1-.01,cz1],[cz0+.01,cz0+.05,cz0-.02]]) for(let k=0;k<3;k++){
-        const u=a+.6+k*pw;
-        span(p, Lg, u+.04,u+pw-.04, cy1+.25,cy1+1.45, z0,z1+.02);
-        for(let y=cy1+.32;y<cy1+1.42;y+=.1) span(p, M.gap, u+.08,u+pw-.08, y,y+.03, zs-.01,zs+.06);
-      } }
+    // ฝาครอบหม้อน้ำปลายตู้ฝั่งซ้าย (เหนือเกล็ดใหญ่): ด้านใต้โค้งต่ำ สูงขึ้นไปหาหน้าเกล็ดเอียงที่หันไปทางทิศเหนือ (+z) แบบรูปถ่าย
+    { const sh=new THREE.Shape(), a=cz0+.05, b=cz1-.05, xa=cx0+.05, xb=cx0+3.5, ov=.8, yb=.25, Hh=1.9;   // หัวงุ้มไปข้างหน้าทางทิศเหนือ: หน้าเกล็ดเอนออก ส่วนบนยื่นเลยผนังตู้ หลังคาโค้งต่อไปด้านใต้
+      sh.moveTo(a,0); sh.lineTo(b,0); sh.lineTo(b,yb); sh.lineTo(b+ov,Hh); sh.quadraticCurveTo(b-.4,Hh+.35,a+.7,Hh-.15); sh.quadraticCurveTo(a,Hh-.3,a,.9); sh.lineTo(a,0);
+      const hm=mesh(p, new THREE.ExtrudeGeometry(sh,{depth:xb-xa,bevelEnabled:false,curveSegments:8}), W, xb,cy1,0); hm.rotation.y=-Math.PI/2;
+      // ตะแกรงเกล็ดระบายลมหม้อน้ำ 3 แผงบนหน้าเอียงด้านเหนือ
+      const tilt=Math.atan2(ov,Hh-yb), Ls=Math.hypot(ov,Hh-yb), gr=new THREE.Group(); gr.position.set(0,cy1+(yb+Hh)/2,b+ov/2); gr.rotation.x=tilt; p.add(gr);
+      const pw=(xb-xa-.3)/3;
+      for(let k=0;k<3;k++){ const u=xa+.15+k*pw;
+        span(gr, Lg, u+.04,u+pw-.04, -Ls/2+.12,Ls/2-.1, -.01,.02);
+        for(let y=-Ls/2+.2;y<Ls/2-.15;y+=.1) span(gr, M.gap, u+.08,u+pw-.08, y,y+.03, .02,.06); } }
     // ราวกันตกรอบแท่น เว้นช่องบันไดปลายด้าน -x
     const sz0=gz0+.2, sz1=sz0+1.4;                                                     // ช่องบันไดชิดมุมด้านใต้ (-z) ของปลาย -x
     const rail=(ax,az,bx,bz)=>{ const n=Math.max(1,Math.round(Math.hypot(bx-ax,bz-az)/1.6));
