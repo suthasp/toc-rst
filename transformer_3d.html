@@ -2582,7 +2582,10 @@ function trees(){
           bar(trunk, M.wood, V(x,y-.25,z), V(ex,y+.1,ez), .06*(1-t*.12));
           for(let j=0;j<3;j++){ const u=.45+j*.25; puff(x+(ex-x)*u, y+.15, z+(ez-z)*u, R*.2, 16, .45, [.42*rnd(.9,1.1),.6,.32]); } }
         puff(x, y+.2, z, R*.25, 14, .45, [.45,.62,.33]); } };
-    for(let k=0;k<5;k++) hk(WX-1.7+rnd(-.15,.15), 145+k*11.25, rnd(11,13)); }
+    for(let k=0;k<5;k++) hk(WX-1.7+rnd(-.15,.15), 145+k*11.25, rnd(11,13));
+    { const sv=seed; seed=919;                                         // ต้นหูกระจง 4 ต้น เรียงริมสนามหญ้าหน้าตึก Call Center ฝั่งทางเท้า (ไม่กระทบลำดับสุ่มส่วนอื่น)
+      for(const z of [104,110,116,121.6]) hk(-37.6+rnd(-.15,.15), z, rnd(10,11.5));
+      seed=sv; } }
   { const sv=seed; seed=777;                                         // พุ่มไม้ตัดแต่งทรงโค้งคลุมด้วยใบไม้ (ไม่กระทบลำดับสุ่มส่วนอื่น)
     for(const [x,z,r,h] of SHRUB){ const cnt=Math.round(260*r*r);
       for(let i=0;i<cnt;i++){ n.set(rnd(-1,1),rnd(0,1),rnd(-1,1)).normalize(); const k=rnd(.9,1.02), s=rnd(.14,.24);
