@@ -2381,14 +2381,18 @@ function village(p){
   for(let r=0;r<4;r++) for(let c=0;c<13;c++) house(-27+c*10.5,-100-r*14,r%2?Math.PI:0,1);
   for(let r=0;r<3;r++) for(let c=0;c<5;c++) house(44+c*13+rnd(-1,1),-30-r*21,c%2?Math.PI/2:0,1.2);
   // หมู่บ้านหลังกำแพงด้านข้าง: ถนนเลียบกำแพง แล้วบ้านเรียงแถว หันหน้าเข้าถนนซอย
-  span(p, M.grass, EW+.2,EW+1.4, -.3,.04, -11.8,126); span(p, M.soi, EW+1.4,EW+7, -.3,0, -11.8,43);
+  span(p, M.grass, EW+.2,EW+1.4, -.3,.04, -11.8,126); span(p, M.soi, EW+1.4,EW+7, -.3,0, -11.8,15); span(p, M.soi, EW+1.4,EW+7, -.3,0, 37,43);   // เว้นช่วงบล็อกทาวน์เฮาส์หันหลังชนกัน
   for(let k=0;k<3;k++) span(p, M.soi, k<2?EW+7:EW+24,130, -.3,0, 9+k*28,15+k*28);
   for(let k=0;k<3;k++) for(let c=0;c<7;c++) for(const side of [-1,1]){
     const z=12+k*28+side*9.5; if(c<2 && z>40) continue;                    // ชิดกำแพงเป็นทาวน์เฮาส์และบ้านสวน
+    if(c<2 && z>20 && z<32){ rnd(); rnd(); continue; }                       // บล็อกนี้เปลี่ยนเป็นทาวน์เฮาส์หันหลังชนกัน (คงลำดับสุ่มสีบ้านหลังอื่น)
     house(EW+13+c*10.5, z, side<0?0:Math.PI, 1); }
   // ทาวน์เฮาส์ 2 ชั้นเรียงชิดกำแพง หันหน้าออกถนนซอย (ทิศ -z)
-  { const tz0=44.2, tz1=53.6, n=5, uw=4.1, tx0=EW+1.6, cream=std(0xeee3cf,.8,0), trim=std(0xb8a68a,.8,0), gate=std(0x2d2f31,.5,.5);
-    span(p, M.conc, tx0-.2,tx0+n*uw+.2, -.3,.06, 43,tz0);
+  // townRow(x กลางแถว, z หน้าบ้าน, ry): ry=0 หน้าบ้านหัน -z, ry=PI หน้าบ้านหัน +z
+  const townRow=(cx,zf,ry)=>{ const q=new THREE.Group(); q.position.set(cx,0,zf); q.rotation.y=ry; p.add(q);
+    const p0=p; { const p=q;
+    const tz0=0, tz1=9.4, n=5, uw=4.1, tx0=-n*uw/2, cream=std(0xeee3cf,.8,0), trim=std(0xb8a68a,.8,0), gate=std(0x2d2f31,.5,.5);
+    span(p, M.conc, tx0-.2,tx0+n*uw+.2, -.3,.06, -1.2,tz0);
     for(let i=0;i<n;i++){ const a=tx0+i*uw, b=a+uw, m=i%2?cream:M.house1;
       span(p, m, a,b, 0,6.3, tz0+1.6,tz1);                                         // ตัวบ้าน (ชั้นล่างร่นเป็นที่จอดรถ)
       span(p, trim, a,a+.15, 0,6.6, tz0,tz1); span(p, trim, b-.15,b, 0,6.6, tz0,tz1);  // ผนังกั้นห้อง
@@ -2399,7 +2403,10 @@ function village(p){
       for(let x=a+.3;x<b-.2;x+=.18) span(p, gate, x,x+.04, .05,1.5, tz0+.02,tz0+.06);   // ประตูรั้วเหล็ก
       span(p, gate, a+.2,b-.2, 1.45,1.52, tz0,tz0+.08);
       span(p, M.white, a+.15,b-.15, 6.3,6.9, tz0+1.5,tz0+1.75); }
-    hip(p, M.tileB, n*uw+.6,tz1-tz0-1.1, 2.0, tx0+n*uw/2,6.3,(tz0+1.5+tz1)/2); }
+    hip(p, M.tileB, n*uw+.6,tz1-tz0-1.1, 2.0, tx0+n*uw/2,6.3,(tz0+1.5+tz1)/2); } };
+  townRow(EW+1.6+10.25, 44.2, 0);
+  // ทาวน์เฮาส์ 2 แถวหันหลังชนกัน แทนบ้านเดี่ยว 4 หลังในบล็อกระหว่างถนนซอย z=15 กับ z=37
+  townRow(EW+1.6+10.25, 16.2, 0); townRow(EW+1.6+10.25, 35.8, Math.PI);   // ชิดแนวกำแพงเหมือนแถวเดิม
   // บ้านสวนแบบชนบท: เรือนไม้ยกใต้ถุนสูง หลังคาจั่วสังกะสี บันไดไม้ ในสวนผลไม้ชิดกำแพง
   span(p, std(0x6f8a3c,.95,0), EW+1.4,EW+24, -.3,.035, 55,126);
   { const wood=std(0x7b5236,.85,0), dark=std(0x4e3523,.85,0), zinc=std(0x9aa0a0,.5,.6), rust=std(0x8a5a3a,.7,.3);
