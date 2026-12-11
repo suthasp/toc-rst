@@ -1337,7 +1337,7 @@ function roofTop(p){
       box(p, M.black, .14,.06,.1, x+fx,y+1.76,z);
     }
   };
-  for(const z of [55.6,58.9,62.2]) for(let x=-17.6;x<9;x+=3.15) cdu(x,z);
+  for(const z of [55.6,58.2,60.8,63.4]) for(let x=-17.6;x<9;x+=3.15) cdu(x,z);   // 4 แถว
   // ท่อน้ำยาหุ้มฉนวนจากชุด CDU เดินบนหลังคาไปลงช่องท่อ
   for(let k=0;k<6;k++) cyl(p, k%2?M.pipeG:M.black, .045,28.6, -4.4,y+.22,53.6+k*.13,'x');
   for(let x=-18;x<10;x+=2.4) span(p, M.galv, x-.05,x+.05, y,y+.18, 53.45,54.35);
