@@ -2766,6 +2766,22 @@ function canal(p){
         for(let d=0;d<LT-27;d+=rnd(5,9)) put(d, rnd(3.6,5), ['plumeria','golden','pink','bush'], 3.6,5.6);
         for(let d=3;d<LT-30;d+=rnd(7,12)) put(d, rnd(9,13), ['broad','flame','palm','asoke','hukwang','pink','golden'], 7,11);
         seed=sv; }
+      // กำแพงปูนทึบอิฐบล็อกเปลือยแบบรูปถ่าย ระหว่างต้นไม้แถวหน้ากับแถวหลัง แล้วยาวตรงต่อไปเกือบถึงถนนเลียบคลอง
+      { const sv=seed; seed=8642;
+        const H=2, off=-so*(rw+6.9), W=[], P=d=>{ const q=at(d); return [q.x+off*q.nx, q.z+off*q.nz]; };
+        for(let d=0;d<LT-28;d+=3.2){ const w=P(d); if(w[1]>=97) W.push(w); }
+        { const a=W[W.length-2], b=W[W.length-1], l=Math.hypot(b[0]-a[0],b[1]-a[1]), ux=(b[0]-a[0])/l, uz=(b[1]-a[1])/l;
+          for(let k=1;k<40;k++){ const x=b[0]+ux*3.2*k, z=b[1]+uz*3.2*k; if(z>canalEdgeZ(x)-2.5) break; W.push([x,z]); } }
+        const block=std(0xffffff,.95,0, tex(cv(512,320,(c,w,h)=>{ c.fillStyle='#8f8c84'; c.fillRect(0,0,w,h);        // อิฐบล็อก 40×20 ซม. คราบน้ำฝน
+          for(let r=0;r<10;r++) for(let k=-1;k<8;k++){ const g=rnd(148,182)|0; c.fillStyle=`rgb(${g},${g-3},${g-11})`; c.fillRect(k*64+(r%2)*32+2,r*32+2,60,28); }
+          for(let k=0;k<26;k++){ const x=rnd(0,w), l=rnd(40,230), q=c.createLinearGradient(0,0,0,l); q.addColorStop(0,`rgba(52,50,44,${rnd(.12,.34)})`); q.addColorStop(1,'rgba(52,50,44,0)'); c.fillStyle=q; c.fillRect(x,0,rnd(8,38),l); }
+          const q=c.createLinearGradient(0,h,0,h-70); q.addColorStop(0,'rgba(70,74,48,.5)'); q.addColorStop(1,'rgba(70,74,48,0)'); c.fillStyle=q; c.fillRect(0,h-70,w,70); })));
+        const pier=std(0x9b988f,.95,0);
+        W.forEach((a,i)=>{ const b=W[i+1], c=b||W[i-1], ry=Math.atan2(c[0]-a[0],c[1]-a[1]);
+          box(p, pier, .26,H+.12,.24, a[0],(H+.12)/2-.05,a[1]).rotation.y=ry;                                        // เสาเอ็น
+          if(!b) return; const L=Math.hypot(b[0]-a[0],b[1]-a[1]), x=(a[0]+b[0])/2, z=(a[1]+b[1])/2;
+          box(p, block, .12,H,L, x,H/2-.05,z).rotation.y=ry; box(p, pier, .18,.08,L, x,H-.02,z).rotation.y=ry; });   // ผนังและทับหลัง
+        seed=sv; }
     }
     // ป้อม รปภ. หมู่บ้านคร่อมถนนเข้าหมู่บ้าน (แบบรูปถ่าย): หลังคาเหล็กสีน้ำตาลเข้ม เสาดำ ป้อมขาวกลางถนน ไม้กั้นแดงขาว ประตูเลื่อนเหล็กดำ กำแพงขาวสองข้าง
     { const gz=120, cx=vx, H=4.6, hw=rw+2.2, gf=gz+2.4;
