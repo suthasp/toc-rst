@@ -138,6 +138,7 @@ const GAP = 4.4, PLINTH = 0.8, PZ = -4.8;
 const trX = i => (i - 2.5) * GAP + (i > 3 ? 0.4 : 0);
 // อาคาร 4 ชั้นฝั่งตรงข้ามถนน และ TR7/TR8 บนนั่งร้านข้างอาคาร
 const GR = {w:5.8, r:3.6, d:6.2, g:3.4, h:3.78};              // ช่องเว้ามุมอาคาร กว้าง w ลึก d / ห้อง รปภ. กว้าง r กระจกหน้าห้องลึก g
+const officeGlass = [];                                           // กระจกห้องทำงาน [วัสดุ, ความทึบเมื่อมองจากนอกอาคาร]
 const OF = {a:-16.8, b:3.4, d:4.5};                              // ห้องทำงานชั้น 2 หลังหน้าต่างด้านหลังอาคาร (x a..b ลึก d)
 const MDB = {x0:10.3, x1:15.0, za:66+16, zb:66+21, y0:.9, dz:66+19.65, dw:1.0, dh:2.1, ez:66+19.6};   // ez: ประตูด้านนอก (ผนัง +x)   // ห้อง MDB ต่อปลายแท่น Generator (พิกัดในอาคาร)
 const ENT = {a:2.6, b:.8, v:2.4, dh:2.3};                      // ประตูทางเข้าบนผนังขวาของช่องเว้า: ช่วง z1-a ถึง z1-b โถงลึก v                                  // ห้อง รปภ. ยุบเข้าไปที่มุมชั้นล่างด้านหลังอาคาร
@@ -1505,7 +1506,7 @@ function buildingBack(p){
   // ── ห้องทำงานชั้น 2 (กระจกสีฟ้าขุ่น พนักงานหลายคน) และชั้น 4 (กระจกใส พนักงานหญิง)
   const office = (lv, gc, op, fem) => {
     const oy0=lv*f+.05, oy1=(lv+1)*f-.3, oz=Z-OF.d, wy0=lv*f+1.0, wy1=lv*f+2.6, wins=[-14.45,-9.35,-4.25,.85], ww=1.1;
-    const frost = std(gc, .3, .05); frost.transparent=true; frost.opacity=op; frost.depthWrite=false; frost.userData.noCast=true;
+    const frost = std(gc, .3, .05); frost.transparent=true; frost.opacity=op; frost.depthWrite=false; frost.userData.noCast=true; officeGlass.push([frost,op]);
     // ผนังหน้าห้องเว้นช่องหน้าต่าง
     span(p, B, OF.a,OF.b, oy0,wy0, Z-.2,Z); span(p, B, OF.a,OF.b, wy1,oy1, Z-.2,Z);
     let x=OF.a; for(const cx of wins){ span(p, B, x,cx-ww, wy0,wy1, Z-.2,Z); x=cx+ww; } span(p, B, x,OF.b, wy0,wy1, Z-.2,Z);
@@ -3553,6 +3554,7 @@ function frame(now){
   // แต่ถ้ากำลังดูตัวอาคารเอง (จุดมองอยู่ในอาคาร) หรือซูมออกไกล ให้แสดงอาคารเสมอ ยกเว้นกล้องเข้าไปอยู่ในอาคาร
   sight.origin.set(cam.x,cam.y,cam.z); sight.direction.subVectors(camera.position,sight.origin).normalize();
   const inOff = officeBox.containsPoint(camera.position);
+  for(const [m,op] of officeGlass) m.opacity = inOff ? .04 : op;                         // มองจากในห้อง: กระจกใส
   const camIn = bldBox.containsPoint(camera.position) && !recessBox.containsPoint(camera.position) && !inOff, onBld = bldBox.containsPoint(sight.origin) || cam.r > 40;
   const hit = !onBld && sight.intersectBox(bldBox, tmp), show = inOff || (!camIn && !(hit && hit.distanceTo(sight.origin) < cam.r));
   if(show !== bldG.visible){ bldG.visible = show; entDoors.forEach(d => d.g.visible = show); mdbDoors.forEach(d => d.g.visible = show); fdDoors.forEach(d => d.g.visible = show); renderer.shadowMap.needsUpdate = true; }
