@@ -85,6 +85,7 @@ html,body{height:100%;overflow:hidden;background:#a9c4de;color:var(--ink);font-f
 <nav class="bar" aria-label="มุมมอง">
   <button id="bHome" type="button" data-en="Overview">ภาพรวม</button>
   <div class="trs" id="trs"></div>
+  <button id="bFront" type="button" data-en="Front view">มุมมองหน้าโครงการ</button>
   <button id="bOffice" type="button" data-en="Office window">มองจากห้องทำงาน</button>
   <button id="bFence" type="button" aria-pressed="true" data-en="Show fence">แสดงรั้ว</button>
   <button id="bGate" type="button">เปิดประตู</button>
@@ -3418,6 +3419,8 @@ $('bGate').onclick = () => {
   touched = true; toggleGate();
 };
 $('bFence').onclick = () => setFence(!fenceG.visible);
+// มุมมองหน้าโครงการ: จากฝั่งถนนใหญ่เหนือคลอง มองลงไปทางทิศใต้ เห็นประตูหน้า ถนนเข้า ตัวอาคาร และหมู่บ้าน
+$('bFront').onclick = () => { select(-1, false, {x:0, y:0, z:200, az:.06, el:.17, r:165*Math.max(1,1.6/camera.aspect)}); touched = true; };
 // มุมมองจากหน้าต่างห้องทำงานชั้น 2 (หน้าต่างบานที่ 3 จากฝั่งตะวันออก) ยืนข้างโต๊ะพนักงาน มองออกไปทางทิศเหนือ
 $('bOffice').onclick = () => {
   const r=2.6, el=.05, cx=-4.25+.45+DX, cz=BLD.z1-1.6+DZ;
