@@ -2610,6 +2610,26 @@ function trees(){
     for(let k=0;k<5;k++) hk(WX-1.7+rnd(-.15,.15), 145+k*11.25, rnd(11,13));
     { const sv=seed; seed=919;                                         // ต้นหูกระจง 4 ต้น เรียงริมสนามหญ้าหน้าตึก Call Center ฝั่งทางเท้า (ไม่กระทบลำดับสุ่มส่วนอื่น)
       for(const z of [104,110,116,121.6]) hk(-37.6+rnd(-.15,.15), z, rnd(10,11.5));
+      seed=sv; }
+    { const sv=seed; seed=1357;                                        // ต้นไม้หลายชนิดริมถนนเข้าหมู่บ้าน
+      const YEL=[10,4.2,.8], RED=[9,.45,.5], PNK=[8,1.2,9];
+      const bloom=(x,z,h,w,col,part)=>{                                // ไม้ดอก: ทรงพุ่มแผ่ ใบเขียวแซมช่อดอก (part = สัดส่วนดอก)
+        cyl(trunk, M.wood, .06+h*.013,h*.62, x,h*.31,z,'',.05+h*.007);
+        for(let b=0;b<8;b++){ const a=b/8*6.28+rnd(0,.5), rr=b?w*rnd(.4,.62):0, px=x+Math.cos(a)*rr, py=h*(b?rnd(.62,.8):.85), pz=z+Math.sin(a)*rr, R=w*rnd(.3,.4), t=rnd(.5,.7);
+          if(b) bar(trunk, M.wood, V(x,h*.45,z), V(px,py,pz), .035+h*.004);
+          puff(px,py,pz, R, 60*(1-part)|0, .35+w*.1, [t,t*1.05,t*.7]); puff(px,py+.08,pz, R*1.08, 75*part|0, .28+w*.07, col.map(c=>c*rnd(.85,1.1))); } };
+      for(const [x,z,k,h] of RTREE){
+        if(k==='broad') tree(x,z,h,rnd(3.6,4.8));
+        else if(k==='palm') palm(x,z,h);
+        else if(k==='hukwang') hk(x,z,h);
+        else if(k==='golden') bloom(x,z,h,h*.42,YEL,.6);               // ราชพฤกษ์
+        else if(k==='pink') bloom(x,z,h,h*.42,PNK,.65);                // ชมพูพันธุ์ทิพย์
+        else if(k==='flame') bloom(x,z,h*.8,h*.58,RED,.5);             // หางนกยูงฝรั่ง
+        else if(k==='plumeria') bloom(x,z,h*.85,h*.42,[9,8,10],.22);   // ลีลาวดี
+        else if(k==='asoke'){ cyl(trunk, M.wood, .13,h, x,h/2,z,'',.05);   // อโศกอินเดีย ทรงกรวยสูง
+          for(let y=1.1;y<h+.6;y+=.55){ const R=1.15*(1-y/(h+1.2))+.15; puff(x,y,z,R,34,.42,[.34,.5,.28]); } }
+        else { cyl(trunk, M.wood, .07,h*.5, x,h*.25,z); for(let b=0;b<5;b++) puff(x+rnd(-.6,.6),h*rnd(.35,.65),z+rnd(-.6,.6),rnd(.7,1),55,.4,green()); }   // ไม้พุ่มเตี้ย
+      }
       seed=sv; } }
   { const sv=seed; seed=777;                                         // พุ่มไม้ตัดแต่งทรงโค้งคลุมด้วยใบไม้ (ไม่กระทบลำดับสุ่มส่วนอื่น)
     for(const [x,z,r,h] of SHRUB){ const cnt=Math.round(260*r*r);
@@ -2632,6 +2652,7 @@ function trees(){
 const root = new THREE.Group(), east = new THREE.Group(); east.position.set(DX,0,DZ); root.add(east);
 // ── คลองและถนนสายหลัก (ทล.305) ด้านหน้าไซต์ทางทิศเหนือ: แนวเฉียงตามแผนที่ ถนนเลียบคลองฝั่งใต้ สะพานจากถนนเข้าหมู่บ้าน
 const SHRUB = [];                                              // พุ่มไม้ตัดแต่งใบไม้ [x,z,r,h] (พิกัดโลก) สร้างใน trees()
+const RTREE = [];                                              // ต้นไม้หลายชนิดริมถนนเข้าหมู่บ้าน [x,z,ชนิด,สูง] (พิกัดโลก) ปลูกใน trees()
 const XTREE = [];                                              // ต้นไม้ใหญ่เพิ่มเติม (พิกัดโลก) ปลูกใน trees()
 const canalEdgeZ = x => CN.z+(-CN.hw-6.5-x*Math.sin(CN.a))/Math.cos(CN.a);   // ขอบใต้ถนนเลียบคลองที่ x (พิกัดโลก)
 const booms = []; let boomOpen = false; const slideGates = []; let slideOpen = false; const walkDoors = []; let walkOpen = false;   // ไม้กั้นรถ / ประตูเลื่อนทางเข้า: คลิกเพื่อเปิด-ปิด
@@ -2737,6 +2758,14 @@ function canal(p){
         pole(p,x,11.7,z); box(p, M.beam, 2.5,.12,.11, x,top-.06,z).rotation.y=q.ry;
         q.ph=PH.map(dd=>[x+dd*q.nx, z+dd*q.nz]); q.ph.forEach(([u,v])=>pin(p,u,top,v));
         if(k) q.ph.forEach(([u,v],j)=>sagWire(p, V(PLs[k-1].ph[j][0],top+.25,PLs[k-1].ph[j][1]), V(u,top+.25,v), .45)); });
+      // ต้นไม้หลายชนิดสุ่มตามแนวถนนฝั่งเสาไฟฟ้า ตั้งแต่ป้อม รปภ. ถึงก่อนซุ้มประตู: แถวหน้าต้นเตี้ยใต้สายไฟ แถวหลังต้นใหญ่
+      { const sv=seed; seed=2468; let last='';
+        const put=(d,o,kinds,h0,h1)=>{ const q=at(d), x=q.x-so*(rw+o)*q.nx, z=q.z-so*(rw+o)*q.nz;
+          if(q.z<97 || (o<6 && (Math.abs(z-120)<7 || PLs.some(t=>Math.hypot(t.x-so*(rw+2.7)*t.nx-x,t.z-so*(rw+2.7)*t.nz-z)<2.6)))) return;   // เว้นป้อมและเสาไฟฟ้า
+          let k; do k=kinds[rnd()*kinds.length|0]; while(k===last); last=k; RTREE.push([x,z,k,rnd(h0,h1)]); };
+        for(let d=0;d<LT-27;d+=rnd(5,9)) put(d, rnd(3.6,5), ['plumeria','golden','pink','bush'], 3.6,5.6);
+        for(let d=3;d<LT-30;d+=rnd(7,12)) put(d, rnd(9,13), ['broad','flame','palm','asoke','hukwang','pink','golden'], 7,11);
+        seed=sv; }
     }
     // ป้อม รปภ. หมู่บ้านคร่อมถนนเข้าหมู่บ้าน (แบบรูปถ่าย): หลังคาเหล็กสีน้ำตาลเข้ม เสาดำ ป้อมขาวกลางถนน ไม้กั้นแดงขาว ประตูเลื่อนเหล็กดำ กำแพงขาวสองข้าง
     { const gz=120, cx=vx, H=4.6, hw=rw+2.2, gf=gz+2.4;
