@@ -4291,7 +4291,7 @@ function frame(now){
   renderer.render(scene,camera);
 }
 resize();
-// เปิดตรงไปที่เครื่องใดเครื่องหนึ่งได้ เช่น transformer_3d.html#TR5
+// เปิดตรงไปที่เครื่องใดเครื่องหนึ่งได้ เช่น TOC-RST_System_Sim.html#TR5
 select(TR.findIndex(t => '#'+t.name === location.hash.toUpperCase()), true);
 setLang(); showTemps();
 setInterval(() => { temps.forEach(d => d.t = clamp(d.t+Math.floor(Math.random()*3)-1,d.base-5,d.base+5)); showTemps(); }, 3000);
