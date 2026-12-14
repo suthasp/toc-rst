@@ -2487,6 +2487,7 @@ function village(p){
       span(p, M.white, a+.15,b-.15, 6.3,6.9, tz0+1.5,tz0+1.75); }
     hip(p, M.tileB, n*uw+.6,tz1-tz0-1.1, 2.0, tx0+n*uw/2,6.3,(tz0+1.5+tz1)/2); } };
   townRow(EW+1.6+10.25, 44.2, 0);
+  for(const z of THZ) townRow(THX, z, Math.PI/2);                           // ทาวน์เฮาส์ริมถนนเข้าหมู่บ้านฝั่งตะวันตก หันหน้าเข้าถนน
   // ทาวน์เฮาส์ 2 แถวหันหลังชนกัน แทนบ้านเดี่ยว 4 หลังในบล็อกระหว่างถนนซอย z=15 กับ z=37
   townRow(EW+1.6+10.25, 16.2, 0); townRow(EW+1.6+10.25, 35.8, Math.PI);   // ชิดแนวกำแพงเหมือนแถวเดิม
   // บ้านสวนแบบชนบท: เรือนไม้ยกใต้ถุนสูง หลังคาจั่วสังกะสี บันไดไม้ ในสวนผลไม้ชิดกำแพง
@@ -2954,6 +2955,60 @@ function foodShops(){
   person(XA+.85-.27,207.12,Math.PI,0x5b86b8,true); person(XA+2.4+.27,207.98,0,0xd98f8f,true); person(XA+WD+.95-.27,207.12,Math.PI,0x6a8f6a,true); person(XA+WD+.95+.27,205.88,0,0xe8d27a,true); person(XA+WD+2.5-.27,207.98,0,0x8a6ac4,true);
   bake(R);
 }
+// ── บ้านเรือนหลังร้านบุญมาและ 7-Eleven ถึงบ้านสวน ── ซอย 3 ซอยจากถนนเข้าหมู่บ้าน + ซอยต่อจากข้าง 7-Eleven
+function newHomes(){
+  const R=new THREE.Group(), sv=seed; seed=8642;
+  const conc=std(0xa9a69d,.95,0,gHard,6), wht=std(0xe9e8e2,.6,0), dark=std(0x2d3033,.5,.4), gls=std(0x1b262d,.15,.3), door=std(0x6e4a32,.7,0), steel=std(0xc2c7c9,.3,.65), yard=std(0x66793c,1,0,gHard,3), accent=std(0x7d6a58,.8,0,gSoft,3),
+    walls=[0xd8cfb8,0xdcdcd6,0xcfc39a,0xb5c3c9,0xc4c4c0,0xd3b9a4].map(c=>std(c,.9,0,gSoft,5)), roofs=[0x5d5b60,0x6b4638,0x3a5274,0x7d4436,0x4a5a50].map(c=>std(c,.8,0,gSoft,3)), zinc=std(0x9aa0a0,.55,.4,gRib,.8);
+  // ซอยคอนกรีต
+  const X1=WB.x-WB.rw;
+  for(const [z,x0] of [[96,52],[124,52],[152,29]]){ span(R, conc, x0,X1+.4, -.3,.012, z-3,z+3); for(let x=x0+5;x<X1;x+=5) span(R, M.joint, x-.015,x+.015, 0,.02, z-3,z+3); for(let x=x0+9;x<X1-6;x+=24){ cyl(R, M.galv, .06,5, x,2.5,z+3.1,'',.04); bar(R, M.galv, V(x,4.95,z+3.1), V(x,5.15,z+2), .025); span(R, wht, x-.1,x+.1, 5.1,5.17, z+1.7,z+2.15); } }
+  span(R, conc, 42.2,46.2, -.3,.01, 155,196); for(let z=160;z<196;z+=5) span(R, M.joint, 42.2,46.2, 0,.018, z-.015,z+.015);
+  const win=(g,x,y,w,h,z,s)=>{ span(g, wht, x-w/2-.07,x+w/2+.07, y-.07,y+h+.07, z-.03,z+.03); span(g, gls, x-w/2,x+w/2, y,y+h, z+s*.035-.005,z+s*.035+.005); span(g, wht, x-.025,x+.025, y,y+h, z+s*.045-.005,z+s*.045+.005); };
+  const winS=(g,s,x,y,z,w,h)=>{ span(g, wht, x-.03,x+.03, y-.07,y+h+.07, z-w/2-.07,z+w/2+.07); span(g, gls, x+s*.035-.005,x+s*.035+.005, y,y+h, z-w/2,z+w/2); };
+  // บ้านเดี่ยว: หน้าบ้าน +z แปลงกว้าง 12 ลึก 10.8 ม.  แบบ 0=สองชั้นปั้นหยา 1=ชั้นเดียวหลังคาจั่ว 2=สองชั้นทรงโมเดิร์น
+  const home=(x,z,ry)=>{ const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry; R.add(g);
+    const p=rnd(), kind=p<.45?0:p<.75?1:2, w=walls[rnd()*6|0], t=roofs[rnd()*5|0];
+    span(g, yard, -5.9,5.9, -.3,.03, -4.6,6.2); span(g, conc, .4,4.6, -.3,.05, 1.4,6.6); span(g, conc, -4.6,4.6, -.3,.12, -4.5,1.7);
+    if(kind===1){                                                                                     // ชั้นเดียว หลังคาจั่วหันหน้าบ้าน ระเบียงหน้า
+      span(g, w, -4.5,4.5, 0,3.1, -3.6,1.6); prism(g, w, [[-4.5,3.1],[4.5,3.1],[0,5.1]], -3.6,1.6);
+      const a=Math.atan2(2.0,4.5), L=5.2/Math.cos(a); for(const s of [-1,1]){ const q=box(g, t, L,.1,6.3, s*2.6,5.2-2.6*Math.tan(a),-1.0); q.rotation.z=-s*a; } span(g, t, -.16,.16, 5.12,5.25, -4.15,2.15);
+      win(g,-2.9,1,1.5,1.3,1.63,1); win(g,3,1,1.5,1.3,1.63,1); span(g, door, -.6,.4, .12,2.2, 1.6,1.66); span(g, accent, -4.5,-.9, .12,.2, 1.6,3.4);
+      const r=box(g, zinc, 4.2,.05,2.3, -2.6,2.75,2.7); r.rotation.x=.1; for(const u of [-4.5,-.7]) span(g, wht, u-.06,u+.06, 0,2.7, 3.6,3.72);
+      for(const s of [-1,1]) for(const v of [-2.8,-.4]) winS(g,s,s*4.52,1.1,v,1.1,1.1); for(const u of [-2.6,1.6]) win(g,u,1.2,1.1,1,-3.62,-1);
+    } else if(kind===0){                                                                                // สองชั้น หลังคาปั้นหยาซ้อน
+      span(g, w, -4.3,4.3, 0,6, -3.7,1.6); hip(g, t, 9.8,6.4, 2.0, 0,5.95,-1.0); span(g, w, -4.3,.2, 0,5.7, 1.6,3.6); hip(g, t, 5.5,4.4, 1.4, -2.05,5.65,2.0);
+      span(g, accent, -4.32,.22, 2.9,3.05, 1.6,3.63); for(const y of [.8,3.8]) win(g,-2.05,y,2.2,1.5,3.62,1); win(g,2.6,3.7,1.5,1.6,1.63,1); span(g, door, 1.2,2.2, .05,2.2, 1.6,1.66);
+      for(const y of [.9,3.9]){ for(const s of [-1,1]) for(const v of [-3,-.3]) winS(g,s,s*4.32,y,v,1.1,1.2); for(const u of [-2.4,1.8]) win(g,u,y,1.2,1.1,-3.72,-1); }
+    } else {                                                                                            // โมเดิร์น หลังคาเพิงซ่อนขอบ ระเบียงกระจก
+      span(g, w, -4.4,4.4, 0,3.1, -3.7,1.6); span(g, walls[1], -4.4,1.0, 3.1,6.5, -3.7,2.9); span(g, w, 1.0,4.4, 3.1,5.9, -3.7,.4); span(g, accent, -4.4,-3.4, 0,6.5, 1.6,2.95);
+      span(g, dark, -4.6,1.2, 6.5,6.65, -4.0,3.2); span(g, dark, .8,4.6, 5.9,6.03, -4.0,.7); span(g, wht, 1.0,4.5, 3.05,3.2, .4,1.8); span(g, gls, 1.05,4.45, 3.2,4.1, 1.72,1.75); span(g, steel, 1.05,4.45, 4.1,4.15, 1.7,1.77);
+      win(g,-1.3,3.9,2.8,1.7,2.92,1); win(g,-1.3,.5,2.6,1.9,1.63,1); win(g,2.7,3.3,1.8,2,.42,1); span(g, door, 1.3,2.3, .05,2.2, 1.6,1.66);
+      for(const s of [-1,1]) for(const y of [.9,4]) winS(g,s,s*4.42,y,-2,1.6,1.1); for(const y of [.9,4]) for(const u of [-2.4,2.2]) win(g,u,y,1.3,1.1,-3.72,-1); }
+    // โรงจอดรถ แท็งก์น้ำ แอร์ รั้วและประตู
+    { const q=box(g, kind===2?dark:zinc, 4.1,.07,4.5, 2.55,2.72,3.8); q.rotation.x=.03; for(const u of [.65,4.45]) span(g, steel, u-.04,u+.04, 0,2.65, 5.8,5.88); }
+    cyl(g, steel, .45,1.4, 5.15,.85,-3.4); cyl(g, steel, .45,.18, 5.15,1.64,-3.4,'',.1); span(g, wht, -4.95,-4.5, .5,1.1, -2.2,-1.4);
+    const fw=rnd()<.5?w:walls[1]; for(const s of [-1,1]) span(g, fw, s*5.94-.05,s*5.94+.05, 0,1.5, -4.6,6.2); span(g, fw, -5.99,5.99, 0,1.5, -4.65,-4.55);
+    for(const [a,b] of [[-5.99,.3],[4.7,5.99]]){ span(g, fw, a,b, 0,.7, 6.14,6.26); for(let u=a+.1;u<b-.05;u+=.2) span(g, dark, u-.015,u+.015, .7,1.45, 6.185,6.215); span(g, dark, a,b, 1.43,1.48, 6.18,6.22); }
+    for(const u of [-5.94,.35,4.65,5.94]) span(g, fw, u-.13,u+.13, 0,1.7, 6.07,6.33);
+    for(let u=.55;u<4.5;u+=.17) span(g, dark, u-.015,u+.015, .1,1.5, 6.185,6.215); for(const y of [.12,.8,1.5]) span(g, dark, .5,4.5, y-.025,y+.025, 6.18,6.22);
+    if(rnd()<.45) carAt(2.5,3.95,-Math.PI/2,['sedan','hatch','suv'][rnd()*3|0],[0xf2f2ee,0x9aa0a4,0x2c3136,0x8f1d24,0x31507a][rnd()*5|0],g);
+    const c=Math.cos(ry), n=Math.sin(ry), W=(u,v)=>[x+u*c+v*n, z-u*n+v*c];                            // สวนหน้าบ้าน
+    { const [a,b]=W(-4.9,4.9); if(rnd()<.6) RTREE.push([a,b,['plumeria','golden','pink','bush'][rnd()*4|0],rnd(2.8,3.8)]); else SHRUB.push([a,b,.7,1.2]); const [d,e]=W(-2.6,5.4); SHRUB.push([d,e,.5,.7]); }
+  };
+  for(const z of [96,124]) for(const s of [-1,1]) for(const x of [58.6,70.6,82.6]) home(x, z+s*9.5, s<0?0:Math.PI);
+  for(const x of [34.6,46.6,58.6,70.6,82.6]) home(x, 142.5, 0);
+  for(const x of [35.8,54.2,68,81]) home(x, 161.5, Math.PI);
+  for(const z of [174,186]){ home(34.6, z, Math.PI/2); home(54.2, z, -Math.PI/2); }
+  for(const z of [198,210]) home(34.6, z, Math.PI/2);                                                   // แถบข้างกำแพงหลัง 7-Eleven
+  for(const [x,z,k,h] of [[32,133,'broad',6],[39,132,'golden',5],[46,133,'flame',5.5],[66,171,'broad',5.5],[73,172,'pink',5.5],[80,171,'broad',5]]) RTREE.push([x,z,k,h]);
+  // ทาวน์เฮาส์ฝั่งตะวันตก: ลานปูนหน้าบ้านถึงทางเท้า หน้าต่างและกันสาดหลังบ้าน รั้วหลัง มอเตอร์ไซค์
+  for(const z of THZ){ span(R, conc, 98.2,THX, -.3,.07, z-10.3,z+10.3); span(R, conc, THX+9.4,THX+12, -.3,.06, z-10.3,z+10.3); span(R, walls[1], THX+12,THX+12.1, 0,1.8, z-10.3,z+10.3);
+    for(let k=0;k<5;k++){ const c=z-8.2+k*4.1, x=THX+9.42; for(const y of [1.1,4]) winS(R,1,x,y,c+.7,1.3,1.1); span(R, door, x-.02,x+.03, .06,2.1, c-1.5,c-.7); const q=box(R, zinc, 1.6,.05,3.7, x+.75,2.65,c); q.rotation.z=-.12; span(R, wht, x,x+.35, 3.3,3.85, c-1.5,c-.75); span(R, walls[1], x,THX+12, 0,1.8, c+2.0,c+2.1); }
+    for(const k of [0,3]) bikeAt(R, 99.5,z-8.2+k*4.1+1, Math.PI/2+.2, k?M.red:M.blue); }
+  seed=sv; return bake(R);
+}
+
 // ── ร้านบุญมา ไก่ย่าง ใต้ซอยหลัง 7-Eleven (แบบรูปถ่าย) ──
 // พิกัดในร้าน: +z = หน้าร้านหันออกถนนเข้าหมู่บ้าน (ทิศตะวันตก), +x = ทิศใต้, z=0 แนวผนังหน้า
 function boonma(){
@@ -3045,6 +3100,7 @@ function boonma(){
 
 // ── สะพานข้ามคลองและถนนเข้าหมู่บ้านฝั่งตะวันตก (ข้าง 7-Eleven) ──
 // WB.x: แนวถนน, WB.xe: จุดบรรจบถนนเลียบคลอง, WB.u: ตำแหน่งสะพานตามแนวคลอง
+const THX = 100.6, THZ = [111.2,134.2,157.2];                  // ทาวน์เฮาส์ 3 แถว แถวละ 5 ห้อง: แนวหน้าบ้าน และกึ่งกลางแต่ละแถว
 const WB = (()=>{ const x=93.5, xe=98, ca=Math.cos(CN.a), sa=Math.sin(CN.a), ze=canalEdgeZ(xe); return {x, xe, ze, rw:3.5, u:xe*ca-(ze-CN.z)*sa}; })();
 function westRoad(){
   const R=new THREE.Group(), g=new THREE.Group(); g.position.set(0,0,CN.z); g.rotation.y=CN.a; R.add(g);
@@ -3063,7 +3119,7 @@ function westRoad(){
     if(o.attributes.normal.array[1]<0){ idx.reverse(); o.setIndex(idx); o.computeVertexNormals(); } mesh(R,o,m,0,0,0); };
   ribbon(vcc, i=>-half(i), i=>half(i), .02);
   // ทางแยก: ซอยในหมู่บ้าน 3 ซอย ถนนด้านใต้ และซอยหลัง 7-Eleven
-  const open=(z,s)=>z<-11 || [12,40,68].some(c=>Math.abs(z-c)<4) || (s<0 && z>177 && z<201.5);   // เว้นหน้าร้านบุญมา ไก่ย่าง และปากซอย
+  const open=(z,s)=>z<-11 || [12,40,68].some(c=>Math.abs(z-c)<4) || (s<0 && (z>177 && z<201.5 || [96,124,152].some(c=>Math.abs(z-c)<4)));   // เว้นหน้าร้านบุญมา ไก่ย่าง และปากซอย
   span(R, M.soi, 89.9,X+rw, -.3,.005, -18,-11.8); span(R, std(0x6a6b6a,.95,0,gHard,6), 78,X-rw+2.5, -.3,.015, 196,200);
   // ทางเท้าและคันหินสองข้าง เส้นประกึ่งกลาง เสาไฟ
   let next=3, nl=14;
@@ -3733,7 +3789,7 @@ TR.forEach((t,i) => {
 canal(root); highVoltage(root); site(root); rackSite(east); cableBridge(east); village(root); bake(root);
 const bldSrc = new THREE.Group(); bldSrc.position.set(DX,0,DZ); building(bldSrc);
 const bldG = bake(bldSrc);
-laundry(); canalShops(); sevenStore(); foodShops(); westRoad(); boonma();
+laundry(); canalShops(); sevenStore(); foodShops(); westRoad(); boonma(); newHomes();
 const recessBox = new THREE.Box3(V(BLD.x0+DX,0,BLD.z1-GR.d+DZ), V(BLD.x0+GR.w+ENT.v+DX,GR.h,BLD.z1+DZ+.01));   // ช่องเว้าใต้อาคาร: กล้องเข้าไปได้โดยไม่ซ่อนอาคาร
 // ห้องทำงานชั้น 2 ด้านหลังอาคาร: กล้องอยู่ในห้องนี้ได้โดยไม่ซ่อนอาคาร (มุมมองจากหน้าต่าง)
 const officeBox = new THREE.Box3(V(OF.a+DX,BLD.f,BLD.z1-OF.d+DZ), V(OF.b+DX,2*BLD.f-.3,BLD.z1-.2+DZ));
