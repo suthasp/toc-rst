@@ -2467,6 +2467,7 @@ function village(p){
   for(let k=0;k<3;k++) for(let c=0;c<7;c++) for(const side of [-1,1]){
     const z=12+k*28+side*9.5; if(c<2 && z>40) continue;                    // ชิดกำแพงเป็นทาวน์เฮาส์และบ้านสวน
     if(c<2 && z>20 && z<32){ rnd(); rnd(); continue; }                       // บล็อกนี้เปลี่ยนเป็นทาวน์เฮาส์หันหลังชนกัน (คงลำดับสุ่มสีบ้านหลังอื่น)
+    if(c===5){ rnd(); rnd(); continue; }                                     // เว้นแนวถนนเข้าหมู่บ้านฝั่งตะวันตก (westRoad)
     house(EW+13+c*10.5, z, side<0?0:Math.PI, 1); }
   // ทาวน์เฮาส์ 2 ชั้นเรียงชิดกำแพง หันหน้าออกถนนซอย (ทิศ -z)
   // townRow(x กลางแถว, z หน้าบ้าน, ry): ry=0 หน้าบ้านหัน -z, ry=PI หน้าบ้านหัน +z
@@ -2953,6 +2954,56 @@ function foodShops(){
   person(XA+.85-.27,207.12,Math.PI,0x5b86b8,true); person(XA+2.4+.27,207.98,0,0xd98f8f,true); person(XA+WD+.95-.27,207.12,Math.PI,0x6a8f6a,true); person(XA+WD+.95+.27,205.88,0,0xe8d27a,true); person(XA+WD+2.5-.27,207.98,0,0x8a6ac4,true);
   bake(R);
 }
+// ── สะพานข้ามคลองและถนนเข้าหมู่บ้านฝั่งตะวันตก (ข้าง 7-Eleven) ──
+// WB.x: แนวถนน, WB.xe: จุดบรรจบถนนเลียบคลอง, WB.u: ตำแหน่งสะพานตามแนวคลอง
+const WB = (()=>{ const x=93.5, xe=98, ca=Math.cos(CN.a), sa=Math.sin(CN.a), ze=canalEdgeZ(xe); return {x, xe, ze, rw:3.5, u:xe*ca-(ze-CN.z)*sa}; })();
+function westRoad(){
+  const R=new THREE.Group(), g=new THREE.Group(); g.position.set(0,0,CN.z); g.rotation.y=CN.a; R.add(g);
+  const {x:X,xe,ze,rw,u}=WB, {hw}=CN, ca=Math.cos(CN.a), sa=Math.sin(CN.a);
+  const vcc=std(0xb4b1a9,.92,0,gHard,6), asphalt=std(0x55585a,.9,0,gHard,8), wall=std(0xc9c6bc,.85,0,gSoft,3), lamp=std(0xffffff,.5,0,null,0,{emissive:0xffffff,emissiveIntensity:.5});
+  // แนวกึ่งกลางถนน: ตรงผ่านหมู่บ้าน แล้วโค้งเข้าตั้งฉากกับถนนเลียบคลองตรงหัวสะพาน
+  const Z0=-18, ZB=172, D=Math.hypot(xe-X,ze-ZB), P=[[X,ZB],[X,ZB+.45*D],[xe-sa*.45*D,ze-ca*.45*D],[xe,ze]], pts=[];
+  for(let z=Z0;z<ZB;z+=2) pts.push([X,z]);
+  for(let i=0;i<=32;i++){ const t=i/32, v=1-t; pts.push([0,1].map(k=>v*v*v*P[0][k]+3*v*v*t*P[1][k]+3*v*t*t*P[2][k]+t*t*t*P[3][k])); }
+  const N=pts.length-1, dl=[0]; for(let i=1;i<=N;i++) dl.push(dl[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+  const len=dl[N], nr=pts.map((q,i)=>{ if(i===N) return [ca,-sa]; const a=pts[Math.max(0,i-1)], b=pts[i+1], l=Math.hypot(b[0]-a[0],b[1]-a[1]); return [(b[1]-a[1])/l,-(b[0]-a[0])/l]; });   // ทิศ +x (ตะวันตก)
+  const half=i=>rw+3.2*Math.max(0,1-(len-dl[i])/6)**2;                                               // ปากทางผายออก
+  const ribbon=(m,fa,fb,y)=>{ const pos=[], uv=[], idx=[];
+    pts.forEach((q,i)=>{ for(const o of [fa(i),fb(i)]){ const x=q[0]+o*nr[i][0], z=q[1]+o*nr[i][1]; pos.push(x,y,z); uv.push(x/60,z/60); } if(i<N) idx.push(2*i,2*i+2,2*i+1, 2*i+1,2*i+2,2*i+3); });
+    const o=new THREE.BufferGeometry(); o.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); o.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); o.setIndex(idx); o.computeVertexNormals();
+    if(o.attributes.normal.array[1]<0){ idx.reverse(); o.setIndex(idx); o.computeVertexNormals(); } mesh(R,o,m,0,0,0); };
+  ribbon(vcc, i=>-half(i), i=>half(i), .02);
+  // ทางแยก: ซอยในหมู่บ้าน 3 ซอย ถนนด้านใต้ และซอยหลัง 7-Eleven
+  const open=(z,s)=>z<-11 || [12,40,68].some(c=>Math.abs(z-c)<4) || (s<0 && z>194.5 && z<201.5);
+  span(R, M.soi, 89.9,X+rw, -.3,.005, -18,-11.8); span(R, std(0x6a6b6a,.95,0,gHard,6), 78,X-rw+2.5, -.3,.015, 196,200);
+  // ทางเท้าและคันหินสองข้าง เส้นประกึ่งกลาง เสาไฟ
+  let next=3, nl=14;
+  for(let i=1;i<=N;i++){ const a=pts[i-1], b=pts[i], mx=(a[0]+b[0])/2, mz=(a[1]+b[1])/2, d=Math.hypot(b[0]-a[0],b[1]-a[1]), ry=Math.atan2(b[0]-a[0],b[1]-a[1]), n=nr[i], o=(half(i-1)+half(i))/2;
+    for(const s of [-1,1]) if(!open(mz,s) && len-dl[i]>2.5){
+      box(R, M.conc, .15,.16,d+.03, mx+s*(o+.075)*n[0],.07,mz+s*(o+.075)*n[1]).rotation.y=ry;
+      box(R, M.conc, 1.1,.12,d+.03, mx+s*(o+.7)*n[0],.06,mz+s*(o+.7)*n[1]).rotation.y=ry; }
+    if(dl[i]>=next && dl[i]<len-5){ box(R, M.paint, .12,.006,3, mx,.027,mz).rotation.y=ry; next+=6; }
+    if(dl[i]>=nl && dl[i]<len-8){ if(!open(mz,1)){ const k=o+1.0, x=mx+k*n[0], z=mz+k*n[1]; cyl(R, M.galv, .07,6, x,3,z,'',.045); bar(R, M.galv, V(x,5.9,z), V(x-1.5*n[0],6.2,z-1.5*n[1]), .03); box(R, lamp, .5,.08,.2, x-1.6*n[0],6.18,z-1.6*n[1]); nl+=26; } } }
+  // สะพานคอนกรีต 2 ช่องจราจร ตั้งฉากคลอง โก่งเล็กน้อย กำแพงกันตกทึบสองข้าง (ตามภาพแผนที่)
+  const bw=4.6, z0=-hw-.6, z1=hw+3, H=1.5, yd=z=>H*Math.sin(Math.PI*(z-z0)/(z1-z0))**2-.03, NS=30;
+  for(let i=0;i<NS;i++){ const za=z0+(z1-z0)*i/NS, zb=z0+(z1-z0)*(i+1)/NS, ya=yd(za), yb=yd(zb), L=Math.hypot(zb-za,yb-ya)+.02, zm=(za+zb)/2, ym=(ya+yb)/2, rx=-Math.atan2(yb-ya,zb-za);
+    const sg=(m,w,h,x,dy)=>{ box(g, m, w,h,L, x,ym+dy,zm).rotation.x=rx; };
+    sg(M.conc, 2*bw,.6, u,-.31); sg(asphalt, 2*bw-.8,.04, u,0);
+    if(i%3!==2) sg(M.paint, .12,.01, u,.025);
+    for(const s of [-1,1]){ sg(M.paint, .1,.01, u+s*(bw-.75),.025); sg(wall, .24,.85, u+s*(bw-.16),.4); sg(wall, .36,.1, u+s*(bw-.16),.87); if(i%3===0) span(g, wall, u+s*(bw-.16)-.2,u+s*(bw-.16)+.2, ya-.1,ya+1.05, za-.2,za+.2); } }
+  for(const s of [-1,1]) for(const z of [z0,z1]) span(g, wall, u+s*(bw-.16)-.22,u+s*(bw-.16)+.22, -.3,1.1, z-.22,z+.22);   // เสาหัวสะพาน
+  for(let z=z0+4.8;z<z1-3;z+=4.9){ const yt=yd(z)-.6, y0=Math.abs(z)<hw?-1.8:-.1;
+    for(const dx of [-3.2,0,3.2]) span(g, M.conc, u+dx-.2,u+dx+.2, y0,yt, z-.2,z+.2);
+    span(g, M.conc, u-bw+.2,u+bw-.2, yt-.4,yt, z-.35,z+.35); }
+  // ปะผิวลาดยางตรงทางแยก ทับเส้นขอบถนนให้ปากทางเปิด
+  for(const [a,b,y] of [[-19.5,-18.6,-.015],[-14.3,-13.45,-.015],[hw+3,hw+3.8,-.005]]) span(g, asphalt, u-bw-(a<-19?1.6:0),u+bw+(a<-19?1.6:0), -.2,y, a,b);
+  // รถบนสะพานและบนถนน (ขับชิดซ้าย: ขาขึ้นเหนืออยู่ฝั่ง +x)
+  const onB=(z,s,type,col)=>{ const q=new THREE.Group(); q.position.set(u+s*2,yd(z)+.03,z); q.rotation.x=-Math.atan((yd(z+.5)-yd(z-.5))); g.add(q); carAt(0,0,s>0?-Math.PI/2:Math.PI/2,type,col,q); };
+  onB(-7,1,'sedan',0x2c3136); onB(7.5,-1,'suv',0xb9bec2);
+  carAt(X+1.75,118,-Math.PI/2,'hatch',0xf2f2ee,R); carAt(X-1.75,55,Math.PI/2,'pickup',0x8d9499,R);
+  return bake(R);
+}
+
 function canal(p){
   const g=new THREE.Group(); g.position.set(0,0,CN.z); g.rotation.y=CN.a; p.add(g);
   const {hw}=CN, ca=Math.cos(CN.a), sa=Math.sin(CN.a);
@@ -2960,11 +3011,11 @@ function canal(p){
   const L=800, asphalt=std(0x55585a,.9,0,gHard,8), bank=std(0x7a7458,1,0,gHard,6), rev=std(0x9d9a90,.9,0,gHard,4);
   const water=std(0x4f6f5c,.12,.25); water.userData.noCast=true;
   // พื้นทุ่งสองฝั่งคลอง
-  span(g, M.field, -L,L, -.5,-.06, -L,-hw-6.5); span(g, M.field, -L,L, -.5,-.06, hw+3,L);
+  span(g, M.field, -L,L, -.5,-.06, -L,-hw-6.5);
   // ถนนเลียบคลองฝั่งใต้ (กว้าง 6 ม.) และไหล่ทางหญ้า
   span(g, asphalt, -L,L, -.5,-.055, -hw-6.5,-hw-.5);                                                  // ผิวลาดยางแบบรูปถ่าย
-  for(let x=-L;x<L;x+=6) span(g, M.paint, x,x+3, -.055,-.05, -hw-3.56,-hw-3.44);                   // เส้นประกึ่งกลางสีขาว
-  for(const z of [-hw-6.1,-hw-.9]) span(g, M.paint, -L,L, -.055,-.05, z-.06,z+.06);                // เส้นขอบทางสีขาว
+  for(let x=-L;x<L;x+=6) span(g, M.paint, x,x+3, -.055,-.035, -hw-3.56,-hw-3.44);                   // เส้นประกึ่งกลางสีขาว
+  for(const z of [-hw-6.1,-hw-.9]) span(g, M.paint, -L,L, -.055,-.035, z-.06,z+.06);                // เส้นขอบทางสีขาว
   // ตลิ่งลาดดาดคอนกรีต น้ำในคลอง
   for(const sgn of [-1,1]){
     const t=box(g, rev, 2*L,.12,3.0, 0,-.75,sgn*(hw-1.05)); t.rotation.x=-sgn*Math.atan2(1.4,2.6);
@@ -2978,8 +3029,8 @@ function canal(p){
   span(g, asphalt, -L,L, -.5,-.04, r0,r1); span(g, asphalt, -L,L, -.5,-.04, r2,r3);
   span(g, M.grass, -L,L, -.5,.12, r1,r2); for(const z of [r1,r2-.2]) span(g, M.conc, -L,L, -.5,.18, z,z+.2);
   for(const [a,b] of [[r0,r1],[r2,r3]]){
-    for(const z of [a+.4,b-.4]) span(g, M.paint, -L,L, -.04,-.035, z-.08,z+.08);                    // เส้นขอบทาง
-    for(const k of [1,2]){ const z=a+k*w/3; for(let x=-L;x<L;x+=12) span(g, M.paint, x,x+4, -.04,-.035, z-.07,z+.07); }   // เส้นแบ่งช่องจราจร
+    for(const z of [a+.4,b-.4]) span(g, M.paint, -L,L, -.04,-.02, z-.08,z+.08);                    // เส้นขอบทาง
+    for(const k of [1,2]){ const z=a+k*w/3; for(let x=-L;x<L;x+=12) span(g, M.paint, x,x+4, -.04,-.02, z-.07,z+.07); }   // เส้นแบ่งช่องจราจร
   }
   for(let x=-L+10;x<L;x+=36){                                                                        // เสาไฟกิ่งคู่บนเกาะกลาง
     const zm=(r1+r2)/2; cyl(g, M.galv, .12,9.5, x,4.9,zm);
@@ -3581,7 +3632,7 @@ function canal(p){
   const sv=seed; seed=4242;
   const top=std(0x4f7a32,1,0), trunk=std(0x6b5236,1,0);
   for(let x=-300;x<300;x+=14+rnd()*16){ if(Math.abs(x-lx)<12) continue;
-    const z=hw+1.6+rnd()*.8, h=3+rnd()*3; cyl(g, trunk, .14,h, x,h/2,z); mesh(g, new THREE.SphereGeometry(1.4+rnd()*1.2,8,6), top, x,h+.6,z); }
+    const z=hw+1.6+rnd()*.8, h=3+rnd()*3, rr=1.4+rnd()*1.2; if(Math.abs(x-WB.u)<9) continue; cyl(g, trunk, .14,h, x,h/2,z); mesh(g, new THREE.SphereGeometry(rr,8,6), top, x,h+.6,z); }
   seed=sv;
   return bx;
 }
@@ -3593,7 +3644,7 @@ TR.forEach((t,i) => {
 canal(root); highVoltage(root); site(root); rackSite(east); cableBridge(east); village(root); bake(root);
 const bldSrc = new THREE.Group(); bldSrc.position.set(DX,0,DZ); building(bldSrc);
 const bldG = bake(bldSrc);
-laundry(); canalShops(); sevenStore(); foodShops();
+laundry(); canalShops(); sevenStore(); foodShops(); westRoad();
 const recessBox = new THREE.Box3(V(BLD.x0+DX,0,BLD.z1-GR.d+DZ), V(BLD.x0+GR.w+ENT.v+DX,GR.h,BLD.z1+DZ+.01));   // ช่องเว้าใต้อาคาร: กล้องเข้าไปได้โดยไม่ซ่อนอาคาร
 // ห้องทำงานชั้น 2 ด้านหลังอาคาร: กล้องอยู่ในห้องนี้ได้โดยไม่ซ่อนอาคาร (มุมมองจากหน้าต่าง)
 const officeBox = new THREE.Box3(V(OF.a+DX,BLD.f,BLD.z1-OF.d+DZ), V(OF.b+DX,2*BLD.f-.3,BLD.z1-.2+DZ));
@@ -3725,7 +3776,7 @@ const KEYS = Object.keys(cam);
 let fly = null, dirty = true;
 const clamp = (v,a,b) => Math.min(b, Math.max(a, v));
 function limit(o){
-  o.r = clamp(o.r, 2.6, 520); o.x = clamp(o.x,-110,90); o.y = clamp(o.y,.4,22); o.z = clamp(o.z,-5,340);
+  o.r = clamp(o.r, 2.6, 520); o.x = clamp(o.x,-110,125); o.y = clamp(o.y,.4,22); o.z = clamp(o.z,-5,340);
   o.el = clamp(o.el, Math.max(-.6, Math.asin(clamp((.35-o.y)/o.r,-1,1))), 1.45);
 }
 function go(to, instant){
