@@ -107,6 +107,7 @@ html,body{height:100%;overflow:hidden;background:#a9c4de;color:var(--ink);font-f
   <div class="trs" id="trs"></div>
   <button id="bFront" type="button" data-en="Front view">มุมมองหน้าโครงการ</button>
   <button id="bOffice" type="button" data-en="Office window">มองจากห้องทำงาน</button>
+  <button id="bCC" type="button" data-en="Call Center window">มองจากตึก Call Center</button>
   <button id="bFence" type="button" aria-pressed="true" data-en="Show fence">แสดงรั้ว</button>
   <button id="bGate" type="button">เปิดประตู</button>
   <button id="bLang" type="button"></button>
@@ -4302,6 +4303,12 @@ $('bFront').onclick = () => { select(-1, false, {x:0, y:0, z:200, az:.06, el:.17
 $('bOffice').onclick = () => {
   const r=2.6, el=.05, cx=-4.25+.45+DX, cz=BLD.z1-1.6+DZ;
   select(-1, false, {x:cx, y:BLD.f+1.5, z:cz+r*Math.cos(el), az:Math.PI, el, r});
+  touched = true;
+};
+// มุมมองจากหน้าต่างแถบยาวชั้น 2 ตึก Call Center (ต้นแถบ ข้างหน้าต่างตาราง ด้านลานจอด) มองไปทางทิศตะวันตก เห็นตึก MSC และทางเดินระหว่างตึก
+$('bCC').onclick = () => {
+  const r=3, el=.06, az=-1.35, px=BLD.x0-10+.25+DX, py=6.6, pz=68.4+DZ;   // px,py,pz: ตำแหน่งตาหน้ากระจก (ผนังตึก Call Center x0-10) / az: เบนจากทิศตะวันตกไปทางใต้เล็กน้อยให้ตึก MSC อยู่กลางภาพ
+  const c=r*Math.cos(el); select(-1, false, {x:px-c*Math.sin(az), y:py-r*Math.sin(el), z:pz-c*Math.cos(az), az, el, r});
   touched = true;
 };
 addEventListener('keydown', e => {
