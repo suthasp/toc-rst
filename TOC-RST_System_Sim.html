@@ -3175,7 +3175,7 @@ function sevenStore(){
   // รถลูกค้า และมอเตอร์ไซค์ข้างมุมร้าน
   const cg=new THREE.Group(); cg.position.y=.035; R.add(cg); const nz=Math.PI/2, zc=Z1+4.85;
   carAt(50.1,zc,nz,'sedan',0x9aa0a4,cg); carAt(52.7,zc,nz,'sedan',0xf2f2ee,cg); carAt(57.9,zc+.3,nz,'pickup',0xf2f2ee,cg); carAt(66,219,CN.a,'suv',0xeeeeea,cg);
-  const bc=[std(0x1d1f22,.35,.3),std(0xa3262a,.35,.3),std(0x2f3d6b,.35,.3)]; for(let k=0;k<5;k++) bikeAt(cg,71,202+k*.95,Math.PI+.12*(k%2),bc[k%3]);
+  const bc=[std(0x1d1f22,.35,.3),std(0xa3262a,.35,.3),std(0x2f3d6b,.35,.3)]; // (ช่องระหว่าง 7-Eleven กับร้านข้าวมันไก่เป็นร้านบะหมี่เกี๊ยว ดู foodShops)
   bake(R);
 }
 // ── ร้านข้าวมันไก่ และร้านเล้งแซ่บ ข้าง 7-Eleven ── พิกัดโลก: หน้าร้านหันไปทางคลอง (+z)
@@ -3229,6 +3229,28 @@ function foodShops(){
   // โต๊ะสแตนเลส เก้าอี้พลาสติก และลูกค้า
   for(const z of [206.5,208.6]){ for(const x of [XA+.85,XA+2.4]) table(x,z,0xd8342c); for(const x of [XA+WD+.95,XA+WD+2.5]){ table(x,z,0x2f6fc0); leng(x,z); } }
   person(XA+.85-.27,207.12,Math.PI,0x5b86b8,true); person(XA+2.4+.27,207.98,0,0xd98f8f,true); person(XA+WD+.95-.27,207.12,Math.PI,0x6a8f6a,true); person(XA+WD+.95+.27,205.88,0,0xe8d27a,true); person(XA+WD+2.5-.27,207.98,0,0x8a6ac4,true);
+  // ร้านบะหมี่เกี๊ยวในช่องระหว่าง 7-Eleven กับร้านข้าวมันไก่ (แบบรูปถ่าย): ผ้าใบฟ้าขึงจากผนัง 7-Eleven ลาดลงด้านหน้า รถเข็นบะหมี่ตู้กระจก หม้อต้ม
+  //   โต๊ะสแตนเลส เก้าอี้พลาสติกแดง แม่ค้า ลูกค้า มอเตอร์ไซค์จอดหน้าร้าน
+  { const a=68.25, b=72.25, z0=200.8, z1=209.8, m=(a+b)/2, tarp=std(0x2f6fb8,.7,0,null,0,{side:THREE.DoubleSide}), red=std(0xc8201f,.5,.05), noo=std(0xe8c34a,.7,0), won=std(0xeadbb8,.7,0), pork=std(0xb8402c,.6,0);
+    span(R, flo, a,b, .03,.1, z0,z1+.4);
+    const L=Math.hypot(z1-z0+.3,.45), t=box(R, tarp, b-a+.2,.03,L, m,2.5,(z0+z1+.3)/2); t.rotation.x=Math.atan2(.45,z1-z0+.3);
+    span(R, tarp, a-.1,b+.1, 2.02,2.3, z1+.28,z1+.31);                                                  // ชายผ้าใบด้านหน้า
+    for(const x of [a+.08,m,b-.08]) span(R, steel, x-.03,x+.03, .1,2.3, z1+.22,z1+.28);              // เสาค้ำผ้าใบ
+    // รถเข็นบะหมี่: ตัวสแตนเลส แผงแดงป้ายชื่อ ตู้กระจกใส่เส้นบะหมี่ เกี๊ยว หมูแดง หม้อต้มเส้น
+    { const c0=68.55, c1=71.35, cz=201.65;
+      span(R, steel, c0,c1, .35,.92, cz-.4,cz+.4); for(const x of [c0+.1,c1-.1]) for(const z of [cz-.3,cz+.3]) cyl(R, blk, .08,.06, x,.18,z,'x'); span(R, steel, c0+.05,c1-.05, .14,.36, cz-.35,cz+.35);
+      span(R, red, c0,c1-.7, .42,.88, cz+.4,cz+.42);
+      decal(R, cv(512,128,(q,w,h)=>{ q.fillStyle='#c8201f'; q.fillRect(0,0,w,h); q.fillStyle='#ffe27a'; q.textAlign='center'; q.textBaseline='middle'; q.font=`900 78px ${th}`; q.fillText('บะหมี่เกี๊ยว',w/2,h/2+4,w-30); }), 1.95,.45, (c0+c1-.7)/2,.65,cz+.425);
+      span(R, gl, c0+.05,c1-.75, .92,1.5, cz+.3,cz+.32); span(R, gl, c0+.05,c0+.07, .92,1.5, cz-.35,cz+.3); span(R, steel, c0,c1-.7, 1.5,1.53, cz-.38,cz+.36);   // ตู้กระจก
+      for(let k=0;k<6;k++) mesh(R, new THREE.SphereGeometry(.08,8,6), noo, c0+.2+k*.12,1.0,cz+.1).scale.set(1,.55,1);
+      for(let k=0;k<8;k++) mesh(R, new THREE.SphereGeometry(.045,7,5), won, c0+.2+k*.09,.98,cz-.15).scale.set(1.2,.6,1);
+      for(const k of [0,1,2]){ const x=c0+.35+k*.42; bar(R, steel, V(x,1.48,cz), V(x,1.33,cz), .006); box(R, pork, .1,.16,.06, x,1.25,cz); }
+      cyl(R, steel, .26,.42, c1-.35,1.13,cz); cyl(R, std(0xd9c9a0,.3,0), .24,.01, c1-.35,1.345,cz); cyl(R, steel, .18,.3, c1-.35,1.07,cz+.25); }   // หม้อต้มเส้น หม้อน้ำซุป
+    person(69.7,200.95,0,0xf2f2ee,false,0xc8201f);                                                   // แม่ค้า
+    for(const z of [204.6,207.7]) table(m,z,0xd8342c);
+    person(m-.27,205.22,Math.PI,0x7c4b8f,true); person(m+.27,207.08,0,0xf2f2ee,true);
+    for(const x of [69.3,71.4]) cyl(R, std(0xd8342c,.45,.05), .17,.45, x,.345,209.3,'',.13);          // เก้าอี้พลาสติกแดงวางข้างทาง
+    const cg=new THREE.Group(); cg.position.y=.035; R.add(cg); bikeAt(cg,71.6,211.4,Math.PI*.55,std(0xa3262a,.35,.3)); }
   bake(R);
 }
 // ── บ้านเรือนหลังร้านบุญมาและ 7-Eleven ถึงบ้านสวน ── ซอย 3 ซอยจากถนนเข้าหมู่บ้าน + ซอยต่อจากข้าง 7-Eleven
