@@ -3295,13 +3295,17 @@ function temfah(){
   const poly=std(0xdfe6e6,.3,.1); poly.transparent=true; poly.opacity=.55; poly.side=THREE.DoubleSide; poly.userData.noCast=true;
   const F=.72, XL=-6.4, XR=5.8, BK=-5.1, EH=3.35, RH=1.9, th='"Noto Sans Thai",Tahoma,"Leelawadee UI",sans-serif';
   // ลานปูนยื่นเหนือตลิ่ง ตั้งบนเสาเข็มในคลอง
-  span(g, conc, -10.9,6.6, -.35,0, BK-.3,4.12); span(g, pier, -10.95,6.65, -.6,-.1, BK-.4,BK-.25); for(const x of [-10.95,6.6]) span(g, pier, x,x+.05, -.6,-.02, BK-.3,3.4);
-  for(let x=-10.4;x<6.5;x+=3.3) for(const z of [BK+.1,-2.2,.6]) span(g, pier, x-.15,x+.15, -2.1,-.3, z-.15,z+.15);
+  const BD=BK-1.1;                                                                       // ทางเดินหลังร้านริมคลอง (วางคอยล์ร้อนแอร์)
+  span(g, conc, -10.9,6.6, -.35,0, BD,4.12); span(g, pier, -10.95,6.65, -.6,-.1, BD-.1,BD+.05); for(const x of [-10.95,6.6]) span(g, pier, x,x+.05, -.6,-.02, BD,3.4);
+  for(let x=-10.4;x<6.5;x+=3.3) for(const z of [BD+.2,BK+.1,-2.2,.6]) span(g, pier, x-.15,x+.15, -2.1,-.3, z-.15,z+.15);
+  for(let x=XL;x<=XR+.01;x+=(XR-XL)/8) span(g, M.galv, x-.025,x+.025, 0,.95, BD+.08,BD+.13);   // ราวกันตกริมทางเดินหลังร้าน
+  for(const y of [.5,.95]) span(g, M.galv, XL,XR, y-.025,y+.025, BD+.08,BD+.13);
   // ตัวร้านสีขาว หลังคาเมทัลชีทขาว สันยาวขนานถนน
   span(g, wht, XL,XR, 0,F, BK,0); span(g, deck, XL+.1,XR-.1, F,F+.02, BK+.1,0);
   // ผนังหลังและผนังข้างเจาะช่องหน้าต่างกระจกใส มองเห็นลูกค้าในร้าน
-  const BW=[-4.8,-1.7,1.4,4.4], bw=.95, by0=1.45, by1=2.75, SW=[-3.4,-1.4], sw=.65, sy0=1.4, sy1=2.6;
-  { let u=XL; for(const x of BW){ span(g, wall, u,x-bw, F,EH, BK,BK+.12); span(g, wall, x-bw,x+bw, F,by0, BK,BK+.12); span(g, wall, x-bw,x+bw, by1,EH, BK,BK+.12); u=x+bw; } span(g, wall, u,XR, F,EH, BK,BK+.12); }
+  const GX0=XL+.12, GX1=-.2, BW=[4.4], bw=.95, by0=1.45, by1=2.75, SW=[-3.4,-1.4], sw=.65, sy0=1.4, sy1=2.6;
+  span(g, wall, XL,GX0, F,EH, BK,BK+.12); span(g, wall, GX0,GX1, EH-.22,EH, BK,BK+.12);                // ช่วงกระจกบานใหญ่ด้านคลอง: เหลือแค่ทับหลัง
+  { let u=GX1; for(const x of BW){ span(g, wall, u,x-bw, F,EH, BK,BK+.12); span(g, wall, x-bw,x+bw, F,by0, BK,BK+.12); span(g, wall, x-bw,x+bw, by1,EH, BK,BK+.12); u=x+bw; } span(g, wall, u,XR, F,EH, BK,BK+.12); }
   for(const x of [XL,XR-.12]){ let u=BK; for(const z of SW){ span(g, wall, x,x+.12, F,EH, u,z-sw); span(g, wall, x,x+.12, F,sy0, z-sw,z+sw); span(g, wall, x,x+.12, sy1,EH, z-sw,z+sw); u=z+sw; } span(g, wall, x,x+.12, F,EH, u,0); const q=new THREE.Group(); q.position.x=x; q.rotation.y=Math.PI/2; g.add(q); prism(q, wall, [[0,EH],[-BK,EH],[-BK/2,EH+RH-.1]], 0,.12); }
   const gable=(pts,m)=>{ const G=new THREE.BufferGeometry(), P=[], T=[]; for(const [a,b,d,e,u0,u1,v] of pts){ P.push(...a,...b,...d, ...a,...d,...e); T.push(u0,0,u1,0,u1,v, u0,0,u1,v,u0,v); } G.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); G.setAttribute('uv',new THREE.Float32BufferAttribute(T,2)); G.computeVertexNormals(); return mesh(g,G,m,0,0,0); };
   roofW.side=THREE.DoubleSide;
@@ -3320,6 +3324,18 @@ function temfah(){
     const n=Math.round((x1-x0)/1.1); for(let k=0;k<=n;k++){ const x=x0+k*(x1-x0)/n; span(g, dark, x-.03,x+.03, F+.5,2.8, -.1,.02); } for(const y of [F+.52,2.78]) span(g, dark, x0,x1, y-.03,y+.03, -.1,.03); }
   for(const z of SW) for(const s of [-1,1]){ const x=s<0?XL:XR-.12, xo=s<0?x-.03:x+.15;                                          // กรอบหน้าต่างข้าง (เฉพาะขอบ) กระจกใส
     for(const [a,b] of [[z-sw,z-sw+.06],[z+sw-.06,z+sw],[z-.03,z+.03]]) span(g, dark, Math.min(x,xo),Math.max(x+.12,xo), sy0,sy1, a,b); for(const y of [sy0,sy1-.06]) span(g, dark, Math.min(x,xo),Math.max(x+.12,xo), y,y+.06, z-sw,z+sw); span(g, gl, x+.05,x+.07, sy0+.06,sy1-.06, z-sw+.06,z+sw-.06); }
+  { const n=6, w=(GX1-GX0)/n, yt=EH-.22, dk=2;                                         // กระจกบานใหญ่สูงจากพื้นถึงใต้ชายคา (แบบรูปถ่าย) มีบานประตูกระจก 1 บาน
+    span(g, gl, GX0,GX1, F+.08,yt, BK+.05,BK+.07);
+    for(let k=0;k<=n;k++){ const x=GX0+k*w; span(g, wht, x-.04,x+.04, F,yt, BK-.03,BK+.12); }
+    for(const y of [F+.04,yt-.04]) span(g, wht, GX0,GX1, y-.04,y+.04, BK-.03,BK+.12);
+    span(g, wht, GX0+dk*w,GX0+(dk+1)*w, F+2.12,F+2.2, BK-.03,BK+.12); span(g, steel, GX0+(dk+1)*w-.16,GX0+(dk+1)*w-.13, F+.85,F+1.45, BK-.07,BK-.03);   // วงกบบนประตู มือจับ
+    span(g, M.white, GX0+dk*w+.06,GX0+(dk+1)*w-.06, F+.02,F+.05, BK-.25,BK); }
+  // คอยล์ร้อนแอร์ 5 ตัววางบนทางเดินหลังร้าน ชิดผนังทึบ ท่อน้ำยาเดินขึ้นผนังเข้าตัวร้าน
+  for(const x of [.55,1.6,2.65,3.7,4.75]){ const z=BK-.42, cu=std(0xf1f1ee,.5,.1);
+    span(g, cu, x-.42,x+.42, .08,.68, z-.16,z+.16); span(g, dark, x-.42,x+.42, 0,.08, z-.1,z-.05); span(g, dark, x-.42,x+.42, 0,.08, z+.05,z+.1);
+    cyl(g, dark, .22,.02, x-.08,.38,z-.165,'z'); for(const rr of [.21,.14,.07]){ const t=mesh(g, new THREE.TorusGeometry(rr,.008,4,18), M.galv, x-.08,.38,z-.18); }
+    span(g, M.galv, x+.22,x+.36, .2,.6, z-.17,z-.16);
+    for(const k of [0,1]){ const px=x+.3+k*.05; cyl(g, k?M.galv:std(0xb87333,.4,.6), .014,F+.25, px,.55+(F+.25)/2,BK-.04); } }
   for(const x of BW){ for(const [a,b] of [[x-bw,x-bw+.06],[x+bw-.06,x+bw],[x-.03,x+.03]]) span(g, dark, a,b, by0,by1, BK-.03,BK+.12); for(const y of [by0,by1-.06]) span(g, dark, x-bw,x+bw, y,y+.06, BK-.03,BK+.12); span(g, gl, x-bw+.06,x+bw-.06, by0+.06,by1-.06, BK+.05,BK+.07); }   // หน้าต่างด้านหลังกระจกใส (เฉพาะกรอบ) มองเห็นคลองและลูกค้าในร้าน
   // มุขทางเข้าหลังคาจั่วหันหน้าถนน
   const PZ=1.7, PW=1.75, AH=5.15, PE=3.45;
@@ -3365,7 +3381,7 @@ function temfah(){
   span(g, grn, -1.6,-1.1, F,F+1.5, .35,.8); span(g, wht, -1.5,-1.2, F+.8,F+1.3, .8,.81);
   // ในร้าน: เคาน์เตอร์ ตู้เค้ก โคมแขวน โต๊ะ ลูกค้า
   span(g, wood, -1.6,1.9, F,F+1.0, -3.9,-3.3); span(g, wht, -1.65,1.95, F+1.0,F+1.05, -3.95,-3.25); span(g, gl, .5,1.8, F+1.05,F+1.5, -3.85,-3.35); span(g, dark, -1.2,-.6, F+1.05,F+1.45, -3.8,-3.4);
-  decal(g, cv(512,192,(k,w,h)=>{ k.fillStyle='#22302d'; k.fillRect(0,0,w,h); k.textAlign='center'; k.fillStyle='#fff'; k.font='800 64px "Century Gothic","Trebuchet MS",sans-serif'; k.fillText('TEMFAH',w/2,80); k.font='700 34px "Century Gothic","Trebuchet MS",sans-serif'; k.fillText('coffee  •  food  •  bakery',w/2,140); }), 3,1.1, .1,F+1.95,BK+.14);
+  decal(g, cv(512,192,(k,w,h)=>{ k.fillStyle='#22302d'; k.fillRect(0,0,w,h); k.textAlign='center'; k.fillStyle='#fff'; k.font='800 64px "Century Gothic","Trebuchet MS",sans-serif'; k.fillText('TEMFAH',w/2,80); k.font='700 34px "Century Gothic","Trebuchet MS",sans-serif'; k.fillText('coffee  •  food  •  bakery',w/2,140); }), 3,1.1, 1.3,F+1.95,BK+.14);
   for(const x of [-4.8,-2.8,2.6,4.6]){ cyl(g, dark, .01,.7, x,2.95,-1.5); mesh(g, new THREE.SphereGeometry(.13,10,8), lamp, x,2.55,-1.5); cyl(g, wood, .38,.04, x,F+.74,-1.5); cyl(g, dark, .03,.72, x,F+.37,-1.5); for(const s of [-1,1]){ span(g, wood, x+s*.65-.19,x+s*.65+.19, F+.42,F+.46, -1.69,-1.31); span(g, wood, x+s*.83-.02,x+s*.83+.02, F+.46,F+.9, -1.69,-1.31); for(const u of [-.16,.16]) span(g, dark, x+s*.65+u-.02,x+s*.65+u+.02, F,F+.42, -1.52,-1.48); } }
   const person=(x,y0,z,ry,col,sit)=>{ const q=new THREE.Group(), y=sit?-.38:0, m=std(col,.8,0); q.position.set(x,y0,z); q.rotation.y=ry; g.add(q); if(sit) for(const a of [-.1,.1]){ span(q, pants, a-.075,a+.075, .42,.57, -.08,.42); span(q, pants, a-.065,a+.065, .04,.45, .3,.43); } else for(const a of [-.1,.1]) span(q, pants, a-.08,a+.08, 0,.85, -.08,.09);
     cyl(q, m, .17,.55, 0,1.1+y,0,'',.2); for(const a of [-1,1]){ bar(q, m, V(a*.22,1.33+y,0), V(a*.26,1.08+y,.12), .05); bar(q, skin, V(a*.26,1.08+y,.12), V(a*.12,1.1+y,.36), .04); } cyl(q, skin, .05,.1, 0,1.42+y,0); mesh(q, new THREE.SphereGeometry(.12,12,9), skin, 0,1.56+y,0).scale.y=1.12; mesh(q, new THREE.SphereGeometry(.13,12,8,0,Math.PI*2,0,Math.PI*.6), hair, 0,1.57+y,-.02); };
