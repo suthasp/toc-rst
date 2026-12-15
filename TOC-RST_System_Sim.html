@@ -1410,7 +1410,7 @@ function buildingBack(p){
   for(let k=0;k<=5;k++){ span(p, M.conc, x0-cw+.8,se, ly-k*st-.012,ly-k*st, fz+k*sd-.01,fz+k*sd+.01); span(p, M.conc, sx-k*sd-.01,sx-k*sd+.01, ly-k*st-.012,ly-k*st, lb,fz); }
   span(p, B, x0-cw,x0, 0,f-.42, lb-.3,lb);                                                // ผนังปลายชานด้านข้าง
   cyl(p, M.red, .08,.5, x0-.2,ly+.25,lb+.12); span(p, M.red, x0-1.2,x0-.8, ly+1.1,ly+1.4, lb,lb+.03);   // ถังดับเพลิงและป้าย
-  const hz=lb+1.6;                                                                       // ราวจับสแตนเลสกลางบันไดด้านข้าง
+  const hz=lb+.22;                                                                       // ราวจับสแตนเลสชิดผนังปลายชาน (ด้านข้างบันได)
   tube(p, M.steel, [V(sx+.1,ly,hz),V(sx+.1,ly+.95,hz),V(sx-4*sd+.15,st+.95,hz),V(sx-4*sd+.15,st,hz)], .03, 16);
   // ห้อง รปภ. ยุบลึกเข้าไปในอาคาร: ช่องเว้าหน้าห้อง กระจกใสกรอบอะลูมิเนียม มองเห็นเจ้าหน้าที่ รปภ. นั่งประจำโต๊ะด้านใน
   const gz=Z-GR.g, gb=Z-GR.d, gx1=x0+GR.w, gr=x0+GR.r, gm=x0+GR.r/2;
