@@ -2061,10 +2061,9 @@ function buildingBack(p){
     // ราวกันตกบนผนังกันตก
     for(let z=za+.2;z<=zb;z+=1.5) cyl(p, M.galv, .025,1.0, xa+.05,ah+1.0,z);
     for(const y of [ah+1.0,ah+1.48]) cyl(p, M.galv, .025,zb-za, xa+.05,y,(za+zb)/2,'z');
-    for(let x=xa+.2;x<=xb;x+=1.5) cyl(p, M.galv, .025,1.0, x,ah+1.0,zb);
+    for(let x=xa+.2;x<=xb;x+=1.5) cyl(p, M.galv, .025,1.0, x,ah+1.0,zb);                       // ราวเหล็กกันตกด้านทิศเหนือ
     for(const y of [ah+1.0,ah+1.48]) cyl(p, M.galv, .025,xb-xa, (xa+xb)/2,y,zb,'x');
-    for(let z=za+.2;z<=zb;z+=1.5) cyl(p, M.galv, .025,1.0, xb-.05,ah+1.0,z);                 // ราวกันตกฝั่งทางเดินข้าง
-    for(const y of [ah+1.0,ah+1.48]) cyl(p, M.galv, .025,zb-za, xb-.05,y,(za+zb)/2,'z');
+    span(p, B, xb-.2,xb, ah,ah+1.2, za,zb); span(p, M.galv, xb-.22,xb+.02, ah+1.2,ah+1.24, za,zb);   // ด้านทิศตะวันตก (ฝั่งทางเดินข้าง) เป็นกำแพงปูนกันตก ครอบบนกันน้ำ
   }
   }
   // ── ด้านข้างฝั่ง x0: ท่อสแตนเลสเดินตามผนัง ช่องเกล็ดชั้นล่าง หน้าต่าง และของคลุมผ้าใบ
