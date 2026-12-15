@@ -3291,7 +3291,7 @@ function temfah(){
   const R=new THREE.Group(), c=new THREE.Group(), g=new THREE.Group(), U=-72.9, VZ=-9.4; c.position.set(0,0,CN.z); c.rotation.y=CN.a; R.add(c); g.position.set(U,0,VZ); g.rotation.y=Math.PI; c.add(g);   // U: ตำแหน่งตามแนวคลอง, VZ: แนวผนังหน้า
   const sv=seed; seed=3131;
   const wht=std(0xeeeeea,.55,.05,gSoft,3), wall=std(0xe4e4de,.8,0,gSoft,4), roofW=std(0xe9ecec,.45,.15,tex(cv(64,64,(q,w,h)=>{ q.fillStyle='#fff'; q.fillRect(0,0,w,h); for(let x=0;x<w;x+=16){ q.fillStyle='#b4babd'; q.fillRect(x,0,3,h); q.fillStyle='#dfe3e4'; q.fillRect(x+3,0,3,h); } }),true)), conc=std(0xb3ab9a,.95,0,gHard,5), pier=std(0x8f8b81,.95,0,gHard,3), deck=std(0x8b8a86,.85,0,gHard,2), dark=std(0x2b2e30,.6,.3), wood=std(0x8a5f3c,.75,0), old=std(0x8d7c68,.95,0,gHard,1.2), rust=std(0x8a4a38,.9,0,gHard,1), leaf=std(0x2f5f27,1,0), leaf2=std(0x56852f,1,0), bam=std(0x7da03a,1,0), bam2=std(0x9ab84c,1,0), cane=std(0x9a9a4c,.8,0), pur=std(0x7d55b5,.8,0), org=std(0xe0501e,.6,0), red=std(0xb92b25,.7,0), grn=std(0x2f9a4c,.5,.05), clay=std(0x9a5a3c,.85,0), skin=std(0xc08d68,.75,0), hair=std(0x1c1814,.9,0), pants=std(0x2e3440,.8,0), lamp=std(0xfff3d8,.5,0,null,0,{emissive:0xffe6b8,emissiveIntensity:.9}), steel=std(0xc2c7c9,.3,.65);
-  const gl=std(0x7fb3a6,.06,.35); gl.transparent=true; gl.opacity=.34; gl.depthWrite=false; gl.userData.noCast=true;
+  const gl=std(0xa9d4e6,.05,.2); gl.transparent=true; gl.opacity=.2; gl.depthWrite=false; gl.userData.noCast=true;
   const poly=std(0xdfe6e6,.3,.1); poly.transparent=true; poly.opacity=.55; poly.side=THREE.DoubleSide; poly.userData.noCast=true;
   const F=.72, XL=-6.4, XR=5.8, BK=-5.1, EH=3.35, RH=1.9, th='"Noto Sans Thai",Tahoma,"Leelawadee UI",sans-serif';
   // ลานปูนยื่นเหนือตลิ่ง ตั้งบนเสาเข็มในคลอง
@@ -3299,7 +3299,10 @@ function temfah(){
   for(let x=-10.4;x<6.5;x+=3.3) for(const z of [BK+.1,-2.2,.6]) span(g, pier, x-.15,x+.15, -2.1,-.3, z-.15,z+.15);
   // ตัวร้านสีขาว หลังคาเมทัลชีทขาว สันยาวขนานถนน
   span(g, wht, XL,XR, 0,F, BK,0); span(g, deck, XL+.1,XR-.1, F,F+.02, BK+.1,0);
-  span(g, wall, XL,XR, F,EH, BK,BK+.12); for(const x of [XL,XR-.12]){ span(g, wall, x,x+.12, F,EH, BK,0); const q=new THREE.Group(); q.position.x=x; q.rotation.y=Math.PI/2; g.add(q); prism(q, wall, [[0,EH],[-BK,EH],[-BK/2,EH+RH-.1]], 0,.12); }
+  // ผนังหลังและผนังข้างเจาะช่องหน้าต่างกระจกใส มองเห็นลูกค้าในร้าน
+  const BW=[-4.8,-1.7,1.4,4.4], bw=.95, by0=1.45, by1=2.75, SW=[-3.4,-1.4], sw=.65, sy0=1.4, sy1=2.6;
+  { let u=XL; for(const x of BW){ span(g, wall, u,x-bw, F,EH, BK,BK+.12); span(g, wall, x-bw,x+bw, F,by0, BK,BK+.12); span(g, wall, x-bw,x+bw, by1,EH, BK,BK+.12); u=x+bw; } span(g, wall, u,XR, F,EH, BK,BK+.12); }
+  for(const x of [XL,XR-.12]){ let u=BK; for(const z of SW){ span(g, wall, x,x+.12, F,EH, u,z-sw); span(g, wall, x,x+.12, F,sy0, z-sw,z+sw); span(g, wall, x,x+.12, sy1,EH, z-sw,z+sw); u=z+sw; } span(g, wall, x,x+.12, F,EH, u,0); const q=new THREE.Group(); q.position.x=x; q.rotation.y=Math.PI/2; g.add(q); prism(q, wall, [[0,EH],[-BK,EH],[-BK/2,EH+RH-.1]], 0,.12); }
   const gable=(pts,m)=>{ const G=new THREE.BufferGeometry(), P=[], T=[]; for(const [a,b,d,e,u0,u1,v] of pts){ P.push(...a,...b,...d, ...a,...d,...e); T.push(u0,0,u1,0,u1,v, u0,0,u1,v,u0,v); } G.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); G.setAttribute('uv',new THREE.Float32BufferAttribute(T,2)); G.computeVertexNormals(); return mesh(g,G,m,0,0,0); };
   roofW.side=THREE.DoubleSide;
   { const a=XL-.45, b=XR+.45, zf=.55, zb=BK-.55, zm=BK/2, y0=EH-.12, y1=EH+RH, n=b-a;
@@ -3308,8 +3311,9 @@ function temfah(){
   // ผนังหน้าร้าน: ช่องกระจกกรอบเข้มสองข้าง
   for(const [a,b] of [[XL,-1.75],[1.75,XR]]){ span(g, wall, a,b, F,F+.55, -.12,0); span(g, wall, a,b, 2.75,EH, -.12,0); const x0=a+.35, x1=b-.35; span(g, wall, a,x0, F,EH, -.12,0); span(g, wall, x1,b, F,EH, -.12,0); span(g, gl, x0,x1, F+.55,2.75, -.08,-.06);
     const n=Math.round((x1-x0)/1.1); for(let k=0;k<=n;k++){ const x=x0+k*(x1-x0)/n; span(g, dark, x-.03,x+.03, F+.5,2.8, -.1,.02); } for(const y of [F+.52,2.78]) span(g, dark, x0,x1, y-.03,y+.03, -.1,.03); }
-  for(const z of [-1.4,-3.4]) for(const s of [-1,1]){ const x=s<0?XL:XR; span(g, dark, x-.03,x+.03, 1.4,2.6, z-.65,z+.65); span(g, gl, x+s*.04-.01,x+s*.04+.01, 1.46,2.54, z-.6,z+.6); }
-  for(const x of [-4.8,-1.7,1.4,4.4]){ span(g, dark, x-.95,x+.95, 1.45,2.75, BK-.03,BK); span(g, gl, x-.89,x+.89, 1.51,2.69, BK-.045,BK-.035); span(g, dark, x-.025,x+.025, 1.5,2.7, BK-.05,BK-.03); }   // หน้าต่างด้านหลังมองเห็นคลอง
+  for(const z of SW) for(const s of [-1,1]){ const x=s<0?XL:XR-.12, xo=s<0?x-.03:x+.15;                                          // กรอบหน้าต่างข้าง (เฉพาะขอบ) กระจกใส
+    for(const [a,b] of [[z-sw,z-sw+.06],[z+sw-.06,z+sw],[z-.03,z+.03]]) span(g, dark, Math.min(x,xo),Math.max(x+.12,xo), sy0,sy1, a,b); for(const y of [sy0,sy1-.06]) span(g, dark, Math.min(x,xo),Math.max(x+.12,xo), y,y+.06, z-sw,z+sw); span(g, gl, x+.05,x+.07, sy0+.06,sy1-.06, z-sw+.06,z+sw-.06); }
+  for(const x of BW){ for(const [a,b] of [[x-bw,x-bw+.06],[x+bw-.06,x+bw],[x-.03,x+.03]]) span(g, dark, a,b, by0,by1, BK-.03,BK+.12); for(const y of [by0,by1-.06]) span(g, dark, x-bw,x+bw, y,y+.06, BK-.03,BK+.12); span(g, gl, x-bw+.06,x+bw-.06, by0+.06,by1-.06, BK+.05,BK+.07); }   // หน้าต่างด้านหลังกระจกใส (เฉพาะกรอบ) มองเห็นคลองและลูกค้าในร้าน
   // มุขทางเข้าหลังคาจั่วหันหน้าถนน
   const PZ=1.7, PW=1.75, AH=5.15, PE=3.45;
   { span(g, wht, -PW,PW, 0,F, 0,PZ); span(g, deck, -PW,PW, F,F+.02, 0,PZ); const a=PW+.75, zf=PZ+.75, t=(AH-PE)/PW, ye=AH-t*a;
@@ -3358,7 +3362,9 @@ function temfah(){
   for(const x of [-4.8,-2.8,2.6,4.6]){ cyl(g, dark, .01,.7, x,2.95,-1.5); mesh(g, new THREE.SphereGeometry(.13,10,8), lamp, x,2.55,-1.5); cyl(g, wood, .38,.04, x,F+.74,-1.5); cyl(g, dark, .03,.72, x,F+.37,-1.5); for(const s of [-1,1]){ span(g, wood, x+s*.65-.19,x+s*.65+.19, F+.42,F+.46, -1.69,-1.31); span(g, wood, x+s*.83-.02,x+s*.83+.02, F+.46,F+.9, -1.69,-1.31); for(const u of [-.16,.16]) span(g, dark, x+s*.65+u-.02,x+s*.65+u+.02, F,F+.42, -1.52,-1.48); } }
   const person=(x,y0,z,ry,col,sit)=>{ const q=new THREE.Group(), y=sit?-.38:0, m=std(col,.8,0); q.position.set(x,y0,z); q.rotation.y=ry; g.add(q); if(sit) for(const a of [-.1,.1]){ span(q, pants, a-.075,a+.075, .42,.57, -.08,.42); span(q, pants, a-.065,a+.065, .04,.45, .3,.43); } else for(const a of [-.1,.1]) span(q, pants, a-.08,a+.08, 0,.85, -.08,.09);
     cyl(q, m, .17,.55, 0,1.1+y,0,'',.2); for(const a of [-1,1]){ bar(q, m, V(a*.22,1.33+y,0), V(a*.26,1.08+y,.12), .05); bar(q, skin, V(a*.26,1.08+y,.12), V(a*.12,1.1+y,.36), .04); } cyl(q, skin, .05,.1, 0,1.42+y,0); mesh(q, new THREE.SphereGeometry(.12,12,9), skin, 0,1.56+y,0).scale.y=1.12; mesh(q, new THREE.SphereGeometry(.13,12,8,0,Math.PI*2,0,Math.PI*.6), hair, 0,1.57+y,-.02); };
-  person(0,F,-4.4,0,0x27458c); person(2.6-.65,F,-1.5,Math.PI/2,0xd98f8f,true); person(2.6+.65,F,-1.5,-Math.PI/2,0x8fa9c0,true); person(XL+1.1-.65,F-.1,1.05,Math.PI/2,0xe3c46a,true); person(.35,0,3.75,Math.PI*.95,0xd5dbe0);
+  person(0,F,-4.4,0,0x27458c); person(2.6-.65,F,-1.5,Math.PI/2,0xd98f8f,true); person(2.6+.65,F,-1.5,-Math.PI/2,0x8fa9c0,true);
+  person(-4.8-.65,F,-1.5,Math.PI/2,0x6f9e6a,true); person(-4.8+.65,F,-1.5,-Math.PI/2,0xe8e2d0,true); person(-2.8+.65,F,-1.5,-Math.PI/2,0xb85c5c,true); person(4.6-.65,F,-1.5,Math.PI/2,0x5d6f8f,true);   // ลูกค้านั่งกินอาหาร
+  for(const [x,n] of [[-4.8,2],[-2.8,1],[2.6,2],[4.6,1]]) for(let k=0;k<n;k++){ const s=n===1?(x<0?1:-1):(k?1:-1), px=x+s*.2; cyl(g, wht, .12,.02, px,F+.77,-1.5); mesh(g, new THREE.SphereGeometry(.07,8,5,0,Math.PI*2,0,Math.PI/2), k%2?org:wood, px,F+.78,-1.5); cyl(g, gl, .035,.13, px,F+.83,-1.25); }   // จานอาหาร แก้วน้ำ person(XL+1.1-.65,F-.1,1.05,Math.PI/2,0xe3c46a,true); person(.35,0,3.75,Math.PI*.95,0xd5dbe0);
   tree(-3.6,3.1,7.8); tree(4.9,3.1,7.0); { const x=4.9; span(g, wht, x-.3,x+.3, 1.35,1.65, 3.18,3.2); }
   seed=sv; return bake(R);
 }
