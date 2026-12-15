@@ -4028,6 +4028,21 @@ function canal(p){
             mesh(gc, new THREE.SphereGeometry(.11,14,10), sk, px,1.44,pz).scale.set(1,1.12,1);           // ศีรษะ
             mesh(gc, new THREE.SphereGeometry(.12,14,10), hr, px,1.47,pz-.025).scale.set(1.02,1.1,1);    // ผมคลุมศีรษะ
             span(gc, hr, px-.12,px+.12, 1.08,1.45, pz-.13,pz-.04); }                                     // ผมยาวประบ่า
+          // ผู้โดยสารชายนั่งแถวกลางฝั่งซ้าย: เสื้อโปโลสีกรมท่า กางเกงยีนส์ รองเท้าผ้าใบดำ ผมสั้นสีดำ มือวางบนเข่า
+          { const px=-.25, pz=-.22-E, po=std(0x1f2a44,.8,0), jn=std(0x46658c,.85,0), sk=std(0xb98462,.75,0), hr=std(0x151210,.75,0), sh=std(0x161616,.6,0);
+            span(gc, po, px-.18,px+.18, .68,1.26, pz-.12,pz+.09);                                        // ลำตัว
+            span(gc, po, px-.21,px+.21, 1.12,1.29, pz-.12,pz+.1);                                        // ไหล่
+            span(gc, po, px-.07,px+.07, 1.22,1.29, pz+.08,pz+.11);                                       // ปกเสื้อโปโล
+            for(const sx of [-1,1]){
+              span(gc, jn, px+sx*.1-.08,px+sx*.1+.08, .68,.82, pz-.05,pz+.38);                            // ต้นขา
+              span(gc, jn, px+sx*.1-.07,px+sx*.1+.07, .32,.78, pz+.3,pz+.44);                             // หน้าแข้ง
+              span(gc, sh, px+sx*.1-.07,px+sx*.1+.07, .3,.38, pz+.3,pz+.56);                              // รองเท้า
+              bar(gc, po, V(px+sx*.23,1.24,pz), V(px+sx*.24,1.02,pz+.05), .05);                           // แขนเสื้อสั้น
+              bar(gc, sk, V(px+sx*.24,1.02,pz+.05), V(px+sx*.13,.86,pz+.32), .04);                        // แขนวางบนเข่า
+              mesh(gc, new THREE.SphereGeometry(.045,8,6), sk, px+sx*.12,.85,pz+.35); }
+            cyl(gc, sk, .055,.1, px,1.34,pz);
+            mesh(gc, new THREE.SphereGeometry(.12,14,10), sk, px,1.5,pz).scale.set(1,1.12,1);            // ศีรษะ
+            mesh(gc, new THREE.SphereGeometry(.124,14,10,0,Math.PI*2,0,1.3), hr, px,1.52,pz-.01); }       // ผมสั้น
           // พวงมาลัย
           { const sw=mesh(gc, new THREE.TorusGeometry(.15,.018,6,16), bk, -.25,1.02,.38); sw.rotation.x=-1.05; bar(gc, bk, V(-.25,.85,.6), V(-.25,1.0,.42), .02); }
           // คนขับ: เจ้าหน้าที่ Fire man ชุดหมีสีแดงส้ม แถบสะท้อนแสงเหลือง/เงิน หมวกแก๊ปแดง นั่งเบาะหน้าฝั่งพวงมาลัย มือจับพวงมาลัย
