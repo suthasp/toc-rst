@@ -1401,17 +1401,17 @@ function buildingBack(p){
   span(p, B, x0-cw+.1,x0-cw+.8, 0,f-.42, Z+cw-.8,Z+cw-.1);
   span(p, M.tileG, x0-cw,x0, 0,.12, sz,Z+cw);
   // ชานพักยกสูงรอบมุม บันไดสองด้าน: ด้านหน้าร้าน (ลงตามแนว +z) และด้านข้าง (ลงตามแนว -x) เสามุมตั้งอยู่ระหว่างบันได
-  const ly=.9, fz=Z+.6, sx=x0-cw+.1, lb=Z-4.2, st=.18, sd=.32;
+  const ly=.9, fz=Z+.6, lb=Z-4.2, st=.18, sd=.32, sx=x0-cw+4*sd;                    // sx: ขอบบนบันไดข้าง ขั้นล่างสุดจบที่แนวมุมผนังปลายชาน (x0-cw) ไม่ยื่นออกทางเดิน
   const se=x0+GR.w;                                                                       // ชานและบันไดหน้าสุดแค่แนวผนังขวาของช่องเว้า
   span(p, M.tileG, x0,-11.6, 0,ly, Z-GR.d,Z); span(p, M.tileG, x0,se, 0,ly, Z,fz);                                            // ชานหน้าร้านและหน้าห้อง รปภ.
-  span(p, M.tileG, sx,x0, 0,ly, lb,fz);                                                  // ชานด้านข้างใต้พื้นยื่น
+  span(p, M.tileG, sx,x0, 0,ly, lb,fz);                                                  // ชานด้านข้างใต้พื้นยื่น (แคบลง ต่อกับชานหน้าห้อง รปภ.)
   for(let k=1;k<=5;k++) span(p, M.tileG, x0-cw+.8,se, 0,ly-k*st, fz,fz+k*sd);          // บันไดด้านหน้าร้าน
-  for(let k=1;k<=5;k++) span(p, M.tileG, sx-k*sd,sx, 0,ly-k*st, lb,Z+cw-.8);             // บันไดด้านข้าง
-  for(let k=0;k<=5;k++){ span(p, M.conc, x0-cw+.8,se, ly-k*st-.012,ly-k*st, fz+k*sd-.01,fz+k*sd+.01); span(p, M.conc, sx-k*sd-.01,sx-k*sd+.01, ly-k*st-.012,ly-k*st, lb,Z+cw-.8); }
+  for(let k=1;k<=5;k++) span(p, M.tileG, sx-k*sd,sx, 0,ly-k*st, lb,fz);                   // บันไดด้านข้าง
+  for(let k=0;k<=5;k++){ span(p, M.conc, x0-cw+.8,se, ly-k*st-.012,ly-k*st, fz+k*sd-.01,fz+k*sd+.01); span(p, M.conc, sx-k*sd-.01,sx-k*sd+.01, ly-k*st-.012,ly-k*st, lb,fz); }
   span(p, B, x0-cw,x0, 0,f-.42, lb-.3,lb);                                                // ผนังปลายชานด้านข้าง
-  cyl(p, M.red, .08,.5, x0-1,ly+.3,lb+.12); span(p, M.red, x0-1.2,x0-.8, ly+1.1,ly+1.4, lb,lb+.03);   // ถังดับเพลิงและป้าย
+  cyl(p, M.red, .08,.5, x0-.2,ly+.25,lb+.12); span(p, M.red, x0-1.2,x0-.8, ly+1.1,ly+1.4, lb,lb+.03);   // ถังดับเพลิงและป้าย
   const hz=lb+1.6;                                                                       // ราวจับสแตนเลสกลางบันไดด้านข้าง
-  tube(p, M.steel, [V(sx+.1,ly,hz),V(sx+.1,ly+.95,hz),V(sx-5*sd+.3,.95,hz),V(sx-5*sd+.3,0,hz)], .03, 16);
+  tube(p, M.steel, [V(sx+.1,ly,hz),V(sx+.1,ly+.95,hz),V(sx-4*sd+.15,st+.95,hz),V(sx-4*sd+.15,st,hz)], .03, 16);
   // ห้อง รปภ. ยุบลึกเข้าไปในอาคาร: ช่องเว้าหน้าห้อง กระจกใสกรอบอะลูมิเนียม มองเห็นเจ้าหน้าที่ รปภ. นั่งประจำโต๊ะด้านใน
   const gz=Z-GR.g, gb=Z-GR.d, gx1=x0+GR.w, gr=x0+GR.r, gm=x0+GR.r/2;
   const clear = std(0xcfe3ea, .05, .2); clear.transparent=true; clear.opacity=.18; clear.depthWrite=false; clear.userData.noCast=true;
