@@ -4307,7 +4307,7 @@ $('bOffice').onclick = () => {
 };
 // มุมมองจากหน้าต่างแถบยาวชั้น 2 ตึก Call Center (ต้นแถบ ข้างหน้าต่างตาราง ด้านลานจอด) มองไปทางทิศตะวันตก เห็นตึก MSC และทางเดินระหว่างตึก
 $('bCC').onclick = () => {
-  const r=3, el=.06, az=-1.35, px=BLD.x0-10+.25+DX, py=6.6, pz=68.4+DZ;   // px,py,pz: ตำแหน่งตาหน้ากระจก (ผนังตึก Call Center x0-10) / az: เบนจากทิศตะวันตกไปทางใต้เล็กน้อยให้ตึก MSC อยู่กลางภาพ
+  const r=3, el=.06, az=-Math.PI/2, px=BLD.x0-10+.25+DX, py=6.6, pz=68.4+DZ;   // px,py,pz: ตำแหน่งตาหน้ากระจก (ผนังตึก Call Center x0-10) / az: มองตรงไปทิศตะวันตก
   const c=r*Math.cos(el); select(-1, false, {x:px-c*Math.sin(az), y:py-r*Math.sin(el), z:pz-c*Math.cos(az), az, el, r});
   touched = true;
 };
