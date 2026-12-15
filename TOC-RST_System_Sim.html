@@ -2748,6 +2748,7 @@ const SHRUB = [];                                              // พุ่ม�
 const RTREE = [];                                              // ต้นไม้หลายชนิดริมถนนเข้าหมู่บ้าน [x,z,ชนิด,สูง] (พิกัดโลก) ปลูกใน trees()
 const XTREE = [];                                              // ต้นไม้ใหญ่เพิ่มเติม (พิกัดโลก) ปลูกใน trees()
 const canalEdgeZ = x => CN.z+(-CN.hw-6.5-x*Math.sin(CN.a))/Math.cos(CN.a);   // ขอบใต้ถนนเลียบคลองที่ x (พิกัดโลก)
+const golf = {g:null, hit:null, paths:null, at:0, run:null};   // รถกอล์ฟ: at 0 = จอดประตูหน้า, 1 = จอดหน้าตึก Call Center
 const booms = []; let boomOpen = false; const slideGates = []; let slideOpen = false; const walkDoors = []; let walkOpen = false;   // ไม้กั้นรถ / ประตูเลื่อนทางเข้า: คลิกเพื่อเปิด-ปิด
                         // ไม้กั้นรถทางเข้า: คลิกเพื่อยกขึ้น/ลง
 const IR = {o:31.3, w:7};                                    // ถนนภายใน TOC-RST: ระยะเยื้องจากแนวกลางถนนหมู่บ้าน (ไปทาง +x) และความกว้าง 2 ช่องจราจร
@@ -3946,7 +3947,7 @@ function canal(p){
         // รถกอล์ฟจอดริมขอบคันหินแดงขาว ด้านในประตูหน้า (แบบรูปถ่าย): ตัวรถขาว กันชนดำคาดเหลือง หลังคาผ้าใบเทา กระจกบังลมใส เบาะดำ 2 แถว
         { const n=line.length-1, a=line[n-3], b=line[n-1], dx=b[0]-a[0], dz=b[1]-a[1], l=Math.hypot(dx,dz), ux=dx/l, uz=dz/l;
           const cx0=(a[0]+b[0])/2-(hw2-.85)*uz, cz0=(a[1]+b[1])/2+(hw2-.85)*ux;   // จอดบนถนนชิดขอบคันหินด้านใน
-          const gc=new THREE.Group(); gc.position.set(cx0,0,cz0); gc.rotation.y=Math.atan2(ux,uz); p.add(gc);
+          const gc=new THREE.Group();                                                                     // สร้างที่จุดกำเนิด แล้ว bake แยกเป็นชิ้นที่เคลื่อนที่ได้ (คลิกให้วิ่ง)
           const wb=std(0xf2f3f1,.35,.1), bk=std(0x1b1c1e,.6,.1), cvs=std(0x8e959a,.85,0), yl=std(0xf0c419,.5,0), tyre=std(0x151515,.9,0);
           const gls=new THREE.MeshStandardMaterial({color:0xcfe3ee, roughness:.05, metalness:.1, transparent:true, opacity:.28, side:THREE.DoubleSide});
           span(gc, bk, -.55,.55, .22,.3, -1.15,1.1);                                                     // พื้นรถ
@@ -3969,7 +3970,22 @@ function canal(p){
           { const w=mesh(gc, new THREE.PlaneGeometry(1.12,.95), gls, 0,1.38,.57); w.rotation.x=-.1; w.userData.noCast=true; span(gc, bk, -.57,.57, .88,.92, .6,.64); }
           span(gc, cvs, -.66,.66, 1.88,1.95, -1.2,.62); span(gc, cvs, -.64,.64, 1.95,2.0, -1.1,.52);       // หลังคาผ้าใบ ขอบพับลง
           for(const s of [-1,1]) span(gc, cvs, s*.66-.02,s*.66+.02, 1.78,1.9, -1.2,.62);
-          span(gc, cvs, -.66,.66, 1.76,1.9, .6,.64); span(gc, cvs, -.66,.66, 1.76,1.9, -1.22,-1.18); }
+          span(gc, cvs, -.66,.66, 1.76,1.9, .6,.64); span(gc, cvs, -.66,.66, 1.76,1.9, -1.22,-1.18);
+          golf.g=bake(gc); golf.g.position.set(cx0,0,cz0); golf.g.rotation.y=Math.atan2(ux,uz);
+          golf.hit=new THREE.Mesh(new THREE.BoxGeometry(1.5,2.1,2.7)); golf.hit.position.set(0,1.05,0); golf.hit.visible=false; golf.g.add(golf.hit);
+          // เส้นทางวิ่ง (พิกัดโลก): กลับรถรูปตัว U ที่ประตูหน้า วิ่งชิดซ้ายตามถนนภายในเข้าลานจอด เลี้ยวขวาตามแนวหน้าสวนศาลพระพรหม
+          //   แล้วเลี้ยวซ้ายลงทางระหว่างสวนกับหลังคาโซลาร์ เข้าจอดใต้กันสาดจุดรถเทียบหน้าตึก Call Center / ขากลับวิ่งอ้อมเกาะกันสาด ย้อนกลับมาจอดที่เดิม
+          const at=(s,d)=>[cx0+ux*s+uz*d, cz0+uz*s-ux*d];                                                   // s: ตามแนวถนนไปทางประตู, d: ขวางถนนไปฝั่งตรงข้ามที่จอด
+          const lane=(i,o)=>[line[i][0]+o*nrm[i][0], line[i][1]+o*nrm[i][1]];                               // o<0: ฝั่งที่จอด
+          const far=q=>Math.hypot(q[0]-cx0,q[1]-cz0)>14, nL=line.length, R=2.7, uT=[];
+          uT.push(at(0,0)); for(let k=0;k<=6;k++){ const a=k/6*Math.PI; uT.push(at(1.5+R*Math.sin(a), R-R*Math.cos(a))); }   // วงเลี้ยวกลับรัศมี R
+          const back=[], fwd=[]; for(let i=nL-4;i>=0;i--){ const q=lane(i,-1.75); if(far(q)) back.push(q); }
+          for(let i=0;i<nL-3;i++){ const q=lane(i,1.75); if(far(q)) fwd.push(q); }
+          const l0=lane(0,-1.75), r0=lane(0,1.75);
+          golf.paths=[
+            [...uT, at(-4,5.4), at(-9,3.2), ...back, [l0[0],l0[1]-5], [l0[0]+.6,131.3], [l0[0]+3.3,129.8], [-34,129.8], [-30.9,128.6], [-30,125.5], [-30,98], [-30.6,92], [-32.3,87.5], [-32.6,83.5], [-32.6,80.7]],
+            [[-32.6,80.7], [-32.6,76], [-31.2,72.3], [-28.6,70.9], [-26.3,72.4], [-25.8,77], [-25.8,95], [-25.8,126.5], [-27.4,131.7], [-31,133], [-34.6,133.4], [r0[0]+.6,135.3], [r0[0],138], ...fwd, at(-12,4.4), at(-6,3.6), at(-2.5,.8), at(0,0)]
+          ].map(q=>{ const c=new THREE.CatmullRomCurve3(q.map(([x,z])=>V(x,0,z)),false,'centripetal'); c.arcLengthDivisions=3000; c.L=c.getLength(); return c; }); }
         for(const x of [gx0,gx1]){ span(p, M.galv, x-.08,x+.08, 0,2.1, fz(x)-.08,fz(x)+.08); }
         const L=gx1-gx0, Lg=L/ca, src=new THREE.Group(), gs=std(0xd9dcdc,.5,.5), gd=std(0x6d7175,.5,.5);
         for(const y of [.32,1.25,2.0]) span(src, gs, 0,Lg, y-.05,y+.05, -.05,.05);
@@ -4217,7 +4233,14 @@ const BOOM_HIT = TR.length+6; booms.forEach(b => b.hit.userData.i = BOOM_HIT);
 const SLIDE_HIT = TR.length+7, SLIDE2_HIT = TR.length+9; slideGates.forEach((q,k) => q.hit.userData.i = k ? SLIDE2_HIT : SLIDE_HIT);
 const WALK_HIT = TR.length+8; walkDoors.forEach(q => q.hit.userData.i = WALK_HIT);
 // ป้ายคาถาหน้าศาลพระพรหม (ตำแหน่งเดียวกับป้ายใน site(): sx=-55, sz=119.6) คลิกแล้วแสดงคาถาบูชา
-const SHRINE_HIT = TR.length+10;
+const SHRINE_HIT = TR.length+10, GOLF_HIT = TR.length+11; golf.hit.userData.i = GOLF_HIT;
+// คลิกรถกอล์ฟ: วิ่งไปจอดหน้าตึก Call Center / คลิกอีกครั้งวิ่งกลับมาจอดที่เดิม — ระหว่างวิ่งเปิดประตูเลื่อนที่ใกล้ที่จอดเดิมและไม้กั้นรถให้เอง แล้วคืนสภาพเดิมเมื่อจอด
+function golfGo(){
+  if(golf.run) return;
+  const p0=golf.paths[0].getPoint(0), sg=slideGates.reduce((m,q)=>!m||q.base.distanceTo(p0)<m.base.distanceTo(p0)?q:m, null);
+  golf.run={c:golf.paths[golf.at], t0:performance.now(), sg, sgOn:sg&&sg.on, boom:boomOpen};
+  if(sg) sg.on=true; boomOpen=true; dirty=true;
+}
 const shrineHit = new THREE.Mesh(new THREE.BoxGeometry(1.15,.75,.3)); shrineHit.position.set(-55,.98,119.6+1.75); shrineHit.rotation.x=-.25; shrineHit.updateMatrixWorld(); shrineHit.userData.i = SHRINE_HIT;
 const kata = on => { $('kata').hidden = !on; if(on) $('kataX').focus(); };
 $('kataX').onclick = () => { kata(false); canvas.focus(); };
@@ -4355,7 +4378,7 @@ const ray = new THREE.Raycaster();
 function pick(e){
   const b = canvas.getBoundingClientRect();
   ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1, y:1-(e.clientY-b.top)/b.height*2}, camera);
-  const h = ray.intersectObjects([...hits, ...shedHits, ...booms.map(b=>b.hit), ...slideGates.map(q=>q.hit), ...walkDoors.map(q=>q.hit), shrineHit, ...(bldG.visible ? [...entHits, ...mdbDoors.map(d=>d.hit), ...fdDoors.map(d=>d.hit)] : []), ...(fenceG.visible ? [gateHit] : [])])[0]; return h ? h.object.userData.i : -1;
+  const h = ray.intersectObjects([...hits, ...shedHits, ...booms.map(b=>b.hit), ...slideGates.map(q=>q.hit), ...walkDoors.map(q=>q.hit), shrineHit, golf.hit, ...(bldG.visible ? [...entHits, ...mdbDoors.map(d=>d.hit), ...fdDoors.map(d=>d.hit)] : []), ...(fenceG.visible ? [gateHit] : [])])[0]; return h ? h.object.userData.i : -1;
 }
 function pan(dx, dy){
   const k = goal.r*2*Math.tan(camera.fov*Math.PI/360)/canvas.clientHeight;
@@ -4382,7 +4405,7 @@ canvas.addEventListener('pointermove', e => {
 function up(e){
   if(!pts.delete(e.pointerId)) return;
   pinch = 0; if(!pts.size) canvas.classList.remove('drag');
-  if(e.type==='pointerup' && e.button===0 && moved<6){ const i=pick(e); if(i!==SHRINE_HIT) kata(false); if(i===SHRINE_HIT) kata(true); else if(i===GATE_HIT) toggleGate(); else if(i===SHED_HIT){ shedOpen=!shedOpen; dirty=true; } else if(i===ENT_HIT){ entOpen=!entOpen; dirty=true; } else if(i===FD_HIT){ fdOpen=!fdOpen; dirty=true; } else if(i===BOOM_HIT){ boomOpen=!boomOpen; dirty=true; } else if(i===SLIDE_HIT||i===SLIDE2_HIT){ const q=slideGates.find(g=>g.hit.userData.i===i); q.on=!q.on; dirty=true; } else if(i===WALK_HIT){ walkOpen=!walkOpen; dirty=true; } else if(i===MDB_HIT||i===MDB_HIT+1){ const d=mdbDoors[i-MDB_HIT]; d.open=!d.open; dirty=true; } else if(i>=0) select(i); }
+  if(e.type==='pointerup' && e.button===0 && moved<6){ const i=pick(e); if(i!==SHRINE_HIT) kata(false); if(i===SHRINE_HIT) kata(true); else if(i===GOLF_HIT) golfGo(); else if(i===GATE_HIT) toggleGate(); else if(i===SHED_HIT){ shedOpen=!shedOpen; dirty=true; } else if(i===ENT_HIT){ entOpen=!entOpen; dirty=true; } else if(i===FD_HIT){ fdOpen=!fdOpen; dirty=true; } else if(i===BOOM_HIT){ boomOpen=!boomOpen; dirty=true; } else if(i===SLIDE_HIT||i===SLIDE2_HIT){ const q=slideGates.find(g=>g.hit.userData.i===i); q.on=!q.on; dirty=true; } else if(i===WALK_HIT){ walkOpen=!walkOpen; dirty=true; } else if(i===MDB_HIT||i===MDB_HIT+1){ const d=mdbDoors[i-MDB_HIT]; d.open=!d.open; dirty=true; } else if(i>=0) select(i); }
 }
 canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
 canvas.addEventListener('contextmenu', e => e.preventDefault());
@@ -4439,6 +4462,13 @@ function frame(now){
   for(const d of shedDoors){                                           // ประตูที่เก็บของเปิดออกด้านนอก
     const sd=(shedOpen?d.s*1.6:0)-d.g.rotation.y;
     if(sd){ d.g.rotation.y += Math.abs(sd)<.003||still ? sd : sd*.09; dirty=renderer.shadowMap.needsUpdate=true; }
+  }
+  if(golf.run){                                                       // รถกอล์ฟวิ่งตามเส้นทาง: ออกตัวเร่ง วิ่งคงที่ แล้วชะลอจอด
+    const r=golf.run, c=r.c, L=c.L, v=6, a=2, ta=Math.min(v/a,Math.sqrt(L/a)), vm=a*ta, da=.5*a*ta*ta, tc=(L-2*da)/vm, T=2*ta+tc, e=still?T:(now-r.t0)/1000;
+    const sd = e<ta ? .5*a*e*e : e<ta+tc ? da+vm*(e-ta) : e<T ? L-.5*a*(T-e)*(T-e) : L, u=clamp(sd/L,0,1);
+    const q=c.getPointAt(u), tg=c.getTangentAt(u); golf.g.position.set(q.x,0,q.z); golf.g.rotation.y=Math.atan2(tg.x,tg.z);
+    if(e>=T){ if(r.sg) r.sg.on=r.sgOn; boomOpen=r.boom; golf.run=null; golf.at^=1; }
+    dirty=renderer.shadowMap.needsUpdate=true;
   }
   if(Math.hypot(cam.x-POND.x, cam.z-POND.z) < 90){                    // ขยับปลาเฉพาะเมื่ออยู่ในระยะมองเห็น
     const t=now/1000;
