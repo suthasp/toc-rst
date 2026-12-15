@@ -129,7 +129,7 @@ html,body{height:100%;overflow:hidden;background:#a9c4de;color:var(--ink);font-f
   </dl>
 </aside>
 
-<aside class="np" id="np" role="dialog" aria-label="Nameplate หม้อแปลง TR5" hidden>
+<aside class="np" id="np" role="dialog" aria-label="Nameplate หม้อแปลง" hidden>
   <button id="npX" type="button" aria-label="ปิด">✕</button>
   <div class="hd"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M20 3 37 20 20 37 3 20Z M20 10 30 20 20 30 10 20Z M12 14 28 26 M28 14 12 26" fill="none" stroke="#2b2a26" stroke-width="2.5"/></svg>
     <div><b>Transformer</b><small>T.S. 384-2543</small></div></div>
@@ -139,10 +139,10 @@ html,body{height:100%;overflow:hidden;background:#a9c4de;color:var(--ink);font-f
     <tr><td>Rate kVA <i>2000</i></td><td>Vector group <i><u>Dyn 11</u></i></td></tr>
     <tr><td>Pri.volt. <i>22000</i></td><td>Sec.volt. <i>400/230</i></td></tr>
     <tr><td>Pri.amp. <i>52.49</i></td><td>Sec.amp. <i>2886.75</i></td></tr>
-    <tr><td>%Imped.at 75 °C <i>5.60</i></td><td>Ambient temp. <i>40</i> °C</td></tr>
+    <tr><td>%Imped.at 75 °C <i id="npZ">5.60</i></td><td>Ambient temp. <i>40</i> °C</td></tr>
     <tr><td>Temp.rise:winding <i>65</i> °C</td><td>Top oil <i>60</i> °C</td></tr>
     <tr><td>Oil <i>1015</i> ℓ</td><td>Total wt. <i>4645</i> <u>kg</u></td></tr>
-    <tr><td>Serial no. <i>FB200890</i></td><td>Date <i>2008</i> &nbsp; <i>10</i></td></tr>
+    <tr><td>Serial no. <i id="npS">FB200890</i></td><td>Date <i>2008</i> &nbsp; <i>10</i></td></tr>
   </table>
   <table>
     <tr><th style="width:50%">Connection diagram</th><th colspan="2">Vector diagram</th></tr>
@@ -4437,10 +4437,14 @@ function golfGo(){
 }
 const shrineHit = new THREE.Mesh(new THREE.BoxGeometry(1.15,.75,.3)); shrineHit.position.set(-55,.98,119.6+1.75); shrineHit.rotation.x=-.25; shrineHit.updateMatrixWorld(); shrineHit.userData.i = SHRINE_HIT;
 const kata = on => { $('kata').hidden = !on; if(on) $('kataX').focus(); };
-// ช่องป้าย Nameplate ข้างตู้ TR5 (ทั้งสองฝั่ง ตำแหน่งเดียวกับช่องใน trHouse i===4) คลิกแล้วแสดงแผ่นป้ายหม้อแปลง
+// ช่องป้าย Nameplate ข้างตู้ TR5 และ TR6 (ทั้งสองฝั่ง ตำแหน่งเดียวกับช่อง/ตู้ข้างใน trHouse) คลิกแล้วแสดงแผ่นป้ายหม้อแปลงของลูกนั้น
 const NP_HIT = TR.length+12;
-const npHits = [-1,1].map(s => { const o=new THREE.Mesh(new THREE.BoxGeometry(.32,.55,.75)); o.position.set(trX(4)+s*1.4, PLINTH+2.3, -.2); o.updateMatrixWorld(); o.userData.i=NP_HIT; return o; });
-const nplate = on => { $('np').hidden = !on; if(on) $('npX').focus(); };
+const NP = {4:{z:'5.60', s:'FB200890'}, 5:{z:'5.64', s:'FB200891'}};   // ค่าที่ต่างกันบนป้าย TR5 / TR6 (นอกนั้นเหมือนกัน)
+const npHits = [4,5].flatMap(k => [-1,1].map(s => { const o=new THREE.Mesh(k===4 ? new THREE.BoxGeometry(.32,.55,.75) : new THREE.BoxGeometry(.25,.85,.75));
+  o.position.set(trX(k)+s*(k===4?1.4:1.45), PLINTH+(k===4?2.3:2.2), k===4?-.2:.1); o.updateMatrixWorld(); o.userData.i=NP_HIT; o.userData.k=k; return o; }));
+let npK = 4, npPick;
+const nplate = (on, k) => { if(on && k!==undefined){ npK=k; $('npZ').textContent=NP[k].z; $('npS').textContent=NP[k].s; $('np').setAttribute('aria-label','Nameplate หม้อแปลง '+TR[k].name); }
+  $('np').hidden = !on; if(on) $('npX').focus(); };
 $('npX').onclick = () => { nplate(false); canvas.focus(); };
 $('kataX').onclick = () => { kata(false); canvas.focus(); };
 const fdDoors = [-1,1].map(s => {
@@ -4579,7 +4583,7 @@ const ray = new THREE.Raycaster();
 function pick(e){
   const b = canvas.getBoundingClientRect();
   ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1, y:1-(e.clientY-b.top)/b.height*2}, camera);
-  const h = ray.intersectObjects([...hits, ...shedHits, ...booms.map(b=>b.hit), ...slideGates.map(q=>q.hit), ...walkDoors.map(q=>q.hit), shrineHit, ...npHits, golf.hit, ...(bldG.visible ? [...entHits, ...mdbDoors.map(d=>d.hit), ...fdDoors.map(d=>d.hit)] : []), ...(fenceG.visible ? [gateHit] : [])])[0]; return h ? h.object.userData.i : -1;
+  const h = ray.intersectObjects([...hits, ...shedHits, ...booms.map(b=>b.hit), ...slideGates.map(q=>q.hit), ...walkDoors.map(q=>q.hit), shrineHit, ...npHits, golf.hit, ...(bldG.visible ? [...entHits, ...mdbDoors.map(d=>d.hit), ...fdDoors.map(d=>d.hit)] : []), ...(fenceG.visible ? [gateHit] : [])])[0]; npPick = h ? h.object.userData.k : undefined; return h ? h.object.userData.i : -1;
 }
 function pan(dx, dy){
   const k = goal.r*2*Math.tan(camera.fov*Math.PI/360)/canvas.clientHeight;
@@ -4606,7 +4610,7 @@ canvas.addEventListener('pointermove', e => {
 function up(e){
   if(!pts.delete(e.pointerId)) return;
   pinch = 0; if(!pts.size) canvas.classList.remove('drag');
-  if(e.type==='pointerup' && e.button===0 && moved<6){ const i=pick(e); if(i!==SHRINE_HIT) kata(false); if(i!==NP_HIT) nplate(false); if(i===NP_HIT) nplate(true); else if(i===SHRINE_HIT) kata(true); else if(i===GOLF_HIT) golfGo(); else if(i===GATE_HIT) toggleGate(); else if(i===SHED_HIT){ shedOpen=!shedOpen; dirty=true; } else if(i===ENT_HIT){ entOpen=!entOpen; dirty=true; } else if(i===FD_HIT){ fdOpen=!fdOpen; dirty=true; } else if(i===BOOM_HIT){ boomOpen=!boomOpen; dirty=true; } else if(i===SLIDE_HIT||i===SLIDE2_HIT){ const q=slideGates.find(g=>g.hit.userData.i===i); q.on=!q.on; dirty=true; } else if(i===WALK_HIT){ walkOpen=!walkOpen; dirty=true; } else if(i===MDB_HIT||i===MDB_HIT+1){ const d=mdbDoors[i-MDB_HIT]; d.open=!d.open; dirty=true; } else if(i>=0) select(i); }
+  if(e.type==='pointerup' && e.button===0 && moved<6){ const i=pick(e); if(i!==SHRINE_HIT) kata(false); if(i!==NP_HIT) nplate(false); if(i===NP_HIT) nplate(true, npPick); else if(i===SHRINE_HIT) kata(true); else if(i===GOLF_HIT) golfGo(); else if(i===GATE_HIT) toggleGate(); else if(i===SHED_HIT){ shedOpen=!shedOpen; dirty=true; } else if(i===ENT_HIT){ entOpen=!entOpen; dirty=true; } else if(i===FD_HIT){ fdOpen=!fdOpen; dirty=true; } else if(i===BOOM_HIT){ boomOpen=!boomOpen; dirty=true; } else if(i===SLIDE_HIT||i===SLIDE2_HIT){ const q=slideGates.find(g=>g.hit.userData.i===i); q.on=!q.on; dirty=true; } else if(i===WALK_HIT){ walkOpen=!walkOpen; dirty=true; } else if(i===MDB_HIT||i===MDB_HIT+1){ const d=mdbDoors[i-MDB_HIT]; d.open=!d.open; dirty=true; } else if(i>=0) select(i); }
 }
 canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
 canvas.addEventListener('contextmenu', e => e.preventDefault());
