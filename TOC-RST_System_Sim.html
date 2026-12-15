@@ -379,6 +379,7 @@ const M = {
   galv:  std(0xa9aeb0, .45, .6, gSoft, 1.5),
   black: std(0x1c1d1e, .5, .1),
   glass: std(0x141a1f, .12, .3),
+  glassB: Object.assign(std(0x8fd3ee, .05, .1, null, 0, {transparent:true, opacity:.32, depthWrite:false, side:THREE.DoubleSide}), {userData:{uv:0, noCast:true}}),   // กระจกใสสีฟ้า มองเห็นด้านใน
   white: std(0xdcdcd2, .6, 0, gSoft, 1.5),
   conc:  std(0x8d8a81, .95, 0, gHard, 4),
   pole:  std(0x9b968a, .95, 0, gHard, 2.5),
@@ -1582,9 +1583,9 @@ function buildingBack(p){
     span(p, B, gx1,gx1+.25, 0,GR.h, va-.2,va); span(p, B, gx1,gx1+.25, 0,ly, vb,ve);
     for(const z of [va,vb]) span(p, M.galv, gx1-.04,gx1+.25, ly,GR.h-.35, z-.05,z+.05);
     span(p, M.galv, gx1-.04,gx1+.25, ly+ENT.dh-.05,ly+ENT.dh+.05, va,vb);
-    span(p, M.glass, gx1+.08,gx1+.1, ly+ENT.dh+.05,GR.h-.35, va+.05,vb-.05);             // ช่องแสงเหนือประตู
+    span(p, M.glassB, gx1+.08,gx1+.1, ly+ENT.dh+.05,GR.h-.35, va+.05,vb-.05);             // ช่องแสงเหนือประตู
     { const n=3, w=(ve-vb)/n;
-      span(p, M.glass, gx1+.08,gx1+.1, ly,GR.h-.35, vb+.05,ve-.05);
+      span(p, M.glassB, gx1+.08,gx1+.1, ly,GR.h-.35, vb+.05,ve-.05);
       for(let k=1;k<=n;k++) span(p, M.galv, gx1-.04,gx1+.12, ly,GR.h-.35, vb+k*w-.04,vb+k*w+.04);    // เสาอะลูมิเนียมแบ่งช่อง
       for(const y of [ly+.06, ly+.95, ly+ENT.dh, GR.h-.38]) span(p, M.galv, gx1-.03,gx1+.12, y-.035,y+.035, vb,ve);   // คานอะลูมิเนียมแนวนอน
       span(p, M.white, gx1+.6,gx1+.62, ly+.1,ly+1.0, vb+.15,vb+.7);                    // กระดานประกาศพิงกระจกด้านใน
@@ -4464,7 +4465,7 @@ let entOpen = false;
 const entDoors = [-1,1].map(s => {
   const Z=BLD.z1, x=BLD.x0+GR.w, w=(ENT.a-ENT.b)/2-.02, y0=.9, y1=y0+ENT.dh-.05, ym=(y0+y1)/2, src=new THREE.Group();
   const lo=Math.min(0,-s*w), hi=Math.max(0,-s*w);
-  span(src, M.glass, -.02,.02, y0+.12,y1-.12, lo+.08,hi-.08);
+  span(src, M.glassB, -.02,.02, y0+.12,y1-.12, lo+.08,hi-.08);
   for(const z of [lo,hi]) span(src, M.galv, -.04,.04, y0,y1, z===lo?lo:hi-.08, z===lo?lo+.08:hi);
   for(const y of [y0+.06,y1-.06]) span(src, M.galv, -.04,.04, y-.06,y+.06, lo,hi);
   span(src, M.galv, -.04,.04, y0+.06,y0+.25, lo,hi);
