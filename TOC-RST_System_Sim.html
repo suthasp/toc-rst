@@ -3236,6 +3236,14 @@ function foodShops(){
     const L=Math.hypot(z1-z0+.3,.45), t=box(R, tarp, b-a+.2,.03,L, m,2.5,(z0+z1+.3)/2); t.rotation.x=Math.atan2(.45,z1-z0+.3);
     span(R, tarp, a-.1,b+.1, 2.02,2.3, z1+.28,z1+.31);                                                  // ชายผ้าใบด้านหน้า
     for(const x of [a+.08,m,b-.08]) span(R, steel, x-.03,x+.03, .1,2.3, z1+.22,z1+.28);              // เสาค้ำผ้าใบ
+    // ป้ายร้าน "ฟลุ๊ค บะหมี่เกี๊ยว" (แบบรูปถ่าย): แผ่นป้ายเหลืองตัวอักษรแดง โลโก้ชามบะหมี่ด้านซ้าย ติดชายผ้าใบด้านหน้า
+    { const sy0=1.92, sy1=2.6, sz=z1+.39;                                                         // ติดหน้าชายผ้าใบด้านหน้า หันออกถนน
+      for(const x of [a+.35,b-.35]) span(R, steel, x-.03,x+.03, sy0+.1,sy1-.1, z1+.31,sz-.06);
+      span(R, std(0x2a2a2a,.6,.2), a+.05,b-.05, sy0,sy1, sz-.06,sz);
+      decal(R, cv(1024,180,(q,w,h)=>{ q.fillStyle='#f6c21c'; q.fillRect(0,0,w,h); q.strokeStyle='#d0261d'; q.lineWidth=8; q.strokeRect(4,4,w-8,h-8);
+        q.fillStyle='#fff'; q.beginPath(); q.arc(95,90,66,0,7); q.fill(); q.fillStyle='#d0261d'; q.beginPath(); q.ellipse(95,96,50,14,0,0,7); q.fill(); q.beginPath(); q.moveTo(45,96); q.quadraticCurveTo(52,140,95,140); q.quadraticCurveTo(138,140,145,96); q.fill();
+        q.strokeStyle='#f6c21c'; q.lineWidth=5; for(const dx of [-18,0,18]){ q.beginPath(); q.moveTo(95+dx,92); q.bezierCurveTo(95+dx-10,70,95+dx+10,60,95+dx,40); q.stroke(); }
+        q.fillStyle='#d0261d'; q.textAlign='center'; q.textBaseline='middle'; q.font=`900 118px ${th}`; q.fillText('ฟลุ๊ค บะหมี่เกี๊ยว',590,98,790); }), b-a-.14,sy1-sy0-.08, m,(sy0+sy1)/2,sz+.005); }
     // รถเข็นบะหมี่: ตัวสแตนเลส แผงแดงป้ายชื่อ ตู้กระจกใส่เส้นบะหมี่ เกี๊ยว หมูแดง หม้อต้มเส้น
     { const c0=68.55, c1=71.35, cz=201.65;
       span(R, steel, c0,c1, .35,.92, cz-.4,cz+.4); for(const x of [c0+.1,c1-.1]) for(const z of [cz-.3,cz+.3]) cyl(R, blk, .08,.06, x,.18,z,'x'); span(R, steel, c0+.05,c1-.05, .14,.36, cz-.35,cz+.35);
