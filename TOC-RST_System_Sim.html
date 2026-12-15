@@ -4238,7 +4238,8 @@ const SHRINE_HIT = TR.length+10, GOLF_HIT = TR.length+11; golf.hit.userData.i = 
 function golfGo(){
   if(golf.run) return;
   const p0=golf.paths[0].getPoint(0), sg=slideGates.reduce((m,q)=>!m||q.base.distanceTo(p0)<m.base.distanceTo(p0)?q:m, null);
-  golf.run={c:golf.paths[golf.at], t0:performance.now(), sg, sgOn:sg&&sg.on, boom:boomOpen};
+  golf.run={c:golf.paths[golf.at], t0:performance.now(), sg, sgOn:sg&&sg.on, boom:boomOpen, cam:true, free:false};   // cam: กล้องตามรถ, free: ผู้ใช้หมุนกล้องเองแล้ว (ตามแต่ไม่บังคับมุม)
+  fly=null; goal.r=Math.min(Math.max(goal.r,9),16); goal.el=.32; touched=true;
   if(sg) sg.on=true; boomOpen=true; dirty=true;
 }
 const shrineHit = new THREE.Mesh(new THREE.BoxGeometry(1.15,.75,.3)); shrineHit.position.set(-55,.98,119.6+1.75); shrineHit.rotation.x=-.25; shrineHit.updateMatrixWorld(); shrineHit.userData.i = SHRINE_HIT;
@@ -4320,6 +4321,7 @@ function setLang(){
 }
 $('bLang').onclick = () => { en = !en; try{ localStorage.setItem('tr3d-lang', L('th','en')); }catch(e){} setLang(); };
 function select(i, instant, view){
+  if(golf.run) golf.run.cam=false;                                   // กดปุ่มมุมมองอื่นระหว่างรถกอล์ฟวิ่ง: เลิกตามรถ
   sel = i; touched = false;
   document.querySelectorAll('.tr').forEach((b,k) => b.setAttribute('aria-pressed', k===i));
   $('card').hidden = i < 0;
@@ -4399,7 +4401,7 @@ canvas.addEventListener('pointermove', e => {
     const [a,b]=[...pts.values()], d=Math.hypot(a.x-b.x,a.y-b.y);
     if(pinch) goal.r *= pinch/d; pinch = d; pan(dx/2, dy/2);
   } else if((e.buttons&2) || e.shiftKey) pan(dx, dy);
-  else { goal.az -= dx*.0055; goal.el += dy*.0045; }
+  else { goal.az -= dx*.0055; goal.el += dy*.0045; if(golf.run) golf.run.free=true; }
   touched = true; limit(goal); dirty = true;
 });
 function up(e){
@@ -4467,6 +4469,9 @@ function frame(now){
     const r=golf.run, c=r.c, L=c.L, v=6, a=2, ta=Math.min(v/a,Math.sqrt(L/a)), vm=a*ta, da=.5*a*ta*ta, tc=(L-2*da)/vm, T=2*ta+tc, e=still?T:(now-r.t0)/1000;
     const sd = e<ta ? .5*a*e*e : e<ta+tc ? da+vm*(e-ta) : e<T ? L-.5*a*(T-e)*(T-e) : L, u=clamp(sd/L,0,1);
     const q=c.getPointAt(u), tg=c.getTangentAt(u); golf.g.position.set(q.x,0,q.z); golf.g.rotation.y=Math.atan2(tg.x,tg.z);
+    if(r.cam && !fly){ const k=e<1.2?.25:1; cam.x+=(q.x-cam.x)*k; cam.z+=(q.z-cam.z)*k; goal.x=cam.x; goal.z=cam.z; goal.y=1.2;   // ล็อกตำแหน่งกล้องกับรถ (ไม่หน่วงตามอัตราเฟรม) ช่วงออกตัวค่อยๆ เลื่อนเข้าหา
+                    // กล้องวิ่งตามรถ มองจากด้านหลังรถ (ถ้าผู้ใช้ลากหมุนเอง จะตามตำแหน่งแต่คงมุมที่ผู้ใช้เลือก)
+      if(!r.free){ const az=Math.atan2(-tg.x,-tg.z); goal.az = cam.az + Math.atan2(Math.sin(az-cam.az), Math.cos(az-cam.az)); } }
     if(e>=T){ if(r.sg) r.sg.on=r.sgOn; boomOpen=r.boom; golf.run=null; golf.at^=1; }
     dirty=renderer.shadowMap.needsUpdate=true;
   }
