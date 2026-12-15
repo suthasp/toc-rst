@@ -1767,6 +1767,14 @@ function buildingBack(p){
       const n=7, sg=cz===c1?1:-1; for(let k=0;k<n;k++){ const a=(k+.5)/n*Math.PI, b=box(p, k%2?M.white:M.red, Math.PI*R/n+.02,.23,.1, cx+(R-.01)*Math.cos(a),.125,cz+sg*(R-.01)*Math.sin(a)); b.rotation.y=-sg*(a+Math.PI/2); } }
     for(let z=c0;z<c1;z+=.7) for(const [u,v] of [[xb-.06,xb+.04],[xa-.04,xa+.06]]) span(p, ((z-c0)/.7|0)%2?M.white:M.red, u,v, .01,.24, z,Math.min(z+.7,c1)); };
   footway(-17.6,-15.2,99.5,111.5); footway(-17.6,-15.2,119.5,130);
+  // ลูกศรสีขาวบนพื้นลานจอด บอกทิศทางเดินรถวนรอบหลังคาจอดรถ (ทิศ: 'W'=+x 'E'=-x 'N'=+z 'S'=-z)
+  { const L=4.6, hl=1.5, sw=.17, hw=.6, sh=new THREE.Shape();
+    sh.moveTo(-L/2,-sw); sh.lineTo(L/2-hl,-sw); sh.lineTo(L/2-hl,-hw); sh.lineTo(L/2,0); sh.lineTo(L/2-hl,hw); sh.lineTo(L/2-hl,sw); sh.lineTo(-L/2,sw); sh.closePath();
+    const ag=new THREE.ShapeGeometry(sh); ag.rotateX(-Math.PI/2);
+    const am=std(0xf2f2ee,.7,0,null,0,{polygonOffset:true, polygonOffsetFactor:-2}); am.userData.noCast=true;
+    const RY={W:0, N:-Math.PI/2, E:Math.PI, S:Math.PI/2};
+    for(const [x,z,d] of [[1.5,96,'W'],[-1,115.5,'W'],[4,133.5,'E'],[21.5,100,'N'],[21.5,121,'N'],[-23,101,'S'],[-23,123,'S']])
+      mesh(p, ag, am, x,.022,z).rotation.y=RY[d]; }
   // ── รถยนต์ใต้หลังคาที่จอด: กระบะตอนครึ่งสีขาวของ True (แร็คหลังคา บันไดอะลูมิเนียม โลโก้ที่ประตู) และรถยนต์ส่วนบุคคล
   { const tint=std(0x1b2126,.12,.6), tyre=std(0x1c1c1c,.9,0), rim=std(0xb8bcc0,.35,.7), lamp=std(0xf2f2ea,.2,.3), tail=std(0xb3242a,.3,.2), trim=std(0x2a2d30,.6,.2);
     const paint={}; const pm=c=>paint[c]||(paint[c]=std(c,.32,.35));
