@@ -63,6 +63,17 @@ html,body{height:100%;overflow:hidden;background:#a9c4de;color:var(--ink);font-f
   .bar>button{text-align:left}
   .trs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.trs .tr{padding:0}
 }
+/* ป้ายคาถาบูชาพระพรหม: แผ่นดำขอบทองแบบป้ายจริง คลิกที่ป้ายหน้าศาลเพื่อเปิด */
+.kata{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(580px,calc(100vw - 28px));max-height:calc(100% - 40px);overflow-y:auto;z-index:3;
+  background:#151517;color:#f2e6c2;border:3px solid #c9a24a;outline:1px solid #8a6a26;outline-offset:-10px;border-radius:6px;padding:26px 30px 22px;
+  box-shadow:0 12px 40px rgba(0,0,0,.5);text-align:center}
+.kata[hidden]{display:none}
+.kata h3{color:#e8c463;font-size:19px;font-weight:800;line-height:1.4;margin:0 0 6px}
+.kata h3+p,.kata p+h3{margin-top:0}
+.kata p{font-size:15.5px;line-height:1.85;margin:0 0 14px}
+.kata small{font-weight:400;font-size:.8em}
+.kata button{position:absolute;right:12px;top:10px;width:34px;height:34px;border:0;border-radius:4px;background:transparent;color:#e8c463;font-size:22px;cursor:pointer}
+.kata button:focus-visible{outline:3px solid #1769c2}
 #msg{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;font-size:16px;line-height:1.7}
 #msg[hidden]{display:none}
 
@@ -97,6 +108,16 @@ html,body{height:100%;overflow:hidden;background:#a9c4de;color:var(--ink);font-f
     <dt data-en="Supplies">จ่ายให้</dt><dd id="cMdb"></dd>
     <dt data-en="Temperature">อุณหภูมิ</dt><dd id="cTemp"></dd>
   </dl>
+</aside>
+
+<aside class="kata" id="kata" role="dialog" aria-labelledby="kataT" hidden>
+  <button id="kataX" type="button" aria-label="ปิด">✕</button>
+  <h3 id="kataT">คาถาบูชา องค์ท้าวมหาพรหม <small>(แบบเต็ม)</small></h3>
+  <p>โอมประเมสะนะมัสการัมองการะนิลสะวะรัง พรหมเรสสะยัม<br>ภูปิสสะวะวิชญ ไวยะทานะโมโหติลูกปัมทะระมา<br>ยิกยานัง ยะไวยะลา คะมุลัม สะทา นันตะระ วิมุสะตินัน<br>นะมัตเต นะมัตเตร จะ อะการังตโถวาจะ<br>เอตามาตาระยัต ตะมัน ตะรามา กัตตะนารัมลา จะสะระวะ<br>ปะติตัม สัมโภทะกะโล ทิวะยัม มะตันยะ</p>
+  <h3>คาถาบูชา องค์ท้าวมหาพรหม <small>(แบบย่อ)</small></h3>
+  <p>อะหังวะโต พรหมะเถเร อะโตวะหัง นิตินะตังลาภัง สิทธิโส</p>
+  <h3>บทลา หลังถวายอาหาร, ผลไม้ <small>(ตั้งนะโม ๓ จบ)</small></h3>
+  <p>เสสัง มังคะลา ยาจามิ</p>
 </aside>
 
 <button class="burger" id="bMenu" type="button" aria-expanded="false" aria-controls="menu" aria-label="เมนู">
@@ -4195,6 +4216,11 @@ const FD_HIT = TR.length+5;
 const BOOM_HIT = TR.length+6; booms.forEach(b => b.hit.userData.i = BOOM_HIT);
 const SLIDE_HIT = TR.length+7, SLIDE2_HIT = TR.length+9; slideGates.forEach((q,k) => q.hit.userData.i = k ? SLIDE2_HIT : SLIDE_HIT);
 const WALK_HIT = TR.length+8; walkDoors.forEach(q => q.hit.userData.i = WALK_HIT);
+// ป้ายคาถาหน้าศาลพระพรหม (ตำแหน่งเดียวกับป้ายใน site(): sx=-55, sz=119.6) คลิกแล้วแสดงคาถาบูชา
+const SHRINE_HIT = TR.length+10;
+const shrineHit = new THREE.Mesh(new THREE.BoxGeometry(1.15,.75,.3)); shrineHit.position.set(-55,.98,119.6+1.75); shrineHit.rotation.x=-.25; shrineHit.updateMatrixWorld(); shrineHit.userData.i = SHRINE_HIT;
+const kata = on => { $('kata').hidden = !on; if(on) $('kataX').focus(); };
+$('kataX').onclick = () => { kata(false); canvas.focus(); };
 const fdDoors = [-1,1].map(s => {
   const {a,b,y0,y1}=FD, w=(b-a)/2-.03, ym=(y0+y1)/2, lo=Math.min(0,-s*w), hi=Math.max(0,-s*w), src=new THREE.Group();
   mesh(src, new THREE.PlaneGeometry(w,y1-y0-.05), SHED.grid, (lo+hi)/2,ym,-.02).rotation.y=Math.PI;
@@ -4313,6 +4339,7 @@ $('bCC').onclick = () => {
 };
 addEventListener('keydown', e => {
   if(e.ctrlKey||e.metaKey||e.altKey) return;
+  if(e.key==='Escape' && !$('kata').hidden){ kata(false); canvas.focus(); return; }
   if(e.key==='Escape' && $('menu').classList.contains('open')){ setMenu(false); $('bMenu').focus(); return; }
   if(e.key>='1' && e.key<='8') select(+e.key-1);
   else if(e.key==='0' || e.key==='Escape') select(-1);
@@ -4328,7 +4355,7 @@ const ray = new THREE.Raycaster();
 function pick(e){
   const b = canvas.getBoundingClientRect();
   ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1, y:1-(e.clientY-b.top)/b.height*2}, camera);
-  const h = ray.intersectObjects([...hits, ...shedHits, ...booms.map(b=>b.hit), ...slideGates.map(q=>q.hit), ...walkDoors.map(q=>q.hit), ...(bldG.visible ? [...entHits, ...mdbDoors.map(d=>d.hit), ...fdDoors.map(d=>d.hit)] : []), ...(fenceG.visible ? [gateHit] : [])])[0]; return h ? h.object.userData.i : -1;
+  const h = ray.intersectObjects([...hits, ...shedHits, ...booms.map(b=>b.hit), ...slideGates.map(q=>q.hit), ...walkDoors.map(q=>q.hit), shrineHit, ...(bldG.visible ? [...entHits, ...mdbDoors.map(d=>d.hit), ...fdDoors.map(d=>d.hit)] : []), ...(fenceG.visible ? [gateHit] : [])])[0]; return h ? h.object.userData.i : -1;
 }
 function pan(dx, dy){
   const k = goal.r*2*Math.tan(camera.fov*Math.PI/360)/canvas.clientHeight;
@@ -4355,7 +4382,7 @@ canvas.addEventListener('pointermove', e => {
 function up(e){
   if(!pts.delete(e.pointerId)) return;
   pinch = 0; if(!pts.size) canvas.classList.remove('drag');
-  if(e.type==='pointerup' && e.button===0 && moved<6){ const i=pick(e); if(i===GATE_HIT) toggleGate(); else if(i===SHED_HIT){ shedOpen=!shedOpen; dirty=true; } else if(i===ENT_HIT){ entOpen=!entOpen; dirty=true; } else if(i===FD_HIT){ fdOpen=!fdOpen; dirty=true; } else if(i===BOOM_HIT){ boomOpen=!boomOpen; dirty=true; } else if(i===SLIDE_HIT||i===SLIDE2_HIT){ const q=slideGates.find(g=>g.hit.userData.i===i); q.on=!q.on; dirty=true; } else if(i===WALK_HIT){ walkOpen=!walkOpen; dirty=true; } else if(i===MDB_HIT||i===MDB_HIT+1){ const d=mdbDoors[i-MDB_HIT]; d.open=!d.open; dirty=true; } else if(i>=0) select(i); }
+  if(e.type==='pointerup' && e.button===0 && moved<6){ const i=pick(e); if(i!==SHRINE_HIT) kata(false); if(i===SHRINE_HIT) kata(true); else if(i===GATE_HIT) toggleGate(); else if(i===SHED_HIT){ shedOpen=!shedOpen; dirty=true; } else if(i===ENT_HIT){ entOpen=!entOpen; dirty=true; } else if(i===FD_HIT){ fdOpen=!fdOpen; dirty=true; } else if(i===BOOM_HIT){ boomOpen=!boomOpen; dirty=true; } else if(i===SLIDE_HIT||i===SLIDE2_HIT){ const q=slideGates.find(g=>g.hit.userData.i===i); q.on=!q.on; dirty=true; } else if(i===WALK_HIT){ walkOpen=!walkOpen; dirty=true; } else if(i===MDB_HIT||i===MDB_HIT+1){ const d=mdbDoors[i-MDB_HIT]; d.open=!d.open; dirty=true; } else if(i>=0) select(i); }
 }
 canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
 canvas.addEventListener('contextmenu', e => e.preventDefault());
