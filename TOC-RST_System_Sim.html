@@ -3233,38 +3233,21 @@ function foodShops(){
     cyl(R, steel, .012,.5, a+.7,1.7,z); person(a+1.75,z-.75,0,0x22252a,false,0xc22a22); }
   const leng=(x,z)=>{ cyl(R, wht, .1,.09, x,.915,z,'',.19); cyl(R, soup, .17,.01, x,.955,z); for(let k=0;k<11;k++){ const r=k<6?.1:k<10?.055:0, b=mesh(R, new THREE.SphereGeometry(.05,7,5), bone, x+Math.cos(k*1.05)*r,k<6?.98:k<10?1.04:1.1,z+Math.sin(k*1.05)*r); b.scale.set(1.5,.75,.8); b.rotation.set(k*.4,k*1.3,0); } for(let k=0;k<8;k++) box(R, k%2?chili:green, .035,.012,.012, x+Math.cos(k*2.1)*.07,1.06+.02*(k%3),z+Math.sin(k*2.1)*.07).rotation.y=k; };
   // โต๊ะสแตนเลส เก้าอี้พลาสติก และลูกค้า
-  for(const z of [206.5,208.6]){ for(const x of [XA+.85,XA+2.4]) table(x,z,0xd8342c); for(const x of [XA+WD+.95,XA+WD+2.5]){ table(x,z,0x2f6fc0); leng(x,z); } }
+  for(const z of [206.5,208.6]){ for(const x of [XA-WD+.85,XA-WD+2.4,XA+.85,XA+2.4]) table(x,z,0xd8342c); for(const x of [XA+WD+.95,XA+WD+2.5]){ table(x,z,0x2f6fc0); leng(x,z); } }
+  person(XA-WD+.85+.27,207.12,Math.PI,0x7c4b8f,true); person(XA-WD+2.4-.27,207.98,0,0xf2f2ee,true);   // ลูกค้าร้านบะหมี่เกี๊ยว
   person(XA+.85-.27,207.12,Math.PI,0x5b86b8,true); person(XA+2.4+.27,207.98,0,0xd98f8f,true); person(XA+WD+.95-.27,207.12,Math.PI,0x6a8f6a,true); person(XA+WD+.95+.27,205.88,0,0xe8d27a,true); person(XA+WD+2.5-.27,207.98,0,0x8a6ac4,true);
-  // ร้านบะหมี่เกี๊ยวในช่องระหว่าง 7-Eleven กับร้านข้าวมันไก่ (แบบรูปถ่าย): ผ้าใบฟ้าขึงจากผนัง 7-Eleven ลาดลงด้านหน้า รถเข็นบะหมี่ตู้กระจก หม้อต้ม
-  //   โต๊ะสแตนเลส เก้าอี้พลาสติกแดง แม่ค้า ลูกค้า มอเตอร์ไซค์จอดหน้าร้าน
-  { const a=68.25, b=72.25, z0=200.8, z1=209.8, m=(a+b)/2, tarp=std(0x2f6fb8,.7,0,null,0,{side:THREE.DoubleSide}), red=std(0xc8201f,.5,.05), noo=std(0xe8c34a,.7,0), won=std(0xeadbb8,.7,0), pork=std(0xb8402c,.6,0);
-    span(R, flo, a,b, .03,.1, z0,z1+.4);
-    const L=Math.hypot(z1-z0+.3,.45), t=box(R, tarp, b-a+.2,.03,L, m,2.5,(z0+z1+.3)/2); t.rotation.x=Math.atan2(.45,z1-z0+.3);
-    span(R, tarp, a-.1,b+.1, 2.02,2.3, z1+.28,z1+.31);                                                  // ชายผ้าใบด้านหน้า
-    for(const x of [a+.08,m,b-.08]) span(R, steel, x-.03,x+.03, .1,2.3, z1+.22,z1+.28);              // เสาค้ำผ้าใบ
-    // ป้ายร้าน "ฟลุ๊ค บะหมี่เกี๊ยว" (แบบรูปถ่าย): แผ่นป้ายเหลืองตัวอักษรแดง โลโก้ชามบะหมี่ด้านซ้าย ติดชายผ้าใบด้านหน้า
-    { const sy0=1.92, sy1=2.6, sz=z1+.39;                                                         // ติดหน้าชายผ้าใบด้านหน้า หันออกถนน
-      for(const x of [a+.35,b-.35]) span(R, steel, x-.03,x+.03, sy0+.1,sy1-.1, z1+.31,sz-.06);
-      span(R, std(0x2a2a2a,.6,.2), a+.05,b-.05, sy0,sy1, sz-.06,sz);
-      decal(R, cv(1024,180,(q,w,h)=>{ q.fillStyle='#f6c21c'; q.fillRect(0,0,w,h); q.strokeStyle='#d0261d'; q.lineWidth=8; q.strokeRect(4,4,w-8,h-8);
-        q.fillStyle='#fff'; q.beginPath(); q.arc(95,90,66,0,7); q.fill(); q.fillStyle='#d0261d'; q.beginPath(); q.ellipse(95,96,50,14,0,0,7); q.fill(); q.beginPath(); q.moveTo(45,96); q.quadraticCurveTo(52,140,95,140); q.quadraticCurveTo(138,140,145,96); q.fill();
-        q.strokeStyle='#f6c21c'; q.lineWidth=5; for(const dx of [-18,0,18]){ q.beginPath(); q.moveTo(95+dx,92); q.bezierCurveTo(95+dx-10,70,95+dx+10,60,95+dx,40); q.stroke(); }
-        q.fillStyle='#d0261d'; q.textAlign='center'; q.textBaseline='middle'; q.font=`900 118px ${th}`; q.fillText('ฟลุ๊ค บะหมี่เกี๊ยว',590,98,790); }), b-a-.14,sy1-sy0-.08, m,(sy0+sy1)/2,sz+.005); }
-    // รถเข็นบะหมี่: ตัวสแตนเลส แผงแดงป้ายชื่อ ตู้กระจกใส่เส้นบะหมี่ เกี๊ยว หมูแดง หม้อต้มเส้น
-    { const c0=68.55, c1=71.35, cz=201.65;
-      span(R, steel, c0,c1, .35,.92, cz-.4,cz+.4); for(const x of [c0+.1,c1-.1]) for(const z of [cz-.3,cz+.3]) cyl(R, blk, .08,.06, x,.18,z,'x'); span(R, steel, c0+.05,c1-.05, .14,.36, cz-.35,cz+.35);
-      span(R, red, c0,c1-.7, .42,.88, cz+.4,cz+.42);
-      decal(R, cv(512,128,(q,w,h)=>{ q.fillStyle='#c8201f'; q.fillRect(0,0,w,h); q.fillStyle='#ffe27a'; q.textAlign='center'; q.textBaseline='middle'; q.font=`900 78px ${th}`; q.fillText('บะหมี่เกี๊ยว',w/2,h/2+4,w-30); }), 1.95,.45, (c0+c1-.7)/2,.65,cz+.425);
-      span(R, gl, c0+.05,c1-.75, .92,1.5, cz+.3,cz+.32); span(R, gl, c0+.05,c0+.07, .92,1.5, cz-.35,cz+.3); span(R, steel, c0,c1-.7, 1.5,1.53, cz-.38,cz+.36);   // ตู้กระจก
-      for(let k=0;k<6;k++) mesh(R, new THREE.SphereGeometry(.08,8,6), noo, c0+.2+k*.12,1.0,cz+.1).scale.set(1,.55,1);
-      for(let k=0;k<8;k++) mesh(R, new THREE.SphereGeometry(.045,7,5), won, c0+.2+k*.09,.98,cz-.15).scale.set(1.2,.6,1);
-      for(const k of [0,1,2]){ const x=c0+.35+k*.42; bar(R, steel, V(x,1.48,cz), V(x,1.33,cz), .006); box(R, pork, .1,.16,.06, x,1.25,cz); }
-      cyl(R, steel, .26,.42, c1-.35,1.13,cz); cyl(R, std(0xd9c9a0,.3,0), .24,.01, c1-.35,1.345,cz); cyl(R, steel, .18,.3, c1-.35,1.07,cz+.25); }   // หม้อต้มเส้น หม้อน้ำซุป
-    person(69.7,200.95,0,0xf2f2ee,false,0xc8201f);                                                   // แม่ค้า
-    for(const z of [204.6,207.7]) table(m,z,0xd8342c);
-    person(m-.27,205.22,Math.PI,0x7c4b8f,true); person(m+.27,207.08,0,0xf2f2ee,true);
-    for(const x of [69.3,71.4]) cyl(R, std(0xd8342c,.45,.05), .17,.45, x,.345,209.3,'',.13);          // เก้าอี้พลาสติกแดงวางข้างทาง
-    const cg=new THREE.Group(); cg.position.y=.035; R.add(cg); bikeAt(cg,71.6,211.4,Math.PI*.55,std(0xa3262a,.35,.3)); }
+  // ร้านฟลุ๊ค บะหมี่เกี๊ยว (ชิด 7-Eleven): แบบเดียวกับร้านข้าวมันไก่และเล้งแซ่บ (ตัวร้าน กันสาด ป้าย เมนู โต๊ะ) ให้เรียงสมมาตรกันสามร้าน
+  shop(-1,{color:0x2f6fb8, css:'#1f5aa0', menu:[['บะหมี่เกี๊ยวหมูแดง','50.-'],['เกี๊ยวน้ำ','45.-'],['บะหมี่แห้ง พิเศษ','60.-']],
+    sign:cv(1024,367,(q,w,h)=>{ q.fillStyle='#f6c21c'; q.fillRect(0,0,w,h); q.fillStyle='#d0261d'; q.fillRect(0,h-84,w,84); q.textAlign='center'; q.textBaseline='middle';
+      q.fillStyle='#d0261d'; q.font=`900 150px ${th}`; q.fillText('ฟลุ๊ค',625,90,730); q.font=`900 122px ${th}`; q.fillText('บะหมี่เกี๊ยว',625,212,730); q.fillStyle='#fff'; q.font=`800 52px ${th}`; q.fillText('บะหมี่ • เกี๊ยว • หมูแดง',w/2,h-42,w-60);
+      bowl(q,140,178,96,'#e8c34a'); q.strokeStyle='#d0261d'; q.lineWidth=7; for(const dx of [-30,0,30]){ q.beginPath(); q.moveTo(140+dx,150); q.bezierCurveTo(140+dx-16,112,140+dx+16,92,140+dx,58); q.stroke(); } }) });
+  { const a=XA-WD, z=Z1-.42, noo=std(0xe8c34a,.7,0), won=std(0xeadbb8,.7,0), pork=std(0xb8402c,.6,0);          // ตู้กระจกเส้นบะหมี่ เกี๊ยว หมูแดงแขวน หม้อต้มเส้น
+    span(R, gl, a+.25,a+1.45, .97,1.75, z+.24,z+.26); for(const x of [a+.25,a+1.45]){ span(R, gl, x-.01,x+.01, .97,1.75, z-.2,z+.25); span(R, steel, x-.02,x+.02, .95,1.78, z+.23,z+.27); } span(R, steel, a+.23,a+1.47, 1.75,1.78, z-.22,z+.27);
+    for(let k=0;k<5;k++) mesh(R, new THREE.SphereGeometry(.08,8,6), noo, a+.4+k*.23,1.02,z+.08).scale.set(1,.55,1);
+    for(let k=0;k<8;k++) mesh(R, new THREE.SphereGeometry(.045,7,5), won, a+.35+k*.14,1.0,z-.12).scale.set(1.2,.6,1);
+    for(let k=0;k<3;k++){ const x=a+.5+k*.35; bar(R, steel, V(x,1.73,z), V(x,1.55,z), .008); box(R, pork, .1,.18,.06, x,1.46,z); }
+    cyl(R, steel, .24,.4, a+1.85,1.15,z-.05); cyl(R, std(0xd9c9a0,.3,0), .22,.01, a+1.85,1.355,z-.05); cyl(R, steel, .17,.3, a+2.3,1.1,z-.05);
+    person(a+1.6,z-.75,0,0xf2f2ee,false,0xc8201f); }
   bake(R);
 }
 // ── บ้านเรือนหลังร้านบุญมาและ 7-Eleven ถึงบ้านสวน ── ซอย 3 ซอยจากถนนเข้าหมู่บ้าน + ซอยต่อจากข้าง 7-Eleven
