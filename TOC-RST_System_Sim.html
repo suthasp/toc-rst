@@ -1505,8 +1505,7 @@ function buildingBack(p){
     span(p, M.white, bx+1.05,bx+1.3, 1.45,1.8, Z+.03,Z+.042); span(p, M.red, bx+1.12,bx+1.23, 1.6,1.71, Z+.042,Z+.046);   // ป้ายห้ามสูบบุหรี่
     span(p, M.white, bx+.6,bx+.7, 1.1,1.2, Z+.03,Z+.06);                                                                  // เต้ารับ
     cyl(p, gs, .2,.7, bx+.55,.35,Z+.35,'',.22); cyl(p, std(0x4d5154,.5,.2), .23,.06, bx+.55,.73,Z+.35);              // ถังขยะเทาฝาแกว่ง
-    tube(p, M.steel, [V(rx,ly,fz-.15),V(rx,ly+.95,fz-.15),V(rx,.95+st*1.2,fz+4*sd+.1),V(rx,st,fz+4*sd+.1)], .025, 16);   // ราวจับลงตามบันได
-    for(let k=1;k<=3;k++){ const z=fz-.15+(4*sd+.25)*k/4, y=ly+(st*1.2-ly)*k/4, yb=Math.max(0,ly-st*Math.ceil((z-fz)/sd)); bar(p, M.steel, V(rx,y+.95,z), V(rx,yb,z), .02); } }
+  }
   // ประตูทางเข้าบนผนังขวาของช่องเว้า: วงกบอะลูมิเนียม ผนังเหนือประตู โถงด้านในสว่าง (บานประตูแยกไว้ให้คลิกเปิดปิดได้)
   { const va=Z-ENT.a, vb=Z-ENT.b, vx=gx1+ENT.v;
     span(p, B, gx1,gx1+.25, ly+ENT.dh,GR.h, va-.2,vb+.2);
