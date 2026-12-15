@@ -63,6 +63,25 @@ html,body{height:100%;overflow:hidden;background:#a9c4de;color:var(--ink);font-f
   .bar>button{text-align:left}
   .trs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.trs .tr{padding:0}
 }
+/* แผ่น Nameplate หม้อแปลง TR5: แผ่นสแตนเลสตัวอักษรกัด คลิกที่ช่องป้ายข้างตู้ TR5 เพื่อเปิด */
+.np{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(600px,calc(100vw - 28px));max-height:calc(100% - 40px);overflow-y:auto;z-index:3;
+  background:linear-gradient(160deg,#cfd2d3 0%,#a9adaf 35%,#c4c7c8 60%,#9a9ea0 100%);color:#2b2a26;border:10px solid #e6e7e3;border-radius:6px;padding:18px 18px 14px;
+  box-shadow:0 12px 40px rgba(0,0,0,.55);font-family:Arial,Helvetica,sans-serif;text-transform:uppercase}
+.np[hidden]{display:none}
+.np button{position:absolute;right:8px;top:6px;width:34px;height:34px;border:0;border-radius:4px;background:transparent;color:#2b2a26;font-size:22px;cursor:pointer;text-transform:none}
+.np button:focus-visible{outline:3px solid #1769c2}
+.np .hd{display:flex;align-items:center;gap:14px;margin:0 0 8px}
+.np .hd b{font-size:26px;letter-spacing:2px}
+.np .hd small{display:block;font-size:10px;font-weight:400}
+.np table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:6px}
+.np td,.np th{border:1.5px solid #4a4944;padding:3px 6px;text-align:left;font-weight:700}
+.np td i{font-style:normal;font-family:'Courier New',monospace;font-size:15px;margin-left:6px}
+.np th{text-align:center;font-size:11.5px}
+.np .c td{text-align:center}
+.np svg{display:block;width:100%;height:auto;text-transform:none}
+.np .hd svg{width:44px;flex:none}
+.np u{text-decoration:none;text-transform:none}
+.np .ft{text-align:center;font-size:12px;font-weight:700;letter-spacing:1px;margin-top:6px}
 /* ป้ายคาถาบูชาพระพรหม: แผ่นดำขอบทองแบบป้ายจริง คลิกที่ป้ายหน้าศาลเพื่อเปิด */
 .kata{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(580px,calc(100vw - 28px));max-height:calc(100% - 40px);overflow-y:auto;z-index:3;
   background:#151517;color:#f2e6c2;border:3px solid #c9a24a;outline:1px solid #8a6a26;outline-offset:-10px;border-radius:6px;padding:26px 30px 22px;
@@ -108,6 +127,47 @@ html,body{height:100%;overflow:hidden;background:#a9c4de;color:var(--ink);font-f
     <dt data-en="Supplies">จ่ายให้</dt><dd id="cMdb"></dd>
     <dt data-en="Temperature">อุณหภูมิ</dt><dd id="cTemp"></dd>
   </dl>
+</aside>
+
+<aside class="np" id="np" role="dialog" aria-label="Nameplate หม้อแปลง TR5" hidden>
+  <button id="npX" type="button" aria-label="ปิด">✕</button>
+  <div class="hd"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M20 3 37 20 20 37 3 20Z M20 10 30 20 20 30 10 20Z M12 14 28 26 M28 14 12 26" fill="none" stroke="#2b2a26" stroke-width="2.5"/></svg>
+    <div><b>Transformer</b><small>T.S. 384-2543</small></div></div>
+  <table>
+    <tr><td>Three phase</td><td>According to IEC 60076</td></tr>
+    <tr><td>Frequency 50 <u>Hz</u></td><td>Type of cooling <i>ONAN</i></td></tr>
+    <tr><td>Rate kVA <i>2000</i></td><td>Vector group <i><u>Dyn 11</u></i></td></tr>
+    <tr><td>Pri.volt. <i>22000</i></td><td>Sec.volt. <i>400/230</i></td></tr>
+    <tr><td>Pri.amp. <i>52.49</i></td><td>Sec.amp. <i>2886.75</i></td></tr>
+    <tr><td>%Imped.at 75 °C <i>5.60</i></td><td>Ambient temp. <i>40</i> °C</td></tr>
+    <tr><td>Temp.rise:winding <i>65</i> °C</td><td>Top oil <i>60</i> °C</td></tr>
+    <tr><td>Oil <i>1015</i> ℓ</td><td>Total wt. <i>4645</i> <u>kg</u></td></tr>
+    <tr><td>Serial no. <i>FB200890</i></td><td>Date <i>2008</i> &nbsp; <i>10</i></td></tr>
+  </table>
+  <table>
+    <tr><th style="width:50%">Connection diagram</th><th colspan="2">Vector diagram</th></tr>
+    <tr><td rowspan="2"><svg viewBox="0 0 220 120" aria-label="Connection diagram"><g fill="none" stroke="#2b2a26" stroke-width="1.6" font-size="9" font-family="Arial">
+      <g id="npW"><path d="M8 18H20M20 10h50v16H20Z M80 10h40v16H80Z M70 18h10"/><text x="24" y="35" stroke="none" fill="#2b2a26">8 7 6 5 4 3 2 1</text><path d="M160 10h40v16h-40Z M150 18h10 M200 18h12"/><text x="160" y="35" stroke="none" fill="#2b2a26">1</text><text x="196" y="35" stroke="none" fill="#2b2a26">2</text></g>
+      <use href="#npW" y="40"/><use href="#npW" y="80"/>
+      <text x="0" y="22" stroke="none" fill="#2b2a26">A</text><text x="0" y="62" stroke="none" fill="#2b2a26">B</text><text x="0" y="102" stroke="none" fill="#2b2a26">C</text>
+      <text x="214" y="22" stroke="none" fill="#2b2a26">a</text><text x="214" y="62" stroke="none" fill="#2b2a26">b</text><text x="214" y="102" stroke="none" fill="#2b2a26">c</text><text x="140" y="8" stroke="none" fill="#2b2a26">n</text>
+      <path d="M150 18V98 M150 4V18"/></g></svg></td>
+      <th>HV.side</th><th>LV.side</th></tr>
+    <tr><td><svg viewBox="0 0 100 90" aria-label="HV delta"><g fill="none" stroke="#2b2a26" stroke-width="2" font-size="11" font-family="Arial"><path d="M50 14 84 74H16Z"/><path d="M50 14V36" stroke-dasharray="3 3"/>
+      <text x="46" y="10" stroke="none" fill="#2b2a26">A₂</text><text x="2" y="84" stroke="none" fill="#2b2a26">C₂</text><text x="84" y="84" stroke="none" fill="#2b2a26">B₂</text></g></svg></td>
+      <td><svg viewBox="0 0 100 90" aria-label="LV star"><g fill="none" stroke="#2b2a26" stroke-width="2" font-size="11" font-family="Arial"><path d="M46 45 28 22 M46 45H86 M46 45 28 70"/>
+      <text x="16" y="18" stroke="none" fill="#2b2a26">a₂</text><text x="86" y="42" stroke="none" fill="#2b2a26">b₂</text><text x="16" y="84" stroke="none" fill="#2b2a26">c₂</text><text x="34" y="49" stroke="none" fill="#2b2a26">n</text></g></svg></td></tr>
+  </table>
+  <table class="c">
+    <tr><th colspan="3">HV.side</th><th colspan="2">LV.side</th></tr>
+    <tr><th>Pos.</th><th>Connect</th><th>Voltage</th><th>Terminal</th><th>Voltage</th></tr>
+    <tr><td>1</td><td>5 – 4</td><td><i>23100</i></td><td rowspan="3"><u>a</u> TO <u>b</u><br><u>b</u> TO <u>c</u><br><u>c</u> TO <u>a</u></td><td rowspan="3"><i>400</i></td></tr>
+    <tr><td>2</td><td>5 – 3</td><td><i>22550</i></td></tr>
+    <tr><td>3</td><td>6 – 3</td><td><i>22000</i></td></tr>
+    <tr><td>4</td><td>6 – 2</td><td><i>21450</i></td><td rowspan="2"><u>a b c</u><br>TO <u>n</u></td><td rowspan="2"><i>230</i></td></tr>
+    <tr><td>5</td><td>7 – 2</td><td><i>20900</i></td></tr>
+  </table>
+  <div class="ft">Charoenchai Transformer Co.,Ltd.<br>Bangkok Thailand</div>
 </aside>
 
 <aside class="kata" id="kata" role="dialog" aria-labelledby="kataT" hidden>
@@ -4377,6 +4437,11 @@ function golfGo(){
 }
 const shrineHit = new THREE.Mesh(new THREE.BoxGeometry(1.15,.75,.3)); shrineHit.position.set(-55,.98,119.6+1.75); shrineHit.rotation.x=-.25; shrineHit.updateMatrixWorld(); shrineHit.userData.i = SHRINE_HIT;
 const kata = on => { $('kata').hidden = !on; if(on) $('kataX').focus(); };
+// ช่องป้าย Nameplate ข้างตู้ TR5 (ทั้งสองฝั่ง ตำแหน่งเดียวกับช่องใน trHouse i===4) คลิกแล้วแสดงแผ่นป้ายหม้อแปลง
+const NP_HIT = TR.length+12;
+const npHits = [-1,1].map(s => { const o=new THREE.Mesh(new THREE.BoxGeometry(.32,.55,.75)); o.position.set(trX(4)+s*1.4, PLINTH+2.3, -.2); o.updateMatrixWorld(); o.userData.i=NP_HIT; return o; });
+const nplate = on => { $('np').hidden = !on; if(on) $('npX').focus(); };
+$('npX').onclick = () => { nplate(false); canvas.focus(); };
 $('kataX').onclick = () => { kata(false); canvas.focus(); };
 const fdDoors = [-1,1].map(s => {
   const {a,b,y0,y1}=FD, w=(b-a)/2-.03, ym=(y0+y1)/2, lo=Math.min(0,-s*w), hi=Math.max(0,-s*w), src=new THREE.Group();
@@ -4498,6 +4563,7 @@ $('bCC').onclick = () => {
 addEventListener('keydown', e => {
   if(e.ctrlKey||e.metaKey||e.altKey) return;
   if(e.key==='Escape' && !$('kata').hidden){ kata(false); canvas.focus(); return; }
+  if(e.key==='Escape' && !$('np').hidden){ nplate(false); canvas.focus(); return; }
   if(e.key==='Escape' && $('menu').classList.contains('open')){ setMenu(false); $('bMenu').focus(); return; }
   if(e.key>='1' && e.key<='8') select(+e.key-1);
   else if(e.key==='0' || e.key==='Escape') select(-1);
@@ -4513,7 +4579,7 @@ const ray = new THREE.Raycaster();
 function pick(e){
   const b = canvas.getBoundingClientRect();
   ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1, y:1-(e.clientY-b.top)/b.height*2}, camera);
-  const h = ray.intersectObjects([...hits, ...shedHits, ...booms.map(b=>b.hit), ...slideGates.map(q=>q.hit), ...walkDoors.map(q=>q.hit), shrineHit, golf.hit, ...(bldG.visible ? [...entHits, ...mdbDoors.map(d=>d.hit), ...fdDoors.map(d=>d.hit)] : []), ...(fenceG.visible ? [gateHit] : [])])[0]; return h ? h.object.userData.i : -1;
+  const h = ray.intersectObjects([...hits, ...shedHits, ...booms.map(b=>b.hit), ...slideGates.map(q=>q.hit), ...walkDoors.map(q=>q.hit), shrineHit, ...npHits, golf.hit, ...(bldG.visible ? [...entHits, ...mdbDoors.map(d=>d.hit), ...fdDoors.map(d=>d.hit)] : []), ...(fenceG.visible ? [gateHit] : [])])[0]; return h ? h.object.userData.i : -1;
 }
 function pan(dx, dy){
   const k = goal.r*2*Math.tan(camera.fov*Math.PI/360)/canvas.clientHeight;
@@ -4540,7 +4606,7 @@ canvas.addEventListener('pointermove', e => {
 function up(e){
   if(!pts.delete(e.pointerId)) return;
   pinch = 0; if(!pts.size) canvas.classList.remove('drag');
-  if(e.type==='pointerup' && e.button===0 && moved<6){ const i=pick(e); if(i!==SHRINE_HIT) kata(false); if(i===SHRINE_HIT) kata(true); else if(i===GOLF_HIT) golfGo(); else if(i===GATE_HIT) toggleGate(); else if(i===SHED_HIT){ shedOpen=!shedOpen; dirty=true; } else if(i===ENT_HIT){ entOpen=!entOpen; dirty=true; } else if(i===FD_HIT){ fdOpen=!fdOpen; dirty=true; } else if(i===BOOM_HIT){ boomOpen=!boomOpen; dirty=true; } else if(i===SLIDE_HIT||i===SLIDE2_HIT){ const q=slideGates.find(g=>g.hit.userData.i===i); q.on=!q.on; dirty=true; } else if(i===WALK_HIT){ walkOpen=!walkOpen; dirty=true; } else if(i===MDB_HIT||i===MDB_HIT+1){ const d=mdbDoors[i-MDB_HIT]; d.open=!d.open; dirty=true; } else if(i>=0) select(i); }
+  if(e.type==='pointerup' && e.button===0 && moved<6){ const i=pick(e); if(i!==SHRINE_HIT) kata(false); if(i!==NP_HIT) nplate(false); if(i===NP_HIT) nplate(true); else if(i===SHRINE_HIT) kata(true); else if(i===GOLF_HIT) golfGo(); else if(i===GATE_HIT) toggleGate(); else if(i===SHED_HIT){ shedOpen=!shedOpen; dirty=true; } else if(i===ENT_HIT){ entOpen=!entOpen; dirty=true; } else if(i===FD_HIT){ fdOpen=!fdOpen; dirty=true; } else if(i===BOOM_HIT){ boomOpen=!boomOpen; dirty=true; } else if(i===SLIDE_HIT||i===SLIDE2_HIT){ const q=slideGates.find(g=>g.hit.userData.i===i); q.on=!q.on; dirty=true; } else if(i===WALK_HIT){ walkOpen=!walkOpen; dirty=true; } else if(i===MDB_HIT||i===MDB_HIT+1){ const d=mdbDoors[i-MDB_HIT]; d.open=!d.open; dirty=true; } else if(i>=0) select(i); }
 }
 canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
 canvas.addEventListener('contextmenu', e => e.preventDefault());
