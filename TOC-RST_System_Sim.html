@@ -186,6 +186,7 @@ const ANX = 3;                                                    // ระย�
 const MDB = {x0:10.3, x1:15.0, za:66+16+ANX, zb:66+21+ANX, y0:.9, dz:66+19.65+ANX, dw:1.0, dh:2.1, ez:66+19.6+ANX};   // ez: ประตูด้านนอก (ผนัง +x)   // ห้อง MDB ต่อปลายแท่น Generator (พิกัดในอาคาร)
 const ENT = {a:3.8, b:2.0, v:2.4, dh:2.3};                      // ประตูทางเข้าบนผนังขวาของช่องเว้า: ช่วง z1-a ถึง z1-b โถงลึก v                                  // ห้อง รปภ. ยุบเข้าไปที่มุมชั้นล่างด้านหลังอาคาร
 const BLD = {x0:-20, x1:16, z0:24.2, z1:66, f:4.2, h:16.8, fin:32.2};
+const ZN = BLD.z1 + .6 + 5*.32;                                   // แนวผนังด้านลานจอด (ทิศเหนือ) ทุกชั้น ยื่นออกมาเสมอบันไดหน้าขั้นล่างสุด ยกเว้นมุมห้อง รปภ. (x0..-17) ที่คงแนว z1
 // อาคาร TR7/TR8 สะพานรางเคเบิล และถนนข้างอาคาร สร้างในพิกัดเดิมแล้วเลื่อนทั้งชุดไปทางแกน x ด้วย DX
 const DX = -5.1;
 const DZ = -5.4;                                                // เลื่อนถนน อาคาร และ TR7/TR8 เข้าหาลานหม้อแปลง ให้ถนนชิดทางเท้าหน้ารั้ว
@@ -1327,7 +1328,7 @@ function roofTop(p){
     box(p, M.rust, .25,.2,.25, mx+dx,y+.1,mz+dz); cyl(p, M.galv, .02,.3, mx+dx,y+.3,mz+dz);
   }
   // ล่อฟ้าสั้นตามขอบหลังคา
-  for(let x=x0+.15;x<11.4;x+=7.8) for(const z of [z0+.15,z1-.15]) cyl(p, M.galv, .02,1.6, x,H+.8,z, '', .012);
+  for(let x=x0+.15;x<11.4;x+=7.8) for(const z of [z0+.15,ZN-.15]) cyl(p, M.galv, .02,1.6, x,H+.8,z, '', .012);
   // จานดาวเทียม บนขาตั้งสามขา
   const d = new THREE.Group(); d.position.set(8.3,y,29.4); d.rotation.y=2.6; p.add(d);
   for(let k=0;k<3;k++){ const a=k*2.09; bar(d, M.galv, V(0,1.25,0), V(Math.cos(a)*.75,0,Math.sin(a)*.75), .03); }
@@ -1491,6 +1492,7 @@ function buildingBack(p){
   // หน้าร้านกระจกกรอบอะลูมิเนียมด้านขวาของห้อง รปภ. มีประกาศติดกระจก
   // หน้าร้านกระจก 2 ชุดเรียงกัน แต่ละชุด 2 ช่อง
   // (แบบรูปถ่าย) ช่วงติดบันไดเป็นผนังทึบ ถัดไปเป็นหน้าต่างกระจกขอบล่างสูงจากพื้น
+  { const Z=ZN;                                                          // หน้าต่าง ป้าย ถังขยะ ชั้นล่าง ย้ายออกมาที่แนวผนังใหม่ ZN
   for(const [ga0,ga1,pk] of [[-11.6,-9.8,1]]){
     const gn=2, gy=.95;
     span(p, M.glass, ga0,ga1, gy,2.95, Z-.04,Z+.01);
@@ -1507,6 +1509,7 @@ function buildingBack(p){
     span(p, M.white, bx+.6,bx+.7, 1.1,1.2, Z+.03,Z+.06);                                                                  // เต้ารับ
     cyl(p, gs, .2,.7, bx+.55,.35,Z+.35,'',.22); cyl(p, std(0x4d5154,.5,.2), .23,.06, bx+.55,.73,Z+.35);              // ถังขยะเทาฝาแกว่ง
   }
+  }
   // ประตูทางเข้าบนผนังขวาของช่องเว้า: วงกบอะลูมิเนียม ผนังเหนือประตู โถงด้านในสว่าง (บานประตูแยกไว้ให้คลิกเปิดปิดได้)
   { const va=Z-ENT.a, vb=Z-ENT.b, vx=gx1+ENT.v;
     span(p, B, gx1,gx1+.25, ly+ENT.dh,GR.h, va-.2,vb+.2);
@@ -1518,8 +1521,9 @@ function buildingBack(p){
     span(p, M.white, gx1,vx, GR.h-.03,GR.h, va-.2,vb+.2);
     span(p, M.paint, gx1-.03,gx1, ly+ENT.dh+.2,ly+ENT.dh+.45, (va+vb)/2-.4,(va+vb)/2+.4); }
   // ช่องเกล็ดระบายอากาศยาวต่อเนื่องเหนือหน้าร้าน ต่อเนื่องถึงด้านข้างใต้พื้นยื่น
-  span(p, M.louv, x0+GR.w,-1, 3.0,3.9, Z,Z+.05); span(p, M.louv, x0-.05,x0, 3.0,3.9, sz,lb-.3);
+  span(p, M.louv, x0+GR.w,-1, 3.0,3.9, ZN,ZN+.05); span(p, M.louv, x0-.05,x0, 3.0,3.9, sz,lb-.3);
   span(p, M.red, x0-cw+.3,x0-cw+.6, 1.9,2.2, Z+cw-.1,Z+cw-.07);                          // กริ่งเตือนไฟไหม้ที่เสามุม
+  { const Z=ZN;                                                          // ผนังหน้าตึกทุกชั้น (ยกเว้นมุมห้อง รปภ.) อยู่ที่แนว ZN
   // ── ผนังกลาง: แถบคาดทุกชั้น ร่องแผ่นผนัง หน้าต่างชั้น 2 และ 4
   const ledge = std(0x5f666c, .85, .05);                                   // ขอบระเบียงสีเทาเข้ม ตัดกับผนังชัดเจน
   for(let k=1;k<=3;k++){ const a=k===1?xa:xc; span(p, ledge, a,xg0, k*f-.3,k*f+.05, Z,Z+.5); span(p, M.bldgD, a,xg0, k*f-.32,k*f-.3, Z,Z+.52); }
@@ -1630,6 +1634,7 @@ function buildingBack(p){
   for(const k of [1,2,3]) win(13.0,14.6, k*f+1.2,k*f+2.6);
   span(p, M.louv, 12.8,x1+.2, 2*f+.5,H+1.6, Z+.05,Z+.45);
   span(p, M.galv, 12.8,x1+.2, H+1.6,H+1.7, Z+.05,Z+.45);
+  }
   // ── ลานหลังอาคาร: ถนนคอนกรีต ลานจอดมอเตอร์ไซค์ ช่องจอดรถ เกาะกลางขอบแดงขาว เสาไฟ ป้าย กรวย
   span(p, M.road, x0-14,x1, -.4,.01, Z,Z+30);
   for(let x=x0-12;x<x1;x+=6) span(p, M.joint, x-.015,x+.015, .01,.014, Z,Z+30);
@@ -1740,7 +1745,7 @@ function buildingBack(p){
     cyl(p, coneM, .16,.7, x,.4,z, '', .03);
     for(const y of [.36,.54]){ const r=.16-.13*(y-.05)/.7+.006; cyl(p, M.galv, r+.006,.08, x,y,z, '', r-.006); }
   }
-  { const Z=BLD.z1+ANX, Z0=BLD.z1;                                         // กลุ่ม Generator ห้อง MDB ห้อง Day Tank และอาคาร 1 ชั้น ขยับออกจากตึก ANX ม.
+  { const Z=BLD.z1+ANX, Z0=ZN;                                         // กลุ่ม Generator ห้อง MDB ห้อง Day Tank และอาคาร 1 ชั้น ขยับออกจากตึก ANX ม.
   // ── Generator แบบตู้คอนเทนเนอร์บนแท่นปูนยกสูง หน้าลานจอด: ผนังลอนตู้ เกล็ดระบายอากาศ ประตูบริการ ฝาครอบหม้อน้ำบนหลังคา ราวกันตก บันได เสาหลักแดงขาว
   {
     const gx0=-3.5, gx1=10.3, gz0=Z+16, gz1=Z+21, ph=.9, cx0=gx0+.8, cx1=cx0+12.2, cz0=gz0+1.2, cz1=cz0+2.5, cy0=ph+.15, cy1=cy0+2.9;
@@ -2422,7 +2427,13 @@ function building(p){
     span(p, M.galv, a-.12,a, h,h+.15, c-.12,d-.9); span(p, M.galv, a-.12,b, h,h+.15, c-.12,c);                 // ขอบครอบช่อง
   }
   roofTop(p); buildingBack(p);
-  for(const q of [[x0,nx,z0,z0+.3],[x0,x1,z1-.3,z1],[x0,x0+.3,z0,z1],[x1-.3,x1,s0,z1]]) span(p, B, q[0],q[1], h,H, q[2],q[3]);
+  for(const q of [[x0,nx,z0,z0+.3],[x0,-17,z1-.3,z1],[-17,x1,ZN-.3,ZN],[x0,x0+.3,z0,z1],[x1-.3,x1,s0,ZN]]) span(p, B, q[0],q[1], h,H, q[2],q[3]);
+  { // ผนังหน้าตึกยื่นออกถึงแนว ZN ทุกชั้น: ชั้นล่างตั้งแต่ปลายบันไดหน้า ชั้นบนตั้งแต่ปลายโครงแขวน CDU (x=-17) เว้นช่องห้องทำงานชั้น 2 และ 4
+    const xc=-17, oy0=f+.05, oy1=2*f-.3, q0=3*f+.05, q1=4*f-.3;
+    span(p, B, x0+GR.w,x1, 0,f, z1,ZN);
+    for(const [a,b] of [[f,oy0],[oy1,q0],[q1,h]]) span(p, B, xc,x1, a,b, z1,ZN);
+    for(const [a,b] of [[oy0,oy1],[q0,q1]]){ span(p, B, xc,OF.a, a,b, z1,ZN); span(p, B, OF.b,x1, a,b, z1,ZN); }
+    span(p, M.sheet, xc,x1-.3, h,h+.05, z1-.3,ZN-.3); }
   // ร่องแผ่นผนัง
   for(let y=2.1;y<H;y+=2.1){
     const g=[y-.014,y+.014];
@@ -2475,10 +2486,10 @@ function building(p){
   for(let k=1;k<4;k++) span(p, B, x0-.8,x0, k*f+.2,k*f+1.1, z0+2,z0+4);
 
   // ด้านข้างถัดจาก TR8: แนวเสา ชั้น 2–3 เป็นเกล็ด ชั้น 4 เป็นระเบียงเปิด
-  const m=7, d=(z1-s0)/m, ex=x1+1.3;
-  span(p, B, x1,ex, h+.1,H, s0,z1);
-  for(let i=0;i<=m;i++) span(p, B, x1,ex, 0,H, Math.max(s0,s0+i*d-.45),Math.min(z1,s0+i*d+.45));
-  for(let k=1;k<=4;k++) span(p, B, x1,ex-.1, k*f-.4,k*f+(k<4?.45:.1), s0,z1);
+  const m=7, d=(ZN-s0)/m, ex=x1+1.3;
+  span(p, B, x1,ex, h+.1,H, s0,ZN);
+  for(let i=0;i<=m;i++) span(p, B, x1,ex, 0,H, Math.max(s0,s0+i*d-.45),Math.min(ZN,s0+i*d+.45));
+  for(let k=1;k<=4;k++) span(p, B, x1,ex-.1, k*f-.4,k*f+(k<4?.45:.1), s0,ZN);
   for(let i=0;i<m;i++){
     const a=s0+i*d+.45, b=s0+(i+1)*d-.45;
     for(let k=0;k<4;k++){
@@ -4179,7 +4190,7 @@ const bldG = bake(bldSrc);
 laundry(); canalShops(); sevenStore(); foodShops(); westRoad(); boonma(); newHomes(); apartment(); royalStand(); morehair(); temfah();
 const recessBox = new THREE.Box3(V(BLD.x0+DX,0,BLD.z1-GR.d+DZ), V(BLD.x0+GR.w+ENT.v+DX,GR.h,BLD.z1+DZ+.01));   // ช่องเว้าใต้อาคาร: กล้องเข้าไปได้โดยไม่ซ่อนอาคาร
 // ห้องทำงานชั้น 2 ด้านหลังอาคาร: กล้องอยู่ในห้องนี้ได้โดยไม่ซ่อนอาคาร (มุมมองจากหน้าต่าง)
-const officeBox = new THREE.Box3(V(OF.a+DX,BLD.f,BLD.z1-OF.d+DZ), V(OF.b+DX,2*BLD.f-.3,BLD.z1-.2+DZ));
+const officeBox = new THREE.Box3(V(OF.a+DX,BLD.f,ZN-OF.d+DZ), V(OF.b+DX,2*BLD.f-.3,ZN-.2+DZ));
 const bldBox = new THREE.Box3(V(BLD.x0+DX,0,BLD.z0+DZ), V(BLD.x1+DX,BLD.h+1.1,BLD.z1+DZ));
 const fenceSrc = new THREE.Group(); const linkMat = fence(fenceSrc);
 const fenceG = bake(fenceSrc);
@@ -4387,7 +4398,7 @@ $('bFence').onclick = () => setFence(!fenceG.visible);
 $('bFront').onclick = () => { select(-1, false, {x:0, y:0, z:200, az:.06, el:.17, r:165*Math.max(1,1.6/camera.aspect)}); touched = true; };
 // มุมมองจากหน้าต่างห้องทำงานชั้น 2 (หน้าต่างบานที่ 3 จากฝั่งตะวันออก) ยืนข้างโต๊ะพนักงาน มองออกไปทางทิศเหนือ
 $('bOffice').onclick = () => {
-  const r=2.6, el=.05, cx=-4.25+.45+DX, cz=BLD.z1-1.6+DZ;
+  const r=2.6, el=.05, cx=-4.25+.45+DX, cz=ZN-1.6+DZ;
   select(-1, false, {x:cx, y:BLD.f+1.5, z:cz+r*Math.cos(el), az:Math.PI, el, r});
   touched = true;
 };
