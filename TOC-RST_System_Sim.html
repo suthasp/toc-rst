@@ -3307,7 +3307,14 @@ function temfah(){
   roofW.side=THREE.DoubleSide;
   { const a=XL-.45, b=XR+.45, zf=.55, zb=BK-.55, zm=BK/2, y0=EH-.12, y1=EH+RH, n=b-a;
     gable([[[a,y0,zf],[b,y0,zf],[b,y1,zm],[a,y1,zm],0,n,1],[[b,y0,zb],[a,y0,zb],[a,y1,zm],[b,y1,zm],0,n,1]], roofW); box(g, wht, n,.12,.3, (a+b)/2,y1+.02,zm); for(const z of [zf,zb]) span(g, wht, a,b, y0-.12,y0+.02, z-.03,z+.03);
-    for(const x of [a,b]) for(const [z,s] of [[zf,1],[zb,-1]]){ const L=Math.hypot(z-zm,y1-y0), q=box(g, wht, .06,.2,L, x,(y0+y1)/2-.05,(z+zm)/2); q.rotation.x=s*Math.atan2(y1-y0,Math.abs(z-zm)); } }
+    for(const x of [a,b]) for(const [z,s] of [[zf,1],[zb,-1]]){ const L=Math.hypot(z-zm,y1-y0), q=box(g, wht, .06,.2,L, x,(y0+y1)/2-.05,(z+zm)/2); q.rotation.x=s*Math.atan2(y1-y0,Math.abs(z-zm)); } 
+    // ชื่อร้านตัวอักษรสีน้ำเงินบนหลังคาด้านคลอง (แบบรูปถ่าย): วางแนบลาดหลังคา อ่านได้จากฝั่งคลอง
+    { const th_=Math.atan2(y1-y0,zm-zb), t=.42, pz=zb+(zm-zb)*t, py=y0+(y1-y0)*t, ct=Math.cos(th_), st_=Math.sin(th_);
+      const rg=new THREE.Group(); rg.position.set(-.6,py+ct*.035,pz-st_*.035); g.add(rg);
+      rg.setRotationFromMatrix(new THREE.Matrix4().makeBasis(V(-1,0,0), V(0,st_,ct), V(0,ct,-st_)));
+      decal(rg, cv(1600,256,(q,w,h)=>{ q.clearRect(0,0,w,h); q.fillStyle='#1a3b73'; q.textBaseline='alphabetic'; const f='"Century Gothic","Futura","Avenir Next","Trebuchet MS",sans-serif';
+        q.font='700 200px '+f; q.textAlign='left'; const tw=q.measureText('TEMFAH').width; q.font='400 120px '+f; const cw=q.measureText('café').width, x0=(w-tw-60-cw)/2;
+        q.font='700 200px '+f; q.fillText('TEMFAH',x0,215); q.font='400 120px '+f; q.fillText('café',x0+tw+60,215); }), 7.2,1.15, 0,0,0); } }
   // ผนังหน้าร้าน: ช่องกระจกกรอบเข้มสองข้าง
   for(const [a,b] of [[XL,-1.75],[1.75,XR]]){ span(g, wall, a,b, F,F+.55, -.12,0); span(g, wall, a,b, 2.75,EH, -.12,0); const x0=a+.35, x1=b-.35; span(g, wall, a,x0, F,EH, -.12,0); span(g, wall, x1,b, F,EH, -.12,0); span(g, gl, x0,x1, F+.55,2.75, -.08,-.06);
     const n=Math.round((x1-x0)/1.1); for(let k=0;k<=n;k++){ const x=x0+k*(x1-x0)/n; span(g, dark, x-.03,x+.03, F+.5,2.8, -.1,.02); } for(const y of [F+.52,2.78]) span(g, dark, x0,x1, y-.03,y+.03, -.1,.03); }
