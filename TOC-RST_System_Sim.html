@@ -2118,7 +2118,7 @@ function buildingBack(p){
     const fx=gx0-.35, fy=2.1, fz0=zEnd, fz1=gzN+.2;
     const rib=std(0xa9aeb1,.4,.65, tex(cv(64,16,(g,w,h)=>{ g.fillStyle='#cfd3d5'; g.fillRect(0,0,w,h); for(let x=0;x<w;x+=16){ g.fillStyle='#7b8084'; g.fillRect(x,0,5,h); g.fillStyle='#eef0f1'; g.fillRect(x+8,0,3,h); } }),true), .2);
     span(p, rib, fx-.01,fx+.01, .05,fy, fz0,fz1);
-    for(let z=fz1;z>=fz0-.01;z-=2.4){ span(p, M.galv, fx-.03,fx+.03, .04,fy+.04, z-.03,z+.03); bar(p, M.galv, V(fx+.04,fy-.3,z), V(fx+1.0,.05,z), .025); }
+    for(let z=fz1;z>=fz0-.01;z-=2.4){ span(p, M.galv, fx-.03,fx+.03, .04,fy+.04, z-.03,z+.03); if(z<fz1) bar(p, M.galv, V(fx+.04,fy-.3,z), V(fx+1.0,.05,z), .025); }   // ไม่ค้ำที่เสามุม (บังป้ายหน้ารั้วปลาย)
     for(const y of [.3,fy-.25]) span(p, M.galv, fx+.01,fx+.05, y-.03,y+.03, fz0,fz1);
     // ป้ายไวนิลเขียว "ปลอดภัยไว้ก่อน SAFETY FIRST / เขตก่อสร้าง ห้ามเข้า" ผูกเชือกแดงติดรั้วฝั่งทางเดิน (แบบรูปถ่าย)
     { const th='"Noto Sans Thai",Tahoma,"Leelawadee UI",sans-serif', W=1.3, H=.8, zc=fz1-6.0, yc=1.3;
@@ -2148,7 +2148,57 @@ function buildingBack(p){
     bar(p, M.galv, V(fx,.06,fz1), V(px,.15,pz), .03);
     const tp=std(0xffffff,.6,0, tex(cv(64,8,(g,w,h)=>{ g.fillStyle='#f4f4f0'; g.fillRect(0,0,w,h); g.fillStyle='#d8262b'; for(let x=-8;x<w;x+=16){ g.beginPath(); g.moveTo(x,0); g.lineTo(x+8,0); g.lineTo(x+16,h); g.lineTo(x+8,h); g.fill(); } }),true), .3);
     tp.side=THREE.DoubleSide;
-    span(p, tp, fx,px, .98,1.04, fz1-.004,fz1+.004);                                                    // เทปแดงขาวขวางทางเข้า
+    // ปลายด้านบันได (แบบรูปถ่าย): รั้วแผ่นเหล็กลอนปิดขวาง ป้ายไวนิลโครงการ + ป้าย SAFETY FIRST และประตูแผ่นเหล็กลอนบานพับฝั่งบันได เปิดแง้มไว้ ถังดับเพลิงด้านใน
+    { const gdw=.9, gxa=px-gdw-.04, ez=fz1, th='"Noto Sans Thai",Tahoma,"Leelawadee UI",sans-serif';
+      span(p, rib, fx,gxa, .05,fy, ez-.01,ez+.01);
+      for(const x of [fx,(fx+gxa)/2,gxa]) span(p, M.galv, x-.03,x+.03, .04,fy+.04, ez-.03,ez+.03);
+      for(const y of [.3,fy-.25]) span(p, M.galv, fx,gxa, y-.03,y+.03, ez-.05,ez-.01);
+      // ป้ายโครงการ: true / AMP ชื่อโครงการ เจ้าของ ผู้รับเหมา วิศวกร ระยะเวลา
+      const proj=cv(1300,700,(g,w,h)=>{ g.fillStyle='#fbfbf8'; g.fillRect(0,0,w,h); g.strokeStyle='#1f7a3c'; g.lineWidth=10; g.strokeRect(5,5,w-10,h-10);
+        g.fillStyle='#e30f1f'; g.font='bold 78px Arial'; g.textBaseline='middle'; g.fillText('true',40,75);
+        g.fillStyle='#1d3f8f'; g.font='italic 900 70px Arial'; g.textAlign='right'; g.fillText('AMP',1250,62); g.font='18px Arial'; g.fillText('A.M.P POWER ENGINEERING CO., LTD.',1250,112);
+        g.fillStyle='#1f7a3c'; g.fillRect(10,130,w-20,150); g.fillStyle='#fff'; g.textAlign='center'; g.font='bold 40px Arial'; g.fillText('PROJECT NAME : INSTALL GENERATOR 3,000kVA - TOC RST',w/2,175);
+        g.font=`bold 40px ${th}`; g.fillText('ชื่อโครงการ : ติดตั้งเครื่องกำเนิดไฟฟ้า 3,000kVA - TOC RST',w/2,240);
+        g.fillStyle='#222'; g.textAlign='left'; const row=(y,a,b,c,d)=>{ g.font='34px Arial'; g.fillText(a,60,y); g.fillText(c,540,y); g.font=`32px ${th}`; g.fillText(b,60,y+42); g.fillText(d,540,y+42); };
+        row(330,'Owner','เจ้าของโครงการ','True Move H Universal Communication Co., Ltd.','บริษัท ทรู มูฟ เอช ยูนิเวอร์แซล คอมมิวนิเคชั่น จำกัด');
+        row(450,'Contractor','ผู้รับเหมาโครงการ','A.M.P Power Engineering Co.,Ltd.','บริษัท เอ.เอ็ม.พี พาวเวอร์ เอ็นจิเนียริ่ง จำกัด');
+        row(570,'Site Engineer','วิศวกรโครงการ','',''); g.font=`30px ${th}`; g.fillText('ระยะเวลาการก่อสร้าง :',760,560); g.fillText('วันที่เริ่มโครงการ :',760,605); g.fillText('วันที่สิ้นสุดโครงการ :',760,650); });
+      // ป้าย SAFETY FIRST: ป้ายบังคับสวม PPE สีฟ้า ป้ายห้ามสีแดง ป้ายเตือนสีเหลือง
+      const safe=cv(1300,760,(g,w,h)=>{ g.fillStyle='#1f8a4a'; g.fillRect(0,0,w,h);
+        g.fillStyle='#fbfbf8'; g.fillRect(25,22,230,95); g.fillStyle='#1d3f8f'; g.font='italic 900 58px Arial'; g.textBaseline='middle'; g.fillText('AMP',60,70);
+        g.fillStyle='#fff'; g.font=`bold 62px ${th}`; g.fillText('ปลอดภัยไว้ก่อน',285,72); g.fillRect(762,42,20,62); g.fillRect(741,63,62,20); g.font='bold 54px Arial'; g.fillText('SAFETY FIRST',815,74);
+        const card=(x,y,kind,k)=>{ g.fillStyle='#fff'; g.fillRect(x,y,138,215); g.strokeStyle='#ccc'; g.lineWidth=2; g.strokeRect(x,y,138,215); const cx=x+69, cy=y+80;
+          if(kind==='b'){ g.fillStyle='#1c4fa0'; g.beginPath(); g.arc(cx,cy,56,0,7); g.fill(); g.fillStyle='#fff';
+            if(k===0){ g.beginPath(); g.arc(cx,cy+8,30,Math.PI,0); g.fill(); g.fillRect(cx-36,cy+6,72,8); }                 // หมวกนิรภัย
+            else if(k===1){ g.fillRect(cx-14,cy-32,24,50); g.fillRect(cx-14,cy+10,42,20); }                                     // รองเท้า
+            else if(k===2){ g.beginPath(); g.arc(cx,cy,30,0,7); g.fill(); g.fillStyle='#1c4fa0'; g.fillRect(cx-24,cy-8,48,14); } // แว่นตา
+            else if(k===3){ g.fillRect(cx-18,cy-30,36,56); for(let i=0;i<4;i++) g.fillRect(cx-18+i*10,cy-42,7,16); }           // ถุงมือ
+            else if(k===4){ g.beginPath(); g.arc(cx,cy-22,12,0,7); g.fill(); g.fillRect(cx-16,cy-8,32,44); g.fillStyle='#1c4fa0'; g.fillRect(cx-16,cy+10,32,6); } // เข็มขัดนิรภัย
+            else { g.fillRect(cx-20,cy-20,40,48); g.fillRect(cx-26,cy-28,52,8); } }                                              // ถังขยะ
+          else if(kind==='r'){ g.strokeStyle='#d0262c'; g.lineWidth=12; g.beginPath(); g.arc(cx,cy,50,0,7); g.stroke(); g.fillStyle='#222';
+            g.beginPath(); g.arc(cx,cy-24,9,0,7); g.fill(); g.fillRect(cx-6,cy-14,12,36); g.beginPath(); g.moveTo(cx-35,cy+35); g.lineTo(cx+35,cy-35); g.stroke(); }
+          else { g.fillStyle='#f5c400'; g.beginPath(); g.moveTo(cx,cy-55); g.lineTo(cx+60,cy+48); g.lineTo(cx-60,cy+48); g.closePath(); g.fill(); g.strokeStyle='#111'; g.lineWidth=6; g.stroke();
+            g.fillStyle='#111'; if(k===2){ g.beginPath(); g.moveTo(cx+6,cy-22); g.lineTo(cx-12,cy+8); g.lineTo(cx+2,cy+8); g.lineTo(cx-8,cy+38); g.lineTo(cx+16,cy); g.lineTo(cx+2,cy); g.closePath(); g.fill(); }
+            else { g.fillRect(cx-5,cy-20,10,34); g.fillRect(cx-5,cy+22,10,10); } }
+          g.fillStyle=kind==='b'?'#1c4fa0':kind==='r'?'#d0262c':'#f5c400'; g.fillRect(x+8,y+160,122,45); g.fillStyle=kind==='y'?'#111':'#fff'; g.font='bold 15px Arial'; g.textAlign='center';
+          g.fillText(['WEAR HEAD','WEAR SAFETY','WEAR SAFETY','WEAR HAND','WEAR SAFETY','PITCH IN','AUTHORIZED','NO SLIPPER','NO DRINK'][kind==='b'?k:kind==='r'?6+k:0]||'BEWARE',cx,y+176);
+          g.fillText(kind==='y'?['DANGER','TRIP HAZARD','HIGH VOLTAGE','OVERHEAD','DANGER','SLIPPERY'][k%6]:kind==='b'?['PROTECTION','SHOES','GLASSES','PROTECTION','HARNESS','BIN'][k]:'ONLY',cx,y+194); g.textAlign='left'; };
+        for(let i=0;i<6;i++) card(30+i*155,150,'b',i); card(30+6*155,150,'r',0); card(30+7*155,150,'r',1);
+        card(30,385,'r',2); for(let i=1;i<8;i++) card(30+i*155,385,'y',i===4?2:i);
+        g.fillStyle='#fff'; g.font=`bold 52px ${th}`; g.fillText('คิดก่อนทำ',40,680); g.fillStyle='#f5e83a'; g.font='bold 50px Arial'; g.fillText('Think Safe',290,682);
+        g.fillStyle='#fff'; g.beginPath(); g.arc(625,680,42,0,7); g.fill(); g.fillStyle='#1f8a4a'; g.fillRect(615,652,20,56); g.fillRect(597,670,56,20);
+        g.fillStyle='#fff'; g.font=`bold 48px ${th}`; g.fillText('ทำงานปลอดภัย',680,680); g.fillStyle='#f5e83a'; g.font='bold 50px Arial'; g.fillText('Work Safe',1045,682); });
+      const bw=(gxa-fx-.12)/2, by=1.25;
+      for(const [c,x,hh] of [[proj,fx+.05+bw/2,bw*700/1300],[safe,gxa-.05-bw/2,bw*760/1300]]){ const m=decal(p, c, bw,hh, x,by,ez+.016); m.material.roughness=.8;
+        for(const sx of [-1,1]) for(const sy of [-1,1]) bar(p, std(0xeeeeee,.8,0), V(x+sx*bw/2,by+sy*hh/2,ez+.018), V(x+sx*(bw/2+.04),by+sy*hh/2,ez+.012), .006); }   // เชือกผูกมุม
+      // ประตูบานพับฝั่งบันได (บานพับที่เสามุม) เปิดแง้มเข้าด้านใน
+      span(p, M.galv, px-.05,px, .04,fy+.04, ez-.03,ez+.03);
+      const gd=new THREE.Group(); gd.position.set(px-.05,0,ez); gd.rotation.y=-.45; p.add(gd);
+      span(gd, rib, -gdw,0, .08,fy-.02, -.01,.01);
+      for(const x of [-gdw,-.03]) span(gd, M.galv, x,x+.03, .08,fy-.02, -.025,.025);
+      for(const y of [.35,fy-.3]) span(gd, M.galv, -gdw,0, y-.025,y+.025, -.03,-.01);
+      span(gd, M.galv, -gdw+.04,-gdw+.1, 1.0,1.04, .01,.04);                                            // กลอนประตู
+      cyl(p, M.red, .085,.55, px-.45,.3,ez-.5); cyl(p, M.black, .03,.12, px-.45,.62,ez-.5); }            // ถังดับเพลิงด้านใน
     span(p, tp, px-.004,px+.004, .98,1.04, Z-4.2-GR.s+.02,pz);
   }
   const nb0=x0-24, nb1=x0-10, nh=17.6;                              // ตึกข้างเคียง
