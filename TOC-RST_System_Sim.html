@@ -2043,6 +2043,29 @@ function buildingBack(p){
     span(p, rib, fx-.01,fx+.01, .05,fy, fz0,fz1);
     for(let z=fz1;z>=fz0-.01;z-=2.4){ span(p, M.galv, fx-.03,fx+.03, .04,fy+.04, z-.03,z+.03); bar(p, M.galv, V(fx+.04,fy-.3,z), V(fx+1.0,.05,z), .025); }
     for(const y of [.3,fy-.25]) span(p, M.galv, fx+.01,fx+.05, y-.03,y+.03, fz0,fz1);
+    // ป้ายไวนิลเขียว "ปลอดภัยไว้ก่อน SAFETY FIRST / เขตก่อสร้าง ห้ามเข้า" ผูกเชือกแดงติดรั้วฝั่งทางเดิน (แบบรูปถ่าย)
+    { const th='"Noto Sans Thai",Tahoma,"Leelawadee UI",sans-serif', W=1.3, H=.8, zc=fz1-6.0, yc=1.3;
+      const sign=cv(1040,640,(g,w,h)=>{ g.fillStyle='#1f8a4a'; g.fillRect(0,0,w,h);
+        g.strokeStyle='#f3f3ee'; g.lineWidth=7; g.strokeRect(16,16,w-32,h-32);
+        g.fillStyle='#f3f3ee'; g.fillRect(205,60,800,120);                                              // แถบขาวหัวป้าย
+        g.fillStyle='#1f8a4a'; g.textBaseline='middle'; g.textAlign='left'; g.font=`bold 54px ${th}`; g.fillText('ปลอดภัยไว้ก่อน',228,122); g.textAlign='right'; g.font='bold 50px Arial'; g.fillText('SAFETY FIRST',985,124);
+        g.fillStyle='#f3f3ee'; g.beginPath(); g.arc(115,120,82,0,7); g.fill(); g.strokeStyle='#1f8a4a'; g.lineWidth=5; g.beginPath(); g.arc(115,120,70,0,7); g.stroke();   // ตรากากบาทเขียว
+        g.fillStyle='#1f8a4a'; g.fillRect(100,82,30,76); g.fillRect(77,105,76,30);
+        g.fillStyle='#f3f3ee'; g.textAlign='left'; g.font=`bold 118px ${th}`; g.fillText('เขตก่อสร้าง',40,330); g.fillText('ห้ามเข้า',130,490);
+        const cx=840, cy=415, R=118; g.fillStyle='#f3f3ee'; g.beginPath(); g.arc(cx,cy,R,0,7); g.fill();  // สัญลักษณ์ห้ามคนเดินผ่าน
+        g.fillStyle='#222'; g.beginPath(); g.arc(cx+5,cy-80,17,0,7); g.fill(); g.lineCap='round'; g.strokeStyle='#222'; g.lineWidth=26;
+        g.beginPath(); g.moveTo(cx+2,cy-55); g.lineTo(cx-6,cy+20); g.stroke(); g.lineWidth=18;
+        g.beginPath(); g.moveTo(cx-6,cy+15); g.lineTo(cx-40,cy+60); g.lineTo(cx-48,cy+95); g.moveTo(cx-6,cy+15); g.lineTo(cx+22,cy+55); g.lineTo(cx+28,cy+95);
+        g.moveTo(cx,cy-45); g.lineTo(cx-30,cy-5); g.moveTo(cx+4,cy-45); g.lineTo(cx+32,cy-10); g.stroke();
+        g.strokeStyle='#d0262c'; g.lineWidth=26; g.beginPath(); g.arc(cx,cy,R-13,0,7); g.stroke();
+        g.beginPath(); g.moveTo(cx-(R-13)*.7,cy-(R-13)*.7); g.lineTo(cx+(R-13)*.7,cy+(R-13)*.7); g.stroke();
+        g.fillStyle='rgba(255,255,255,.12)'; for(let i=0;i<40;i++) g.fillRect(rnd(0,w),rnd(0,h),rnd(10,60),rnd(2,6));   // คราบซีดไวนิล
+      });
+      const sm=decal(p, sign, W,H, fx-.025,yc,zc, -Math.PI/2); sm.material.roughness=.85; sm.material.side=THREE.DoubleSide;
+      const rope=std(0xb33a2e,.8,0);                                                                    // เชือกแดงผูกมุมป้ายกับเสา/ขอบรั้ว
+      for(const [dz,dy,tz,ty] of [[W/2,H/2,W/2+.35,H/2+.12],[-W/2,H/2,-W/2-.3,H/2+.15],[W/2,-H/2,W/2+.25,-H/2-.75],[-W/2,-H/2,-W/2-.2,-H/2-.8]])
+        bar(p, rope, V(fx-.03,yc+dy,zc+dz), V(fx-.02,yc+ty,zc+tz), .008);
+      bar(p, rope, V(fx-.03,yc+H/2+.12,zc+W/2+.35), V(fx-.03,yc+H/2+.15,zc-W/2-.3), .008); }
     const px=x0-1.85, pz=Z-4.2-.45;                                                                   // เสาเหล็กมุมบันได
     span(p, M.galv, px-.03,px+.03, .12,3.75, pz-.03,pz+.03);
     bar(p, M.galv, V(fx,.06,fz1), V(px,.15,pz), .03);
