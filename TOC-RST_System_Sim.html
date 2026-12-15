@@ -4009,6 +4009,24 @@ function canal(p){
           span(gc, M.galv, -.5,.5, .9,.94, -1.18,-1.14);                                                  // ราวจับท้าย
           // พวงมาลัย
           { const sw=mesh(gc, new THREE.TorusGeometry(.15,.018,6,16), bk, -.25,1.02,.38); sw.rotation.x=-1.05; bar(gc, bk, V(-.25,.85,.6), V(-.25,1.0,.42), .02); }
+          // คนขับ: เจ้าหน้าที่ Fire man ชุดหมีสีแดงส้ม แถบสะท้อนแสงเหลือง/เงิน หมวกแก๊ปแดง นั่งเบาะหน้าฝั่งพวงมาลัย มือจับพวงมาลัย
+          { const dx=-.25, fr=std(0xd8401f,.7,0), rf=std(0xe8e46a,.35,.3,null,0,{emissive:0x2a2a00}), sk=std(0xb98462,.75,0), sh=std(0x111111,.5,0), hz=-.22;
+            span(gc, fr, dx-.19,dx+.19, .68,1.26, hz-.12,hz+.1);                                          // ลำตัว
+            span(gc, fr, dx-.22,dx+.22, 1.12,1.3, hz-.12,hz+.11);                                         // ไหล่
+            for(const y of [.86,1.0]) span(gc, rf, dx-.195,dx+.195, y,y+.04, hz-.125,hz+.105);           // แถบสะท้อนแสงรอบตัว
+            for(const sx of [-1,1]){
+              span(gc, fr, dx+sx*.1-.08,dx+sx*.1+.08, .68,.82, hz-.05,hz+.38);                            // ต้นขา
+              span(gc, fr, dx+sx*.1-.07,dx+sx*.1+.07, .32,.78, hz+.3,hz+.44);                             // หน้าแข้ง
+              span(gc, rf, dx+sx*.1-.075,dx+sx*.1+.075, .45,.49, hz+.295,hz+.445);                        // แถบสะท้อนแสงขา
+              span(gc, sh, dx+sx*.1-.07,dx+sx*.1+.07, .3,.38, hz+.3,hz+.56);                              // รองเท้า
+              bar(gc, fr, V(dx+sx*.24,1.24,hz), V(dx+sx*.26,1.0,hz+.2), .05);                             // ต้นแขน
+              bar(gc, fr, V(dx+sx*.26,1.0,hz+.2), V(dx+sx*.13,1.02,.36), .045);                           // แขนจับพวงมาลัย
+              span(gc, rf, dx+sx*.26-.055,dx+sx*.26+.055, 1.02,1.06, hz+.16,hz+.24);                      // แถบสะท้อนแสงแขน
+              mesh(gc, new THREE.SphereGeometry(.045,8,6), sk, dx+sx*.13,1.02,.38); }
+            span(gc, M.galv, dx-.17,dx-.05, 1.1,1.16, hz+.1,hz+.115);                                     // ป้ายชื่อ/โลโก้หน้าอก
+            cyl(gc, sk, .055,.1, dx,1.33,hz);
+            mesh(gc, new THREE.SphereGeometry(.12,14,10), sk, dx,1.49,hz).scale.set(1,1.12,1);            // ศีรษะ
+            cyl(gc, fr, .13,.08, dx,1.6,hz); span(gc, fr, dx-.11,dx+.11, 1.57,1.59, hz+.08,hz+.2); }       // หมวกแก๊ปแดง ปีกหน้า
           // ล้อ 4 ล้อ
           for(const s of [-1,1]) for(const z of [-.78,.8]){ cyl(gc, tyre, .26,.2, s*.56,.26,z,'x'); cyl(gc, M.galv, .12,.21, s*.56,.26,z,'x'); }
           // เสาหลังคา กระจกบังลม หลังคาผ้าใบ
