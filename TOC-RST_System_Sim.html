@@ -2040,19 +2040,24 @@ function buildingBack(p){
       span(p, B, xa+.1,xb-.1, ah,yh-.02, r1+.12,r1+.3);                                                                // ผนังขอบยกด้านลาน CDU
       for(let x=xa+.3;x<=xb-.2;x+=1.5) cyl(p, M.galv, .025,1.0, x,yh+.5,r1+.21);                                       // ราวกันตกคั่น
       for(const y of [yh+.5,yh+1.0]) cyl(p, M.galv, .025,xb-xa-.4, (xa+xb)/2,y,r1+.21,'x'); }
-    for(let z=za+3.5;z<zb-1;z+=2.2) for(let k=0;k<4;k++){ const cx=xa+2.2+k*3.4;        // CDU (เว้นแถวชิดตึกเป็นหลังคา)
-      span(p, M.galv, cx-1.1,cx+1.1, ah+.06,ah+.3, z-.8,z+.8);
-      span(p, M.cdu, cx-1.0,cx+1.0, ah+.3,ah+1.5, z-.75,z+.75);
-      span(p, M.galv, cx-.95,cx+.95, ah+1.5,ah+2.4, z-.7,z+.7);
-      span(p, M.cduD, cx-1.01,cx+1.01, ah+1.48,ah+1.52, z-.76,z+.76);
-      for(const s of [-1,1]){ const hx=cx+s*.46, y0=ah+2.4;                              // ปล่องลมร้อนเหล็กชุบสังกะสีครอบพัดลมแต่ละตัว: ฐานสอบ แล้วตั้งตรงสูงขึ้นไป ปลายเปิด
-        const fg=new THREE.CylinderGeometry(.5*Math.SQRT2*.84, .5*Math.SQRT2, .4, 4); fg.rotateY(Math.PI/4);
-        const fl=mesh(p, fg, M.galv, hx,y0+.2,z); fl.scale.set(.92,1,1.42);
-        span(p, M.galv, hx-.39,hx+.39, y0+.4,y0+1.85, z-.6,z+.6);
-        span(p, M.cduD, hx-.4,hx+.4, y0+.4,y0+.45, z-.61,z+.61);                         // รอยต่อหน้าแปลน
-        span(p, M.cduD, hx-.41,hx+.41, y0+1.8,y0+1.87, z-.62,z+.62);                     // ขอบปากปล่อง
-        span(p, M.black, hx-.33,hx+.33, y0+1.86,y0+1.88, z-.54,z+.54); }                   // ช่องเปิดด้านบน
-    }
+    // CDU เรียงเป็นตาราง 6×5 แถว (แบบรูปถ่าย): แถว 1 (ชิดตึกใหญ่) ชุดละปล่องเดียว แถว 2-5 ชุดละ 2 พัดลม 2 ปล่อง เรียงคู่ไปทางทิศเหนือ
+    // แต่ละชุดมีขาเหล็ก ตู้ฐาน ช่วงสอบ และปล่องลมร้อนเหล็กชุบสังกะสีทรงเหลี่ยมสูงปากเปิดด้านบน เว้นช่องทางเดินระหว่างชุด
+    { const NC=6, NR=5, sx=2.35, s1=1.95, sz=2.3, x0c=xa+1.45, z0c=za+3.6, rz=r=>r?z0c+s1+(r-1)*sz:z0c, bw=.72;
+      for(let r=0;r<NR;r++) for(let k=0;k<NC;k++){ const cx=x0c+k*sx, cz=rz(r), y0=ah+.06, dbl=r>0, bd=dbl?.92:.54;
+        for(const sx_ of [-1,1]) for(const sz_ of [-1,1]){ const lx=cx+sx_*(bw-.04), lz=cz+sz_*(bd-.04); span(p, M.galv, lx-.04,lx+.04, y0,y0+.4, lz-.04,lz+.04); }   // ขาเหล็ก
+        span(p, M.galv, cx-bw-.03,cx+bw+.03, y0+.36,y0+.44, cz-bd-.02,cz+bd+.02);                                  // คานรับ
+        span(p, M.cdu, cx-bw,cx+bw, y0+.44,y0+1.15, cz-bd,cz+bd);                                                  // ตู้ฐาน
+        span(p, M.cduD, cx-bw-.01,cx+bw+.01, y0+1.13,y0+1.17, cz-bd-.01,cz+bd+.01);
+        span(p, M.cduD, cx-bw-.01,cx-bw, y0+.55,y0+1.0, cz-bd+.14,cz+bd-.14);                                       // ช่องเกล็ดด้านข้าง
+        for(const [hz,hd] of dbl?[[cz-.46,.4],[cz+.46,.4]]:[[cz,.45]]){ const hx=cx, hw=.62;                       // ปล่องต่อพัดลมแต่ละตัว (คู่หน้า-หลังตามแนวทิศเหนือ)
+          const fg=new THREE.CylinderGeometry(.5*Math.SQRT2, .6*Math.SQRT2, .35, 4); fg.rotateY(Math.PI/4);
+          mesh(p, fg, M.galv, hx,y0+1.35,hz).scale.set(hw/.5,1,hd/.5);                                             // ช่วงสอบเข้าหาปล่อง
+          span(p, M.galv, hx-hw,hx+hw, y0+1.52,y0+3.05, hz-hd,hz+hd);                                              // ปล่องเหลี่ยมสูง
+          span(p, M.cduD, hx-hw-.01,hx+hw+.01, y0+1.52,y0+1.57, hz-hd-.01,hz+hd+.01);                              // หน้าแปลนต่อ
+          for(const y of [y0+2.05,y0+2.55]) span(p, M.cduD, hx-hw-.005,hx+hw+.005, y-.01,y+.01, hz-hd-.005,hz+hd+.005);   // รอยต่อแผ่น
+          span(p, M.cduD, hx-hw-.02,hx+hw+.02, y0+3.0,y0+3.07, hz-hd-.02,hz+hd+.02);                               // ขอบปาก
+          span(p, M.black, hx-hw+.06,hx+hw-.06, y0+3.06,y0+3.08, hz-hd+.06,hz+hd-.06); } }                          // ช่องเปิดด้านบน
+      for(let r=0;r<NR;r++){ const bd=r?.92:.54; for(const z of [rz(r)-bd+.04,rz(r)+bd-.04]) span(p, M.galv, x0c-1,x0c+(NC-1)*sx+1, ah+.06,ah+.1, z-.04,z+.04); } }   // รางเหล็กรับขาแต่ละแถว
     // ราวกันตกบนผนังกันตก
     for(let z=za+.2;z<=zb;z+=1.5) cyl(p, M.galv, .025,1.0, xa+.05,ah+1.0,z);
     for(const y of [ah+1.0,ah+1.48]) cyl(p, M.galv, .025,zb-za, xa+.05,y,(za+zb)/2,'z');
