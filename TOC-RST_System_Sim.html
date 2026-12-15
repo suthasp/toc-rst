@@ -3156,6 +3156,12 @@ function sevenStore(){
   span(gC, wht, 2.15,3.35, 3.28,4.5, .1,.16); decal(gC, logo(), 1.16,1.2, 2.75,3.89,.17);
   // ป้ายเสาสูงริมถนน
   { const x=49.6, z=ez(x)-3, g=seg(x,z,CN.a+Math.PI/2); cyl(g, M.galv, .11,6.2, 0,3.1,0); span(g, wht, -.95,.95, 5.2,7.2, -.16,.16); for(const s of [1,-1]){ decal(g, logo(), 1.6,1.66, 0,6.28,s*.17, s>0?0:Math.PI); for(const [m,y] of [[org,5.4],[grn,5.32],[red,5.24]]) span(g, m, -.9,.9, y,y+.05, s*.165-.005,s*.165+.005); } }
+  // ป้ายตู้ 7-ELEVEn + P (เข้า-ออก) ตั้งพื้นริมถนนหน้าร้านบะหมี่ (แบบรูปถ่าย): ฐานปูน โครงเทา โลโก้ด้านบน ป้าย P สีน้ำเงินด้านล่าง ทั้งสองหน้า หลักกันชนส้มขาว
+  { const x=73.2, z=ez(x)-.95, g=seg(x,z,CN.a+Math.PI/2), fr=std(0x8d9296,.45,.5), ob=std(0xd8642a,.5,.05);
+    span(g, conc, -.85,.85, 0,.16, -.4,.4); span(g, fr, -.62,.62, .16,2.5, -.17,.17); span(g, fr, -.66,.66, 2.5,2.56, -.2,.2);
+    const pk=cv(256,256,(c,w,h)=>{ c.fillStyle='#1d4fa3'; c.fillRect(0,0,w,h); c.strokeStyle='#fff'; c.lineWidth=8; c.strokeRect(12,12,w-24,h-24); c.fillStyle='#fff'; c.textAlign='center'; c.textBaseline='middle'; c.font='900 170px Arial,sans-serif'; c.fillText('P',w/2,108); c.font='700 36px "Noto Sans Thai",Tahoma,sans-serif'; c.fillText('เข้า-ออก',w/2,218); });
+    for(const s of [1,-1]){ const zf=s*.175, ry=s>0?0:Math.PI; decal(g, logo(), 1.1,1.15, 0,1.86,zf, ry); decal(g, pk, 1.1,1.1, 0,.75,zf, ry); }
+    for(const [u,v] of [[-1.3,.5],[1.3,-.4],[-.2,1.1]]){ cyl(g, blk, .14,.04, u,.02,v); for(let k=0;k<5;k++) cyl(g, k%2?wht:ob, .055,.17, u,.1+k*.17,v); } }
   // หน้าร้าน: เสากันชนขาว เส้นช่องจอด แท่นกั้นล้อดำขาว ป้ายโปรโมชัน ตู้เติมเงิน ถังขยะ แอร์
   for(let x=50.1;x<CX+.5;x+=1.3) cyl(R, wht, .07,.85, x,.45,Z1+1.75);
   for(let k=1;k<6;k++) cyl(gC, wht, .07,.85, k*1.35+.2,.45,1.75);
