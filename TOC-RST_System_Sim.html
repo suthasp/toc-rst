@@ -2083,7 +2083,9 @@ function buildingBack(p){
     for(const y of [ah+1.0,ah+1.48]) cyl(p, M.galv, .025,zb-za, xa+.05,y,(za+zb)/2,'z');
     for(let x=xa+.2;x<=xb;x+=1.5) cyl(p, M.galv, .025,1.0, x,ah+1.0,zb);                       // ราวเหล็กกันตกด้านทิศเหนือ
     for(const y of [ah+1.0,ah+1.48]) cyl(p, M.galv, .025,xb-xa, (xa+xb)/2,y,zb,'x');
-    const wh=3.15; span(p, B, xb-.2,xb, ah,ah+wh, za,zb); span(p, M.galv, xb-.22,xb+.02, ah+wh,ah+wh+.04, za,zb);   // ด้านทิศตะวันตก (ฝั่งทางเดินข้าง) เป็นกำแพงปูนสูงเท่าปลายปล่อง CDU (wh) ครอบบนกันน้ำ
+    { const wh=3.15, wl=2.0;   // กำแพงปูนบนดาดฟ้าสูงเท่าปลายปล่อง CDU (wh): ตลอดด้านทิศตะวันตก + หักมุมด้านทิศเหนือและใต้ข้างละ wl ม. ครอบบนกันน้ำ
+      span(p, B, xb-.2,xb, ah,ah+wh, za,zb); span(p, M.galv, xb-.22,xb+.02, ah+wh,ah+wh+.04, za,zb);
+      for(const [z0,z1] of [[za,za+.2],[zb-.2,zb]]){ span(p, B, xb-wl,xb-.2, ah,ah+wh, z0,z1); span(p, M.galv, xb-wl-.02,xb-.2, ah+wh,ah+wh+.04, z0-.02,z1+.02); } }
   }
   }
   // ── ด้านข้างฝั่ง x0: ท่อสแตนเลสเดินตามผนัง ช่องเกล็ดชั้นล่าง หน้าต่าง และของคลุมผ้าใบ
