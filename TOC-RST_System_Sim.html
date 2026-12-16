@@ -3856,7 +3856,8 @@ function canal(p){
       for(const sz of [1,-1]){ const m=mesh(g, new THREE.PlaneGeometry(Wb*.62,bh*.8), std(0xffffff,.6,0,tx), cxb,H-bh/2,sz*.56); if(sz<0) m.rotation.y=Math.PI; } }
     // ร้านค้าริมทางเข้าสารินปาร์คฝั่งทิศตะวันออก (แบบรูปถ่าย): ตู้คอนเทนเนอร์ J&T Express, คีออสก์กาแฟ ณ จันทร์, ตู้ขาวเล็ก — หน้าร้านหันเข้าถนน
     { const th='"Noto Sans Thai",Tahoma,"Leelawadee UI",sans-serif', rib=c=>std(c,.55,.25,gRib,.5), blk=std(0x1d1f22,.4,.3), gls=std(0x22313a,.1,.4), skin=std(0xc08d68,.75,0), bush=std(0x3f6a2c,1,0);
-      const at=(dE,depth)=>{ let i=N; while(i>1 && len-dl[i]<dE) i--; const q=pts[i], a=pts[i-1], b=pts[i+1], tx=b[0]-a[0], tz=b[1]-a[1], l=Math.hypot(tx,tz);
+      const DS=12, at=(dE,depth)=>{ dE+=DS; let i=N;   // DS: เลื่อนกลุ่มร้านทั้งหมดลึกเข้าไปในหมู่บ้าน (ม.)
+        while(i>1 && len-dl[i]<dE) i--; const q=pts[i], a=pts[i-1], b=pts[i+1], tx=b[0]-a[0], tz=b[1]-a[1], l=Math.hypot(tx,tz);
         let nx=tz/l, nz=-tx/l; if(nx>0){ nx=-nx; nz=-nz; } const o=rw+2.3+depth/2, g=new THREE.Group(); g.position.set(q[0]+nx*o,0,q[1]+nz*o); g.rotation.y=Math.atan2(-nx,-nz); p.add(g); return g; };
       const person=(g,x,z,ry,shirt)=>{ const h=new THREE.Group(), m=std(shirt,.8,0); h.position.set(x,0,z); h.rotation.y=ry; g.add(h); for(const s of [-.1,.1]) span(h, std(0x3a3f3a,.8,0), s-.08,s+.08, 0,.85, -.08,.09);
         cyl(h, m, .17,.55, 0,1.1,0,'',.2); for(const s of [-1,1]) bar(h, m, V(s*.22,1.33,0), V(s*.25,1.0,.05), .05); mesh(h, new THREE.SphereGeometry(.12,12,9), skin, 0,1.56,0).scale.y=1.12; mesh(h, new THREE.SphereGeometry(.127,12,8,0,Math.PI*2,0,Math.PI*.52), std(0x1c1814,.9,0), 0,1.58,-.015); };
@@ -3892,7 +3893,7 @@ function canal(p){
         for(const x of [1.2,1.6,2.0]){ cyl(g, std(0x7a5a3a,.8,0), .14,.25, x,.25,zf+.45,'',.11); mesh(g, new THREE.SphereGeometry(.22,8,6), bush, x,.55,zf+.45); }
         person(g, .3,-.2,0, 0x6b4a3a); }
       // 3) ร้านตัดผมชาย: ตู้ขาวเล็กประตูกระจก ป้ายน้ำเงินเหนือประตู เสาไฟหมุนร้านตัดผม ป้ายตั้งสีน้ำเงิน เก้าอี้ตัดผมและช่างในร้าน
-      { const g=at(26.0,1.6), wht=std(0xf2f2ee,.5,.05);
+      { const g=at(28.0,1.6), wht=std(0xf2f2ee,.5,.05);
         span(g, std(0x8f8c86,.9,0), -.95,.95, 0,.15, -.9,.95); span(g, wht, -.8,.8, .15,2.45, -.8,-.72); for(const x of [-.8,.72]) span(g, wht, x,x+.08, .15,2.45, -.72,.8); span(g, wht, -.72,-.4, .15,2.45, .72,.8); span(g, wht, .4,.72, .15,2.45, .72,.8); span(g, wht, -.4,.4, 2.2,2.45, .72,.8); span(g, wht, -.4,.4, .15,.25, .72,.8); span(g, wht, -.95,.95, 2.45,2.6, -.95,.95);   // ผนังบาง ข้างในกลวง
         const cl=std(0xcfe3ea,.05,.2); cl.transparent=true; cl.opacity=.2; cl.depthWrite=false; cl.userData.noCast=true;
         span(g, M.galv, -.4,-.33, .25,2.2, .8,.82); span(g, M.galv, .33,.4, .25,2.2, .8,.82); span(g, M.galv, -.4,.4, .25,.32, .8,.82); span(g, M.galv, -.4,.4, 2.13,2.2, .8,.82); span(g, cl, -.33,.33, .32,2.13, .82,.83);   // ประตูกระจกใส มองเห็นในร้าน
@@ -3928,7 +3929,7 @@ function canal(p){
       }
       // เสาไฟฟ้าคอนกรีตคอน 3 เฟส ฝั่งซ้าย ระยะราว 32 ม. (เลี่ยงตำแหน่งเสาซุ้ม)
       const top=11.4, PLs=[];
-      for(let d=LT-5;d>0;d-=32){ if(Math.abs(d-(LT-10.5))<3) d-=3.5; PLs.push(at(d)); }
+      for(let d=LT-5;d>0;d-=32){ if(Math.abs(d-(LT-10.5))<3) d-=3.5; PLs.push(at(Math.abs(LT-d-37.5)<2.5 ? d-2.6 : d)); }   // ต้นที่ตรงร้านตัดผมขยับไปทางใต้ให้พ้นตัวร้าน
       PLs.forEach((q,k)=>{ const o=-so*(rw+2.7), x=q.x+o*q.nx, z=q.z+o*q.nz;
         pole(p,x,11.7,z); box(p, M.beam, 2.5,.12,.11, x,top-.06,z).rotation.y=q.ry;
         q.ph=PH.map(dd=>[x+dd*q.nx, z+dd*q.nz]); q.ph.forEach(([u,v])=>pin(p,u,top,v));
@@ -3937,7 +3938,7 @@ function canal(p){
       { const sv=seed; seed=2468; let last='';
         const put=(d,o,kinds,h0,h1)=>{ const q=at(d), x=q.x-so*(rw+o)*q.nx, z=q.z-so*(rw+o)*q.nz;
           if(q.z<97 || (o<6 && (Math.abs(z-120)<7 || PLs.some(t=>Math.hypot(t.x-so*(rw+2.7)*t.nx-x,t.z-so*(rw+2.7)*t.nz-z)<2.6)))) return;   // เว้นป้อมและเสาไฟฟ้า
-          let k; do k=kinds[rnd()*kinds.length|0]; while(k===last); last=k; RTREE.push([x,z,k,rnd(h0,h1)]); };
+          let k; do k=kinds[rnd()*kinds.length|0]; while(k===last); last=k; const hh=rnd(h0,h1); if(o<6 && LT-d<40.5) return; RTREE.push([x,z,k,hh]); };   // เว้นแถวหน้าช่วงร้านค้าริมทางเข้า (J&T กาแฟ ตัดผม)
         for(let d=0;d<LT-27;d+=rnd(5,9)) put(d, rnd(3.6,5), ['plumeria','golden','pink','bush'], 3.6,5.6);
         for(let d=3;d<LT-30;d+=rnd(7,12)) put(d, rnd(9,13), ['broad','flame','palm','asoke','hukwang','pink','golden'], 7,11);
         seed=sv; }
