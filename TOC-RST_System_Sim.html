@@ -243,7 +243,7 @@ const GR = {w:5.8, r:3.6, d:7.4, g:4.6, h:3.78, s:1.2};              // ช่�
 const officeGlass = [];                                           // กระจกห้องทำงาน [วัสดุ, ความทึบเมื่อมองจากนอกอาคาร]
 const OF = {a:-16.8, b:3.4, d:4.5};                              // ห้องทำงานชั้น 2 หลังหน้าต่างด้านหลังอาคาร (x a..b ลึก d)
 const ANX = 3;                                                    // ระยะที่กลุ่มอาคาร Generator/MDB/Day Tank/ดาดฟ้า CDU ห่างออกจากผนังตึก MSC (ทิศเหนือ)
-const MDB = {x0:10.3, x1:15.0, za:66+16+ANX, zb:66+21+ANX, y0:.9, dz:66+19.65+ANX, dw:1.0, dh:2.1, ez:66+19.6+ANX};   // ez: ประตูด้านนอก (ผนัง +x)   // ห้อง MDB ต่อปลายแท่น Generator (พิกัดในอาคาร)
+const MDB = {x0:10.3, x1:13.7, za:66+16+ANX, zb:66+21+ANX, y0:.9, dz:66+19.65+ANX, dw:1.0, dh:2.1, ez:66+19.6+ANX};   // ez: ประตูด้านนอก (ผนัง +x)   // ห้อง MDB ต่อปลายแท่น Generator (พิกัดในอาคาร)
 const ENT = {a:4.6, b:2.8, v:2.4, dh:2.3, e:.3};                      // ประตูทางเข้าบนผนังขวาของช่องเว้า: ช่วง z1-a ถึง z1-b โถงลึก v                                  // ห้อง รปภ. ยุบเข้าไปที่มุมชั้นล่างด้านหลังอาคาร
 const BLD = {x0:-20, x1:16, z0:24.2, z1:66, f:4.2, h:16.8, fin:32.2};
 const ZN = BLD.z1 + .6 + 5*.32;                                   // แนวผนังด้านลานจอด (ทิศเหนือ) ทุกชั้น ยื่นออกมาเสมอบันไดหน้าขั้นล่างสุด ยกเว้นมุมห้อง รปภ. (x0..-17) ที่คงแนว z1
@@ -1899,15 +1899,15 @@ function buildingBack(p){
       for(const z of [dz-.08,d1]) span(p, M.galv, a-.04,a+t, y0,y0+dh+.08, z,z+.08); span(p, M.galv, a-.04,a+t, y0+dh,y0+dh+.08, dz-.08,d1+.08);
       span(p, M.paint, a-.03,a, y0+dh+.25,y0+dh+.65, dz-.2,d1+.2);                                         // ป้าย MDB
       span(p, M.red, a-.035,a-.03, y0+dh+.3,y0+dh+.6, dz-.1,dz+.1);
-      span(p, M.louv, a+2.8,a+4.0, y0+1.25,y0+2.05, zb,zb+.03); for(const x of [a+2.76,a+4.0]) span(p, M.galv, x,x+.04, y0+1.21,y0+2.09, zb,zb+.05);   // เกล็ดระบายอากาศด้านหน้า
-      span(p, M.galv, a+2.76,a+4.04, y0+1.21,y0+1.25, zb,zb+.05); span(p, M.galv, a+2.76,a+4.04, y0+2.05,y0+2.09, zb,zb+.05);
+      const lx=b-1.6; span(p, M.louv, lx+.04,lx+1.24, y0+1.25,y0+2.05, zb,zb+.03); for(const x of [lx,lx+1.24]) span(p, M.galv, x,x+.04, y0+1.21,y0+2.09, zb,zb+.05);   // เกล็ดระบายอากาศด้านหน้า
+      span(p, M.galv, lx,lx+1.28, y0+1.21,y0+1.25, zb,zb+.05); span(p, M.galv, lx,lx+1.28, y0+2.05,y0+2.09, zb,zb+.05);
       for(const zz of [za+1.5,zb-1.5]) span(p, M.white, (a+b)/2-.6,(a+b)/2+.6, H-.05,H-.02, zz-.15,zz+.15);  // โคมไฟ
       // ตู้ MDB สีเทาเรียงชิดผนังด้านใน มีมือจับ มิเตอร์ และไฟแสดงสถานะ
       const cab=std(0xb9c0c6,.5,.35), cabD=std(0x8d959c,.5,.35);
-      for(let i=0;i<4;i++){ const x0=a+t+.3+i*1.0, x1=x0+.96, zf=za+t+.8;                               // ตู้เรียงชิดผนังด้านหลัง หันหน้าเข้าห้อง
+      for(let i=0;i<3;i++){ const x0=a+t+.25+i*.86, x1=x0+.82, zf=za+t+.8;           // ห้องแคบลง: ตู้ 3 ตู้                               // ตู้เรียงชิดผนังด้านหลัง หันหน้าเข้าห้อง
         span(p, cab, x0,x1, y0,y0+2.2, za+t,zf); span(p, cabD, x0+.03,x1-.03, y0+.05,y0+2.15, zf,zf+.02);
         span(p, M.galv, x1-.15,x1-.11, y0+1.0,y0+1.25, zf+.02,zf+.06);
-        for(const [k,c] of [[0,M.red],[1,std(0x3fbf4f,.4,0,null,0,{emissive:0x1f8f2f})],[2,std(0xf2c230,.4,0)]]) cyl(p, c, .03,.03, x0+.25+k*.15,y0+1.8,zf+.03,'z');
+        for(const [k,c] of [[0,M.red],[1,std(0x3fbf4f,.4,0,null,0,{emissive:0x1f8f2f})],[2,std(0xf2c230,.4,0)]]) cyl(p, c, .03,.03, x0+.2+k*.15,y0+1.8,zf+.03,'z');
         span(p, M.black, x0+.2,x0+.5, y0+1.4,y0+1.65, zf+.02,zf+.04); }
       span(p, cab, a+t,a+t+.6, y0,y0+2.0, za+t+1.2,za+t+2.2);                                              // ตู้ ATS ข้างประตู
       span(p, std(0xd23a2a,.5,.1), a+t+.02,a+t+.25, y0+1.2,y0+1.7, za+t+.02,za+t+.2); }                    // ถังดับเพลิงแขวนผนัง
