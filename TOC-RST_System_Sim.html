@@ -242,7 +242,8 @@ const trX = i => (i - 2.5) * GAP + (i > 3 ? 0.4 : 0);
 const GR = {w:5.8, r:3.6, d:7.4, g:4.6, h:3.78, s:1.2};              // ช่องเว้ามุมอาคาร กว้าง w ลึก d / ห้อง รปภ. กว้าง r กระจกหน้าห้องลึก g
 const officeGlass = [];                                           // กระจกห้องทำงาน [วัสดุ, ความทึบเมื่อมองจากนอกอาคาร]
 const OF = {a:-16.8, b:3.4, d:4.5};                              // ห้องทำงานชั้น 2 หลังหน้าต่างด้านหลังอาคาร (x a..b ลึก d)
-const ANX = 3;                                                    // ระยะที่กลุ่มอาคาร Generator/MDB/Day Tank/ดาดฟ้า CDU ห่างออกจากผนังตึก MSC (ทิศเหนือ)
+const ANX = 3, AX = -2;   // AX: เลื่อนทั้งกลุ่ม Generator/MDB/Day Tank/ดาดฟ้า CDU ไปทางทิศตะวันออก 2 ม. (-x)
+                                                   // ระยะที่กลุ่มอาคาร Generator/MDB/Day Tank/ดาดฟ้า CDU ห่างออกจากผนังตึก MSC (ทิศเหนือ)
 const MDB = {x0:10.3, x1:13.7, za:66+16+ANX, zb:66+21+ANX, y0:.9, dz:66+19.65+ANX, dw:1.0, dh:2.1, ez:66+19.6+ANX};   // ez: ประตูด้านนอก (ผนัง +x)   // ห้อง MDB ต่อปลายแท่น Generator (พิกัดในอาคาร)
 const ENT = {a:4.6, b:2.8, v:2.4, dh:2.3, e:.3};                      // ประตูทางเข้าบนผนังขวาของช่องเว้า: ช่วง z1-a ถึง z1-b โถงลึก v                                  // ห้อง รปภ. ยุบเข้าไปที่มุมชั้นล่างด้านหลังอาคาร
 const BLD = {x0:-20, x1:16, z0:24.2, z1:66, f:4.2, h:16.8, fin:32.2};
@@ -1829,7 +1830,9 @@ function buildingBack(p){
     cyl(p, coneM, .16,.7, x,.4,z, '', .03);
     for(const y of [.36,.54]){ const r=.16-.13*(y-.05)/.7+.006; cyl(p, M.galv, r+.006,.08, x,y,z, '', r-.006); }
   }
-  { const Z=BLD.z1+ANX, Z0=ZN;                                         // กลุ่ม Generator ห้อง MDB ห้อง Day Tank และอาคาร 1 ชั้น ขยับออกจากตึก ANX ม.
+  const pB=p;
+  { const p=new THREE.Group(); p.position.x=AX; pB.add(p); const Z=BLD.z1+ANX, Z0=ZN;   // ทั้งกลุ่มเลื่อนตามแกน x ด้วย AX
+                                          // กลุ่ม Generator ห้อง MDB ห้อง Day Tank และอาคาร 1 ชั้น ขยับออกจากตึก ANX ม.
   // ── Generator แบบตู้คอนเทนเนอร์บนแท่นปูนยกสูง หน้าลานจอด: ผนังลอนตู้ เกล็ดระบายอากาศ ประตูบริการ ฝาครอบหม้อน้ำบนหลังคา ราวกันตก บันได เสาหลักแดงขาว
   {
     const gx0=-3.5, gx1=10.3, gz0=Z+16, gz1=Z+21, ph=.9, cx0=gx0+.8, cx1=cx0+12.2, cz0=gz0+1.2, cz1=cz0+2.5, cy0=ph+.15, cy1=cy0+2.9;
@@ -4599,7 +4602,7 @@ const mdbDoors = [[MDB.x0,MDB.dz,1],[MDB.x1,MDB.ez,-1]].map(([x,z,s],k) => {   /
   span(src, dm, Math.min(u(.02),u(.07)),Math.max(u(.02),u(.07)), y0,y0+dh-.02, 0,w);
   for(const [p0,p1] of [[.07,.1],[-.03,.02]]) span(src, M.galv, Math.min(u(p0),u(p1)),Math.max(u(p0),u(p1)), y0+.95,y0+1.0, w-.2,w-.08);
   span(src, M.white, Math.min(u(.065),u(.072)),Math.max(u(.065),u(.072)), y0+1.4,y0+1.7, .25,w-.25);
-  const g=bake(src); g.position.set(x+DX,0,z+.01+DZ);
+  const g=bake(src); g.position.set(x+AX+DX,0,z+.01+DZ);
   const hit=new THREE.Mesh(new THREE.BoxGeometry(.15,dh,w)); hit.position.set(u(.05),y0+dh/2,w/2); hit.visible=false; hit.userData.i=MDB_HIT+k; g.add(hit);
   return {g, hit, s, open:false};
 });
