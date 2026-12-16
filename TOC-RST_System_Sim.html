@@ -3202,6 +3202,14 @@ function sevenStore(){
       cyl(g, m, .17,.55, 0,1.1,0,'',.2); if(apron) span(g, std(apron,.8,0), -.15,.15, .85,1.32, .17,.19);
       for(const a of [-1,1]){ bar(g, m, V(a*.22,1.33,0), V(a*.26,1.1,.12), .05); bar(g, skin, V(a*.26,1.1,.12), V(a*.12,1.12,.38), .04); }
       cyl(g, skin, .05,.1, 0,1.42,0); mesh(g, new THREE.SphereGeometry(.12,12,9), skin, 0,1.56,0).scale.y=1.12; mesh(g, new THREE.SphereGeometry(.127,12,8,0,Math.PI*2,0,Math.PI*.52), cap?std(cap,.7,0):hair, 0,1.58,-.015); };
+    // ลูกค้ายืนซื้อของหน้าช่องขาย หันหน้าเข้าร้าน (-x)
+    const cust=(z,shirt,pants,hr,bag)=>{ const g=new THREE.Group(), m=std(shirt,.8,0), pm=std(pants,.8,0); g.position.set(X1+.62,.03,z); g.rotation.y=-Math.PI/2; R.add(g);
+      for(const a of [-.1,.1]){ span(g, pm, a-.08,a+.08, .05,.85, -.08,.09); span(g, std(0x2a2a2a,.7,0), a-.08,a+.08, 0,.07, -.08,.14); }
+      cyl(g, m, .17,.55, 0,1.1,0,'',.2); bar(g, m, V(-.22,1.33,0), V(-.25,1.08,.1), .05); bar(g, skin, V(-.25,1.08,.1), V(-.14,1.12,.34), .04); bar(g, m, V(.22,1.33,0), V(.25,1.05,0), .05); bar(g, skin, V(.25,1.05,0), V(.25,.8,.02), .04);
+      if(bag) mesh(g, new THREE.BoxGeometry(.18,.24,.1), std(bag,.6,0), .26,.62,.02);
+      cyl(g, skin, .05,.1, 0,1.42,0); mesh(g, new THREE.SphereGeometry(.12,12,9), skin, 0,1.56,0).scale.y=1.12; mesh(g, new THREE.SphereGeometry(.127,12,8,0,Math.PI*2,0,Math.PI*.52), std(hr||0x1c1814,.9,0), 0,1.58,-.015);
+      if(!hr) span(g, std(0x1c1814,.9,0), -.11,.11, 1.32,1.58, -.13,-.05); };
+    cust(229.3,0x5b86b8,0x2e3440,null,0xf2f2ee); cust(230.35,0xe8d27a,0x3a4a6a,0x3a2a22); cust(226.7,0xd98f8f,0x2e3440,null,0xd4262c); cust(222.95,0x6a8f6a,0x5a4a3a,0x2a2420); cust(220.4,0x8a6ac4,0x2e3440,null,0xf2f2ee);
     // 1) โกดังอาหาร: ตู้คอนเทนเนอร์ล่างเหลือง บนดำ ป้ายดำตัวอักษรเหลือง แถวเมนูเหลืองใต้ช่องขาย
     { const z0=228.3, z1=231.1, zm=(z0+z1)/2, yl=rib(0xe8b51e), bk=rib(0x23262a);
       body(z0,z1,yl,bk,1.1); span(R, yl, X0-.05,X1+.15, 2.45,2.6, z0-.05,z1+.05);
@@ -3228,7 +3236,7 @@ function sevenStore(){
       decal(R, cv(512,180,(q,W,H)=>{ q.fillStyle='#f4f4f0'; q.fillRect(0,0,W,H); q.fillStyle='#e0522a'; q.beginPath(); q.moveTo(0,H); q.quadraticCurveTo(80,40,190,70); q.lineTo(150,H); q.fill(); q.fillStyle='#f08a1f'; q.font=`900 120px ${th}`; q.textAlign='left'; q.fillText('หม่าล่า',140,140); q.strokeStyle='#c0262a'; q.lineWidth=4; q.strokeText('หม่าล่า',140,140); }), 2.3,.8, FX,.5,zm, Math.PI/2); } }
   // รถลูกค้า และมอเตอร์ไซค์ข้างมุมร้าน
   const cg=new THREE.Group(); cg.position.y=.035; R.add(cg); const nz=Math.PI/2, zc=Z1+4.85;
-  carAt(50.1,zc,nz,'sedan',0x9aa0a4,cg); carAt(52.7,zc,nz,'sedan',0xf2f2ee,cg); carAt(57.9,zc+.3,nz,'pickup',0xf2f2ee,cg); carAt(66,219,CN.a,'suv',0xeeeeea,cg);
+  carAt(52.7,zc,nz,'sedan',0xf2f2ee,cg); carAt(57.9,zc+.3,nz,'pickup',0xf2f2ee,cg); carAt(66,219,CN.a,'suv',0xeeeeea,cg);
   const bc=[std(0x1d1f22,.35,.3),std(0xa3262a,.35,.3),std(0x2f3d6b,.35,.3)]; // (ช่องระหว่าง 7-Eleven กับร้านข้าวมันไก่เป็นร้านบะหมี่เกี๊ยว ดู foodShops)
   bake(R);
 }
