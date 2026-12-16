@@ -1952,7 +1952,14 @@ function buildingBack(p){
     const pw=2.4, zp=za+pw;
     // ช่องเว้าผนังข้างอาคาร (ฝั่งทางเดินข้าง ชิดมุมปลายอาคาร) สูงเต็มชั้น ด้านในมีประตูเหล็กและบันไดปูนขึ้นลง
     const rz0=zb-3.1, rz1=zb-.4, rd=1.8, rx=xb-rd, ry=ah-.35;
-    span(p, B, xa,xb, 0,ah, zp,rz0); span(p, B, xa,rx, 0,ah, rz0,zb); span(p, B, xb-.4,xb, 0,ah, rz1,zb); span(p, B, rx,xb, ry,ah, rz0,zb);   // ผนังปลายเจาะทะลุใต้บันได เหลือเสามุม
+    span(p, B, xa,rx, 0,ah, zp,zb); span(p, B, xb-.4,xb, 0,ah, rz1,zb); span(p, B, rx,xb, ry,ah, zp,zb);   // ผนังฝั่งทางเดินข้างยุบเข้าไปทั้งแนว (แบบรูปถ่าย) เหลือคานชายคายื่นด้านบน และเสามุม
+    { span(p, B, xb-.35,xb, 0,ry, zp,zp+.35); span(p, M.conc, rx,xb, 0,.04, zp,rz0);                             // เสาปลายด้านทางเดินลอด พื้นปูนใต้ชายคา
+      span(p, M.white, rx,xb-.02, ry-.02,ry, zp,rz0);                                                            // ฝ้าใต้ชายคา
+      for(let z=zp+1.0;z+1.6<rz0-.3;z+=1.75){ span(p, M.louv, rx,rx+.03, .45,ry-.45, z,z+1.6); for(const zz of [z,z+1.56]) span(p, M.white, rx,rx+.05, .45,ry-.45, zz,zz+.04); }   // แผงเกล็ดระบายอากาศบนผนังที่ยุบเข้าไป
+      const hz=rz0-.45, hr=std(0xb3242a,.5,.1);                                                                    // ตู้สายฉีดน้ำดับเพลิงแดงข้างประตู ท่อแดงลงพื้น
+      span(p, hr, rx+.05,rx+.35, .55,1.35, hz-.3,hz+.3); span(p, M.white, rx+.35,rx+.36, .75,1.15, hz-.2,hz+.2);
+      cyl(p, hr, .05,.55, rx+.2,.28,hz); bar(p, hr, V(rx+.2,.1,hz), V(rx+.6,.1,hz+.3), .05);
+      for(const z of [zp+.6,(zp+rz0)/2]) span(p, M.white, rx+.6,rx+.9, ry-.03,ry-.02, z-.25,z+.25); }            // โคมไฟใต้ชายคา
     span(p, B, xa,xb, ah-.55,ah, za,zp);
     { const sl=.6, dz0=rz0+.5, dz1=dz0+1.0, dM=std(0x7d858c,.5,.4);
       span(p, M.conc, rx,xb-.4, 0,.04, rz0,zb); span(p, M.conc, xb-.4,xb, 0,.04, rz0,rz1);                                                         // พื้นช่องเว้า
