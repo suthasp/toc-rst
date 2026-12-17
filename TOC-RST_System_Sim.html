@@ -1716,8 +1716,6 @@ function buildingBack(p){
   span(p, M.road, x0-14,x1, -.4,.01, Z,Z+30);
   for(let x=x0-12;x<x1;x+=6) span(p, M.joint, x-.015,x+.015, .01,.014, Z,Z+30);
   span(p, M.conc, -10.5,7.5, .01,.13, Z,Z+5.2);
-  for(let x=-1.5;x<xg1;x+=2.6) span(p, M.paint, x-.06,x+.06, .01,.016, Z+6.2,Z+11);
-  for(let x=-.2;x<6;x+=2.6) span(p, M.conc, x-.6,x+.6, .01,.14, Z+6.5,Z+6.7);
   const ia=-17.7, ib=-15.3, iz0=Z+9.2+1.5, iz1=Z+23.4+1.5;   // +1.5: ขยับตามกลุ่มอาคาร Gen ไปทางเหนือ
                // เกาะกลาง (ย้ายออกห่างตึก ชิดซ้าย) ยืดทั้งสองปลาย ปลายด้านเหนือโค้งมน
   { const R=(ib-ia)/2, cx=(ia+ib)/2, cz=iz1-R, cz0=iz0+4.2+R;                                   // ปลายโค้งมนทั้งสองด้าน (ตัดปลายด้านตึกออก 4.2 ม. ปลายมนเลยตู้ดับเพลิงไปเล็กน้อย)
@@ -1826,9 +1824,19 @@ function buildingBack(p){
     const park=(za,zb,list)=>{ const zc=(za+zb)/2; for(const [k,s,t,c] of list) car(st(-15,k), s<0?(za+zc)/2:(zc+zb)/2, nose(s), t, c); };
     park(99.5,111.5, [[1,-1,'pickup',0xf4f4f1],[2,-1,'pickup',0xf4f4f1],[5,-1,'sedan',0x15171a],[3,1,'suv',0x4a4f55],[7,1,'sedan',0xb9bdc2]]);
     park(119.5,130, [[2,-1,'suv',0xeeeeea],[6,1,'hatch',0x9c2a2a],[8,-1,'pickup',0xf4f4f1]]);
+    // ลานจอดรถยนต์ระหว่างตึก ห้อง Gen และตู้ Generator (แบบรูปถ่าย): แถวใต้ชิดตึก และแถวเหนือหน้าแท่น Generator ต่อยาวถึงหน้าห้อง Gen
+    // ทุกคันถอยเข้าซอง หัวรถหันออกหาทางวิ่งกลางลาน  (z0r/z1r: ขอบแถวใต้/เหนือ, sx: กึ่งกลางช่อง)
+    { const z0r=Z+5.3, z1r=Z+20.2, dl=4.9, sx=[-12,-9.5,-7,-4.5,-2,.5];                           // 2 แถว แถวละ 6 ช่อง ต่อยาวถึงหน้าห้อง Gen
+      const ln=(x0,x1,z0,z1)=>span(p, M.paint, x0,x1, .01,.016, z0,z1);
+      for(const x of [...sx.map(v=>v-1.25),sx[sx.length-1]+1.25]){ ln(x-.06,x+.06, z0r,z0r+dl); ln(x-.06,x+.06, z1r-dl,z1r); }   // เส้นแบ่งช่องแถวใต้/เหนือ
+      ln(sx[0]-1.25,sx[sx.length-1]+1.25, z0r+dl-.06,z0r+dl+.06); ln(sx[0]-1.25,sx[sx.length-1]+1.25, z1r-dl-.06,z1r-dl+.06);   // เส้นท้ายช่อง (ฝั่งทางวิ่ง)
+      const S=[['suv',0xb9bdc2],['pickup',0xf4f4f1],['suv',0xf2f2ee],['sedan',0xf2f2ee],['pickup',0xf4f4f1],['hatch',0xf4f4f1]];   // แถวใต้ ชิดตึก
+      S.forEach((c,k)=>{ if(c) car(sx[k], z0r+2.45, -Math.PI/2, c[0], c[1]); });
+      const N=[['pickup',0xf4f4f1],['suv',0xf2f2ee],null,['sedan',0x4a4f55],['pickup',0xf4f4f1],['sedan',0x2c3136]];   // แถวเหนือ หน้าแท่น Generator
+      N.forEach((c,k)=>{ if(c) car(sx[k], z1r-2.45, Math.PI/2, c[0], c[1]); }); }   // ทุกคันถอยเข้าซอง หัวรถหันออกทางวิ่ง
   }
   const coneM = std(0xd8743c, .7, 0);                                    // สีส้มซีดของกรวยยางกลางแดด
-  for(const [x,z] of [[-2,Z+12],[3.2,Z+12.6],[-8.5,Z+5.6]]){
+  for(const [x,z] of [[-13.2,Z+13.4],[-12.4,Z+11.9]]){   // กรวยหน้าทางวิ่งกลางลานจอด
     // กรวยจราจร: ฐานสี่เหลี่ยมสีดำ ตัวกรวยปลายแหลมชี้ขึ้น แถบสะท้อนแสงสีเทา 2 แถบ
     span(p, M.black, x-.2,x+.2, .01,.05, z-.2,z+.2);
     cyl(p, coneM, .16,.7, x,.4,z, '', .03);
