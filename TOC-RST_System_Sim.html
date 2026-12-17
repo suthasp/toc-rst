@@ -1719,11 +1719,14 @@ function buildingBack(p){
   for(let x=-1.5;x<xg1;x+=2.6) span(p, M.paint, x-.06,x+.06, .01,.016, Z+6.2,Z+11);
   for(let x=-.2;x<6;x+=2.6) span(p, M.conc, x-.6,x+.6, .01,.14, Z+6.5,Z+6.7);
   const ia=-17.7, ib=-15.3, iz0=Z+9.2, iz1=Z+23.4;              // เกาะกลาง (ย้ายออกห่างตึก ชิดซ้าย) ยืดทั้งสองปลาย ปลายด้านเหนือโค้งมน
-  { const R=(ib-ia)/2, cx=(ia+ib)/2, cz=iz1-R;
-    span(p, M.conc, ia,ib, .01,.18, iz0,cz);
+  { const R=(ib-ia)/2, cx=(ia+ib)/2, cz=iz1-R, cz0=iz0+R;                                       // ปลายโค้งมนทั้งสองด้าน
+    span(p, M.conc, ia,ib, .01,.18, cz0,cz);
     mesh(p, new THREE.CylinderGeometry(R,R,.17,28,1,false,-Math.PI/2,Math.PI), M.conc, cx,.095,cz);
-    for(let z=iz0+.2;z<cz;z+=.7) for(const [u,v] of [[ib-.06,ib+.04],[ia-.04,ia+.06]]) span(p, (z-iz0)/.7%2<1?M.red:M.white, u,v, .01,.24, z,Math.min(z+.7,cz));   // ขอบแดงขาวทั้งสองข้าง
-    const n=7; for(let k=0;k<n;k++){ const a=(k+.5)/n*Math.PI, b=box(p, k%2?M.white:M.red, Math.PI*R/n+.02,.23,.1, cx+(R-.01)*Math.cos(a),.125,cz+(R-.01)*Math.sin(a)); b.rotation.y=-(a+Math.PI/2); } }
+    mesh(p, new THREE.CylinderGeometry(R,R,.17,28,1,false,Math.PI/2,Math.PI), M.conc, cx,.095,cz0);
+    for(let z=cz0;z<cz;z+=.7) for(const [u,v] of [[ib-.06,ib+.04],[ia-.04,ia+.06]]) span(p, (z-cz0)/.7%2<1?M.red:M.white, u,v, .01,.24, z,Math.min(z+.7,cz));   // ขอบแดงขาวทั้งสองข้าง
+    const n=7; for(let k=0;k<n;k++){ const a=(k+.5)/n*Math.PI;
+      const b=box(p, k%2?M.white:M.red, Math.PI*R/n+.02,.23,.1, cx+(R-.01)*Math.cos(a),.125,cz+(R-.01)*Math.sin(a)); b.rotation.y=-(a+Math.PI/2);
+      const c=box(p, k%2?M.white:M.red, Math.PI*R/n+.02,.23,.1, cx+(R-.01)*Math.cos(a),.125,cz0-(R-.01)*Math.sin(a)); c.rotation.y=a-Math.PI/2; } }
   { // ตู้สายฉีดน้ำดับเพลิง (fire hose cabinet) สีแดงบนขาเหล็ก ปลายเกาะด้านตึก พร้อมท่อน้ำดับเพลิงสีแดงลงดิน
     const fr=std(0xa3252e,.55,.25), fz=iz0+5, fx=(ia+ib)/2-.2, y0=.18;
     span(p, fr, fx-.55,fx+.55, y0+.45,y0+1.75, fz-.13,fz+.13);
