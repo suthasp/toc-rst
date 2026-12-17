@@ -4303,6 +4303,69 @@ function canal(p){
           for(let k=0;k<5;k++) cyl(p, std(0xa0262a,.6,.1), .025,yd+1.9, hx0+.4+k*.05,(yd+1.9)/2+.05,hz0+.3);
           span(p, gv, hx0+.25,hx0+.85, 0,.55, hz0-.25,hz0+.25);                                                                     // บ่อพัก/กล่องดึงสาย
         }
+        // หม้อแปลงนั่งร้าน 2 เสา (แบบรูปถ่าย): เสาคอนกรีตเหลี่ยม 2 ต้น คานคอนกรีตคู่รับหม้อแปลง ปลายคานแดง เสาค้ำใต้คาน
+        //   ชิดหน้าตู้ Housing (ตู้อยู่ด้านหลังหม้อแปลง) คอนสายเหล็ก 3 ชั้น ลูกถ้วยแขวน ดรอปเอาต์ฟิวส์ ล่อฟ้า สายดำลงขั้วแรงสูงหม้อแปลง ท่อสายแรงต่ำลงตามเสาเข้ากล่องดึงสาย
+        //   ทั้งชุดสร้างในกลุ่ม TG แล้วหมุนให้หน้าหม้อแปลง (ป้าย 1250/QTC) หันไปทิศตะวันตก (+x) แนวเสาวางตามแนวเหนือ-ใต้ ข้างตู้ Housing
+        { const TG=new THREE.Group(); TG.position.set(hx1+3.2,0,(hz0+hz1)/2); TG.rotation.y=Math.PI/2; p.add(TG);
+          const gvW=std(0xb9bcbe,.35,.75), zc=TG.position.z+1.2+.18;                                       // แนวท่อแรงต่ำ (ฝั่งเหนือของเสา) ในพิกัดโลก
+          span(p, gvW, hx1-.2,TG.position.x-.08, .02,.16, zc-.08,zc+.08);                                   // รางสายแรงต่ำบนพื้นเข้ากล่องดึงสาย
+        (p=>{ const tx=0, tz=0, d=1.2, X=[tx-d,tx+d], cn=std(0xbdbbb5,.9,0,gRain,4), gv=std(0xb9bcbe,.35,.75), tk=std(0xa9aba1,.55,.35),
+            por=std(0x2a2422,.45,.1), wh=std(0xe9e6dc,.35,.05), blk=std(0x1d1e20,.7,.1), ylw=std(0xe2b616,.5,.1), yb=3.3;
+          // ชั้นคอน (ด้านหน้า): บนสุด = คอนคู่บนหัวเสา + ลูกถ้วยแขวน, ถัดลงมา = ดรอปเอาต์ฟิวส์, ล่าง = ล่อฟ้า (arrester)
+          const yC=9.6, yB=8.6, yA=7.0, H=yC+.12;
+          for(const x of X){ span(p, cn, x-.13,x+.13, 0,H, tz-.13,tz+.13); span(p, cn, x-.2,x+.2, 0,.25, tz-.2,tz+.2);   // เสาคอนกรีตเหลี่ยม
+            for(let y=.8;y<H-.2;y+=.45) span(p, M.gap, x-.03,x+.03, y,y+.05, tz+.13,tz+.131);                     // รูเจาะหน้าเสา
+            span(p, ylw, x+(x<tx?.1:-.1)-.008,x+(x<tx?.1:-.1)+.008, .2,H-.2, tz+.13,tz+.145);                        // สายดินเหลืองตามเสา
+            for(const s of [-1,1]) decal(p, cv(64,128,(g,w,h)=>{ g.fillStyle='#c9c7c0'; g.fillRect(0,0,w,h); g.fillStyle='#c0262c'; g.font='bold 14px Arial'; g.textAlign='center'; g.fillText('CO',w/2-10,18);
+              g.font='bold 52px Tahoma'; g.fillText('ส',w/2,66); g.fillStyle='#555'; g.font='12px Arial'; g.fillText('12.20',w/2,98); g.fillText('30/10/69',w/2,116); }), .24,.48, x,1.6,tz+s*.14, s>0?0:Math.PI); }
+          for(const s of [-1,1]){ span(p, cn, X[0]-.5,X[1]+.5, yb-.32,yb, tz+s*.3-.14,tz+s*.3+.14);                   // คานคอนกรีตคู่รับหม้อแปลง
+            for(const x of [X[0]-.5,X[1]+.5]) span(p, M.red, x-.02,x+.02, yb-.3,yb-.02, tz+s*.3-.15,tz+s*.3+.15);      // ปลายคานแดง
+            for(const x of X) span(p, gv, x-.12,x+.12, yb-.85,yb-.32, tz+s*.45-.01,tz+s*.45+.01); }                  // แผ่นเหล็กยึดคานกับเสา
+          span(p, cn, tx-.15,tx+.15, 0,yb-.32, tz-.15,tz+.15);                                                        // เสาค้ำกลางใต้คาน (ต้นเดียว)
+          span(p, gv, tx-.12,tx+.12, yb-.85,yb-.32, tz+.15,tz+.16);
+          span(p, cn, tx-.45,tx+.45, 0,.3, tz-.45,tz+.45);                                                            // ฐานเสาค้ำ
+          // หม้อแปลง 1250 kVA (QTC): ถังสีเทาครีม ครีบระบายความร้อนเต็มหน้า ป้าย 1250 + QTC กลางหน้า ขั้วแรงสูง 3 ขั้วบนฝา
+          const t0=yb+.1, t1=t0+1.2;
+          span(p, gv, tx-.8,tx+.8, yb,t0, tz-.55,tz+.55);                                                            // แท่นเหล็กรอง
+          span(p, tk, tx-.68,tx+.68, t0,t1, tz-.36,tz+.36); span(p, tk, tx-.74,tx+.74, t1,t1+.07, tz-.44,tz+.44);     // ถัง + ฝา
+          span(p, tk, tx-.7,tx+.7, t0,t0+.12, tz-.5,tz+.5);                                                          // ขอบล่าง
+          for(let x=tx-.64;x<=tx+.65;x+=.06) for(const s of [-1,1]) span(p, tk, x-.01,x+.01, t0+.14,t1-.06, tz+s*.36,tz+s*.56);   // ครีบหน้า/หลัง
+          for(let z=tz-.3;z<=tz+.3;z+=.07) for(const s of [-1,1]) span(p, tk, tx+s*.68,tx+s*.82, t0+.14,t1-.06, z-.01,z+.01);    // ครีบข้าง
+          decal(p, cv(96,96,(g,w,h)=>{ g.fillStyle='#f4f4f0'; g.fillRect(0,0,w,h); g.strokeStyle='#333'; g.lineWidth=3; g.strokeRect(2,2,w-4,h-4); g.fillStyle='#222'; g.font='bold 30px Arial'; g.textAlign='center'; g.fillText('1250',w/2,32);
+            g.fillStyle='#fff'; g.fillRect(6,40,w-12,50); g.fillStyle='#c0262c'; g.font='bold 34px Arial'; g.fillText('Q',w/2-18,78); g.fillStyle='#1d4f9a'; g.fillText('TC',w/2+14,78); }), .3,.3, tx,t1-.32,tz+.57, 0);
+          decal(p, cv(64,32,(g,w,h)=>{ g.fillStyle='#ddd'; g.fillRect(0,0,w,h); g.fillStyle='#c0262c'; g.font='9px Arial'; g.fillText('CAPACITY',4,12); g.fillText('1 4 4 0 1',6,26); }), .16,.08, tx-.5,t1-.3,tz+.57, 0);
+          const hv=[-.28,0,.28].map(dx=>V(tx+dx,t1+.55,tz-.05));
+          for(const q of hv){ for(let k=0;k<4;k++) cyl(p, por, .065-.015*(k%2),.11, q.x,t1+.12+k*.11,q.z); cyl(p, gv, .015,.08, q.x,q.y,q.z); }   // ขั้วแรงสูง (กระเบื้องสีดำ)
+          for(let i=0;i<4;i++) cyl(p, wh, .035,.2, tx-.3+i*.2,t1+.16,tz-.3);                                         // ขั้วแรงต่ำด้านหลัง
+          // คอนเหล็กชุบกัลวาไนซ์ยึดหน้าเสา
+          span(p, gv, X[0]-.35,X[1]+.1, yC-.07,yC+.07, tz+.13,tz+.19); span(p, gv, X[0]-.1,X[1]+.1, yC-.3,yC-.18, tz+.13,tz+.19);   // คอนคู่บนหัวเสา
+          span(p, gv, X[0]-.35,X[1]+.1, yB-.07,yB+.07, tz+.13,tz+.19);                                                 // คอนดรอปเอาต์
+          span(p, gv, X[0]-.1,X[1]+.1, yA-.06,yA+.06, tz+.13,tz+.19);                                                   // คอนล่อฟ้า
+          for(const x of X) for(const y of [yC,yC-.24,yB,yA]) span(p, gv, x-.16,x+.16, y-.1,y+.1, tz+.19,tz+.2);        // แผ่นยึด
+          const px=[tx-.75,tx-.05,tx+.6];
+          // ลูกถ้วยแขวน (ถ้วยดำ 4 ลูก) ห้อยเอียงจากคอนบน
+          const ins=px.map(x=>{ const g=new THREE.Group(); g.position.set(x,yC-.05,tz+.32); g.rotation.z=.45; p.add(g);
+            for(let k=0;k<4;k++) cyl(g, por, .075,.05, 0,-.08-k*.1,0); cyl(g, gv, .012,.42, 0,-.2,0);
+            return V(x+Math.sin(.45)*.42, yC-.05-Math.cos(.45)*.42, tz+.32); });
+          // ดรอปเอาต์ฟิวส์เอียง + จานกันนก
+          const fz=tz+.32, fb=px.map(x=>{ const g=new THREE.Group(); g.position.set(x,yB-.05,fz); g.rotation.z=-.3; p.add(g);
+            cyl(g, por, .04,.36, 0,.28,0); cyl(g, std(0x6b6e70,.5,.4), .022,.5, .07,-.05,.02);
+            span(g, gv, -.04,.11, .44,.5, -.04,.04); span(g, gv, -.04,.11, -.32,-.26, -.04,.04);
+            const dk=mesh(g, new THREE.CircleGeometry(.11,16), new THREE.MeshStandardMaterial({color:0xdfe8ee,transparent:true,opacity:.35,side:THREE.DoubleSide}), .07,-.05,.06);
+            return V(x+Math.sin(.3)*.32, yB-.05-Math.cos(.3)*.32, fz); });
+          ins.forEach((q,i)=>{ for(let k=0;k<5;k++) bar(p, gv, V(q.x,q.y-k*.06,q.z), V(q.x+.01,q.y-k*.06-.05,q.z), .008);   // โซ่ลงหัวฟิวส์
+            tube(p, blk, [q, V(q.x-.05,yB+.4,fz), V(px[i]-Math.sin(.3)*.5,yB+.45,fz)], .012, 10); });
+          // ล่อฟ้า (arrester ดำ ครีบ) บนคอนล่าง
+          const ar=[tx-.85,tx-.1,tx+.45].map(x=>{ for(let k=0;k<3;k++) cyl(p, por, .055-.012*(k%2),.07, x,yA+.1+k*.07,tz+.3); cyl(p, gv, .015,.06, x,yA+.33,tz+.3); return V(x,yA+.36,tz+.3); });
+          // สายดำ: ฟิวส์ → ล่อฟ้า → ขั้วแรงสูง (ห้อยโค้ง), สายจากฟิวส์ขวาลงตามเสาขวา
+          fb.forEach((q,i)=>{ tube(p, blk, [q, V(q.x-.1,yA+.9,q.z+.05), V(ar[i].x+.05,yA+.55,ar[i].z), ar[i]], .014, 14);
+            const h=hv[i]; tube(p, blk, [q, V(q.x-.25+i*.15,yA-.2,q.z+.1), V(h.x+(i-1)*.25,t1+1.0,h.z+.2), h], .016, 24); });
+          tube(p, blk, [fb[2], V(X[1]-.35,yA+.4,fz), V(X[1]+.02,yA-.6,tz+.22), V(X[1]+.02,yb+.1,tz+.22)], .014, 20);
+          // สายแรงต่ำลงตามเสาเหนือในท่อเหล็ก เข้ากล่องดึงสายของตู้ Inverter
+          span(p, gv, X[0]-.24,X[0]-.12, .1,t0, tz-.06,tz+.06);
+          tube(p, blk, [V(tx-.3,t1+.3,tz-.3),V(tx-.9,t1+.4,tz-.2),V(X[0]-.18,t1-.2,tz),V(X[0]-.18,t0,tz)], .03, 16);
+          span(p, gv, X[0]-.24,X[0]-.12, .02,.16, tz-.08,tz+.08);
+        })(TG); }
         for(const [zs,dir] of [[z0,1],[z1,-1]]) for(let x=xg+1.2;x+2.5<x1-.5;x+=2.5){ const zw=zs+dir*.9; { if(dir>0 && ((x+2.5>ga-.3 && x<gb+.3) || (x+2.5>oa-.3 && x<ob+.3) || (x+2.5>hx0-.3 && x<hx1+.3))) continue; if(dir<0 && x+2.5>pa-.3 && x<pb+.3) continue;
           span(p, ws, x+.45,x+2.05, .02,.15, Math.min(zw,zw+dir*.2),Math.max(zw,zw+dir*.2)); } }           // แผงกั้นล้อคอนกรีต 2 แถว
         // แปลงหญ้าขอบคันหินชิดรั้วช่วงซ้าย (ฝั่งถนนภายใน) และต้นหูกระจง 2 ต้น กิ่งแผ่เป็นชั้น
