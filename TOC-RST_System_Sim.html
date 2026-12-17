@@ -1720,7 +1720,7 @@ function buildingBack(p){
   for(let x=-.2;x<6;x+=2.6) span(p, M.conc, x-.6,x+.6, .01,.14, Z+6.5,Z+6.7);
   const ia=-17.7, ib=-15.3, iz0=Z+9.2+1.5, iz1=Z+23.4+1.5;   // +1.5: ขยับตามกลุ่มอาคาร Gen ไปทางเหนือ
                // เกาะกลาง (ย้ายออกห่างตึก ชิดซ้าย) ยืดทั้งสองปลาย ปลายด้านเหนือโค้งมน
-  { const R=(ib-ia)/2, cx=(ia+ib)/2, cz=iz1-R, cz0=iz0+5.4+R;                                   // ปลายโค้งมนทั้งสองด้าน (ตัดปลายด้านตึกออก 5.4 ม. ให้ปลายมนอยู่ที่ตู้ดับเพลิง)
+  { const R=(ib-ia)/2, cx=(ia+ib)/2, cz=iz1-R, cz0=iz0+4.2+R;                                   // ปลายโค้งมนทั้งสองด้าน (ตัดปลายด้านตึกออก 4.2 ม. ปลายมนเลยตู้ดับเพลิงไปเล็กน้อย)
     span(p, M.conc, ia,ib, .01,.18, cz0,cz);
     mesh(p, new THREE.CylinderGeometry(R,R,.17,28,1,false,-Math.PI/2,Math.PI), M.conc, cx,.095,cz);
     mesh(p, new THREE.CylinderGeometry(R,R,.17,28,1,false,Math.PI/2,Math.PI), M.conc, cx,.095,cz0);
