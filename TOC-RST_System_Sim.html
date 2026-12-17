@@ -4527,6 +4527,17 @@ function canal(p){
           span(kg, wood, dx+.35,dx+.95, .74,.78, dz-.6,dz+.6);                                             // โต๊ะ
           for(const [x,z] of [[dx+.4,dz-.55],[dx+.9,dz-.55],[dx+.4,dz+.55],[dx+.9,dz+.55]]) span(kg, M.galv, x-.02,x+.02, .14,.74, z-.02,z+.02);
           span(kg, M.black, dx+.5,dx+.8, .78,.8, dz+.15,dz+.45);                                           // สมุดลงชื่อ
+          // วิทยุสื่อสาร (Walkie Talkie) ตั้งบนโต๊ะ และไฟฉายวางนอน
+          { const wk=std(0x1b1d20,.6,.1), wg=std(0x3a3d42,.5,.2), wx=dx+.82, wz=dz-.45;
+            span(kg, wk, wx-.025,wx+.025, .78,.95, wz-.035,wz+.035);                                         // ตัววิทยุ
+            span(kg, wg, wx+.026,wx+.03, .83,.9, wz-.028,wz+.028);                                           // ลำโพงหน้า
+            span(kg, wk, wx-.015,wx+.015, .78,.82, wz-.045,wz+.045);                                         // คลิปแบต
+            cyl(kg, wk, .009,.14, wx-.005,1.02,wz+.02); cyl(kg, wk, .008,.025, wx-.005,.965,wz-.02);        // เสาอากาศ ปุ่มหมุน
+            span(kg, std(0xd8352a,.4,0), wx+.01,wx+.028, .935,.945, wz-.02,wz-.005);                        // ไฟสถานะ
+            const fx=dx+.8, fz=dz-.12;                                                                    // ไฟฉายนอนตามแนว z
+            cyl(kg, std(0x2b2e33,.45,.5), .018,.2, fx,.798,fz, 'z');
+            cyl(kg, std(0x2b2e33,.4,.6), .026,.05, fx,.806,fz+.12, 'z');
+            mesh(kg, new THREE.CircleGeometry(.022,12), std(0xfff6d8,.2,0,null,null,{emissive:0xfff2c0,emissiveIntensity:.6}), fx,.806,fz+.146); }
           span(kg, blu, dx-.55,dx-.1, .44,.48, dz-.22,dz+.22); span(kg, blu, dx-.58,dx-.53, .48,.95, dz-.22,dz+.22);   // เก้าอี้
           for(const [x,z] of [[dx-.53,dz-.2],[dx-.12,dz-.2],[dx-.53,dz+.2],[dx-.12,dz+.2]]) span(kg, M.galv, x-.015,x+.015, .14,.44, z-.015,z+.015);
           for(const z of [dz-.1,dz+.1]){ span(kg, pant, dx-.45,dx+.05, .48,.62, z-.07,z+.07);              // ต้นขา
