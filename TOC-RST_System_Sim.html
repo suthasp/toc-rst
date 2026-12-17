@@ -4408,7 +4408,6 @@ function canal(p){
               for(let x=8;x<w;x+=64){ g.fillStyle='rgba(60,42,28,.12)'; g.fillRect(x,0,10,h); g.fillRect(x+34,0,10,h); }   // รอยล้อ/รอยบดตามยาว
               }), true);
             const gm=mesh(p, gg, std(0xffffff,1,0,gt), 0,.05,0); gm.rotation.x=-Math.PI/2;
-            for(const x of [xa,xb-.2]) for(let z=za;z<zf(x)-1;z+=6){ cyl(p, std(0xd9c9a0,.8,0), .025,.6, x,.3,z); span(p, M.red, x-.03,x+.03, .5,.6, z-.03,z+.03); }   // หมุดไม้แนวเขต ปลายแดง
           }
                                                    // ไม่ bake: ขยับได้
           // ร่องรอยปรับหน้าดิน: แถบดินที่ถูกปาด กองดิน ร่องตีนตะขาบ
