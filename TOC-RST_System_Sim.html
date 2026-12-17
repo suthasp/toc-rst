@@ -1455,6 +1455,7 @@ function roofTop(p){
 }
 
 // ด้านหลังอาคาร (ลานจอดรถ) ด้านข้างฝั่ง x0 (ทางเดินระหว่างตึก) และมุมตึกระเบียงแอร์ ตามรูปถ่าย
+const CCD = {x:0, z:0, fl:0, kx:0, kz:0, ky:0, ks0:0, ks1:0, kz0:0, kz1:0};   // + k*: ประตูโรงอาหาร                                      // ประตูเลื่อนอัตโนมัติทางเข้าตึก Call Center (ค่าจาก buildingBack, พิกัดท้องถิ่น)
 function buildingBack(p){
   const {x0,x1,z1:Z,f,h} = BLD, H=h+1.1, B=M.bldg, o=.012, xa=-9, xg0=4, xg1=6.6, sz=Z-16, cw=1.8, xc=-17;  // xc: ปลายโครงแขวน CDU
   // ── มุมซ้าย: พื้นยื่นรอบมุม ชั้น 2 ถึงหลังคา โครงเหล็กแขวนคอนเดนซิ่งและพัดลมระบายอากาศ
@@ -2351,7 +2352,10 @@ function buildingBack(p){
     span(p, stc, nb1-rs,nb1+.9, 0,yp, ze0+.1,ze1-.1);
     for(let k=0;k<5;k++){ const xb=nb1+.9+(5-k)*.28, y1=(k+1)*.15; span(p, stc, nb1+.9,xb, 0,y1, ze0+.9,ze1-.7);
       let j=0; for(let z=ze0+1.0;z<ze1-.8;z+=.5,j++) span(p, j%2?yel:M.black, xb-.06,xb, y1,y1+.006, z,Math.min(z+.5,ze1-.8)); }
-    span(p, M.glass, nb1-rs,nb1-rs+.02, yp,yf-.5, ze0+.9,ze1-.9); span(p, M.galv, nb1-rs,nb1-rs+.05, yp,yf-.5, zm-.03,zm+.03);
+    span(p, M.glass, nb1-rs,nb1-rs+.02, yp,yf-.5, ze0+.9,zm-1); span(p, M.glass, nb1-rs,nb1-rs+.02, yp,yf-.5, zm+1,ze1-.9); span(p, M.glass, nb1-rs,nb1-rs+.02, yp+2.36,yf-.5, zm-1,zm+1);   // กระจกข้าง + ช่องแสงบน (บานกลางเป็นประตูเลื่อนอัตโนมัติ)
+    for(const z of [zm-1,zm+1]) span(p, M.galv, nb1-rs,nb1-rs+.05, yp,yf-.5, z-.03,z+.03);
+    span(p, std(0x3a3631,.9,0), nb1-rs,nb1-rs+.012, yp,yp+2.3, zm-1,zm+1);                              // ภายในโถงมืด (เห็นตอนประตูเปิด)
+    CCD.kx=nb1-rs; CCD.kz=zm; CCD.ky=yp; CCD.ks0=nb1+.9; CCD.ks1=nb1+.9+5*.28; CCD.kz0=ze0; CCD.kz1=ze1;   // ค่าประตูโรงอาหารสำหรับพนักงานหญิงเดิน
     span(p, M.galv, nb1-rs,nb1-rs+.05, yp+2.3,yp+2.36, ze0+.9,ze1-.9); span(p, std(0x8a2a2a,.8,0), nb1-rs+.05,nb1-rs+1.0, yp,yp+.01, zm-1,zm+1);   // พรมหน้าประตู
     span(p, col, nb1-.4,nb1+.9, 0,1.6, ze0+.1,ze0+.85); span(p, col, nb1-.4,nb1+.9, 0,1.2, ze1-.65,ze1-.1);         // ผนังเตี้ยข้างบันได
     bar(p, M.galv, V(nb1+.85,yp+.9,ze0+.95), V(nb1+2.2,.95,ze0+.95), .025);
@@ -2495,9 +2499,10 @@ function buildingBack(p){
     for(let i=1;i<3;i++) span(p, M.conc, nbE+1.7+(i-1)*.4,nbE+2.1+(i-1)*.4, 0,FL-i*.2, ez-3,ez+3);   // บันไดขึ้น 3 ขั้น
     for(const z of [ez-2.65,ez+2.65]){ bar(p, mul, V(nbE+1.6,FL+.9,z), V(nbE+2.5,.2+.9,z), .025);       // ราวจับสแตนเลส
       for(const [x,y] of [[nbE+1.6,FL],[nbE+2.5,.2]]) cyl(p, mul, .025,.9, x,y+.45,z); }
-    span(p, clr, nbE-.02,nbE+.01, FL,3.0, ez-2,ez+2);
+    span(p, clr, nbE-.02,nbE+.01, FL,3.0, ez-2,ez-1); span(p, clr, nbE-.02,nbE+.01, FL,3.0, ez+1,ez+2); span(p, clr, nbE-.02,nbE+.01, 2.4,3.0, ez-1,ez+1);   // กระจกข้าง + ช่องแสงบน (บานกลางเป็นประตูเลื่อนอัตโนมัติ ccDoor)
+    CCD.x=nbE; CCD.z=ez; CCD.fl=FL;
     span(p, M.bldg2, nbE-.25,nbE, 0,4.2, zc2-8,ez-2); span(p, M.bldg2, nbE-.25,nbE, 0,4.2, ez+2,zc2); span(p, M.bldg2, nbE-.25,nbE, 3.0,4.2, ez-2,ez+2);   // ผนังข้างประตู
-    for(const z of [ez-2,ez-1,ez,ez+1,ez+2]) span(p, mul, nbE,nbE+.08, FL,3.0, z-.04,z+.04);
+    for(const z of [ez-2,ez-1,ez+1,ez+2]) span(p, mul, nbE,nbE+.08, FL,3.0, z-.04,z+.04);
     for(const y of [FL,2.4,3.0]) span(p, mul, nbE,nbE+.08, y-.04,y+.04, ez-2,ez+2);
     // จุดรถเทียบหน้าตึก (porte-cochère): กันสาดแผ่นอะลูมิเนียมคอมโพสิตสีเทาหนา ยื่นข้ามช่องรถ เสากลมคู่บนเกาะคอนกรีตปลายมน
     { const cg=std(0x8f959a,.4,.55), cgD=std(0x5d6267,.5,.4), cl=std(0xd9dcde,.7,0), cx1=nbE+9.2, cy0=3.55, cy1=4.15, za=ez-4, zb=ez+4;
@@ -4787,6 +4792,47 @@ const yardWalkers = [
   {...yardMk(0xf2f2ee,0x3b3f46), pts:[yPt(.6,14.1),yPt(-10.4,14.1)], v:1.1, ph:9},                    // เดินตามทางวิ่งกลางลาน ฝั่งเหนือ
   {...yardMk(0x8a8f96,0x24272b), pts:[yPt(-7,14.6),yPt(-7,17.6)], v:1.0, ph:0},                       // เดินเข้า-ออกช่องจอดว่างแถวเหนือ
 ].map(yPath);
+// พนักงานหญิง: เดินตามทางเท้าปูกระเบื้องระหว่างตึก จากหน้าอาคารชุมสาย ไปทางเหนือ เลี่ยงเกาะเสากันสาด แล้วเลี้ยวขึ้นบันไดเข้าประตูตึก Call Center
+//   อยู่ในตึกครู่หนึ่ง แล้วเดินออกทางเดิม ลงใต้ตามทางเท้า ขึ้นบันไดเข้าประตูโรงอาหาร
+//   ประตูกระจกบานเลื่อนคู่ทั้งสองแห่งเปิดอัตโนมัติเมื่อเดินเข้าใกล้ และปิดเองหลังเดินผ่าน วนทุกรอบ
+const ccWalk = (() => {
+  const L=(x,z)=>V(x+DX,0,z+DZ), x0=BLD.x0, nE=CCD.x, ez=CCD.z, wx=x0-5.3, kx=CCD.kx, kz=CCD.kz;
+  const p=yardMk(0xf6dfe4,0xc9977a,0x2b2b2e);
+  span(p.g, std(0x24304a,.7,0), -.2,.2, .5,.98, -.14,.14);                                            // กระโปรงทรงสอบสีกรมท่า
+  span(p.g, std(0x1e1a17,.8,0), -.12,.12, 1.3,1.68, -.16,-.06);                                        // ผมยาวสีดำ
+  span(p.g, std(0x2a2d6e,.6,0), -.025,.025, 1.05,1.42, .171,.18);                                      // สายคล้องบัตรพนักงาน
+  span(p.g, M.white, -.05,.05, 1.0,1.07, .17,.18);
+  const A=yPath({...p, pts:[L(wx,BLD.z0+.6),L(wx,62),L(x0-6.6,66.5),L(x0-6.6,ez-1.2),L(nE+3.4,ez),L(nE-2.6,ez)]});              // ขาไป: เข้าตึก Call Center
+  const B=yPath({...p, pts:[L(nE-2.6,ez),L(nE+3.4,ez),L(x0-6.6,ez-1.2),L(x0-6.6,66.5),L(wx,62),L(wx,kz+1.2),L(CCD.ks1+.8,kz),L(kx-2.2,kz)]});   // ขากลับ: เข้าโรงอาหาร
+  const gm=std(0xa9d6ef,.05,.1); gm.transparent=true; gm.opacity=.45; gm.depthWrite=false;
+  const fr=std(0x9aa0a4,.35,.6);
+  const door=(x,z,y,h,m)=>[-1,1].map(s=>{ const g=new THREE.Group(); scene.add(g);
+    span(g, m, -.015,.015, 0,h, -.48,.48); for(const zz of [-.5,.5]) span(g, fr, -.03,.03, 0,h, zz-.025,zz+.025);
+    for(const yy of [0,h]) span(g, fr, -.03,.03, yy-.03,yy+.03, -.5,.5);
+    return {g, s, o:0, x, z, y}; });
+  const doors=[...door(nE-.07,ez,CCD.fl+.02,1.8,gm), ...door(kx+.06,kz,CCD.ky+.02,2.26,M.glass)]   // โรงอาหารชั้นล่างเป็นก้อนทึบ: บานเลื่อนอยู่หน้าผนัง;
+  const v=1.15, inCC=8, rest=6, tA=A.L/v, tB=B.L/v;
+  return {p, A, B, doors, nE, ez, v, inCC, rest, tA, tB, T:tA+inCC+tB+rest};
+})();
+function ccFloor(lx,lz){                                                                             // ระดับพื้นใต้เท้า: บันไดหน้าตึก Call Center และบันไดโรงอาหาร
+  const c=ccWalk;
+  if(Math.abs(lz-c.ez)<3) return lx>c.nE+2.5 ? 0 : lx>c.nE+1.7 ? CCD.fl*(c.nE+2.5-lx)/.8 : CCD.fl;
+  if(lz>CCD.kz0 && lz<CCD.kz1 && lx<CCD.ks1+.2) return lx>CCD.ks1 ? 0 : lx>CCD.ks0 ? CCD.ky*(CCD.ks1-lx)/(CCD.ks1-CCD.ks0) : CCD.ky;
+  return 0;
+}
+function ccStep(t){
+  const c=ccWalk, k=((t%c.T)+c.T)%c.T, on=bldG.visible, g=c.p.g;
+  let vis=false;
+  if(k<c.tA){ const d=k*c.v; yPose(c.A, d, d); vis=true; }                                          // เดินไปตึก Call Center
+  else if(k<c.tA+c.inCC){ yPose(c.A, c.A.L, 0); }                                                    // อยู่ในตึก
+  else if(k<c.tA+c.inCC+c.tB){ const d=(k-c.tA-c.inCC)*c.v; yPose(c.B, d, d); vis=true; }            // เดินออกไปโรงอาหาร
+  else yPose(c.B, c.B.L, 0);
+  const lx=g.position.x-DX, lz=g.position.z-DZ; g.position.y=ccFloor(lx,lz); g.visible=on && vis;
+  for(const q of c.doors){ const near = g.visible && Math.hypot(lx-q.x, lz-q.z) < 2.6;               // เซนเซอร์ประตูอัตโนมัติ
+    q.o += ((near?1:0)-q.o)*.12; if(Math.abs((near?1:0)-q.o)<.002) q.o=near?1:0;
+    q.g.visible=on; q.g.position.set(q.x+DX, q.y, q.z+q.s*(.5+.95*q.o)+DZ); }
+}
+ccStep(0);
 // คนขับ: เดินจากหน้าห้อง Gen ไปที่ประตูคนขับ (ขวา) ของรถเก๋งขาวแถวชิดตึก ขึ้นรถ แล้วขับออกทางวิ่งไปทางตะวันออก เลี้ยวขึ้นถนนข้างลาน วนซ้ำ
 const yardCar = (() => {
   const g=new THREE.Group(); scene.add(g); carAt(0,0,0,'sedan',0xf2f2ee,g);                          // หัวรถชี้ +x ของกลุ่ม
@@ -5184,6 +5230,7 @@ function frame(now){
     dirty=renderer.shadowMap.needsUpdate=true;
   }
   if(!still && bldG.visible && Math.hypot(cam.x-(-5+DX), cam.z-(BLD.z1+13+DZ)) < 120){ walkYard(now/1000); dirty=true; }   // คนเดินในลานจอดหลังตึก
+  if(!still){ ccStep(now/1000); dirty=true; }   // พนักงานหญิงเดินเข้าตึก Call Center + ประตูอัตโนมัติ
   if(!still && window.__exc){ digExc(now/1000); dirty=true; }   // รถแมคโคขุดดิน (เป้ากล้องถูกจำกัด z≤84 จึงไม่ใช้เงื่อนไขระยะ)
   if(Math.hypot(cam.x-POND.x, cam.z-POND.z) < 90){                    // ขยับปลาเฉพาะเมื่ออยู่ในระยะมองเห็น
     const t=now/1000;
