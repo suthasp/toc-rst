@@ -1830,7 +1830,7 @@ function buildingBack(p){
       const ln=(x0,x1,z0,z1)=>span(p, M.paint, x0,x1, .01,.016, z0,z1);
       for(const x of [...sx.map(v=>v-1.25),sx[sx.length-1]+1.25]){ ln(x-.06,x+.06, z0r,z0r+dl); ln(x-.06,x+.06, z1r-dl,z1r); }   // เส้นแบ่งช่องแถวใต้/เหนือ
       ln(sx[0]-1.25,sx[sx.length-1]+1.25, z0r+dl-.06,z0r+dl+.06); ln(sx[0]-1.25,sx[sx.length-1]+1.25, z1r-dl-.06,z1r-dl+.06);   // เส้นท้ายช่อง (ฝั่งทางวิ่ง)
-      const S=[['suv',0xb9bdc2],['pickup',0xf4f4f1],['suv',0xf2f2ee],['sedan',0xf2f2ee],['pickup',0xf4f4f1],['hatch',0xf4f4f1]];   // แถวใต้ ชิดตึก
+      const S=[['suv',0xb9bdc2],['pickup',0xf4f4f1],['suv',0xf2f2ee],null,['pickup',0xf4f4f1],['hatch',0xf4f4f1]];   // แถวใต้ ชิดตึก (ช่องที่ 4 = รถที่คนขับออก ดู yardCar)
       S.forEach((c,k)=>{ if(c) car(sx[k], z0r+2.45, -Math.PI/2, c[0], c[1]); });
       const N=[['pickup',0xf4f4f1],['suv',0xf2f2ee],null,['sedan',0x4a4f55],['pickup',0xf4f4f1],['sedan',0x2c3136]];   // แถวเหนือ หน้าแท่น Generator
       N.forEach((c,k)=>{ if(c) car(sx[k], z1r-2.45, Math.PI/2, c[0], c[1]); });   // ทุกคันถอยเข้าซอง หัวรถหันออกทางวิ่ง
@@ -1846,11 +1846,11 @@ function buildingBack(p){
         cyl(g, skn, .05,.1, 0,1.52,0); mesh(g, new THREE.SphereGeometry(.12,12,9), skn, 0,1.66,0).scale.y=1.12;
         mesh(g, new THREE.SphereGeometry(.127,12,8,0,Math.PI*2,0,Math.PI*.52), hr, 0,1.68,-.015);
         if(bag) span(g, std(bag,.7,0), .2,.3, .85,1.15, -.15,.15); };
-      walker(-11.6, Z+13.2, -2.2, 0x1f2a44, 0x2a2d33, 0);                                            // ยืนคุยกันกลางลาน (แบบรูปถ่าย)
-      walker(-12.3, Z+12.6, .9, 0x3b5f9c, 0x1d1f22, 0); }
+      walker(-9.2, Z+4.3, 2.4, 0x1f2a44, 0x2a2d33, 0);                                               // ยืนคุยกันใต้ชายคาชิดตึก (ไม่ขวางทางรถ)
+      walker(-9.9, Z+3.6, -.75, 0x3b5f9c, 0x1d1f22, 0); }
   }
   const coneM = std(0xd8743c, .7, 0);                                    // สีส้มซีดของกรวยยางกลางแดด
-  for(const [x,z] of [[-13.2,Z+13.4],[-12.4,Z+11.9]]){   // กรวยหน้าทางวิ่งกลางลานจอด
+  for(const [x,z] of [[-13.4,Z+10.6],[-13.4,Z+15.0]]){   // กรวยสองข้างปากทางวิ่งกลางลานจอด
     // กรวยจราจร: ฐานสี่เหลี่ยมสีดำ ตัวกรวยปลายแหลมชี้ขึ้น แถบสะท้อนแสงสีเทา 2 แถบ
     span(p, M.black, x-.2,x+.2, .01,.05, z-.2,z+.2);
     cyl(p, coneM, .16,.7, x,.4,z, '', .03);
@@ -4638,10 +4638,9 @@ TR.forEach((t,i) => {
 canal(root); highVoltage(root); site(root); rackSite(east); cableBridge(east); village(root); bake(root);
 const bldSrc = new THREE.Group(); bldSrc.position.set(DX,0,DZ); building(bldSrc);
 const bldG = bake(bldSrc);
-// ── คนเดินไปมาในลานจอดหลังตึก (ไม่ bake รวมกับอาคาร): เดินกลับไปกลับมาตามเส้นทาง ขาและแขนแกว่งตามระยะที่เดิน
-const yardWalkers = (() => {
-  const skn=std(0xc08a62,.7,0), hr=std(0x1e1a17,.8,0), shoe=std(0x1c1c1c,.8,0), Zy=BLD.z1;
-  const mk=(shirt,pants,bag)=>{ const g=new THREE.Group(), m=std(shirt,.8,0), pm=std(pants,.8,0);
+// ── คนเดินไปมาในลานจอดหลังตึก และคนเดินไปขึ้นรถแล้วขับออก (ไม่ bake รวมกับอาคาร)
+const yardMk = (() => { const skn=std(0xc08a62,.7,0), hr=std(0x1e1a17,.8,0), shoe=std(0x1c1c1c,.8,0);
+  return (shirt,pants,bag)=>{ const g=new THREE.Group(), m=std(shirt,.8,0), pm=std(pants,.8,0);
     const legs=[-.1,.1].map(a=>{ const q=new THREE.Group(); q.position.set(a,.9,0); g.add(q);
       span(q, pm, -.075,.075, -.82,0, -.075,.075); span(q, shoe, -.06,.06, -.9,-.82, -.08,.16); return q; });
     span(g, pm, -.18,.18, .82,.98, -.1,.1); cyl(g, m, .17,.55, 0,1.2,0,'',.2);
@@ -4650,24 +4649,53 @@ const yardWalkers = (() => {
     if(bag) span(arms[1], std(bag,.7,0), -.05,.05, -.82,-.52, -.15,.15);                                   // กระเป๋าถือ
     cyl(g, skn, .05,.1, 0,1.52,0); mesh(g, new THREE.SphereGeometry(.12,12,9), skn, 0,1.66,0).scale.y=1.12;
     mesh(g, new THREE.SphereGeometry(.127,12,8,0,Math.PI*2,0,Math.PI*.52), hr, 0,1.68,-.015);
-    scene.add(g); return {g,legs,arms}; };
-  // เส้นทาง (พิกัดลานหลังตึก แล้วบวก DX,DZ): ph = จุดเริ่มต้น (ม.) ตามเส้นทางไป-กลับ
-  return [
-    {...mk(0x2f4f86,0x2a2d33,0x3a3a3a), pts:[[-10,Zy+11.6],[.8,Zy+11.6]], v:1.25, ph:2},           // เดินตามทางวิ่งกลางลาน
-    {...mk(0xf2f2ee,0x3b3f46), pts:[[.6,Zy+14.1],[-10.4,Zy+14.1]], v:1.1, ph:9},                      // เดินสวนอีกฝั่งของทางวิ่ง
-    {...mk(0x8a8f96,0x24272b), pts:[[-7,Zy+11.2],[-7,Zy+17.6]], v:1.0, ph:0},                         // เดินเข้า-ออกช่องจอดว่างแถวเหนือ
-  ].map(w=>{ w.pts=w.pts.map(([x,z])=>V(x+DX,0,z+DZ)); w.seg=[]; w.L=0;
-    for(let i=1;i<w.pts.length;i++){ const l=w.pts[i].distanceTo(w.pts[i-1]); w.seg.push(l); w.L+=l; } return w; });
+    scene.add(g); return {g,legs,arms}; }; })();
+const yPt = (x,z) => V(x+DX, 0, BLD.z1+z+DZ);                                                      // พิกัดลานหลังตึก (z นับจาก BLD.z1) → พิกัดโลก
+function yPath(w){ w.seg=[]; w.L=0; for(let i=1;i<w.pts.length;i++){ const l=w.pts[i].distanceTo(w.pts[i-1]); w.seg.push(l); w.L+=l; } return w; }
+function yPose(w, d, s, dir=1){                                                                    // วางคนที่ระยะ d บนเส้นทาง, s = ระยะสะสม (จังหวะก้าว)
+  let i=0; while(i<w.seg.length-1 && d>w.seg[i]){ d-=w.seg[i]; i++; }
+  const a=w.pts[i], b=w.pts[i+1], u=Math.min(1,Math.max(0,d/w.seg[i]));
+  w.g.position.set(a.x+(b.x-a.x)*u, 0, a.z+(b.z-a.z)*u); w.g.rotation.y=Math.atan2((b.x-a.x)*dir,(b.z-a.z)*dir);
+  const sw=Math.sin(s*Math.PI/.75);                                                               // ก้าวละ ~0.75 ม.
+  w.legs[0].rotation.x=.45*sw; w.legs[1].rotation.x=-.45*sw; w.arms[0].rotation.x=-.4*sw; w.arms[1].rotation.x=.4*sw; }
+// คนเดินกลับไปกลับมา: ph = จุดเริ่มต้น (ม.)
+const yardWalkers = [
+  {...yardMk(0xf2f2ee,0x3b3f46), pts:[yPt(.6,14.1),yPt(-10.4,14.1)], v:1.1, ph:9},                    // เดินตามทางวิ่งกลางลาน ฝั่งเหนือ
+  {...yardMk(0x8a8f96,0x24272b), pts:[yPt(-7,14.6),yPt(-7,17.6)], v:1.0, ph:0},                       // เดินเข้า-ออกช่องจอดว่างแถวเหนือ
+].map(yPath);
+// คนขับ: เดินจากหน้าห้อง Gen ไปที่ประตูคนขับ (ขวา) ของรถเก๋งขาวแถวชิดตึก ขึ้นรถ แล้วขับออกทางวิ่งไปทางตะวันออก เลี้ยวขึ้นถนนข้างลาน วนซ้ำ
+const yardCar = (() => {
+  const g=new THREE.Group(); scene.add(g); carAt(0,0,0,'sedan',0xf2f2ee,g);                          // หัวรถชี้ +x ของกลุ่ม
+  // ประตูคนขับ (ขวา = +z ของกลุ่ม) บานพับด้านหน้า เปิดออกตอนคนขึ้นรถ
+  const door=new THREE.Group(); door.position.set(1.15,0,.925); g.add(door);
+  span(door, std(0xf2f2ee,.32,.35), -1.35,0, .34,.93, -.03,.01); span(door, std(0x1b2126,.12,.6), -1.25,-.12, .93,1.36, -.025,0);
+  span(door, std(0x2a2d30,.6,.2), -.45,-.3, .78,.82, .005,.03);                                     // มือจับประตู
+  const cx=-4.5, cz=5.3+2.45;                                                                     // ช่องที่ 4 แถวชิดตึก (sx[3], z0r+2.45)
+  const drv=yPath({...yardMk(0x2f4f86,0x2a2d33,0x3a3a3a), pts:[yPt(.8,11.3),yPt(cx-1.25,11.3),yPt(cx-1.25,cz+.6)]});
+  // เส้นทาง: ออกจากซอง → ทางวิ่งกลางลานไปทางตะวันออก → เลี้ยวเหนือช่องระหว่างเกาะตู้ดับเพลิงกับเกาะกันสาด Call Center
+  //   → เลี้ยวเข้าทางวิ่งรอบหลังคาจอดรถตามลูกศร (W) → เลี้ยวเหนือตามลูกศร (N) ที่ x=21.5
+  const path=new THREE.CatmullRomCurve3([yPt(cx,cz),yPt(cx,cz+2.4),yPt(cx-1.6,11.9),yPt(cx-4.5,12.7),yPt(-14,12.75),yPt(-18.4,13.2),
+    yPt(-20.6,15.6),yPt(-20.8,20),yPt(-20.8,26.5),yPt(-19.6,29.7),yPt(-16.5,30.5),yPt(-8,30.5),yPt(10,30.5),yPt(18.2,30.7),
+    yPt(21,32.5),yPt(21.5,36),yPt(21.5,56)], false, 'centripetal');
+  const L=path.getLength(), vw=1.2, tw=drv.L/vw, tin=2.0, vc=4, ac=1.6, ta=vc/ac, tc=Math.max(0,(L-vc*ta)/vc), td=2*ta+tc, tg=5;
+  return {g, door, drv, path, L, tw, tin, td, T:tw+tin+td+tg, ac, vc, ta, tc};
 })();
+function driveYard(t){
+  const c=yardCar, e=t%c.T, vis=bldG.visible;
+  const k0=e-c.tw;                                                                                // ขึ้นรถ: ประตูเปิด 0–0.6 วิ คนเข้า ~1 วิ ประตูปิด 1.1–1.6 วิ
+  if(e<c.tw+1.0){ const d=Math.min(e,c.tw)*1.2; yPose(c.drv, d, e<c.tw?d:0); c.drv.g.visible=vis; } else c.drv.g.visible=false;
+  const op = k0<0 ? 0 : k0<.6 ? k0/.6 : k0<1.1 ? 1 : k0<1.6 ? 1-(k0-1.1)/.5 : 0;
+  c.door.rotation.y=.5*Math.sin(op*Math.PI/2);                                                    // เปิดได้แคบ ๆ เพราะติดรถคันข้าง
+  let d=0; const k=e-c.tw-c.tin;
+  if(k>0){ const {ac,vc,ta,tc}=c; d = k<ta ? .5*ac*k*k : k<ta+tc ? .5*ac*ta*ta+vc*(k-ta) : Math.min(c.L, .5*ac*ta*ta+vc*tc+vc*(k-ta-tc)-.5*ac*(k-ta-tc)**2); }
+  const u=Math.min(1,d/c.L), q=c.path.getPointAt(u), tg=c.path.getTangentAt(u);
+  c.g.position.copy(q); c.g.rotation.y=Math.atan2(-tg.z,tg.x);
+  c.g.visible = vis && d<c.L-.01;                                                                   // ขับพ้นลานแล้วซ่อน รอวนรอบใหม่
+}
 function walkYard(t){
-  for(const w of yardWalkers){ const s=((t*w.v+w.ph)%(2*w.L)+2*w.L)%(2*w.L), back=s>w.L; let d=back?2*w.L-s:s, i=0;
-    while(i<w.seg.length-1 && d>w.seg[i]){ d-=w.seg[i]; i++; }
-    const a=w.pts[i], b=w.pts[i+1], u=Math.min(1,d/w.seg[i]);
-    w.g.position.set(a.x+(b.x-a.x)*u, 0, a.z+(b.z-a.z)*u);
-    w.g.rotation.y=Math.atan2((b.x-a.x)*(back?-1:1),(b.z-a.z)*(back?-1:1));
-    const sw=Math.sin(s*Math.PI/.75);                                                             // ก้าวละ ~0.75 ม.
-    w.legs[0].rotation.x=.45*sw; w.legs[1].rotation.x=-.45*sw; w.arms[0].rotation.x=-.4*sw; w.arms[1].rotation.x=.4*sw;
-    w.g.visible=bldG.visible; }
+  for(const w of yardWalkers){ const s=((t*w.v+w.ph)%(2*w.L)+2*w.L)%(2*w.L), back=s>w.L;
+    yPose(w, back?2*w.L-s:s, s, back?-1:1); w.g.visible=bldG.visible; }
+  driveYard(t);
 }
 walkYard(0);
 laundry(); canalShops(); sevenStore(); foodShops(); westRoad(); boonma(); newHomes(); apartment(); royalStand(); morehair(); temfah();
