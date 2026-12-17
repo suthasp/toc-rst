@@ -4683,25 +4683,32 @@ const yardCar = (() => {
   span(door, std(0x2a2d30,.6,.2), -.45,-.3, .78,.82, .005,.03);                                     // มือจับประตู
   const cx=-4.5, cz=5.3+2.45;                                                                     // ช่องที่ 4 แถวชิดตึก (sx[3], z0r+2.45)
   const drv=yPath({...yardMk(0x2f4f86,0x2a2d33,0x3a3a3a), pts:[yPt(.8,11.3),yPt(cx-1.25,11.3),yPt(cx-1.25,cz+.6)]});
-  // เส้นทาง: ออกจากซอง → ทางวิ่งกลางลานไปทางตะวันออก → เลี้ยวเหนือช่องระหว่างเกาะตู้ดับเพลิงกับเกาะกันสาด Call Center
-  //   → เลี้ยวเข้าทางวิ่งรอบหลังคาจอดรถตามลูกศร (W) → เลี้ยวเหนือตามลูกศร (N) ที่ x=21.5
+  // เส้นทางเดินหน้า (วนตามลูกศรบนถนน): ออกจากซอง → ทางวิ่งกลางลานไปทางตะวันออก → เลี้ยวเหนือช่องระหว่างเกาะตู้ดับเพลิงกับเกาะกันสาด Call Center
+  //   → ทางวิ่งใต้หลังคาโซลาร์ไปตะวันตก (ลูกศร W) → ขึ้นเหนือ x=21.5 (ลูกศร N) → กลับตะวันออกแนว z=133.5 (ลูกศร E) → ลงใต้ x≈-22.6 (ลูกศร S)
+  //   → เลี้ยวเข้าทางวิ่งกลางลานไปทางตะวันตก เลยช่องจอดไปเล็กน้อย แล้วถอยเข้าซองที่เดิม
   const path=new THREE.CatmullRomCurve3([yPt(cx,cz),yPt(cx,cz+2.4),yPt(cx-1.6,11.9),yPt(cx-4.5,12.7),yPt(-14,12.75),yPt(-18.4,13.2),
     yPt(-20.6,15.6),yPt(-20.8,20),yPt(-20.8,26.5),yPt(-19.6,29.7),yPt(-16.5,30.5),yPt(-8,30.5),yPt(10,30.5),yPt(18.2,30.7),
-    yPt(21,32.5),yPt(21.5,36),yPt(21.5,56)], false, 'centripetal');
-  const L=path.getLength(), vw=1.2, tw=drv.L/vw, tin=2.0, vc=4, ac=1.6, ta=vc/ac, tc=Math.max(0,(L-vc*ta)/vc), td=2*ta+tc, tg=5;
-  return {g, door, drv, path, L, tw, tin, td, T:tw+tin+td+tg, ac, vc, ta, tc};
+    yPt(21,32.5),yPt(21.5,36),yPt(21.5,63.5),yPt(20.8,66.6),yPt(17.6,67.5),yPt(0,67.5),yPt(-18.6,67.5),yPt(-21.8,66.6),yPt(-22.6,63.5),
+    yPt(-22.6,34),yPt(-22.3,24),yPt(-21.8,17),yPt(-19.8,13.6),yPt(-16,12.75),yPt(-8,12.75),yPt(-1.6,12.75)], false, 'centripetal');
+  const rev=new THREE.CatmullRomCurve3([yPt(-1.6,12.75),yPt(-3.3,12.3),yPt(-4.35,10.8),yPt(-4.5,9.3),yPt(cx,cz)], false, 'centripetal');   // ถอยเข้าซอง
+  const prof=(L,v,a)=>{ const ta=Math.min(v/a,Math.sqrt(L/a)), vm=a*ta, tc=Math.max(0,(L-vm*ta)/vm); return {L,a,ta,vm,tc,T:2*ta+tc}; };
+  const P1=prof(path.getLength(),5,1.6), P2=prof(rev.getLength(),1.2,.8), vw=1.2, tw=drv.L/vw, tin=2.0, tp=1.0, tout=1.8, tg=4;
+  const t1=tw+tin, t2=t1+P1.T+tp, t3=t2+P2.T+.5, t4=t3+tout;                                     // จุดเปลี่ยนช่วงเวลา
+  return {g, door, drv, path, rev, P1, P2, tw, tin, t1, t2, t3, t4, T:t4+tw+tg};
 })();
+function yProf(P,k){ if(k<=0) return 0; const {a,ta,vm,tc,L}=P; return Math.min(L, k<ta ? .5*a*k*k : k<ta+tc ? .5*a*ta*ta+vm*(k-ta) : .5*a*ta*ta+vm*tc+vm*(k-ta-tc)-.5*a*(k-ta-tc)**2); }
 function driveYard(t){
-  const c=yardCar, e=t%c.T, vis=bldG.visible;
-  const k0=e-c.tw;                                                                                // ขึ้นรถ: ประตูเปิด 0–0.6 วิ คนเข้า ~1 วิ ประตูปิด 1.1–1.6 วิ
-  if(e<c.tw+1.0){ const d=Math.min(e,c.tw)*1.2; yPose(c.drv, d, e<c.tw?d:0); c.drv.g.visible=vis; } else c.drv.g.visible=false;
-  const op = k0<0 ? 0 : k0<.6 ? k0/.6 : k0<1.1 ? 1 : k0<1.6 ? 1-(k0-1.1)/.5 : 0;
-  c.door.rotation.y=.5*Math.sin(op*Math.PI/2);                                                    // เปิดได้แคบ ๆ เพราะติดรถคันข้าง
-  let d=0; const k=e-c.tw-c.tin;
-  if(k>0){ const {ac,vc,ta,tc}=c; d = k<ta ? .5*ac*k*k : k<ta+tc ? .5*ac*ta*ta+vc*(k-ta) : Math.min(c.L, .5*ac*ta*ta+vc*tc+vc*(k-ta-tc)-.5*ac*(k-ta-tc)**2); }
-  const u=Math.min(1,d/c.L), q=c.path.getPointAt(u), tg=c.path.getTangentAt(u);
-  c.g.position.copy(q); c.g.rotation.y=Math.atan2(-tg.z,tg.x);
-  c.g.visible = vis && d<c.L-.01;                                                                   // ขับพ้นลานแล้วซ่อน รอวนรอบใหม่
+  const c=yardCar, e=t%c.T, vis=bldG.visible, dOpen=k=>k<0?0:k<.6?k/.6:k<1.1?1:k<1.6?1-(k-1.1)/.5:0;
+  // คนขับ: เดินไปที่รถ → ขึ้นรถ … ลงจากรถ → เดินกลับทางเดิม
+  if(e<c.tw+1.0){ const d=Math.min(e,c.tw)*1.2; yPose(c.drv, d, e<c.tw?d:0); c.drv.g.visible=vis; }
+  else if(e>=c.t3+.7 && e<c.t4+c.tw){ const k=Math.max(0,e-c.t4), d=c.drv.L-Math.min(k*1.2,c.drv.L); yPose(c.drv, d, k*1.2, -1); c.drv.g.visible=vis; }
+  else c.drv.g.visible=false;
+  c.door.rotation.y=.5*Math.sin(Math.max(dOpen(e-c.tw), dOpen(e-c.t3))*Math.PI/2);              // ประตูเปิดแคบ ๆ ตอนขึ้นและลงรถ (ติดรถคันข้าง)
+  let q, tg, back=false;
+  if(e<c.t2){ const u=yProf(c.P1, e-c.t1)/c.P1.L; q=c.path.getPointAt(u); tg=c.path.getTangentAt(u); }
+  else { const u=yProf(c.P2, e-c.t2)/c.P2.L; q=c.rev.getPointAt(u); tg=c.rev.getTangentAt(u); back=true; }   // ถอยหลัง: หัวรถหันสวนทิศที่เคลื่อน
+  if(back) tg.negate();
+  c.g.position.copy(q); c.g.rotation.y=Math.atan2(-tg.z,tg.x); c.g.visible=vis;
 }
 function walkYard(t){
   for(const w of yardWalkers){ const s=((t*w.v+w.ph)%(2*w.L)+2*w.L)%(2*w.L), back=s>w.L;
