@@ -1833,7 +1833,21 @@ function buildingBack(p){
       const S=[['suv',0xb9bdc2],['pickup',0xf4f4f1],['suv',0xf2f2ee],['sedan',0xf2f2ee],['pickup',0xf4f4f1],['hatch',0xf4f4f1]];   // แถวใต้ ชิดตึก
       S.forEach((c,k)=>{ if(c) car(sx[k], z0r+2.45, -Math.PI/2, c[0], c[1]); });
       const N=[['pickup',0xf4f4f1],['suv',0xf2f2ee],null,['sedan',0x4a4f55],['pickup',0xf4f4f1],['sedan',0x2c3136]];   // แถวเหนือ หน้าแท่น Generator
-      N.forEach((c,k)=>{ if(c) car(sx[k], z1r-2.45, Math.PI/2, c[0], c[1]); }); }   // ทุกคันถอยเข้าซอง หัวรถหันออกทางวิ่ง
+      N.forEach((c,k)=>{ if(c) car(sx[k], z1r-2.45, Math.PI/2, c[0], c[1]); });   // ทุกคันถอยเข้าซอง หัวรถหันออกทางวิ่ง
+      // คนยืนคุยในลานจอด (คนที่เดินไปมาอยู่ใน yardWalkers นอกอาคาร bake): st=0 ยืน, 1 ท่าก้าว
+      const skn=std(0xc08a62,.7,0), hr=std(0x1e1a17,.8,0), shoe=std(0x1c1c1c,.8,0);
+      const walker=(x,z,ry,shirt,pants,st=1,bag)=>{ const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry; p.add(g);
+        const m=std(shirt,.8,0), pm=std(pants,.8,0), sw=.24*st;
+        for(const [a,f] of [[-.1,1],[.1,-1]]){ bar(g, pm, V(a,.9,0), V(a,.08,f*sw), .075); span(g, shoe, a-.06,a+.06, 0,.08, f*sw-.08,f*sw+.16); }   // ขา รองเท้า
+        span(g, pm, -.18,.18, .82,.98, -.1,.1);                                                       // สะโพก
+        cyl(g, m, .17,.55, 0,1.2,0,'',.2);                                                           // ลำตัว
+        for(const [a,f] of [[-1,-1],[1,1]]){ const hx=a*.25, ex=a*.27, sz=f*.18*st+(st?0:.05);
+          bar(g, m, V(a*.22,1.43,0), V(ex,1.15,sz*.55), .05); bar(g, skn, V(ex,1.15,sz*.55), V(ex,.9,sz), .04); }   // แขนแกว่ง
+        cyl(g, skn, .05,.1, 0,1.52,0); mesh(g, new THREE.SphereGeometry(.12,12,9), skn, 0,1.66,0).scale.y=1.12;
+        mesh(g, new THREE.SphereGeometry(.127,12,8,0,Math.PI*2,0,Math.PI*.52), hr, 0,1.68,-.015);
+        if(bag) span(g, std(bag,.7,0), .2,.3, .85,1.15, -.15,.15); };
+      walker(-11.6, Z+13.2, -2.2, 0x1f2a44, 0x2a2d33, 0);                                            // ยืนคุยกันกลางลาน (แบบรูปถ่าย)
+      walker(-12.3, Z+12.6, .9, 0x3b5f9c, 0x1d1f22, 0); }
   }
   const coneM = std(0xd8743c, .7, 0);                                    // สีส้มซีดของกรวยยางกลางแดด
   for(const [x,z] of [[-13.2,Z+13.4],[-12.4,Z+11.9]]){   // กรวยหน้าทางวิ่งกลางลานจอด
@@ -4624,6 +4638,38 @@ TR.forEach((t,i) => {
 canal(root); highVoltage(root); site(root); rackSite(east); cableBridge(east); village(root); bake(root);
 const bldSrc = new THREE.Group(); bldSrc.position.set(DX,0,DZ); building(bldSrc);
 const bldG = bake(bldSrc);
+// ── คนเดินไปมาในลานจอดหลังตึก (ไม่ bake รวมกับอาคาร): เดินกลับไปกลับมาตามเส้นทาง ขาและแขนแกว่งตามระยะที่เดิน
+const yardWalkers = (() => {
+  const skn=std(0xc08a62,.7,0), hr=std(0x1e1a17,.8,0), shoe=std(0x1c1c1c,.8,0), Zy=BLD.z1;
+  const mk=(shirt,pants,bag)=>{ const g=new THREE.Group(), m=std(shirt,.8,0), pm=std(pants,.8,0);
+    const legs=[-.1,.1].map(a=>{ const q=new THREE.Group(); q.position.set(a,.9,0); g.add(q);
+      span(q, pm, -.075,.075, -.82,0, -.075,.075); span(q, shoe, -.06,.06, -.9,-.82, -.08,.16); return q; });
+    span(g, pm, -.18,.18, .82,.98, -.1,.1); cyl(g, m, .17,.55, 0,1.2,0,'',.2);
+    const arms=[-1,1].map(a=>{ const q=new THREE.Group(); q.position.set(a*.25,1.42,0); g.add(q);
+      span(q, m, -.05,.05, -.3,.02, -.05,.05); span(q, skn, -.04,.04, -.56,-.3, -.04,.04); return q; });
+    if(bag) span(arms[1], std(bag,.7,0), -.05,.05, -.82,-.52, -.15,.15);                                   // กระเป๋าถือ
+    cyl(g, skn, .05,.1, 0,1.52,0); mesh(g, new THREE.SphereGeometry(.12,12,9), skn, 0,1.66,0).scale.y=1.12;
+    mesh(g, new THREE.SphereGeometry(.127,12,8,0,Math.PI*2,0,Math.PI*.52), hr, 0,1.68,-.015);
+    scene.add(g); return {g,legs,arms}; };
+  // เส้นทาง (พิกัดลานหลังตึก แล้วบวก DX,DZ): ph = จุดเริ่มต้น (ม.) ตามเส้นทางไป-กลับ
+  return [
+    {...mk(0x2f4f86,0x2a2d33,0x3a3a3a), pts:[[-10,Zy+11.6],[.8,Zy+11.6]], v:1.25, ph:2},           // เดินตามทางวิ่งกลางลาน
+    {...mk(0xf2f2ee,0x3b3f46), pts:[[.6,Zy+14.1],[-10.4,Zy+14.1]], v:1.1, ph:9},                      // เดินสวนอีกฝั่งของทางวิ่ง
+    {...mk(0x8a8f96,0x24272b), pts:[[-7,Zy+11.2],[-7,Zy+17.6]], v:1.0, ph:0},                         // เดินเข้า-ออกช่องจอดว่างแถวเหนือ
+  ].map(w=>{ w.pts=w.pts.map(([x,z])=>V(x+DX,0,z+DZ)); w.seg=[]; w.L=0;
+    for(let i=1;i<w.pts.length;i++){ const l=w.pts[i].distanceTo(w.pts[i-1]); w.seg.push(l); w.L+=l; } return w; });
+})();
+function walkYard(t){
+  for(const w of yardWalkers){ const s=((t*w.v+w.ph)%(2*w.L)+2*w.L)%(2*w.L), back=s>w.L; let d=back?2*w.L-s:s, i=0;
+    while(i<w.seg.length-1 && d>w.seg[i]){ d-=w.seg[i]; i++; }
+    const a=w.pts[i], b=w.pts[i+1], u=Math.min(1,d/w.seg[i]);
+    w.g.position.set(a.x+(b.x-a.x)*u, 0, a.z+(b.z-a.z)*u);
+    w.g.rotation.y=Math.atan2((b.x-a.x)*(back?-1:1),(b.z-a.z)*(back?-1:1));
+    const sw=Math.sin(s*Math.PI/.75);                                                             // ก้าวละ ~0.75 ม.
+    w.legs[0].rotation.x=.45*sw; w.legs[1].rotation.x=-.45*sw; w.arms[0].rotation.x=-.4*sw; w.arms[1].rotation.x=.4*sw;
+    w.g.visible=bldG.visible; }
+}
+walkYard(0);
 laundry(); canalShops(); sevenStore(); foodShops(); westRoad(); boonma(); newHomes(); apartment(); royalStand(); morehair(); temfah();
 const recessBox = new THREE.Box3(V(BLD.x0+DX,0,BLD.z1-GR.d+DZ), V(BLD.x0+GR.w+ENT.v+DX,GR.h,BLD.z1+DZ+.01));   // ช่องเว้าใต้อาคาร: กล้องเข้าไปได้โดยไม่ซ่อนอาคาร
 // ห้องทำงานชั้น 2 ด้านหลังอาคาร: กล้องอยู่ในห้องนี้ได้โดยไม่ซ่อนอาคาร (มุมมองจากหน้าต่าง)
@@ -4969,6 +5015,7 @@ function frame(now){
     if(e>=T){ if(r.sg) r.sg.on=r.sgOn; boomOpen=r.boom; golf.run=null; golf.at^=1; }
     dirty=renderer.shadowMap.needsUpdate=true;
   }
+  if(!still && bldG.visible && Math.hypot(cam.x-(-5+DX), cam.z-(BLD.z1+13+DZ)) < 120){ walkYard(now/1000); dirty=true; }   // คนเดินในลานจอดหลังตึก
   if(Math.hypot(cam.x-POND.x, cam.z-POND.z) < 90){                    // ขยับปลาเฉพาะเมื่ออยู่ในระยะมองเห็น
     const t=now/1000;
     for(const f of fishes){ const a=f.ph+t*f.w, x=POND.x+Math.cos(a)*f.rx*1.1, z=POND.z+Math.sin(a)*f.rz;
