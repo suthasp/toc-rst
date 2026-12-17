@@ -4366,6 +4366,44 @@ function canal(p){
           tube(p, blk, [V(tx-.3,t1+.3,tz-.3),V(tx-.9,t1+.4,tz-.2),V(X[0]-.18,t1-.2,tz),V(X[0]-.18,t0,tz)], .03, 16);
           span(p, gv, X[0]-.24,X[0]-.12, .02,.16, tz-.08,tz+.08);
         })(TG); }
+        // รถแมคโค (รถขุดตีนตะขาบ สีเขียวมรกต) กำลังปรับหน้าดินในทุ่งหญ้าเหนือลานหินคลุก เตรียมวางแผงโซลาร์เซลล์
+        //   ตัวรถหันบูมไปทางทิศตะวันออก (-x) บุ้งกี๋จิกลงดิน รอบรถมีแนวดินที่ถูกปาดเป็นแถบสีน้ำตาลและกองดิน
+        { const ex=x1-.4*(x1-xg), ez=z1+42, EG=new THREE.Group(); EG.position.set(ex,0,ez); EG.rotation.y=Math.PI*.92;
+          const tq=std(0x23b2aa,.45,.25), dk=std(0x2a2c2e,.8,.3), stl=std(0x5c5f61,.6,.6), gl=std(0x1f2a30,.15,.3), dirt=std(0x7a5f45,1,0), dirt2=std(0x8d7356,1,0);
+          const bm=(g,m,ax,ay,bx,by,w,h)=>{ const L=Math.hypot(bx-ax,by-ay), o=mesh(g, new THREE.BoxGeometry(L,h,w), m, (ax+bx)/2,(ay+by)/2,0); o.rotation.z=Math.atan2(by-ay,bx-ax); return o; };
+          for(const s of [-1,1]){ span(EG, dk, -1.85,1.85, .1,.72, s*1.0-.3,s*1.0+.3);                          // ตีนตะขาบ
+            for(const x of [-1.85,1.85]) cyl(EG, dk, .31,.6, x,.41,s*1.0,'z');
+            for(let x=-1.8;x<=1.8;x+=.22) span(EG, stl, x-.05,x+.05, .05,.12, s*1.0-.31,s*1.0+.31);             // แผ่นตีนตะขาบ
+            for(let x=-1.3;x<=1.3;x+=.52) cyl(EG, stl, .12,.62, x,.22,s*1.0,'z'); }
+          span(EG, dk, -.9,.9, .45,.72, -.75,.75); cyl(EG, dk, .75,.22, 0,.83,0);                                   // โครงล่าง + วงแหวนหมุน
+          const U=new THREE.Group(); U.position.y=.94; EG.add(U);                                                 // ป้อมบน (หมุนได้)
+          span(U, tq, -1.55,1.0, 0,.12, -1.15,1.15);                                                               // พื้นป้อม
+          span(U, tq, -1.55,-.25, .12,1.05, -1.15,.4); span(U, M.gap, -1.5,-.3, .5,.85, .4,.41);                   // ห้องเครื่อง (ช่องระบายลม)
+          for(let x=-1.4;x<-.4;x+=.12) span(U, dk, x,x+.06, .5,.85, -1.16,-1.15);
+          span(U, tq, -1.8,-1.4, .05,.95, -1.15,1.15);                                                             // ถ่วงน้ำหนักท้าย
+          span(U, tq, -.25,.9, .12,.55, -1.15,-.35);                                                               // กล่องเครื่องมือข้างบูม
+          // ห้องคนขับฝั่งซ้าย กระจกรอบ หลังคาเขียว
+          span(U, tq, -.25,.85, .12,1.75, .35,1.15); span(U, gl, .86,.87, .7,1.65, .42,1.08); span(U, gl, -.15,.75, .7,1.6, 1.15,1.16);
+          span(U, tq, -.3,.9, 1.75,1.82, .32,1.18); span(U, dk, .1,.4, .6,1.05, .6,.9);                           // หลังคา + เบาะ
+          span(U, std(0xf4f4f0,.5,0), -.2,.4, .3,.55, -1.16,-1.155);                                               // แผ่นป้ายข้างตัวรถ
+          // บูม → แขน → บุ้งกี๋ (ระนาบ x-y ของป้อม) แต่ละท่อนเป็นกลุ่มหมุนรอบจุดหมุนของตัวเอง (ขยับใน digExc)
+          const B=new THREE.Group(); B.position.set(.7,.5,-.05); U.add(B);                                          // จุดหมุนโคนบูม
+          bm(B, tq, 0,0, 1.7,2.2, .34,.42); bm(B, tq, 1.7,2.2, 2.9,2.1, .32,.38);                                     // บูมหักศอก
+          bm(B, stl, .2,-.3, 1.5,1.4, .1,.1).position.z=-.22; bm(B, stl, 1.9,1.8, 3.1,2.35, .1,.1);                 // กระบอกไฮดรอลิกบูม/แขน
+          cyl(B, stl, .12,.44, 0,0,0,'z'); cyl(B, stl, .1,.4, 1.7,2.2,0,'z');
+          const A=new THREE.Group(); A.position.set(2.9,2.1,0); B.add(A);                                         // จุดหมุนแขน
+          bm(A, tq, 0,0, 1.0,-2.05, .26,.3); bm(A, stl, -.1,.35, .9,-1.55, .08,.08).position.z=.18; cyl(A, stl, .1,.4, 0,0,0,'z'); cyl(A, stl, .08,.4, 1.0,-2.05,0,'z');
+          const K=new THREE.Group(); K.position.set(1.0,-2.05,0); A.add(K);                                        // จุดหมุนบุ้งกี๋
+          span(K, stl, -.15,.45, -.62,-.05, -.4,.4); span(K, dk, .45,.55, -.66,-.4, -.4,.4);
+          for(let k=-3;k<=3;k++) span(K, dk, .5,.68, -.66,-.58, k*.11-.03,k*.11+.03);                               // ฟันบุ้งกี๋
+          const load=mesh(K, new THREE.SphereGeometry(.42,10,6,0,Math.PI*2,0,Math.PI/2), dirt2, .15,-.2,0); load.scale.set(.85,.6,.95); load.visible=false;   // ดินในบุ้งกี๋
+          scene.add(EG); window.__exc={U,B,A,K,load,x:ex,z:ez};                                                   // ไม่ bake: ขยับได้
+          // ร่องรอยปรับหน้าดิน: แถบดินที่ถูกปาด กองดิน ร่องตีนตะขาบ
+          for(const [dx,dz,w,l,r] of [[0,0,7,4.6,.1],[-6.5,1.2,6,3.8,.12],[5.5,-2.5,5,3.2,.05],[-2,5.4,8,2.6,.18]]){
+            const m=mesh(p, new THREE.PlaneGeometry(l,w), dirt, ex+dx,.06,ez+dz); m.rotation.set(-Math.PI/2,0,r); }
+          for(const [dx,dz,R] of [[-3.8,-1.6,.9],[-4.6,-.6,.7],[3.2,3.4,.8]]){ const m=mesh(p, new THREE.SphereGeometry(R,10,6,0,Math.PI*2,0,Math.PI/2), dirt2, ex+dx,0,ez+dz); m.scale.set(1.4,.55,1.1); }
+          for(const s of [-1,1]) span(p, dirt2, ex+2.2,ex+13, .03,.07, ez+s*1.0+.5-.3,ez+s*1.0+.5+.3);   // รอยตีนตะขาบในหญ้า
+        }
         for(const [zs,dir] of [[z0,1],[z1,-1]]) for(let x=xg+1.2;x+2.5<x1-.5;x+=2.5){ const zw=zs+dir*.9; { if(dir>0 && ((x+2.5>ga-.3 && x<gb+.3) || (x+2.5>oa-.3 && x<ob+.3) || (x+2.5>hx0-.3 && x<hx1+.3))) continue; if(dir<0 && x+2.5>pa-.3 && x<pb+.3) continue;
           span(p, ws, x+.45,x+2.05, .02,.15, Math.min(zw,zw+dir*.2),Math.max(zw,zw+dir*.2)); } }           // แผงกั้นล้อคอนกรีต 2 แถว
         // แปลงหญ้าขอบคันหินชิดรั้วช่วงซ้าย (ฝั่งถนนภายใน) และต้นหูกระจง 2 ต้น กิ่งแผ่เป็นชั้น
@@ -5085,6 +5123,14 @@ function compass(az){
   cLbl.forEach((el,k)=>{ const a=t+k*Math.PI/2; el.setAttribute('x',(Math.sin(a)*36).toFixed(1)); el.setAttribute('y',(-Math.cos(a)*36).toFixed(1)); });
 }
 $('compass').onclick = () => { goal.az = Math.PI + Math.round((cam.az-Math.PI)/(2*Math.PI))*2*Math.PI; dirty = true; };
+// รถแมคโคขุดดิน: วนรอบ 12 วิ  ยื่นแขน → จิกบุ้งกี๋ลงดิน → ลากเข้า → งุ้มตักดิน → ยกบูม → หมุนป้อม → เทดิน → หมุนกลับ
+const EXC_K=[ // [t, บูม, แขน, บุ้งกี๋, หมุนป้อม]
+  [0,.15,.55,-.3,0],[2,-.22,.35,-.3,0],[4,-.22,-.25,.2,0],[5,-.12,-.25,.9,0],[6.5,.35,-.1,.9,0],[8,.35,-.1,.9,1.3],[9,.3,.3,-.6,1.3],[10.5,.3,.3,-.3,0],[12,.15,.55,-.3,0]];
+function digExc(t){ const e=window.__exc; if(!e) return; t=((t%12)+12)%12;
+  let i=0; while(i<EXC_K.length-2 && EXC_K[i+1][0]<=t) i++;
+  const a=EXC_K[i], b=EXC_K[i+1], u=(t-a[0])/(b[0]-a[0]), s=u*u*(3-2*u), L=k=>a[k]+(b[k]-a[k])*s;
+  e.B.rotation.z=L(1); e.A.rotation.z=L(2); e.K.rotation.z=-.5+L(3); e.U.rotation.y=L(4); e.load.visible=t>4.8 && t<9;
+}
 function frame(now){
   requestAnimationFrame(frame);
   if(fly){
@@ -5126,6 +5172,7 @@ function frame(now){
     dirty=renderer.shadowMap.needsUpdate=true;
   }
   if(!still && bldG.visible && Math.hypot(cam.x-(-5+DX), cam.z-(BLD.z1+13+DZ)) < 120){ walkYard(now/1000); dirty=true; }   // คนเดินในลานจอดหลังตึก
+  if(!still && window.__exc){ digExc(now/1000); dirty=true; }   // รถแมคโคขุดดิน (เป้ากล้องถูกจำกัด z≤84 จึงไม่ใช้เงื่อนไขระยะ)
   if(Math.hypot(cam.x-POND.x, cam.z-POND.z) < 90){                    // ขยับปลาเฉพาะเมื่ออยู่ในระยะมองเห็น
     const t=now/1000;
     for(const f of fishes){ const a=f.ph+t*f.w, x=POND.x+Math.cos(a)*f.rx*1.1, z=POND.z+Math.sin(a)*f.rz;
