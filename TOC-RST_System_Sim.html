@@ -2991,7 +2991,7 @@ const SHRUB = [];                                              // พุ่ม�
 const RTREE = [];                                              // ต้นไม้หลายชนิดริมถนนเข้าหมู่บ้าน [x,z,ชนิด,สูง] (พิกัดโลก) ปลูกใน trees()
 const XTREE = [];                                              // ต้นไม้ใหญ่เพิ่มเติม (พิกัดโลก) ปลูกใน trees()
 const canalEdgeZ = x => CN.z+(-CN.hw-6.5-x*Math.sin(CN.a))/Math.cos(CN.a);   // ขอบใต้ถนนเลียบคลองที่ x (พิกัดโลก)
-const golf = {g:null, hit:null, paths:null, at:0, run:null};   // รถกอล์ฟ: at 0 = จอดประตูหน้า, 1 = จอดหน้าตึก Call Center
+const golf = {g:null, hit:null, paths:null, at:0, run:null, pax:null, off:null};   // pax: กลุ่มผู้โดยสารนั่ง, off: สถานะลงจากรถหน้าตึก Call Center   // รถกอล์ฟ: at 0 = จอดประตูหน้า, 1 = จอดหน้าตึก Call Center
 const booms = []; let boomOpen = false; const slideGates = []; let slideOpen = false; const walkDoors = []; let walkOpen = false;   // ไม้กั้นรถ / ประตูเลื่อนทางเข้า: คลิกเพื่อเปิด-ปิด
                         // ไม้กั้นรถทางเข้า: คลิกเพื่อยกขึ้น/ลง
 const IR = {o:31.3, w:7};                                    // ถนนภายใน TOC-RST: ระยะเยื้องจากแนวกลางถนนหมู่บ้าน (ไปทาง +x) และความกว้าง 2 ช่องจราจร
@@ -4475,70 +4475,71 @@ function canal(p){
           span(gc, wb, -.56,.56, .3,.55, -.5-E+.05,.0-E+.05); span(gc, bk, -.52,.52, .55,.68, -.45-E,.05-E); span(gc, bk, -.52,.52, .68,1.1, -.5-E,-.38-E);
           for(const s of [-1,1]) bar(gc, M.galv, V(s*.45,.95,-.52), V(s*.45,1.12,-.52), .015);
           span(gc, M.galv, -.45,.45, 1.1,1.13, -.535,-.505);
+          const PG=[0,1,2,3].map(()=>new THREE.Group());                                                  // ผู้โดยสาร 4 คน แยกกลุ่ม (ไม่ bake) เพื่อซ่อนตอนลงจากรถ
           // ผู้โดยสารหญิงนั่งแถวกลางฝั่งขวา: เสื้อเบลาส์สีชมพูอ่อน กระโปรงยาวสีกรมท่า ผมยาวสีดำ มือวางบนตัก
           { const px=.25, pz=-.22-E, bl=std(0xf2b8c6,.75,0), sk2=std(0x2b3550,.8,0), sk=std(0xc99a78,.75,0), hr=std(0x1a1512,.7,0), sh=std(0x3a2a22,.5,0);
-            span(gc, bl, px-.16,px+.16, .68,1.22, pz-.11,pz+.08);                                        // ลำตัว
-            span(gc, bl, px-.19,px+.19, 1.1,1.25, pz-.11,pz+.09);                                        // ไหล่
-            span(gc, sk2, px-.18,px+.18, .66,.8, pz-.08,pz+.36);                                         // กระโปรงคลุมต้นขา
-            span(gc, sk2, px-.17,px+.17, .42,.8, pz+.28,pz+.4);                                          // ชายกระโปรงยาวลงหน้าแข้ง
+            span(PG[0], bl, px-.16,px+.16, .68,1.22, pz-.11,pz+.08);                                        // ลำตัว
+            span(PG[0], bl, px-.19,px+.19, 1.1,1.25, pz-.11,pz+.09);                                        // ไหล่
+            span(PG[0], sk2, px-.18,px+.18, .66,.8, pz-.08,pz+.36);                                         // กระโปรงคลุมต้นขา
+            span(PG[0], sk2, px-.17,px+.17, .42,.8, pz+.28,pz+.4);                                          // ชายกระโปรงยาวลงหน้าแข้ง
             for(const sx of [-1,1]){
-              span(gc, sk, px+sx*.08-.045,px+sx*.08+.045, .32,.44, pz+.3,pz+.38);                         // ข้อเท้า
-              span(gc, sh, px+sx*.08-.05,px+sx*.08+.05, .3,.35, pz+.3,pz+.48);                            // รองเท้า
-              bar(gc, bl, V(px+sx*.2,1.2,pz), V(px+sx*.21,.92,pz+.08), .045);                             // ต้นแขน
-              bar(gc, sk, V(px+sx*.21,.92,pz+.08), V(px+sx*.08,.84,pz+.26), .035);                        // แขนวางบนตัก
-              mesh(gc, new THREE.SphereGeometry(.04,8,6), sk, px+sx*.07,.83,pz+.28); }
-            cyl(gc, sk, .05,.1, px,1.29,pz);
-            mesh(gc, new THREE.SphereGeometry(.11,14,10), sk, px,1.44,pz).scale.set(1,1.12,1);           // ศีรษะ
-            mesh(gc, new THREE.SphereGeometry(.12,14,10), hr, px,1.47,pz-.025).scale.set(1.02,1.1,1);    // ผมคลุมศีรษะ
-            span(gc, hr, px-.12,px+.12, 1.08,1.45, pz-.13,pz-.04); }                                     // ผมยาวประบ่า
+              span(PG[0], sk, px+sx*.08-.045,px+sx*.08+.045, .32,.44, pz+.3,pz+.38);                         // ข้อเท้า
+              span(PG[0], sh, px+sx*.08-.05,px+sx*.08+.05, .3,.35, pz+.3,pz+.48);                            // รองเท้า
+              bar(PG[0], bl, V(px+sx*.2,1.2,pz), V(px+sx*.21,.92,pz+.08), .045);                             // ต้นแขน
+              bar(PG[0], sk, V(px+sx*.21,.92,pz+.08), V(px+sx*.08,.84,pz+.26), .035);                        // แขนวางบนตัก
+              mesh(PG[0], new THREE.SphereGeometry(.04,8,6), sk, px+sx*.07,.83,pz+.28); }
+            cyl(PG[0], sk, .05,.1, px,1.29,pz);
+            mesh(PG[0], new THREE.SphereGeometry(.11,14,10), sk, px,1.44,pz).scale.set(1,1.12,1);           // ศีรษะ
+            mesh(PG[0], new THREE.SphereGeometry(.12,14,10), hr, px,1.47,pz-.025).scale.set(1.02,1.1,1);    // ผมคลุมศีรษะ
+            span(PG[0], hr, px-.12,px+.12, 1.08,1.45, pz-.13,pz-.04); }                                     // ผมยาวประบ่า
           // ผู้โดยสารชายนั่งแถวกลางฝั่งซ้าย: เสื้อโปโลสีกรมท่า กางเกงยีนส์ รองเท้าผ้าใบดำ ผมสั้นสีดำ มือวางบนเข่า
           { const px=-.25, pz=-.22-E, po=std(0x1f2a44,.8,0), jn=std(0x46658c,.85,0), sk=std(0xb98462,.75,0), hr=std(0x151210,.75,0), sh=std(0x161616,.6,0);
-            span(gc, po, px-.18,px+.18, .68,1.26, pz-.12,pz+.09);                                        // ลำตัว
-            span(gc, po, px-.21,px+.21, 1.12,1.29, pz-.12,pz+.1);                                        // ไหล่
-            span(gc, po, px-.07,px+.07, 1.22,1.29, pz+.08,pz+.11);                                       // ปกเสื้อโปโล
+            span(PG[1], po, px-.18,px+.18, .68,1.26, pz-.12,pz+.09);                                        // ลำตัว
+            span(PG[1], po, px-.21,px+.21, 1.12,1.29, pz-.12,pz+.1);                                        // ไหล่
+            span(PG[1], po, px-.07,px+.07, 1.22,1.29, pz+.08,pz+.11);                                       // ปกเสื้อโปโล
             for(const sx of [-1,1]){
-              span(gc, jn, px+sx*.1-.08,px+sx*.1+.08, .68,.82, pz-.05,pz+.38);                            // ต้นขา
-              span(gc, jn, px+sx*.1-.07,px+sx*.1+.07, .32,.78, pz+.3,pz+.44);                             // หน้าแข้ง
-              span(gc, sh, px+sx*.1-.07,px+sx*.1+.07, .3,.38, pz+.3,pz+.56);                              // รองเท้า
-              bar(gc, po, V(px+sx*.23,1.24,pz), V(px+sx*.24,1.02,pz+.05), .05);                           // แขนเสื้อสั้น
-              bar(gc, sk, V(px+sx*.24,1.02,pz+.05), V(px+sx*.13,.86,pz+.32), .04);                        // แขนวางบนเข่า
-              mesh(gc, new THREE.SphereGeometry(.045,8,6), sk, px+sx*.12,.85,pz+.35); }
-            cyl(gc, sk, .055,.1, px,1.34,pz);
-            mesh(gc, new THREE.SphereGeometry(.12,14,10), sk, px,1.5,pz).scale.set(1,1.12,1);            // ศีรษะ
-            mesh(gc, new THREE.SphereGeometry(.124,14,10,0,Math.PI*2,0,1.3), hr, px,1.52,pz-.01); }       // ผมสั้น
+              span(PG[1], jn, px+sx*.1-.08,px+sx*.1+.08, .68,.82, pz-.05,pz+.38);                            // ต้นขา
+              span(PG[1], jn, px+sx*.1-.07,px+sx*.1+.07, .32,.78, pz+.3,pz+.44);                             // หน้าแข้ง
+              span(PG[1], sh, px+sx*.1-.07,px+sx*.1+.07, .3,.38, pz+.3,pz+.56);                              // รองเท้า
+              bar(PG[1], po, V(px+sx*.23,1.24,pz), V(px+sx*.24,1.02,pz+.05), .05);                           // แขนเสื้อสั้น
+              bar(PG[1], sk, V(px+sx*.24,1.02,pz+.05), V(px+sx*.13,.86,pz+.32), .04);                        // แขนวางบนเข่า
+              mesh(PG[1], new THREE.SphereGeometry(.045,8,6), sk, px+sx*.12,.85,pz+.35); }
+            cyl(PG[1], sk, .055,.1, px,1.34,pz);
+            mesh(PG[1], new THREE.SphereGeometry(.12,14,10), sk, px,1.5,pz).scale.set(1,1.12,1);            // ศีรษะ
+            mesh(PG[1], new THREE.SphereGeometry(.124,14,10,0,Math.PI*2,0,1.3), hr, px,1.52,pz-.01); }       // ผมสั้น
           // ผู้โดยสารเบาะหลัง นั่งหันหน้าออกท้ายรถ: ชายเสื้อเชิ้ตขาว กางเกงสแลคดำ วางเท้าบนแผ่นพักเท้าท้ายรถ
           { const px=.22, q=-.78-E, yo=.06, wt=std(0xeef0f2,.75,0), sl=std(0x23252a,.8,0), sk=std(0xa87a5a,.75,0), hr=std(0x151210,.75,0), sh=std(0x111111,.5,0);
             span(gc, bk, -.55,.55, .28,.32, -1.42-E,-1.15-E);                                            // แผ่นพักเท้าท้ายรถ
-            span(gc, wt, px-.18,px+.18, .68+yo,1.26+yo, q-.09,q+.12);                                    // ลำตัว
-            span(gc, wt, px-.21,px+.21, 1.12+yo,1.29+yo, q-.1,q+.12);                                    // ไหล่
-            span(gc, wt, px-.012,px+.012, .8+yo,1.25+yo, q-.1,q-.092);                                   // แนวกระดุมเสื้อ
+            span(PG[2], wt, px-.18,px+.18, .68+yo,1.26+yo, q-.09,q+.12);                                    // ลำตัว
+            span(PG[2], wt, px-.21,px+.21, 1.12+yo,1.29+yo, q-.1,q+.12);                                    // ไหล่
+            span(PG[2], wt, px-.012,px+.012, .8+yo,1.25+yo, q-.1,q-.092);                                   // แนวกระดุมเสื้อ
             for(const sx of [-1,1]){
-              span(gc, sl, px+sx*.1-.08,px+sx*.1+.08, .68+yo,.82+yo, q-.38,q+.05);                        // ต้นขา
-              span(gc, sl, px+sx*.1-.07,px+sx*.1+.07, .32,.82, q-.44,q-.3);                               // หน้าแข้ง
-              span(gc, sh, px+sx*.1-.07,px+sx*.1+.07, .32,.4, q-.56,q-.3);                                // รองเท้า
-              bar(gc, wt, V(px+sx*.23,1.24+yo,q), V(px+sx*.24,1.02+yo,q-.05), .05);                       // แขนเสื้อ
-              bar(gc, sk, V(px+sx*.24,1.02+yo,q-.05), V(px+sx*.13,.86+yo,q-.32), .04);                    // แขนวางบนเข่า
-              mesh(gc, new THREE.SphereGeometry(.045,8,6), sk, px+sx*.12,.85+yo,q-.35); }
-            cyl(gc, sk, .055,.1, px,1.34+yo,q);
-            mesh(gc, new THREE.SphereGeometry(.12,14,10), sk, px,1.5+yo,q).scale.set(1,1.12,1);          // ศีรษะ
-            mesh(gc, new THREE.SphereGeometry(.124,14,10,0,Math.PI*2,0,1.3), hr, px,1.52+yo,q+.01); }     // ผมสั้น
+              span(PG[2], sl, px+sx*.1-.08,px+sx*.1+.08, .68+yo,.82+yo, q-.38,q+.05);                        // ต้นขา
+              span(PG[2], sl, px+sx*.1-.07,px+sx*.1+.07, .32,.82, q-.44,q-.3);                               // หน้าแข้ง
+              span(PG[2], sh, px+sx*.1-.07,px+sx*.1+.07, .32,.4, q-.56,q-.3);                                // รองเท้า
+              bar(PG[2], wt, V(px+sx*.23,1.24+yo,q), V(px+sx*.24,1.02+yo,q-.05), .05);                       // แขนเสื้อ
+              bar(PG[2], sk, V(px+sx*.24,1.02+yo,q-.05), V(px+sx*.13,.86+yo,q-.32), .04);                    // แขนวางบนเข่า
+              mesh(PG[2], new THREE.SphereGeometry(.045,8,6), sk, px+sx*.12,.85+yo,q-.35); }
+            cyl(PG[2], sk, .055,.1, px,1.34+yo,q);
+            mesh(PG[2], new THREE.SphereGeometry(.12,14,10), sk, px,1.5+yo,q).scale.set(1,1.12,1);          // ศีรษะ
+            mesh(PG[2], new THREE.SphereGeometry(.124,14,10,0,Math.PI*2,0,1.3), hr, px,1.52+yo,q+.01); }     // ผมสั้น
           // ผู้โดยสารหญิงเบาะหลังฝั่งซ้าย หันหน้าออกท้ายรถ: เสื้อสีเหลืองมัสตาร์ด กางเกงสีครีม ผมยาวมัดหางม้า กระเป๋าถือบนตัก
           { const px=-.22, q=-.78-E, yo=.06, yw=std(0xd9a23a,.75,0), cr=std(0xe4d8c0,.8,0), sk=std(0xd0a07e,.75,0), hr=std(0x1e1612,.7,0), sh=std(0x6b4a35,.5,0), bg=std(0x5a3a2a,.55,.05);
-            span(gc, yw, px-.16,px+.16, .68+yo,1.22+yo, q-.08,q+.11);                                    // ลำตัว
-            span(gc, yw, px-.19,px+.19, 1.1+yo,1.25+yo, q-.09,q+.11);                                    // ไหล่
+            span(PG[3], yw, px-.16,px+.16, .68+yo,1.22+yo, q-.08,q+.11);                                    // ลำตัว
+            span(PG[3], yw, px-.19,px+.19, 1.1+yo,1.25+yo, q-.09,q+.11);                                    // ไหล่
             for(const sx of [-1,1]){
-              span(gc, cr, px+sx*.085-.075,px+sx*.085+.075, .68+yo,.8+yo, q-.36,q+.05);                   // ต้นขา
-              span(gc, cr, px+sx*.085-.065,px+sx*.085+.065, .34,.8, q-.42,q-.29);                         // หน้าแข้ง
-              span(gc, sh, px+sx*.085-.06,px+sx*.085+.06, .32,.38, q-.52,q-.3);                           // รองเท้า
-              bar(gc, yw, V(px+sx*.2,1.2+yo,q), V(px+sx*.21,.94+yo,q-.06), .045);                         // ต้นแขน
-              bar(gc, sk, V(px+sx*.21,.94+yo,q-.06), V(px+sx*.08,.88+yo,q-.24), .035);                    // แขนจับกระเป๋าบนตัก
-              mesh(gc, new THREE.SphereGeometry(.04,8,6), sk, px+sx*.07,.87+yo,q-.26); }
-            span(gc, bg, px-.13,px+.13, .8+yo,1.0+yo, q-.32,q-.2); bar(gc, bg, V(px-.08,1.0+yo,q-.26), V(px+.08,1.0+yo,q-.26), .012);   // กระเป๋าถือ
-            cyl(gc, sk, .05,.1, px,1.29+yo,q);
-            mesh(gc, new THREE.SphereGeometry(.11,14,10), sk, px,1.44+yo,q).scale.set(1,1.12,1);          // ศีรษะ
-            mesh(gc, new THREE.SphereGeometry(.12,14,10), hr, px,1.47+yo,q+.025).scale.set(1.02,1.1,1);   // ผมคลุมศีรษะ
-            mesh(gc, new THREE.SphereGeometry(.05,8,6), hr, px,1.46+yo,q+.14);                            // มวยผม
-            bar(gc, hr, V(px,1.44+yo,q+.16), V(px,1.2+yo,q+.15), .035); }                                 // หางม้า
+              span(PG[3], cr, px+sx*.085-.075,px+sx*.085+.075, .68+yo,.8+yo, q-.36,q+.05);                   // ต้นขา
+              span(PG[3], cr, px+sx*.085-.065,px+sx*.085+.065, .34,.8, q-.42,q-.29);                         // หน้าแข้ง
+              span(PG[3], sh, px+sx*.085-.06,px+sx*.085+.06, .32,.38, q-.52,q-.3);                           // รองเท้า
+              bar(PG[3], yw, V(px+sx*.2,1.2+yo,q), V(px+sx*.21,.94+yo,q-.06), .045);                         // ต้นแขน
+              bar(PG[3], sk, V(px+sx*.21,.94+yo,q-.06), V(px+sx*.08,.88+yo,q-.24), .035);                    // แขนจับกระเป๋าบนตัก
+              mesh(PG[3], new THREE.SphereGeometry(.04,8,6), sk, px+sx*.07,.87+yo,q-.26); }
+            span(PG[3], bg, px-.13,px+.13, .8+yo,1.0+yo, q-.32,q-.2); bar(PG[3], bg, V(px-.08,1.0+yo,q-.26), V(px+.08,1.0+yo,q-.26), .012);   // กระเป๋าถือ
+            cyl(PG[3], sk, .05,.1, px,1.29+yo,q);
+            mesh(PG[3], new THREE.SphereGeometry(.11,14,10), sk, px,1.44+yo,q).scale.set(1,1.12,1);          // ศีรษะ
+            mesh(PG[3], new THREE.SphereGeometry(.12,14,10), hr, px,1.47+yo,q+.025).scale.set(1.02,1.1,1);   // ผมคลุมศีรษะ
+            mesh(PG[3], new THREE.SphereGeometry(.05,8,6), hr, px,1.46+yo,q+.14);                            // มวยผม
+            bar(PG[3], hr, V(px,1.44+yo,q+.16), V(px,1.2+yo,q+.15), .035); }                                 // หางม้า
           // พวงมาลัย
           { const sw=mesh(gc, new THREE.TorusGeometry(.15,.018,6,16), bk, -.25,1.02,.38); sw.rotation.x=-1.05; bar(gc, bk, V(-.25,.85,.6), V(-.25,1.0,.42), .02); }
           // คนขับ: เจ้าหน้าที่ Fire man ชุดหมีสีแดงส้ม แถบสะท้อนแสงเหลือง/เงิน หมวกแก๊ปแดง นั่งเบาะหน้าฝั่งพวงมาลัย มือจับพวงมาลัย
@@ -4567,7 +4568,7 @@ function canal(p){
           span(gc, cvs, -.66,.66, 1.88,1.95, -1.2-E,.62); span(gc, cvs, -.64,.64, 1.95,2.0, -1.1-E,.52);       // หลังคาผ้าใบ ขอบพับลง
           for(const s of [-1,1]) span(gc, cvs, s*.66-.02,s*.66+.02, 1.78,1.9, -1.2-E,.62);
           span(gc, cvs, -.66,.66, 1.76,1.9, .6,.64); span(gc, cvs, -.66,.66, 1.76,1.9, -1.22-E,-1.18-E);
-          golf.g=bake(gc); golf.g.position.set(cx0,0,cz0); golf.g.rotation.y=Math.atan2(ux,uz);
+          golf.g=bake(gc); golf.g.position.set(cx0,0,cz0); golf.g.rotation.y=Math.atan2(ux,uz); golf.pax=PG; PG.forEach(q=>golf.g.add(q));
           golf.hit=new THREE.Mesh(new THREE.BoxGeometry(1.5,2.1,2.7+E)); golf.hit.position.set(0,1.05,-E/2); golf.hit.visible=false; golf.g.add(golf.hit);
           // เส้นทางวิ่ง (พิกัดโลก): กลับรถรูปตัว U ที่ประตูหน้า วิ่งชิดซ้ายตามถนนภายในเข้าลานจอด เลี้ยวขวาตามแนวหน้าสวนศาลพระพรหม
           //   แล้วเลี้ยวซ้ายลงทางระหว่างสวนกับหลังคาโซลาร์ เข้าจอดใต้กันสาดจุดรถเทียบหน้าตึก Call Center / ขากลับวิ่งอ้อมเกาะกันสาด ย้อนกลับมาจอดที่เดิม
@@ -4792,6 +4793,38 @@ const yardWalkers = [
   {...yardMk(0xf2f2ee,0x3b3f46), pts:[yPt(.6,14.1),yPt(-10.4,14.1)], v:1.1, ph:9},                    // เดินตามทางวิ่งกลางลาน ฝั่งเหนือ
   {...yardMk(0x8a8f96,0x24272b), pts:[yPt(-7,14.6),yPt(-7,17.6)], v:1.0, ph:0},                       // เดินเข้า-ออกช่องจอดว่างแถวเหนือ
 ].map(yPath);
+// ผู้โดยสารรถกอล์ฟ: เมื่อรถจอดใต้กันสาดหน้าตึก Call Center ลงจากรถทีละคนทางด้านขวา (ฝั่งประตู) เดินขึ้นบันไดเข้าประตูเลื่อนอัตโนมัติ
+//   คนเดินแต่งกายตรงกับคนที่นั่งในรถ (ตามลำดับ: หญิงชมพูแถวกลาง, ชายโปโลกรมท่า, ชายเชิ้ตขาวเบาะหลัง, หญิงเสื้อมัสตาร์ดเบาะหลัง)
+const golfOff = (() => {
+  const hr=std(0x1a1512,.8,0);
+  const mk=(sh,pa,bag,f)=>{ const w=yardMk(sh,pa,bag); if(f) f(w.g); w.g.visible=false; return w; };
+  const W=[
+    mk(0xf2b8c6,0xc99a78,null, g=>{ span(g, std(0x2b3550,.8,0), -.2,.2, .3,.98, -.15,.15); span(g, hr, -.12,.12, 1.3,1.68, -.16,-.06); }),   // กระโปรงยาว ผมยาว
+    mk(0x1f2a44,0x46658c),
+    mk(0xeef0f2,0x23252a),
+    mk(0xd9a23a,0xe4d8c0,0x5a3a2a, g=>{ mesh(g, new THREE.SphereGeometry(.05,8,6), hr, 0,1.68,-.14); span(g, hr, -.035,.035, 1.42,1.66, -.17,-.12); })];   // หางม้า
+  const seat=[[.25,-1.07],[-.25,-1.07],[.22,-1.63],[-.22,-1.63]];                                    // ตำแหน่งที่นั่งในพิกัดรถ (แถวกลาง/เบาะหลัง)
+  return {W, seat, v:1.1, gap:2.6, wait:1.2};
+})();
+function golfPaxReset(seated){                                                                     // seated: นั่งครบ / ไม่มีใครในรถ
+  golf.off=null; golfOff.W.forEach(w=>w.g.visible=false); if(golf.pax) golf.pax.forEach(q=>q.visible=seated); dirty=true; }
+function golfPaxStart(now){
+  if(!golf.pax) return; const D=V(CCD.x+DX, 0, CCD.z+DZ);                                           // ประตูเลื่อนตึก Call Center (พิกัดโลก)
+  golf.g.updateMatrixWorld(true);
+  golfOff.W.forEach((w,i)=>{ const [sx,sz]=golfOff.seat[i], o=(i-1.5)*.28;
+    w.pts=[golf.g.localToWorld(V(sx,0,sz)), golf.g.localToWorld(V(.95,0,sz)), V(D.x+2.9,0,D.z+o), V(D.x+.4,0,D.z+o*.5), V(D.x-2.4,0,D.z+o*.3)]; yPath(w); });
+  golf.off={t0:now/1000, done:false};
+  if(still){ golf.pax.forEach(q=>q.visible=false); golf.off.done=true; }
+}
+function golfPaxStep(now){
+  const o=golf.off, t=now/1000-o.t0; let left=0;
+  golfOff.W.forEach((w,i)=>{ const e=t-golfOff.wait-i*golfOff.gap;                                   // ลงทีละคน ห่างกัน gap วินาที
+    if(e<0){ golf.pax[i].visible=bldG.visible; w.g.visible=false; left++; return; }
+    golf.pax[i].visible=false; const d=e*golfOff.v;
+    if(d>=w.L){ w.g.visible=false; return; }
+    left++; yPose(w, d, d); w.g.position.y=ccFloor(w.g.position.x-DX, w.g.position.z-DZ); w.g.visible=bldG.visible; });
+  if(!left) o.done=true;
+}
 // พนักงานหญิง: เดินตามทางเท้าปูกระเบื้องระหว่างตึก จากหน้าอาคารชุมสาย ไปทางเหนือ เลี่ยงเกาะเสากันสาด แล้วเลี้ยวขึ้นบันไดเข้าประตูตึก Call Center
 //   อยู่ในตึกครู่หนึ่ง แล้วเดินออกทางเดิม ลงใต้ตามทางเท้า ขึ้นบันไดเข้าประตูโรงอาหาร
 //   ประตูกระจกบานเลื่อนคู่ทั้งสองแห่งเปิดอัตโนมัติเมื่อเดินเข้าใกล้ และปิดเองหลังเดินผ่าน วนทุกรอบ
@@ -4828,7 +4861,8 @@ function ccStep(t){
   else if(k<c.tA+c.inCC+c.tB){ const d=(k-c.tA-c.inCC)*c.v; yPose(c.B, d, d); vis=true; }            // เดินออกไปโรงอาหาร
   else yPose(c.B, c.B.L, 0);
   const lx=g.position.x-DX, lz=g.position.z-DZ; g.position.y=ccFloor(lx,lz); g.visible=on && vis;
-  for(const q of c.doors){ const near = g.visible && Math.hypot(lx-q.x, lz-q.z) < 2.6;               // เซนเซอร์ประตูอัตโนมัติ
+  const ps=[g, ...golfOff.W.map(w=>w.g)].filter(o=>o.visible);                                    // คนที่อยู่หน้าประตู (พนักงานหญิง + ผู้โดยสารรถกอล์ฟ)
+  for(const q of c.doors){ const near = ps.some(o=>Math.hypot(o.position.x-DX-q.x, o.position.z-DZ-q.z) < 2.6);   // เซนเซอร์ประตูอัตโนมัติ
     q.o += ((near?1:0)-q.o)*.12; if(Math.abs((near?1:0)-q.o)<.002) q.o=near?1:0;
     q.g.visible=on; q.g.position.set(q.x+DX, q.y, q.z+q.s*(.5+.95*q.o)+DZ); }
 }
@@ -4974,6 +5008,7 @@ function golfGo(){
   if(golf.run){ const r=golf.run, t=performance.now();                 // คลิกรถระหว่างวิ่ง: หยุดรถ / คลิกอีกครั้ง: วิ่งต่อจากจุดเดิม (เลื่อนเวลาเริ่มออกไปเท่าช่วงที่หยุด)
     if(r.pause){ r.t0+=t-r.pause; r.pause=0; } else r.pause=t; dirty=true; return; }
   const p0=golf.paths[0].getPoint(0), sg=slideGates.reduce((m,q)=>!m||q.base.distanceTo(p0)<m.base.distanceTo(p0)?q:m, null);
+  golfPaxReset(golf.at===0);                                           // ออกจากประตูหน้า: ผู้โดยสารนั่งครบ / ออกจากหน้าตึก Call Center: ทุกคนเข้าตึกไปแล้ว
   golf.run={c:golf.paths[golf.at], t0:performance.now(), sg, sgOn:sg&&sg.on, boom:boomOpen, cam:true, free:false};   // cam: กล้องตามรถ, free: ผู้ใช้หมุนกล้องเองแล้ว (ตามแต่ไม่บังคับมุม)
   fly=null; goal.r=Math.min(Math.max(goal.r,9),16); goal.el=.32; touched=true;
   if(sg) sg.on=true; boomOpen=true; dirty=true;
@@ -5226,10 +5261,11 @@ function frame(now){
     if(r.cam && !fly){ const k=e<1.2?.25:1; cam.x+=(q.x-cam.x)*k; cam.z+=(q.z-cam.z)*k; goal.x=cam.x; goal.z=cam.z; goal.y=1.2;   // ล็อกตำแหน่งกล้องกับรถ (ไม่หน่วงตามอัตราเฟรม) ช่วงออกตัวค่อยๆ เลื่อนเข้าหา
                     // กล้องวิ่งตามรถ มองจากด้านหลังรถ (ถ้าผู้ใช้ลากหมุนเอง จะตามตำแหน่งแต่คงมุมที่ผู้ใช้เลือก)
       if(!r.free){ const az=Math.atan2(-tg.x,-tg.z); goal.az = cam.az + Math.atan2(Math.sin(az-cam.az), Math.cos(az-cam.az)); } }
-    if(e>=T){ if(r.sg) r.sg.on=r.sgOn; boomOpen=r.boom; golf.run=null; golf.at^=1; }
+    if(e>=T){ if(r.sg) r.sg.on=r.sgOn; boomOpen=r.boom; golf.run=null; golf.at^=1; if(golf.at===1) golfPaxStart(now); else golfPaxReset(true); }   // ถึงหน้าตึก Call Center: ผู้โดยสารลงทีละคน / กลับถึงประตูหน้า: มีผู้โดยสารชุดใหม่นั่งรอ
     dirty=renderer.shadowMap.needsUpdate=true;
   }
   if(!still && bldG.visible && Math.hypot(cam.x-(-5+DX), cam.z-(BLD.z1+13+DZ)) < 120){ walkYard(now/1000); dirty=true; }   // คนเดินในลานจอดหลังตึก
+  if(golf.off && !golf.off.done){ golfPaxStep(now); dirty=true; }   // ผู้โดยสารรถกอล์ฟเดินเข้าตึก Call Center
   if(!still){ ccStep(now/1000); dirty=true; }   // พนักงานหญิงเดินเข้าตึก Call Center + ประตูอัตโนมัติ
   if(!still && window.__exc){ digExc(now/1000); dirty=true; }   // รถแมคโคขุดดิน (เป้ากล้องถูกจำกัด z≤84 จึงไม่ใช้เงื่อนไขระยะ)
   if(Math.hypot(cam.x-POND.x, cam.z-POND.z) < 90){                    // ขยับปลาเฉพาะเมื่ออยู่ในระยะมองเห็น
