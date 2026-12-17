@@ -4062,10 +4062,11 @@ function canal(p){
       const cov=std(0xdfe3e4,.35,.45), cw=hw2+.3, ac=-(cw+1.6), R=1.7, A=1.05, ns=6;
       let pk=0; const cum=[0], cPosts=[]; for(let i=1;i<line.length;i++) cum.push(cum[i-1]+Math.hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]));
       const cEnd=cum[cum.length-1]-14;                                                                 // หลังคาสิ้นสุดเลยจุด รปภ. ไปเล็กน้อย  (cPosts: ชุดเสาหลังคา ขยับหลบป้อม รปภ. ทีหลัง)
-      for(let i=1;i<line.length;i++){ if(cum[i]>cEnd) break; const a=line[i-1], q=line[i], d=Math.hypot(q[0]-a[0],q[1]-a[1]);
+      for(let i=1;i<line.length;i++){ if(cum[i-1]>cum[cum.length-1]-9.6) break; const a=line[i-1], q=line[i], d=Math.hypot(q[0]-a[0],q[1]-a[1]);
         { const ox=q[0]-(cw+3.2)*nrm[i][0], oz=q[1]-(cw+3.2)*nrm[i][1]; if(oz>canalEdgeZ(ox)-.2) break; }   // หลังคายาวจนถึงถนนเลียบคลอง
         const g=new THREE.Group(); g.position.set((q[0]+a[0])/2,0,(q[1]+a[1])/2); g.rotation.y=Math.atan2(q[0]-a[0],q[1]-a[1]); p.add(g);
         const gm=g.position.z; if(gm<d0-.2 || gm>d1+.2) span(g, M.conc, -cw-3.2,-cw, -.3,.15, -d/2-.01,d/2+.01);   // พื้นทางเท้า (เว้นช่องทางรถแยก)
+        if(cum[i]>cEnd) continue;                                                                      // ทางเท้าเลยปลายหลังคาต่อไปถึงกำแพง/ประตูรั้วด้านหน้า (ไม่มีหลังคา)
         if(q[1]<d1+1.2){ pk=4; continue; }                                                              // ช่วงข้างอาคารชั้นเดียวและทางรถแยกไม่มีหลังคา
         for(let k=0;k<ns;k++){ const t0=-A+2*A*k/ns, t1=-A+2*A*(k+1)/ns, tm=(t0+t1)/2, w=2*R*Math.sin((t1-t0)/2)+.02;
           const b=box(g, cov, w,.03,d+.02, ac+R*Math.sin(tm),2.15+R*Math.cos(tm),0); b.rotation.z=-tm; }
