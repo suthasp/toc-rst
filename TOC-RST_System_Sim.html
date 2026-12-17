@@ -4696,7 +4696,8 @@ const yardCar = (() => {
   const t1=tw+tin, t2=t1+P1.T+tp, t3=t2+P2.T+.5, t4=t3+tout;                                     // จุดเปลี่ยนช่วงเวลา
   return {g, door, drv, path, rev, P1, P2, tw, tin, t1, t2, t3, t4, T:t4+tw+tg};
 })();
-function yProf(P,k){ if(k<=0) return 0; const {a,ta,vm,tc,L}=P; return Math.min(L, k<ta ? .5*a*k*k : k<ta+tc ? .5*a*ta*ta+vm*(k-ta) : .5*a*ta*ta+vm*tc+vm*(k-ta-tc)-.5*a*(k-ta-tc)**2); }
+function yProf(P,k){ if(k<=0) return 0; if(k>=P.T) return P.L;   // หลังสิ้นสุดช่วง: อยู่ปลายทาง (ไม่ไหลย้อน)
+  const {a,ta,vm,tc,L}=P; return Math.min(L, k<ta ? .5*a*k*k : k<ta+tc ? .5*a*ta*ta+vm*(k-ta) : .5*a*ta*ta+vm*tc+vm*(k-ta-tc)-.5*a*(k-ta-tc)**2); }
 function driveYard(t){
   const c=yardCar, e=t%c.T, vis=bldG.visible, dOpen=k=>k<0?0:k<.6?k/.6:k<1.1?1:k<1.6?1-(k-1.1)/.5:0;
   // คนขับ: เดินไปที่รถ → ขึ้นรถ … ลงจากรถ → เดินกลับทางเดิม
