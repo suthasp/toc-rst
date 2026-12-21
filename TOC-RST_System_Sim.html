@@ -408,6 +408,8 @@ function std(color, rough, metal, map, uv, more){
 // ไฟในห้องตอนกลางคืน: วัสดุกระจกที่เรืองแสงได้  p = สัดส่วนหน้าต่างที่เปิดไฟ, k = ความสว่าง, cool = 0 แสงเหลืองนวล (บ้าน) .. 1 แสงขาว (สำนักงาน)
 //  bake() สุ่มเปิด/ปิดทีละบานจากตำแหน่ง (ผลเหมือนเดิมทุกครั้ง)
 const lit = (m, p, k, cool) => { m.userData.win={p,k,cool}; m.defines=Object.assign({},m.defines,{USE_WIN:''}); return m; };
+// ป้ายกล่องไฟ: เรืองแสงตามสีของป้ายเองตอนกลางคืน  k = ความสว่าง
+const glow = (m, k) => { m.defines=Object.assign({},m.defines,{USE_GLOW:k.toFixed(2)}); return m; };
 const ROOMS = [];                                                          // ห้องที่มองเห็นข้างใน: ส่องสว่างทั้งห้อง [กลุ่ม, x0,z0,x1,z1]
 const gLouv = tex(cv(64,128,(g,w,h)=>{ g.fillStyle='#2a2d30'; g.fillRect(0,0,w,h); for(let y=0;y<h;y+=32){ g.fillStyle='#8d9296'; g.fillRect(0,y,w,9); g.fillStyle='#54585c'; g.fillRect(0,y+9,w,7); } }), true);
 const gLouv2 = tex(cv(32,128,(g,w,h)=>{ g.fillStyle='#fff'; g.fillRect(0,0,w,h); for(let y=0;y<h;y+=8){ g.fillStyle='#b5b5b5'; g.fillRect(0,y,w,3); } }), true);
@@ -3313,19 +3315,20 @@ function sevenStore(){
   for(let x=49;x<66.5;x+=2.5){ span(R, blk, x,x+2.45, F,2.5, 201.2,202); mesh(R, new THREE.PlaneGeometry(2.3,1.9), goods, x+1.22,1.3,202.02); span(R, lamp, x+.05,x+2.4, 2.32,2.46, 202,202.03); }
   span(R, wht, 64.6,65.3, F,1.15, 203.2,208); span(R, grn, 64.58,64.6, .75,.95, 203.2,208); span(R, blk, 64.7,65.1, 1.15,1.5, 204.5,204.9); { const o=mesh(R, new THREE.PlaneGeometry(4.6,1.6), goods, X1-.17,1.7,205.5); o.rotation.y=-Math.PI/2; }
   // แถบป้ายส้ม-เขียว-แดง และโลโก้
-  const strip=(g,a,b)=>{ span(g, wht, a,b, 3.42,4.36, 0,.1); for(const [m,y] of [[org,4.12],[grn,3.82],[red,3.52]]) span(g, m, a,b, y,y+.15, .1,.11); };
+  const GK=.42, sW=glow(std(0xf3f3ef,.5,.05),GK), sO=glow(std(0xee7a22,.5,0),GK), sG=glow(std(0x0f7a4a,.5,0),GK*1.3), sR=glow(std(0xd8262c,.5,0),GK*1.3), sign=(...a)=>glow(decal(...a).material,GK);   // ป้ายมีไฟในตัวตอนกลางคืน GK = ความสว่าง
+  const strip=(g,a,b)=>{ span(g, sW, a,b, 3.42,4.36, 0,.1); for(let u=a+1;u<b;u+=2) lampAt(g, u,2.9,.9, 3.2, 2); for(const [m,y] of [[sO,4.12],[sG,3.82],[sR,3.52]]) span(g, m, a,b, y,y+.15, .1,.11); };
   strip(gF, LF-6.4,LF+.04); strip(gC, -.04,LC);
   const logo=()=>cv(384,400,(c,w,h)=>{ c.fillStyle='#fbfbf7'; c.fillRect(0,0,w,h); c.fillStyle='#0f7a4a'; c.beginPath(); c.moveTo(34,22); c.lineTo(350,22); c.lineTo(322,378); c.lineTo(62,378); c.fill(); c.fillStyle='#fbfbf7'; c.beginPath(); c.moveTo(50,36); c.lineTo(334,36); c.lineTo(308,364); c.lineTo(76,364); c.fill();
     c.fillStyle='#ee7a22'; c.fillRect(92,62,206,62); c.beginPath(); c.moveTo(226,122); c.lineTo(298,122); c.quadraticCurveTo(252,165,240,200); c.lineTo(176,200); c.quadraticCurveTo(188,160,226,122); c.fill(); c.fillStyle='#d8262c'; c.beginPath(); c.moveTo(168,256); c.lineTo(232,256); c.lineTo(230,352); c.lineTo(156,352); c.fill();
     c.fillStyle='#0f7a4a'; c.font='900 58px Arial,sans-serif'; c.textAlign='left'; c.textBaseline='alphabetic'; const wE=c.measureText('ELEVE').width, wn=c.measureText('n').width, k=Math.min(1,214/(wE+wn)), hy=c.measureText('E').actualBoundingBoxAscent/c.measureText('n').actualBoundingBoxAscent; c.save(); c.translate(192-(wE+wn)*k/2,250); c.scale(k,1); c.fillText('ELEVE',0,0); c.translate(wE,0); c.scale(1,hy); c.fillText('n',0,0); c.restore(); });   // ตัว n ยืดให้สูงเท่าตัวพิมพ์ใหญ่
-  span(gC, wht, 2.15,3.35, 3.28,4.5, .1,.16); decal(gC, logo(), 1.16,1.2, 2.75,3.89,.17);
+  span(gC, sW, 2.15,3.35, 3.28,4.5, .1,.16); sign(gC, logo(), 1.16,1.2, 2.75,3.89,.17);
   // ป้ายเสาสูงริมถนน
-  { const x=49.6, z=ez(x)-3, g=seg(x,z,CN.a+Math.PI/2); cyl(g, M.galv, .11,6.2, 0,3.1,0); span(g, wht, -.95,.95, 5.2,7.2, -.16,.16); for(const s of [1,-1]){ decal(g, logo(), 1.6,1.66, 0,6.28,s*.17, s>0?0:Math.PI); for(const [m,y] of [[org,5.4],[grn,5.32],[red,5.24]]) span(g, m, -.9,.9, y,y+.05, s*.165-.005,s*.165+.005); } }
+  { const x=49.6, z=ez(x)-3, g=seg(x,z,CN.a+Math.PI/2); cyl(g, M.galv, .11,6.2, 0,3.1,0); span(g, sW, -.95,.95, 5.2,7.2, -.16,.16); lampAt(g, 0,2.9,0, 5, 2); for(const s of [1,-1]){ sign(g, logo(), 1.6,1.66, 0,6.28,s*.17, s>0?0:Math.PI); for(const [m,y] of [[sO,5.4],[sG,5.32],[sR,5.24]]) span(g, m, -.9,.9, y,y+.05, s*.165-.005,s*.165+.005); } }
   // ป้ายตู้ 7-ELEVEn + P (เข้า-ออก) ตั้งพื้นริมถนนหน้าร้านบะหมี่ (แบบรูปถ่าย): ฐานปูน โครงเทา โลโก้ด้านบน ป้าย P สีน้ำเงินด้านล่าง ทั้งสองหน้า หลักกันชนส้มขาว
   { const x=73.2, z=ez(x)-.95, g=seg(x,z,CN.a+Math.PI/2), fr=std(0x8d9296,.45,.5), ob=std(0xd8642a,.5,.05);
     span(g, conc, -.85,.85, 0,.16, -.4,.4); span(g, fr, -.62,.62, .16,2.5, -.17,.17); span(g, fr, -.66,.66, 2.5,2.56, -.2,.2);
     const pk=cv(256,256,(c,w,h)=>{ c.fillStyle='#1d4fa3'; c.fillRect(0,0,w,h); c.strokeStyle='#fff'; c.lineWidth=8; c.strokeRect(12,12,w-24,h-24); c.fillStyle='#fff'; c.textAlign='center'; c.textBaseline='middle'; c.font='900 170px Arial,sans-serif'; c.fillText('P',w/2,108); c.font='700 36px "Noto Sans Thai",Tahoma,sans-serif'; c.fillText('เข้า-ออก',w/2,218); });
-    for(const s of [1,-1]){ const zf=s*.175, ry=s>0?0:Math.PI; decal(g, logo(), 1.1,1.15, 0,1.86,zf, ry); decal(g, pk, 1.1,1.1, 0,.75,zf, ry); }
+    for(const s of [1,-1]){ const zf=s*.175, ry=s>0?0:Math.PI; sign(g, logo(), 1.1,1.15, 0,1.86,zf, ry); lampAt(g, 0,1.5,s*.8, 2.6, 2); sign(g, pk, 1.1,1.1, 0,.75,zf, ry); }
     for(const [u,v] of [[-1.3,.5],[1.3,-.4],[-.2,1.1]]){ cyl(g, blk, .14,.04, u,.02,v); for(let k=0;k<5;k++) cyl(g, k%2?wht:ob, .055,.17, u,.1+k*.17,v); } }
   // หน้าร้าน: เสากันชนขาว เส้นช่องจอด แท่นกั้นล้อดำขาว ป้ายโปรโมชัน ตู้เติมเงิน ถังขยะ แอร์
   for(let x=50.1;x<CX+.5;x+=1.3) cyl(R, wht, .07,.85, x,.45,Z1+1.75);
@@ -5458,7 +5461,7 @@ function sunPos(ms){                                                      // ม
 //  ไม่ใช้ไฟจริงของ three.js เพราะมีเกือบร้อยดวง จะช้ามาก  LMAP = พื้นที่ที่แผนที่ครอบคลุม (เมตร)
 const LMAP = {x:-400, z:-200, s:800}, lampU = {lmT:{value:null}, lmA:{value:0}, lmR:{value:new THREE.Vector3(LMAP.x,LMAP.z,LMAP.s)}, lmB:{value:ROOMS.map(([p,a,b,c,d]) => { p.updateWorldMatrix(true,false); const u=p.localToWorld(new THREE.Vector3(a,0,b)), v=p.localToWorld(new THREE.Vector3(c,0,d)); return new THREE.Vector4(u.x,u.z,v.x,v.z); })}};
 const lampGlow = (() => {
-  const P=[], Z=[]; for(const q of LAMPS){ q.p.updateWorldMatrix(true,false); q.w=q.v.clone().applyMatrix4(q.p.matrixWorld); P.push(q.w.x,q.w.y,q.w.z); Z.push(q.low?1.1:3.4, q.low?.05:.5); }
+  const P=[], Z=[]; for(const q of LAMPS){ q.p.updateWorldMatrix(true,false); q.w=q.v.clone().applyMatrix4(q.p.matrixWorld); if(q.low===2) continue; P.push(q.w.x,q.w.y,q.w.z); Z.push(q.low?1.1:3.4, q.low?.05:.5); }   // low = 2: แสงจากป้าย ไม่มีดวงไฟ
   lampU.lmT.value = new THREE.CanvasTexture(cv(2048,2048,(g,w,h)=>{ g.fillStyle='#000'; g.fillRect(0,0,w,h); g.globalCompositeOperation='lighter'; const k=w/LMAP.s;
     for(const {w:o,R,low} of LAMPS){ const x=(o.x-LMAP.x)*k, y=(o.z-LMAP.z)*k, q=g.createRadialGradient(x,y,0,x,y,R*k);
       for(const [t,a] of [[0,200],[.2,170],[.4,105],[.6,48],[.8,14],[1,0]]) q.addColorStop(t, low?`rgb(0,${a*.6|0},0)`:`rgb(${a},0,0)`);   // แดง = โคมสูง, เขียว = โคมใต้หลังคา
@@ -5489,6 +5492,9 @@ const lampGlow = (() => {
         if(vLm.y<16.7){ float rm=0.; for(int i=0;i<3;i++) rm=max(rm,step(lmB[i].x,vLm.x)*step(vLm.x,lmB[i].z)*step(lmB[i].y,vLm.z)*step(vLm.z,lmB[i].w));
           if(vLm.z>=lmB[3].y-.3 && distance(vLm.xz,lmB[3].xy)<lmB[3].z-lmB[3].x) rm=1.;
           totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.96,.88)*lmA*rm*(.30+.14*abs((vec4(normal,0.)*viewMatrix).y)); }
+        #ifdef USE_GLOW
+          totalEmissiveRadiance+=diffuseColor.rgb*lmA*USE_GLOW;
+        #endif
         #ifdef USE_WIN
           if(vWin.x>0.){ vec2 ce=floor(vec2((vLm.x+vLm.z)/3.1,vLm.y/4.2)); float hh=fract(sin(dot(ce,vec2(12.9898,78.233)))*43758.5453);       // บานใหญ่: แบ่งเป็นห้องๆ เปิดไฟไม่พร้อมกัน
             totalEmissiveRadiance+=mix(vec3(1.,.66,.32),vec3(.82,.93,1.),vWin.y)*vWin.x*lmA*mix(1.,step(.3,hh)*(.6+.6*hh)+.06,vWin.z); }
