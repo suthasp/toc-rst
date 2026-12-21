@@ -1798,9 +1798,11 @@ function buildingBack(p){
       const o=mesh(g, new THREE.ExtrudeGeometry(sh,{depth:w-.08,bevelEnabled:true,bevelThickness:.04,bevelSize:.04,bevelSegments:2,curveSegments:4}), m, 0,y0,-(w-.08)/2); return o; };
     const wheels=(g,ax,W)=>{ for(const x of ax) for(const s of [-1,1]){ cyl(g, tyre, .33,.24, x,.33,s*(W/2-.14),'z'); cyl(g, rim, .2,.25, x,.33,s*(W/2-.14),'z'); } };
     // type: sedan | suv | hatch | pickup ; nose ชี้ +x ในกลุ่ม
+    const dm={}, dc=(g,k,f,w,h,x,y,z,ry)=>{ if(dm[k]) mesh(g, new THREE.PlaneGeometry(w,h), dm[k], x,y,z).rotation.y=ry; else dm[k]=decal(g,f(),w,h,x,y,z,ry).material; };   // สติกเกอร์ที่ใช้ซ้ำหลายคัน ใช้วัสดุเดียวกัน
+    // plate = เลขทะเบียน (ไม่ใส่ = ไม่มีป้าย) ; hx = กระบะ true ของโครงการ ใช้ทรง Hilux มีหลังคาคลุมกระบะทุกคัน
     const car = carAt = (x,z,ry,type,col,par,plate) => {
       const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry; (par||p).add(g);
-      const B=pm(col), pk=type==='pickup', L=pk?5.3:type==='suv'?4.75:type==='hatch'?4.0:4.6, W=pk?1.82:type==='hatch'?1.72:1.82, h=L/2;
+      const B=pm(col), pk=type==='pickup', L=pk?5.3:type==='suv'?4.75:type==='hatch'?4.0:4.6, W=pk?1.82:type==='hatch'?1.72:1.82, h=L/2, hx=pk&&!par;
       const bl = pk||type==='suv' ? .98 : .9, base = pk||type==='suv' ? .42 : .3;
       if(pk){
         ext(g, B, [[-h,base],[h,base],[h,.78],[h-.1,bl-.04],[h-1.25,bl+.06],[-.35,bl+.06],[-.35,.8],[-h,.8]], W);       // ตัวรถถึงพื้นกระบะ
@@ -1811,12 +1813,8 @@ function buildingBack(p){
         for(const sz of [-1,1]) span(g, B, -h,-.38, .8,1.12, sz*W/2-(sz>0?.06:0),sz*W/2+(sz>0?0:.06));                     // แผงข้างกระบะ
         span(g, B, -h,-h+.06, .8,1.12, -W/2,W/2); span(g, trim, -h+.06,-.38, .8,.84, -W/2+.06,W/2-.06);
         span(g, B, -.4,-.3, bl,1.4, -W/2+.08,W/2-.08);                                                                    // ผนังหลังแค็บ
-        // แร็คหลังคาและบันไดอะลูมิเนียม
-        if(!par && !plate) for(const rx of [-h+.25,-1.4,.2,1.1]){ const ry1 = rx>-.3?1.95:1.95; span(g, M.white, rx-.04,rx+.04, rx>-.3?1.8:1.12,ry1, -W/2+.06,-W/2+.12); span(g, M.white, rx-.04,rx+.04, rx>-.3?1.8:1.12,ry1, W/2-.12,W/2-.06); span(g, M.white, rx-.04,rx+.04, ry1,ry1+.05, -W/2+.06,W/2-.06); }
-        if(!par && !plate) for(const sz of [-.2,.2]) span(g, M.galv, -h+.1,1.5, 2.0,2.05, sz-.03,sz+.03);
-        if(!par && !plate) for(let lx=-h+.3;lx<1.4;lx+=.32) span(g, M.galv, lx-.015,lx+.015, 2.0,2.04, -.2,.2);
         if(!par) for(const sz of [-1,1]) decal(g, trueLogo(), .72,.31, .86,.8, sz*(W/2+.012), sz>0?0:Math.PI);                      // โลโก้ true ที่ประตู
-        if(plate){                                                                                                        // กระบะหลังแบบรูปถ่าย: หลังคาไฟเบอร์กลาสสีขาวคลุมกระบะ (canopy) ขอบยางดำ ฝาท้ายลาด
+        if(hx){                                                                                                           // กระบะหลังแบบรูปถ่าย: หลังคาไฟเบอร์กลาสสีขาวคลุมกระบะ (canopy) ขอบยางดำ ฝาท้ายลาด
           const cy=1.14, xf=-.34, half=[[.905,cy],[.895,1.36],[.865,1.58],[.81,1.73],[.7,1.82],[.5,1.865],[.25,1.88]],
             sec=[...half,[0,1.885],...half.slice().reverse().map(([z,y])=>[-z,y])], n=sec.length, xr=y=>-h+.02+(y-cy)*.5;        // xr: แนวฝาท้ายลาดเอน
           const sh=(pos,idx)=>{ const q=new THREE.BufferGeometry(); q.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); q.setAttribute('uv',new THREE.Float32BufferAttribute(new Array(pos.length/3*2).fill(0),2)); q.setIndex(idx); q.computeVertexNormals(); mesh(g,q,B,0,0,0); };
@@ -1831,16 +1829,16 @@ function buildingBack(p){
           for(const q of [-1,1]){ span(g, tail, -h-.05,-h+.02, .7,1.07, q*.8-.11,q*.8+.11);                                 // ไฟท้ายใหญ่โอบมุม
             const ts=new THREE.Shape(); [[-h-.05,1.07],[-h+.07,1.05],[-h+.36,.8],[-h+.3,.7],[-h-.05,.7]].forEach((a,i)=>ts[i?'lineTo':'moveTo'](...a));
             mesh(g, new THREE.ExtrudeGeometry(ts,{depth:.02,bevelEnabled:false}), tail, 0,0,q*.915-.01);
-            decal(g, cv(512,160,(c,w,H)=>{ c.fillStyle='#c8202c'; c.beginPath(); [[60,18],[250,18],[238,42],[130,112],[206,112],[190,142],[10,142],[30,112],[150,46],[44,46]].forEach((a,i)=>c[i?'lineTo':'moveTo'](...a)); c.closePath(); c.fill();
+            dc(g, 'z', ()=>cv(512,160,(c,w,H)=>{ c.fillStyle='#c8202c'; c.beginPath(); [[60,18],[250,18],[238,42],[130,112],[206,112],[190,142],[10,142],[30,112],[150,46],[44,46]].forEach((a,i)=>c[i?'lineTo':'moveTo'](...a)); c.closePath(); c.fill();
               c.strokeStyle='#f4f4f1'; c.lineWidth=10; c.fillStyle='#1d1f22'; c.font='italic bold 58px Arial, sans-serif'; c.textBaseline='middle'; c.strokeText('EDITION',170,84,320); c.fillText('EDITION',170,84,320); }), .7,.22, -h+.78,.94,q*(W/2+.008), q>0?0:Math.PI); }   // สติกเกอร์ Z EDITION
           span(g, B, -h-.17,-h+.04, .37,.57, -W/2+.02,W/2-.02); span(g, trim, -h-.16,-h-.03, .57,.58, -.45,.45);            // กันชนท้ายสีขาว แผ่นเหยียบดำ
-          decal(g, cv(256,64,(c,w,H)=>{ c.fillStyle='#4a4e52'; c.font='bold 46px Arial, sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('HILUX',w/2,H/2); }), .3,.075, -h-.047,.98,-.35, -Math.PI/2);
+          dc(g, 'hilux', ()=>cv(256,64,(c,w,H)=>{ c.fillStyle='#4a4e52'; c.font='bold 46px Arial, sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('HILUX',w/2,H/2); }), .3,.075, -h-.047,.98,-.35, -Math.PI/2);
         }
         for(const sz of [-1,1]) span(g, trim, h-1.4,h-1.3, 1.06,1.18, sz*(W/2+.02)-.05,sz*(W/2+.02)+.05);                  // กระจกมองข้าง
-        if(!plate) span(g, trim, h-.02,h+.04, base+.05,.6, -W/2+.15,W/2-.15);                                              // กระจังหน้า
+        if(!hx) span(g, trim, h-.02,h+.04, base+.05,.6, -W/2+.15,W/2-.15);                                              // กระจังหน้า
         else {                                                                                                            // หน้ารถแบบรูปถ่าย: ไฟหน้าเฉียง กระจังดำขอบโครเมียมหกเหลี่ยม ตราวงรี + ป้ายทะเบียนรถบรรทุกตัวเขียว
           span(g, B, h-.05,h+.06, base-.1,base+.05, -W/2+.05,W/2-.05);
-          decal(g, cv(1024,240,(c,w,H)=>{ const P=(q,f)=>{ c.beginPath(); q.forEach((a,i)=>c[i?'lineTo':'moveTo'](...a)); c.closePath(); c.fillStyle=f; c.fill(); };
+          dc(g, 'front', ()=>cv(1024,240,(c,w,H)=>{ const P=(q,f)=>{ c.beginPath(); q.forEach((a,i)=>c[i?'lineTo':'moveTo'](...a)); c.closePath(); c.fillStyle=f; c.fill(); };
             for(const m of [0,1]){ c.save(); if(m){ c.translate(w,0); c.scale(-1,1); }
               P([[6,14],[250,52],[236,118],[40,96]],'#4a5056'); P([[20,24],[232,58],[220,106],[50,88]],'#dfe6ea'); P([[90,46],[150,55],[146,88],[96,80]],'#aab4bb');   // ไฟหน้า
               P([[14,130],[44,142],[96,214],[40,206]],'#25282b'); c.restore(); }                                          // ช่องไฟตัดหมอก
@@ -1850,7 +1848,7 @@ function buildingBack(p){
             for(const [rx,ry,y] of [[66,46,92],[20,44,92],[42,17,70]]){ c.beginPath(); c.ellipse(512,y,rx,ry,0,0,7); c.stroke(); } }), W-.06,.4, h+.066,.63,0, Math.PI/2);
           const pl=()=>cv(512,232,(c,w,H)=>{ c.fillStyle='#f3f5f1'; c.fillRect(0,0,w,H); c.strokeStyle=c.fillStyle='#1f6b4a'; c.lineWidth=8; c.strokeRect(7,7,w-14,H-14); c.textAlign='center'; c.textBaseline='middle';
             c.font='bold 112px Tahoma, Arial, sans-serif'; c.fillText(plate,w/2,92,w-44); c.font='bold 44px Tahoma, sans-serif'; c.fillText('กรุงเทพมหานคร',w/2,188); });
-          decal(g, pl(), .44,.2, h+.075,.4,0, Math.PI/2); decal(g, pl(), .44,.2, -h-.055,.72,0, -Math.PI/2); }
+          if(plate) for(const q of [1,-1]) dc(g, plate, pl, .44,.2, q>0?h+.075:-h-.055,q>0?.4:.72,0, q*Math.PI/2); }
       } else {
         const sv=type==='suv', hb=type==='hatch', rb=sv||hb ? -h+.12 : -h+.75, top=sv?1.72:hb?1.48:1.42, hood=sv?h-1.0:hb?h-.9:h-1.1;
         ext(g, B, [[-h,base],[h,base],[h,.66],[h-.12,bl-.06],[hood,bl],[rb,bl+.02],[-h+.05,bl-.02],[-h,.75]], W);
@@ -1862,8 +1860,8 @@ function buildingBack(p){
         span(g, trim, h-.02,h+.04, base+.08,.52, -W/2+.3,W/2-.3);
         if(sv) for(const sz of [-.55,.55]) span(g, M.galv, -h+.4,hood-.9, top+.05,top+.1, sz-.03,sz+.03);              // ราวหลังคา SUV
       }
-      for(const sz of [-1,1]){ span(g, lamp, h-.02,h+.03, .62,.74, sz*(W/2-.35)-.25,sz*(W/2-.35)+.25); if(!(pk&&plate)) span(g, tail, -h-.03,-h+.02, pk?.85:.65,pk?1.05:.8, sz*(W/2-.2)-.14,sz*(W/2-.2)+.14); }
-      span(g, trim, -h-.06,-h+.1, base-.02,base+.2, -W/2+.05,W/2-.05); if(!plate) span(g, trim, h-.1,h+.06, base-.02,base+.18, -W/2+.05,W/2-.05);   // กันชน
+      for(const sz of [-1,1]){ span(g, lamp, h-.02,h+.03, .62,.74, sz*(W/2-.35)-.25,sz*(W/2-.35)+.25); if(!hx) span(g, tail, -h-.03,-h+.02, pk?.85:.65,pk?1.05:.8, sz*(W/2-.2)-.14,sz*(W/2-.2)+.14); }
+      span(g, trim, -h-.06,-h+.1, base-.02,base+.2, -W/2+.05,W/2-.05); if(!hx) span(g, trim, h-.1,h+.06, base-.02,base+.18, -W/2+.05,W/2-.05);   // กันชน
       wheels(g, pk?[h-.95,-h+1.0]:[h-.85,-h+.85], W);
     };
     const st=(xa,k)=>xa+1.25+k*2.5, nose=s=>s<0?Math.PI/2:-Math.PI/2;   // ถอยหลังเข้าจอด: หัวรถหันออกทางวิ่ง
