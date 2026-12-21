@@ -1455,6 +1455,7 @@ function roofTop(p){
 }
 
 // ด้านหลังอาคาร (ลานจอดรถ) ด้านข้างฝั่ง x0 (ทางเดินระหว่างตึก) และมุมตึกระเบียงแอร์ ตามรูปถ่าย
+const ISL = {x:0, z:0};                                              // จุดยืน รปภ. โบกรถ ปลายเหนือของเกาะกลาง (ค่าจาก buildingBack, พิกัดท้องถิ่น)
 const CCD = {x:0, z:0, fl:0, kx:0, kz:0, ky:0, ks0:0, ks1:0, kz0:0, kz1:0};   // + k*: ประตูโรงอาหาร                                      // ประตูเลื่อนอัตโนมัติทางเข้าตึก Call Center (ค่าจาก buildingBack, พิกัดท้องถิ่น)
 function buildingBack(p){
   const {x0,x1,z1:Z,f,h} = BLD, H=h+1.1, B=M.bldg, o=.012, xa=-9, xg0=4, xg1=6.6, sz=Z-16, cw=1.8, xc=-17;  // xc: ปลายโครงแขวน CDU
@@ -1721,6 +1722,7 @@ function buildingBack(p){
   const ia=-17.7, ib=-15.3, iz0=Z+9.2+1.5, iz1=Z+23.4+1.5;   // +1.5: ขยับตามกลุ่มอาคาร Gen ไปทางเหนือ
                // เกาะกลาง (ย้ายออกห่างตึก ชิดซ้าย) ยืดทั้งสองปลาย ปลายด้านเหนือโค้งมน
   { const R=(ib-ia)/2, cx=(ia+ib)/2, cz=iz1-R, cz0=iz0+4.2+R;                                   // ปลายโค้งมนทั้งสองด้าน (ตัดปลายด้านตึกออก 4.2 ม. ปลายมนเลยตู้ดับเพลิงไปเล็กน้อย)
+    ISL.x=cx; ISL.z=cz-.6;
     span(p, M.conc, ia,ib, .01,.18, cz0,cz);
     mesh(p, new THREE.CylinderGeometry(R,R,.17,28,1,false,-Math.PI/2,Math.PI), M.conc, cx,.095,cz);
     mesh(p, new THREE.CylinderGeometry(R,R,.17,28,1,false,Math.PI/2,Math.PI), M.conc, cx,.095,cz0);
@@ -4944,6 +4946,27 @@ function traffic(dt){
   r.k=ease(r.k, rate(gap,6)); r.e+=dt*r.k;
 }
 walkYard(0);
+// รปภ. โบกรถบนเกาะกลางหน้าลานจอด: หันหารถที่วิ่งเข้ามาใกล้ โบกกระบองไฟให้ไป / ยกมือให้หยุดเมื่อรถคันนั้นต้องรอ / ไม่มีรถก็ยืนมองซ้ายขวา
+const guard = (() => {
+  const w=yardMk(0x1f2c4d,0x1b2233), g=w.g, vest=std(0xd7e23a,.6,0), rf=std(0xf1f3f4,.3,.2), blk=std(0x15171b,.6,.1), glove=std(0xf6f6f2,.8,0);
+  span(g, vest, -.205,.205, .98,1.44, -.205,.205); for(const y of [1.08,1.26]) span(g, rf, -.21,.21, y,y+.05, -.21,.21);   // เสื้อกั๊กสะท้อนแสง
+  span(g, blk, -.19,.19, .93,.98, -.13,.13);                                                       // เข็มขัด
+  cyl(g, std(0x1f2c4d,.7,0), .135,.09, 0,1.78,0); span(g, blk, -.1,.1, 1.735,1.75, .08,.23);         // หมวกแก๊ป ปีกหน้า
+  for(const a of w.arms) span(a, glove, -.045,.045, -.58,-.47, -.045,.045);                          // ถุงมือขาว
+  cyl(w.arms[0], blk, .02,.14, 0,-.6,0); cyl(w.arms[0], std(0xff3b26,.35,0,null,0,{emissive:0xd01808,emissiveIntensity:.9}), .028,.4, 0,-.86,0);   // กระบองไฟแดง (มือขวา)
+  g.position.set(ISL.x+DX,.18,ISL.z+DZ);
+  return {...w, p:[0,0,0,0], range:26}; })();
+function guardStep(t, dt){
+  const G=guard, g=G.g, c=yardCar, e=c.clk%c.T, r=golf.run, L=[];
+  if(e>=c.t1-.5 && e<c.t2-.5) L.push([c.g.position,c.k]); if(r) L.push([golf.g.position,r.pause?0:r.k]);
+  let v=null, D=G.range; for(const q of L){ const d=Math.hypot(q[0].x-g.position.x,q[0].z-g.position.z); if(d<D){ D=d; v=q; } }   // รถที่วิ่งอยู่คันใกล้สุด
+  const sw=Math.sin(t*4.2);
+  const P = !v ? [.05,-.1,.05,.1] : v[1]<.35 ? [-1.75,-.1,.05,.1] : [-1.35-.75*sw,-.25,-.35,1.25];    // แขนขวา x,z / แขนซ้าย x,z : พัก, ให้หยุด, โบกให้ไป
+  const yaw = v ? Math.atan2(v[0].x-g.position.x, v[0].z-g.position.z) : .7*Math.sin(t*.35), k=Math.min(1,dt*9);
+  G.p=G.p.map((a,i)=>a+(P[i]-a)*k); [G.arms[0].rotation.x,G.arms[0].rotation.z,G.arms[1].rotation.x,G.arms[1].rotation.z]=G.p;
+  g.rotation.y+=Math.atan2(Math.sin(yaw-g.rotation.y),Math.cos(yaw-g.rotation.y))*Math.min(1,dt*4); g.visible=bldG.visible;
+}
+guardStep(0,1);
 laundry(); canalShops(); sevenStore(); foodShops(); westRoad(); boonma(); newHomes(); apartment(); royalStand(); morehair(); temfah();
 const recessBox = new THREE.Box3(V(BLD.x0+DX,0,BLD.z1-GR.d+DZ), V(BLD.x0+GR.w+ENT.v+DX,GR.h,BLD.z1+DZ+.01));   // ช่องเว้าใต้อาคาร: กล้องเข้าไปได้โดยไม่ซ่อนอาคาร
 // ห้องทำงานชั้น 2 ด้านหลังอาคาร: กล้องอยู่ในห้องนี้ได้โดยไม่ซ่อนอาคาร (มุมมองจากหน้าต่าง)
@@ -5291,6 +5314,7 @@ function frame(now){
   }
   const nearYard = Math.hypot(cam.x-(-5+DX), cam.z-(BLD.z1+13+DZ)) < 120;
   if(!still && (golf.run || nearYard)) traffic(clamp((now-lastT)/1000,0,.2));   // เดินเวลาของรถกอล์ฟและรถเก๋ง ไม่ให้ชนกัน
+  if(!still) guardStep(now/1000, clamp((now-lastT)/1000,0,.2)); else guard.g.visible=bldG.visible;   // รปภ. โบกรถ
   lastT=now;
   if(golf.run && !golf.run.pause){                                    // รถกอล์ฟวิ่งตามเส้นทาง (หยุดชั่วคราวเมื่อ pause): ออกตัวเร่ง วิ่งคงที่ แล้วชะลอจอด
     const r=golf.run, c=r.c, P=c.P, T=P.T, e=still?T:r.e, u=clamp(yProf(P,e)/c.L,0,1);                  // เวลาวิ่ง r.e มาจาก traffic() (ช้าลง/หยุดรอเมื่อมีรถขวาง)
