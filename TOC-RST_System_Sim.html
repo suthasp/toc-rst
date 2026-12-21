@@ -395,6 +395,10 @@ function std(color, rough, metal, map, uv, more){
   m.color.convertSRGBToLinear();          // r128 ไม่แปลงสีให้เอง
   m.envMapIntensity = .8; m.userData.uv = uv || 0; return m;
 }
+// ไฟในห้องตอนกลางคืน: วัสดุกระจกที่เรืองแสงได้  p = สัดส่วนหน้าต่างที่เปิดไฟ, k = ความสว่าง, cool = 0 แสงเหลืองนวล (บ้าน) .. 1 แสงขาว (สำนักงาน)
+//  bake() สุ่มเปิด/ปิดทีละบานจากตำแหน่ง (ผลเหมือนเดิมทุกครั้ง)
+const lit = (m, p, k, cool) => { m.userData.win={p,k,cool}; m.defines=Object.assign({},m.defines,{USE_WIN:''}); return m; };
+const ROOMS = [];                                                          // ห้องที่มองเห็นข้างใน: ส่องสว่างทั้งห้อง [กลุ่ม, x0,z0,x1,z1]
 const gLouv = tex(cv(64,128,(g,w,h)=>{ g.fillStyle='#2a2d30'; g.fillRect(0,0,w,h); for(let y=0;y<h;y+=32){ g.fillStyle='#8d9296'; g.fillRect(0,y,w,9); g.fillStyle='#54585c'; g.fillRect(0,y+9,w,7); } }), true);
 const gLouv2 = tex(cv(32,128,(g,w,h)=>{ g.fillStyle='#fff'; g.fillRect(0,0,w,h); for(let y=0;y<h;y+=8){ g.fillStyle='#b5b5b5'; g.fillRect(0,y,w,3); } }), true);
 const gRib = tex(cv(64,64,(g,w,h)=>{ g.fillStyle='#fff'; g.fillRect(0,0,w,h); for(let y=0;y<h;y+=16){ g.fillStyle='#8f8f8f'; g.fillRect(0,y,w,5); g.fillStyle='#cfcfcf'; g.fillRect(0,y+5,w,3); } }), true);
@@ -410,7 +414,7 @@ const M = {
   tank:  std(0x3f3d3d, .65, .3),
   galv:  std(0xa9aeb0, .45, .6, gSoft, 1.5),
   black: std(0x1c1d1e, .5, .1),
-  glass: std(0x141a1f, .12, .3),
+  glass: lit(std(0x141a1f, .12, .3), .62,.55,.3),
   glassB: Object.assign(std(0x8fd3ee, .05, .1, null, 0, {transparent:true, opacity:.32, depthWrite:false, side:THREE.DoubleSide}), {userData:{uv:0, noCast:true}}),   // กระจกใสสีฟ้า มองเห็นด้านใน
   white: std(0xdcdcd2, .6, 0, gSoft, 1.5),
   conc:  std(0x8d8a81, .95, 0, gHard, 4),
@@ -521,7 +525,7 @@ function bake(root){
   root.traverse(o => { if(o.isMesh){ if(!by.has(o.material)) by.set(o.material, []); by.get(o.material).push(o); } });
   by.forEach((list, mat) => {
     const gs = list.map(o => (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()).applyMatrix4(o.matrixWorld));
-    const n = gs.reduce((s,g) => s + g.attributes.position.count, 0);
+    const cnt = gs.map(g => g.attributes.position.count), n = cnt.reduce((s,c) => s + c, 0);
     const P = new Float32Array(n*3), N = new Float32Array(n*3), U = new Float32Array(n*2);
     let k = 0;
     gs.forEach(g => { P.set(g.attributes.position.array, k*3); N.set(g.attributes.normal.array, k*3); U.set(g.attributes.uv.array, k*2); k += g.attributes.position.count; g.dispose(); });
@@ -538,6 +542,12 @@ function bake(root){
     g.setAttribute('position', new THREE.BufferAttribute(P,3));
     g.setAttribute('normal', new THREE.BufferAttribute(N,3));
     g.setAttribute('uv', new THREE.BufferAttribute(U,2));
+    if(mat.userData.win){ const {p,k:wk,cool}=mat.userData.win, A=new Float32Array(n*3); let i=0;             // win = (ความสว่าง, โทนสี, บานใหญ่ 0/1)
+      const ha=(a,b,c,d)=>{ const v=Math.sin(a*12.9898+b*78.233+c*37.719+d*11.13)*43758.5453; return v-Math.floor(v); };
+      cnt.forEach(c => { let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,z0=1e9,z1=-1e9; for(let j=i;j<i+c;j++){ const x=P[j*3],y=P[j*3+1],z=P[j*3+2]; x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);z0=Math.min(z0,z);z1=Math.max(z1,z); }
+        const X=Math.round((x0+x1)*5), Y=Math.round((y0+y1)*5), Z=Math.round((z0+z1)*5), ar=(y1-y0)*Math.hypot(x1-x0,z1-z0), big=ar>14, on=ar>.25 && (big||ha(X,Y,Z,1)<p);
+        const b=on?wk*(.6+.5*ha(X,Y,Z,2)):0, t=Math.min(1,Math.max(0,cool+(ha(X,Y,Z,3)-.5)*.5)); for(let j=i;j<i+c;j++){ A[j*3]=b; A[j*3+1]=t; A[j*3+2]=big?1:0; } i+=c; });
+      g.setAttribute('win', new THREE.BufferAttribute(A,3)); }
     const o = new THREE.Mesh(g, mat);
     o.castShadow = !mat.userData.noCast; o.receiveShadow = true; out.add(o);
   });
@@ -1546,6 +1556,7 @@ function buildingBack(p){
   const clear = std(0xcfe3ea, .05, .2); clear.transparent=true; clear.opacity=.18; clear.depthWrite=false; clear.userData.noCast=true;
   span(p, B, x0-.2,x0, 0,GR.h, gb,gz);                                                    // ผนังข้างห้อง
   span(p, M.white, x0,gx1, GR.h-.01,GR.h, gb,Z);                                          // ฝ้าเพดานช่องเว้าและในห้อง
+  ROOMS[1]=[p, x0+.02,gb,gx1,Z-.05];                                                      // เปิดไฟห้อง รปภ. และช่องเว้าหน้าห้อง
   for(const z of [gz+1.6,gb+1.4]) span(p, M.white, gm-.6,gm+.6, GR.h-.04,GR.h-.01, z-.15,z+.15);   // โคมไฟเพดาน
   // ผนังข้างห้อง รปภ. ด้านช่องว่าง มีประตูเข้าห้องอยู่ที่ผนังนี้ (บานทึบ ช่องกระจกมอง มือจับ) / หน้าห้องเป็นกระจกใสตลอดแนว
   const dw=.9, gd=gr+dw, wx=gd+.2, d0=gz-.25-dw, d1=gz-.25;
@@ -1689,6 +1700,7 @@ function buildingBack(p){
       for(const xx of [cx-ww,cx,cx+ww]) span(p, M.white, xx-.04,xx+.04, wy0,wy1, Z,Z+.06);
       for(const y of [wy0,wy0+(wy1-wy0)*.55,wy1]) span(p, M.white, cx-ww-.04,cx+ww+.04, y-.04,y+.04, Z,Z+.06);
     }
+    ROOMS[0]=[p, OF.a,oz,OF.b,Z-.19];                                        // เปิดไฟในห้องทำงาน (ชั้น 2 และ 4 อยู่ตรงกัน)
     // พื้น ฝ้า ผนังภายใน และโคมไฟ
     span(p, M.tileG, OF.a,OF.b, oy0,oy0+.02, oz,Z-.2);
     span(p, M.white, OF.a,OF.b, oy1-.02,oy1, oz,Z-.2);
@@ -2377,7 +2389,7 @@ function buildingBack(p){
   }
   for(let z=cf+2;z<czr-1;z+=7) if(z<zs-.2 && !(z>cf+4 && z<cf+10.4) && !(z>zs-7.4 && z<zs)) if(z<czr-8){ const xf=nb1; span(p, M.white, xf-.05,xf+.02, 1,z<zs?h2:nh-1, z,z+.08); }
   // ผนังข้างตึก 4 ชั้นฝั่งทางเดิน (แบบรูปถ่าย): ผนังปูนเปลือยสีเทา หน้าต่างแถบยาวทุกชั้น ช่องหน้าต่างตารางที่ปลายด้านลานจอด ครอบช่องระบายอากาศ ราวท่อใกล้พื้น
-  { const cem=std(0xa7a8a4,.95,0,gRain,9), jn=std(0x6d6f6d,1,0), gb=std(0x1d4c66,.05,.6), gd=std(0x173b50,.05,.6), fr=std(0xb9c0c2,.4,.5), hood=std(0xd3d4cf,.6,.1), X=nb1, za=zr, zb=czr-8, gw0=zb-5.6, gw1=zb-.8, rb1=gw0-.7, rb0=za+1.2;
+  { const cem=std(0xa7a8a4,.95,0,gRain,9), jn=std(0x6d6f6d,1,0), gb=lit(std(0x1d4c66,.05,.6),.85,.3,.7), gd=lit(std(0x173b50,.05,.6),.85,.3,.7), fr=std(0xb9c0c2,.4,.5), hood=std(0xd3d4cf,.6,.1), X=nb1, za=zr, zb=czr-8, gw0=zb-5.6, gw1=zb-.8, rb1=gw0-.7, rb0=za+1.2;
     span(p, cem, X,X+.03, 0,nh, za,zb); span(p, cem, nbE,nbE+.012, 0,nh, zb,zc2-8); span(p, cem, nbE,nbE+.012, 4.2,nh, zc2-8,zc2);
     for(let k=0;k<4;k++){ const y=k*4.2, yt=y+3.15, yb=yt-1.05;
       span(p, jn, X+.03,X+.04, yb-.07,yt+.07, rb0-.07,rb1+.07); span(p, k%2?gb:gd, X+.04,X+.055, yb,yt, rb0,rb1);                                // หน้าต่างแถบยาว
@@ -2391,12 +2403,12 @@ function buildingBack(p){
     span(p, cem, X,X+.14, 0,.5, za,zb); span(p, jn, X+.03,X+.04, .62,.64, za,zb);                                                                // ฐานผนัง
     cyl(p, M.galv, .035,zb-za-1.5, X+.24,.95,(za+zb)/2,'z'); for(let z=za+1.2;z<zb-.8;z+=2) { span(p, M.galv, X+.03,X+.26, .9,.94, z-.03,z+.03); span(p, M.galv, X+.2,X+.28, .9,1.0, z-.04,z+.04); } }
   // ผนังช่วงร่นเข้า (nbE) เหนือทางเข้า: หน้าต่างกระจกสีฟ้าช่องแคบแนวตั้ง ช่องยาวแนวนอน และช่องเล็ก วางสลับไม่เป็นแถว ขอบกรอบเว้าลึก (ตามรูปถ่าย)
-  { const gw=std(0x1b4f8f,.04,.7), rv=std(0x9ea6ab,.6,.2), z0=czr-8;
+  { const gw=lit(std(0x1b4f8f,.04,.7),.8,.45,.9), rv=std(0x9ea6ab,.6,.2), z0=czr-8;
     for(const [dz,y,w,h] of [[1.2,13.6,.35,2.0],[3.0,14.6,2.4,.45],[6.1,13.7,.3,1.6],[7.6,14.8,.3,.5],[2.2,10.0,.35,2.0],[4.6,9.6,.3,1.8],[7.0,10.6,.4,.4],[1.0,5.6,.35,2.1],[3.8,6.6,1.8,.45],[6.2,5.4,.3,1.9],[9.0,7.0,.3,1.6],[10.6,12.2,.35,2.0],[11.8,6.0,.3,1.7],[9.6,15.2,1.6,.4],[12.6,9.8,.3,.45]]){
       const z=z0+dz; if(z+w>zc2-.4) continue;
       span(p, rv, nbE-.02,nbE+.03, y-.08,y+h+.08, z-.08,z+w+.08); span(p, gw, nbE+.02,nbE+.04, y,y+h, z,z+w); } }
   // ผนังมุมหักด้านเหนือของตัวตึกเต็มความกว้าง (z=czr-8, nbE..nb1): ผนังกระจกสีฟ้าเข้มใสสูงเกือบเต็มอาคาร มีกรอบอะลูมิเนียม (ตามรูปถ่าย)
-  { const gd=std(0x1b4f8f,.04,.7), mf=std(0x9aa3a9,.4,.5), zg=czr-8+.02, xa=nbE+.25, xb=nb1-.2, ya=.6, yb=nh-1.1;
+  { const gd=lit(std(0x1b4f8f,.04,.7),1,.32,.95), mf=std(0x9aa3a9,.4,.5), zg=czr-8+.02, xa=nbE+.25, xb=nb1-.2, ya=.6, yb=nh-1.1;
     span(p, mf, xa-.08,xb+.08, ya-.08,yb+.08, zg-.04,zg+.02); span(p, gd, xa,xb, ya,yb, zg+.02,zg+.05);
     for(const x of [xa,(xa+xb)/2,xb]) span(p, mf, x-.04,x+.04, ya,yb, zg+.05,zg+.09);
     for(let y=ya;y<=yb+.01;y+=(yb-ya)/8) span(p, mf, xa,xb, y-.03,y+.03, zg+.05,zg+.09); }
@@ -2558,6 +2570,8 @@ function buildingBack(p){
         span(g, M.black, x-.25,x+.25, 1.1,1.4, .55,.58); }
       for(const x of [-2.6,2.6]){ cyl(g, M.white, .22,.45, x,.22,.6); mesh(g, new THREE.SphereGeometry(.4,10,8), std(0x3f6b2e,.9,0), x,.8,.6); } } };
     reception(cxr,ez,0);
+    ROOMS[2]=[p, cxr-.02,zc2-8,nbE-.24,zc2]; ROOMS[3]=[p, cxr,zc2,cxr+R-.12,zc2];                // เปิดไฟโถงต้อนรับ และโถงกระจกโค้งทุกชั้น (ห้องที่ 4 = ครึ่งวงกลม)
+    for(const z of [ez-2.5,ez+2.5]) lampAt(p, nbE+4.5,2.95,z, 6, true);                            // ใต้กันสาดหน้าตึก
     span(p, M.bldg2, cxr-.25,cxr-.02, 0,4.2, zc2-8,zc2); span(p, M.bldg2, nb0,cxr, 0,4.2, zc2-.25,zc2); span(p, M.bldg2, nb0,nb0+.3, 0,4.2, zc2-8,czr);   // ผนังทึบหลังเคาน์เตอร์ ปิดโถงซีกตะวันออก
     // ชั้นบน: โต๊ะทำงานริมกระจก
     for(let k=1;k<=3;k++) for(const a of [-1.1,-.4,.4,1.1]){ const x=cxr+(R-1.6)*Math.sin(a), z=zc2+(R-1.6)*Math.cos(a);
@@ -2627,7 +2641,7 @@ function buildingBack(p){
   // ด้านหลังอาคาร Call Center (ฝั่ง nb0): ผนังกระจกสีน้ำเงินโค้งนูน แผงกันแดดสีขาวทุกชั้น หลังคายื่นมีครีบ และครีบสีน้ำเงินสูงพ้นหลังคา
   {
     const z0=zr, z1=czr, zm=(z0+z1)/2, s=3, c=(z1-z0)/2, Rc=(c*c+s*s)/(2*s), Cx=nb0-s+Rc, a=Math.asin(c/Rc);
-    const gB=std(0x2f78c4,.08,.55), gD=std(0x24435f,.1,.5), spd=std(0xc9d0d6,.5,.2), shade=std(0xe6e9ec,.45,.3), bl=std(0x1f63b8,.35,.3);
+    const gB=lit(std(0x2f78c4,.08,.55),1,.4,.9), gD=lit(std(0x24435f,.1,.5),1,.4,.9), spd=std(0xc9d0d6,.5,.2), shade=std(0xe6e9ec,.45,.3), bl=std(0x1f63b8,.35,.3);
     const wall=(r,y0,y1,m)=>{ const o=mesh(p, new THREE.CylinderGeometry(r,r,y1-y0,64,1,true,-a-Math.PI/2,2*a), m, Cx,(y0+y1)/2,zm); return o; };
     const arcPt=(r,f)=>[Cx-r*Math.cos(f), zm+r*Math.sin(f)];
     const plate=(r,y0,y1,m,rin)=>{                                                 // แผ่นพื้นโค้งระหว่างแนวผนังเดิมกับขอบโค้ง (หรือแถบวงแหวนถ้ามี rin)
@@ -2651,7 +2665,7 @@ function buildingBack(p){
       o.rotation.y=Math.PI/2; }
   }
   // ผนังฝั่ง nb0 ของส่วนปลายโค้ง (czr..ze): ผนังทึบ แถบกระจกสีน้ำเงินแต่ละชั้น แผงกันแดด ต่อแนวจากผนังกระจกโค้งด้านหลัง
-  { const gB=std(0x2f78c4,.08,.55), shade=std(0xe6e9ec,.45,.3);
+  { const gB=lit(std(0x2f78c4,.08,.55),1,.4,.9), shade=std(0xe6e9ec,.45,.3);
     span(p, M.bldg2, nb0,nb0+.3, 0,nh, czr,zc2);
     for(let k=1;k<4;k++){ span(p, gB, nb0-.02,nb0, k*4.2-.3,k*4.2+3.2, czr+.3,zc2-.3); span(p, shade, nb0-.6,nb0, k*4.2-.4,k*4.2-.3, czr,zc2); }
     for(let z=czr+.3;z<=zc2-.2;z+=1.4) span(p, std(0xc9d0d6,.5,.2), nb0-.05,nb0, 3.9,nh-1.2, z-.04,z+.04);
@@ -2728,6 +2742,7 @@ function building(p){
   for(let y=1.15;y<H;y+=1.05) span(p, M.bldgD, x0,nx, y-.01,y+.01, z0-o,z0);
   for(const x of [-16.3,-12.6,-9.1,5.0,8.9]) span(p, M.bldgD, x-.014,x+.014, 0,H, z0-o,z0);
   for(let x=5.6,i=0;x>x0+1;x-=4.7,i++) for(let k=0;k<5;k++) if(x-k*.8-.74>x0+.2) span(p, M.blind, x-k*.8-.74,x-k*.8, 16.55,17.0, z0-.03,z0);
+  const blindW = lit(M.blind.clone(), .7,.3,.6);                  // หน้าต่างที่ปิดม่าน: แสงลอดออกมาจางๆ
   const pane = (a,b,y0,y1,m,sill) => {                          // หน้าต่าง 3 บาน มีคานแบ่งล่าง
     span(p, m, a,b, y0,y1, z0-.04,z0);
     for(let k=0;k<=3;k++){ const x=a+(b-a)*k/3; span(p, M.white, x-.04,x+.04, y0,y1, z0-.09,z0); }
@@ -2737,7 +2752,7 @@ function building(p){
   [2.9,-1.8,-6.5].forEach((cx,i) => {
     const a=cx-1.6, b=cx+1.6;
     for(const x of [a-.14,b+.14]) span(p, M.bldgD, x-.02,x+.02, 1.15,16.2, z0-.02,z0);
-    for(let k=1;k<4;k++) pane(a,b, k*f+.55,k*f+3.6, k<3?M.blind:M.glass, true);
+    for(let k=1;k<4;k++) pane(a,b, k*f+.55,k*f+3.6, k<3?blindW:M.glass, true);
     for(const k of i===0?[0]:i===1?[0,2]:[1,2]){                // ชั้น 4: บานกระทุ้งเปิดค้าง
       const q=box(p, M.black, 1.0,1.15,.04, a+.53+k*1.067,15.55,z0-.33); q.rotation.x=.5;
     }
@@ -2900,13 +2915,13 @@ function village(p){
   townRow(EW+1.6+10.25, 16.2, 0); townRow(EW+1.6+10.25, 35.8, Math.PI);   // ชิดแนวกำแพงเหมือนแถวเดิม
   // บ้านสวนแบบชนบท: เรือนไม้ยกใต้ถุนสูง หลังคาจั่วสังกะสี บันไดไม้ ในสวนผลไม้ชิดกำแพง
   span(p, std(0x6f8a3c,.95,0), EW+1.4,EW+24, -.3,.035, 55,126);
-  { const wood=std(0x7b5236,.85,0), dark=std(0x4e3523,.85,0), zinc=std(0x9aa0a0,.5,.6), rust=std(0x8a5a3a,.7,.3);
+  { const woodW=lit(std(0x2a1d14,.8,0),.65,.55,0), wood=std(0x7b5236,.85,0), dark=std(0x4e3523,.85,0), zinc=std(0x9aa0a0,.5,.6), rust=std(0x8a5a3a,.7,.3);
     const bh=(x,z,ry,rf)=>{ const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry; p.add(g);
       for(const px of [-2.8,-.9,.9,2.8]) for(const pz of [-2,0,2]) span(g, dark, px-.12,px+.12, 0,2.3, pz-.12,pz+.12);   // เสาใต้ถุน
       span(g, dark, -3.1,3.1, 2.2,2.4, -2.3,2.3); span(g, wood, -3.1,3.1, 2.4,2.45, 2.3,3.6);   // พื้นเรือน และชานหน้าบ้าน
       span(g, wood, -3,3, 2.4,5.0, -2.2,2.2);
       for(let x=-2.9;x<3;x+=.25) span(g, dark, x,x+.03, 2.45,5.0, 2.2,2.23);           // ฝาไม้ตีแนวตั้ง
-      for(const x of [-1.8,1.2]) span(g, std(0x2a1d14,.8,0), x,x+.9, 3.0,4.2, 2.23,2.26);  // หน้าต่างบานเปิด
+      for(const x of [-1.8,1.2]) span(g, woodW, x,x+.9, 3.0,4.2, 2.23,2.26);  // หน้าต่างบานเปิด
       span(g, std(0x2a1d14,.8,0), -.4,.5, 2.45,4.4, 2.23,2.26);
       for(const x of [-3.05,3.05]) span(g, dark, x-.04,x+.04, 2.45,3.4, 2.3,3.6);       // ราวชาน
       span(g, dark, -3.1,3.1, 3.35,3.42, 3.55,3.62);
@@ -3132,7 +3147,7 @@ function laundry(){
     span(g, wd, x-.35,x+.35, F+.72,F+.77, z-.65,z+.65); legs(.3,.58,F+.72);
     for(const a of [-1,1]){ span(g, wd, x+a*.62-.14,x+a*.62+.14, F+.42,F+.46, z-.6,z+.6); for(const b of [-1,1]) span(g, M.black, x+a*.62-.1,x+a*.62+.1, F,F+.42, z+b*.52-.02,z+b*.52+.02); }
     const fx=x, fz=-22.3; cyl(g, wht, .02,.45, fx,C-.22,fz); cyl(g, wht, .1,.12, fx,C-.46,fz); for(let j=0;j<3;j++){ const a=j*2.094+k; box(g, wht, .5,.015,.12, fx+Math.cos(a)*.34,C-.47,fz-Math.sin(a)*.34).rotation.y=a; }
-    span(g, lamp, x-.6,x+.6, C-.04,C-.005, -24.2,-24.08); }
+    span(g, lamp, x-.6,x+.6, C-.04,C-.005, -24.2,-24.08); lampAt(g, x,2.9,-23.6, 5, true); }
   // พรมเช็ดเท้า กระถางต้นไม้หน้าเสา ลูกโป่งทอง
   for(const x of [X0+2.4,X0+5]) span(g, navy, x-.45,x+.45, .146,.165, Z1+.15,Z1+.7);
   const pot=(x,z,s)=>{ cyl(g, terra, .13*s,.32*s, x,.145+.16*s,z,'',.19*s); for(let j=0;j<9;j++){ const a=j*2.4, r=.04+.012*j; bar(g, leaf, V(x+Math.cos(a)*r*s,.145+.3*s,z+Math.sin(a)*r*s), V(x+Math.cos(a)*(r+.14)*s,.145+(.62+.04*(j%4))*s,z+Math.sin(a)*(r+.14)*s), .018*s); } };
@@ -3168,7 +3183,7 @@ function canalShops(){
   const blockT=tex(cv(512,256,(c,w,h)=>{ c.fillStyle='#8a867d'; c.fillRect(0,0,w,h); for(let r=0;r<8;r++) for(let k=-1;k<8;k++){ const v=150+((k*37+r*53)%34+34)%34; c.fillStyle=`rgb(${v},${v-3},${v-10})`; c.fillRect(k*64+(r%2)*32+2,r*32+2,60,28); }
     for(let k=0;k<16;k++){ const x=(k*97)%w, l=60+(k*61)%150, q=c.createLinearGradient(0,0,0,l); q.addColorStop(0,'rgba(45,43,38,.4)'); q.addColorStop(1,'rgba(45,43,38,0)'); c.fillStyle=q; c.fillRect(x,0,14+(k*13)%26,l); } }));
   const conc=std(0xa9a69d,.95,0,gHard,5), asp=std(0x6a6b6a,.95,0,gHard,6), block=std(0xffffff,.95,0,blockT), mar=std(0x5e2f27,.65,.05), marD=std(0x2b1a17,.8,0), pink=std(0x8a4c3d,.7,.05), brick=std(0x72402f,.85,0,gHard,1.2),
-    wht=std(0xf1f0ea,.6,0), gold=std(0xcf9f34,.35,.6), yel=std(0xe3b93c,.5,.1), gl=std(0x18211f,.1,.4), cur=std(0x4c7f6d,.8,0), blk=std(0x1c1d1f,.5,.3), grav=std(0x5c5a56,1,0,gHard,1), tileW=std(0xe6e5df,.35,.05), tile=std(0x6a4538,.8,0,gRib,.5), redW=std(0x7d3b2a,.85,0), lampG=std(0xd9dfe2,.2,.2);
+    wht=std(0xf1f0ea,.6,0), gold=std(0xcf9f34,.35,.6), yel=std(0xe3b93c,.5,.1), gl=lit(std(0x18211f,.1,.4),1,.4,.3), cur=std(0x4c7f6d,.8,0), blk=std(0x1c1d1f,.5,.3), grav=std(0x5c5a56,1,0,gHard,1), tileW=std(0xe6e5df,.35,.05), tile=std(0x6a4538,.8,0,gRib,.5), redW=std(0x7d3b2a,.85,0), lampG=std(0xd9dfe2,.2,.2);
   // ซอยข้างร้าน: ช่วงปากซอยคอนกรีต ด้านในลาดยาง
   const ez=x=>canalEdgeZ(x)+.05, zm=226;
   poly(conc, [[LX0-.7,ez(LX0-.7)],[LX1+1,ez(LX1+1)],[LX1,ez(LX1)-2.2],[LX1,zm],[LX0,zm],[LX0,ez(LX0)-1.5]], -.3,.02);
@@ -3284,7 +3299,7 @@ function sevenStore(){
     if(door>=0){ const u=a+(b-a)*(door+.5)/n; for(const s of [-1,1]) span(g, M.galv, u+s*.09-.02,u+s*.09+.02, .9,1.5, -.02,.02); } };
   glaze(gF, sx,LF, 6, 3); glaze(gC, .1,LC-.1, 5, 2);
   // ภายในร้าน: โคมไฟ ชั้นวางสินค้า ตู้แช่ เคาน์เตอร์
-  for(let x=50;x<66;x+=2.6) for(const z of [203.5,206.5,209.5,212]) if(x<60||z<209) span(R, lamp, x-.6,x+.6, C-.03,C-.005, z-.1,z+.1);
+  for(let x=50;x<66;x+=2.6) for(const z of [203.5,206.5,209.5,212]) if(x<60||z<209) { span(R, lamp, x-.6,x+.6, C-.03,C-.005, z-.1,z+.1); lampAt(R, x,2.9,z, 3.6, true); }
   for(let x=54;x<63;x+=1.9){ span(R, wht, x-.36,x+.36, F,1.75, 204.4,210.2); for(const s of [-1,1]){ const o=mesh(R, new THREE.PlaneGeometry(5.7,1.45), goods, x+s*.37,1.0,207.3); o.rotation.y=s*Math.PI/2; } mesh(R, new THREE.PlaneGeometry(.7,1.45), goods, x,1.0,210.21); }
   for(let x=49;x<66.5;x+=2.5){ span(R, blk, x,x+2.45, F,2.5, 201.2,202); mesh(R, new THREE.PlaneGeometry(2.3,1.9), goods, x+1.22,1.3,202.02); span(R, lamp, x+.05,x+2.4, 2.32,2.46, 202,202.03); }
   span(R, wht, 64.6,65.3, F,1.15, 203.2,208); span(R, grn, 64.58,64.6, .75,.95, 203.2,208); span(R, blk, 64.7,65.1, 1.15,1.5, 204.5,204.9); { const o=mesh(R, new THREE.PlaneGeometry(4.6,1.6), goods, X1-.17,1.7,205.5); o.rotation.y=-Math.PI/2; }
@@ -3399,7 +3414,7 @@ function foodShops(){
     for(let k=0;k<12;k++){ const x=a+.02+k*(WD-.04)/12; span(R, k%2?wht:c, x,x+(WD-.04)/12, 2.38,2.6, ZP+.14,ZP+.16); }
     span(R, wht, a+.06,b-.06, 2.95,4.15, Z1+.02,Z1+.12); decal(R, o.sign, WD-.16,1.16, m,3.55,Z1+.13);
     // ภายใน: โคมไฟ พัดลม เมนูบนผนัง ตู้เย็น
-    for(const z of [Z0+1.5,Z1+1.8]) span(R, lamp, m-.6,m+.6, 2.6,2.64, z-.05,z+.05);
+    for(const z of [Z0+1.5,Z1+1.8]) { span(R, lamp, m-.6,m+.6, 2.6,2.64, z-.05,z+.05); lampAt(R, m,2.58,z, 4.5, true); }
     decal(R, cv(512,256,(q,w,h)=>{ q.fillStyle='#fffdf3'; q.fillRect(0,0,w,h); q.fillStyle=o.css; q.fillRect(0,0,w,50); q.fillStyle='#fff'; q.textAlign='center'; q.font=`800 36px ${th}`; q.fillText('เมนู',w/2,38); q.fillStyle='#2a2a2a'; q.font=`700 33px ${th}`; o.menu.forEach(([t,v],k)=>{ q.textAlign='left'; q.fillText(t,24,96+k*45,370); q.textAlign='right'; q.fillText(v,w-24,96+k*45); }); }), 1.9,.95, m-.4,1.95,Z0+.15);
     span(R, wht, b-.8,b-.15, .12,1.95, Z0+.2,Z0+.8); span(R, gl, b-.75,b-.2, .4,1.85, Z0+.8,Z0+.82); for(let j=0;j<3;j++) for(let k=0;k<4;k++) cyl(R, [chili,green,soup,M.blue][(j+k)%4], .04,.25, b-.69+k*.14,.75+j*.42,Z0+.83);
     // เคาน์เตอร์สแตนเลสหน้าร้าน
@@ -3443,11 +3458,11 @@ function foodShops(){
 // ── บ้านเรือนหลังร้านบุญมาและ 7-Eleven ถึงบ้านสวน ── ซอย 3 ซอยจากถนนเข้าหมู่บ้าน + ซอยต่อจากข้าง 7-Eleven
 function newHomes(){
   const R=new THREE.Group(), sv=seed; seed=8642;
-  const conc=std(0xa9a69d,.95,0,gHard,6), wht=std(0xe9e8e2,.6,0), dark=std(0x2d3033,.5,.4), gls=std(0x1b262d,.15,.3), door=std(0x6e4a32,.7,0), steel=std(0xc2c7c9,.3,.65), yard=std(0x66793c,1,0,gHard,3), accent=std(0x7d6a58,.8,0,gSoft,3),
+  const conc=std(0xa9a69d,.95,0,gHard,6), wht=std(0xe9e8e2,.6,0), dark=std(0x2d3033,.5,.4), gls=lit(std(0x1b262d,.15,.3),.6,.55,.12), door=std(0x6e4a32,.7,0), steel=std(0xc2c7c9,.3,.65), yard=std(0x66793c,1,0,gHard,3), accent=std(0x7d6a58,.8,0,gSoft,3),
     walls=[0xd8cfb8,0xdcdcd6,0xcfc39a,0xb5c3c9,0xc4c4c0,0xd3b9a4].map(c=>std(c,.9,0,gSoft,5)), roofs=[0x5d5b60,0x6b4638,0x3a5274,0x7d4436,0x4a5a50].map(c=>std(c,.8,0,gSoft,3)), zinc=std(0x9aa0a0,.55,.4,gRib,.8);
   // ซอยคอนกรีต
   const X1=WB.x-WB.rw;
-  for(const [z,x0] of [[96,52],[124,52],[152,29]]){ span(R, conc, x0,X1+.4, -.3,.012, z-3,z+3); for(let x=x0+5;x<X1;x+=5) span(R, M.joint, x-.015,x+.015, 0,.02, z-3,z+3); for(let x=x0+9;x<X1-6;x+=24){ cyl(R, M.galv, .06,5, x,2.5,z+3.1,'',.04); bar(R, M.galv, V(x,4.95,z+3.1), V(x,5.15,z+2), .025); span(R, wht, x-.1,x+.1, 5.1,5.17, z+1.7,z+2.15); } }
+  for(const [z,x0] of [[96,52],[124,52],[152,29]]){ span(R, conc, x0,X1+.4, -.3,.012, z-3,z+3); for(let x=x0+5;x<X1;x+=5) span(R, M.joint, x-.015,x+.015, 0,.02, z-3,z+3); for(let x=x0+9;x<X1-6;x+=24){ cyl(R, M.galv, .06,5, x,2.5,z+3.1,'',.04); bar(R, M.galv, V(x,4.95,z+3.1), V(x,5.15,z+2), .025); span(R, wht, x-.1,x+.1, 5.1,5.17, z+1.7,z+2.15); lampAt(R, x,5.08,z+1.9, 11); } }
   span(R, conc, 42.2,46.2, -.3,.01, 155,196); for(let z=160;z<196;z+=5) span(R, M.joint, 42.2,46.2, 0,.018, z-.015,z+.015);
   const win=(g,x,y,w,h,z,s)=>{ span(g, wht, x-w/2-.07,x+w/2+.07, y-.07,y+h+.07, z-.03,z+.03); span(g, gls, x-w/2,x+w/2, y,y+h, z+s*.035-.005,z+s*.035+.005); span(g, wht, x-.025,x+.025, y,y+h, z+s*.045-.005,z+s*.045+.005); };
   const winS=(g,s,x,y,z,w,h)=>{ span(g, wht, x-.03,x+.03, y-.07,y+h+.07, z-w/2-.07,z+w/2+.07); span(g, gls, x+s*.035-.005,x+s*.035+.005, y,y+h, z-w/2,z+w/2); };
@@ -3564,7 +3579,7 @@ function temfah(){
     // บันไดขาว 4 ขั้น ราวบันได
     for(let k=0;k<4;k++){ const z=PZ+(4-k)*.32, y=(k+1)*F/5; span(g, wht, -1.45,1.45, 0,y, PZ,z); span(g, deck, -1.4,1.4, y,y+.012, PZ,z-.05); }
     for(const s of [-1,1]){ const x=s*1.5; for(const [z,y] of [[PZ+.1,F],[PZ+1.28,0]]) span(g, wht, x-.035,x+.035, y,y+.95, z-.035,z+.035); bar(g, wht, V(x,F+.95,PZ+.1), V(x,.95,PZ+1.28), .035); bar(g, wht, V(x,F+.5,PZ+.1), V(x,.5,PZ+1.28), .025); }
-    span(g, lamp, -.5,.5, PE-.2,PE-.16, .4,.5); span(g, red, PW-.02,PW+.12, F+1.25,F+1.6, PZ+.02,PZ+.12); }
+    span(g, lamp, -.5,.5, PE-.2,PE-.16, .4,.5); lampAt(g, 0,PE-.22,.45, 5, true); span(g, red, PW-.02,PW+.12, F+1.25,F+1.6, PZ+.02,PZ+.12); }
   // ระเบียงซ้าย: โครงเหล็กขาวหลังคาโปร่งแสง ร่มขาว โต๊ะเก้าอี้
   { const a=XL+.1, b=-2.35, z1=2.0; span(g, wht, a,b, 0,F-.1, 0,z1); span(g, deck, a,b, F-.1,F-.08, 0,z1); for(const x of [a+.06,(a+b)/2,b-.06]) span(g, wht, x-.045,x+.045, F-.1,2.75, z1-.1,z1-.01);
     span(g, wht, a-.1,b+.1, 2.75,2.83, z1-.1,z1); const q=box(g, poly, b-a+.3,.03,z1+.35, (a+b)/2,2.95,z1/2+.1); q.rotation.x=.09; for(let x=a;x<=b+.01;x+=(b-a)/6){ const e=box(g, wht, .04,.06,z1+.3, x,2.9,z1/2+.05); e.rotation.x=.09; }
@@ -3591,7 +3606,7 @@ function temfah(){
   // ในร้าน: เคาน์เตอร์ ตู้เค้ก โคมแขวน โต๊ะ ลูกค้า
   span(g, wood, -1.6,1.9, F,F+1.0, -3.9,-3.3); span(g, wht, -1.65,1.95, F+1.0,F+1.05, -3.95,-3.25); span(g, gl, .5,1.8, F+1.05,F+1.5, -3.85,-3.35); span(g, dark, -1.2,-.6, F+1.05,F+1.45, -3.8,-3.4);
   decal(g, cv(512,192,(k,w,h)=>{ k.fillStyle='#22302d'; k.fillRect(0,0,w,h); k.textAlign='center'; k.fillStyle='#fff'; k.font='800 64px "Century Gothic","Trebuchet MS",sans-serif'; k.fillText('TEMFAH',w/2,80); k.font='700 34px "Century Gothic","Trebuchet MS",sans-serif'; k.fillText('coffee  •  food  •  bakery',w/2,140); }), 3,1.1, 1.3,F+1.95,BK+.14);
-  for(const x of [-4.8,-2.8,2.6,4.6]){ cyl(g, dark, .01,.7, x,2.95,-1.5); mesh(g, new THREE.SphereGeometry(.13,10,8), lamp, x,2.55,-1.5); cyl(g, wood, .38,.04, x,F+.74,-1.5); cyl(g, dark, .03,.72, x,F+.37,-1.5); for(const s of [-1,1]){ span(g, wood, x+s*.65-.19,x+s*.65+.19, F+.42,F+.46, -1.69,-1.31); span(g, wood, x+s*.83-.02,x+s*.83+.02, F+.46,F+.9, -1.69,-1.31); for(const u of [-.16,.16]) span(g, dark, x+s*.65+u-.02,x+s*.65+u+.02, F,F+.42, -1.52,-1.48); } }
+  for(const x of [-4.8,-2.8,2.6,4.6]){ cyl(g, dark, .01,.7, x,2.95,-1.5); mesh(g, new THREE.SphereGeometry(.13,10,8), lamp, x,2.55,-1.5); lampAt(g, x,2.55,-1.5, 4, true); cyl(g, wood, .38,.04, x,F+.74,-1.5); cyl(g, dark, .03,.72, x,F+.37,-1.5); for(const s of [-1,1]){ span(g, wood, x+s*.65-.19,x+s*.65+.19, F+.42,F+.46, -1.69,-1.31); span(g, wood, x+s*.83-.02,x+s*.83+.02, F+.46,F+.9, -1.69,-1.31); for(const u of [-.16,.16]) span(g, dark, x+s*.65+u-.02,x+s*.65+u+.02, F,F+.42, -1.52,-1.48); } }
   const person=(x,y0,z,ry,col,sit)=>{ const q=new THREE.Group(), y=sit?-.38:0, m=std(col,.8,0); q.position.set(x,y0,z); q.rotation.y=ry; g.add(q); if(sit) for(const a of [-.1,.1]){ span(q, pants, a-.075,a+.075, .42,.57, -.08,.42); span(q, pants, a-.065,a+.065, .04,.45, .3,.43); } else for(const a of [-.1,.1]) span(q, pants, a-.08,a+.08, 0,.85, -.08,.09);
     cyl(q, m, .17,.55, 0,1.1+y,0,'',.2); for(const a of [-1,1]){ bar(q, m, V(a*.22,1.33+y,0), V(a*.26,1.08+y,.12), .05); bar(q, skin, V(a*.26,1.08+y,.12), V(a*.12,1.1+y,.36), .04); } cyl(q, skin, .05,.1, 0,1.42+y,0); mesh(q, new THREE.SphereGeometry(.12,12,9), skin, 0,1.56+y,0).scale.y=1.12; mesh(q, new THREE.SphereGeometry(.13,12,8,0,Math.PI*2,0,Math.PI*.6), hair, 0,1.57+y,-.02); };
   person(0,F,-4.4,0,0x27458c); person(2.6-.65,F,-1.5,Math.PI/2,0xd98f8f,true); person(2.6+.65,F,-1.5,-Math.PI/2,0x8fa9c0,true);
@@ -3639,7 +3654,7 @@ function morehair(){
     span(g, lamp, 1.4,3.8, 3.06,3.1, MD+.1,MD+.15);
     // ในร้าน: กระจก เก้าอี้ทำผม ช่างกับลูกค้า
     for(const z of [1.2,2.8]){ span(g, alu, MW-.16,MW-.13, 1.0,2.2, z-.5,z+.5); span(g, wht, MW-.5,MW-.14, .85,.92, z-.55,z+.55); cyl(g, dark, .25,.05, MW-1.2,.17,z); cyl(g, alu, .05,.4, MW-1.2,.38,z); span(g, dark, MW-1.45,MW-.95, .58,.7, z-.25,z+.25); span(g, dark, MW-1.5,MW-1.42, .7,1.2, z-.24,z+.24); }
-    span(g, lamp, 1,4, 2.9,2.94, 2.3,2.36); span(g, wood, .4,1.2, .14,.6, 2.2,3.8); span(g, wht, .9,2.2, .14,1.1, .5,.9); }
+    span(g, lamp, 1,4, 2.9,2.94, 2.3,2.36); lampAt(g, 2.5,2.88,2.33, 5, true); span(g, wood, .4,1.2, .14,.6, 2.2,3.8); span(g, wht, .9,2.2, .14,1.1, .5,.9); }
   // 2) ห้องเล็ก 3 ห้อง: ญาดา-เพชรแท้, สริดา-พลอยสวย และห้องป้ายขาว
   { const a0=MW, b0=MW+3*UW, H0=2.95, H1=3.4, sd=shell(a0,b0,UD,H0,H1,.7); sd(b0-.12,must,0,UD,.14); span(g, must, a0,b0, 2.35,H1+.02, UD-.12,UD);
     const sign=(t,c)=>cv(700,130,(q,w,h)=>{ q.fillStyle='#e3e6df'; q.fillRect(0,0,w,h); if(!t) return; q.fillStyle='#b5474f'; q.fillRect(0,0,14,h); q.fillRect(w-14,0,14,h); q.textAlign='center'; q.textBaseline='middle'; q.fillStyle=c; q.font=`italic 800 78px ${th}`; q.fillText(t,w/2,h/2+4,w-70); });
@@ -3647,7 +3662,7 @@ function morehair(){
       for(const x of [a,b]) span(g, must, x-.07,x+.07, .14,2.4, UD-.14,UD); span(g, wht, m-.92,m+.92, 2.72,3.1, UD,UD+.12); decal(g, sign(t,c), 1.8,.335, m,2.91,UD+.13); span(g, lamp, m-.5,m+.5, 2.63,2.66, UD+.04,UD+.08);
       if(k===0){ span(g, dark, a+.07,b-.07, 2.0,2.35, UD-.1,UD-.04); span(g, alu, a+.07,b-.07, 1.94,2.02, UD-.12,UD); span(g, gl, a+.07,b-.07, .14,1.95, UD-.08,UD-.06); for(const x of [a+.1,m-.05,m+.5,b-.1]) span(g, alu, x-.03,x+.03, .14,1.95, UD-.11,UD-.02); }
       else { span(g, must, a,b, .14,.6, UD-.12,UD-.01); span(g, teal, a+.07,b-.07, .6,2.35, UD-.08,UD-.05); for(const x of [a+.1,m,b-.1]) span(g, alu, x-.03,x+.03, .6,2.35, UD-.1,UD-.02); for(const y of [.6,1.7,2.35]) span(g, alu, a+.07,b-.07, y-.03,y+.03, UD-.1,UD-.02); }
-      span(g, gl, a+.3,b-.3, .9,1.15, UD-1.3,UD-.8); span(g, wht, a+.3,b-.3, .14,.9, UD-1.3,UD-.8); span(g, lamp, m-.5,m+.5, 2.5,2.54, 1.8,1.85); });
+      span(g, gl, a+.3,b-.3, .9,1.15, UD-1.3,UD-.8); span(g, wht, a+.3,b-.3, .14,.9, UD-1.3,UD-.8); span(g, lamp, m-.5,m+.5, 2.5,2.54, 1.8,1.85); lampAt(g, m,2.48,1.82, 4, true); });
     slat(b0+.01,.1,UD,.14,2.9,1); }
   // หน้าร้าน: ไม้กระถาง สวนหิน ซุ้มไม้ ป้ายไม้ ร่มสนาม
   const pot=(x,z,h,k)=>{ const m=k===2?stone:clay; cyl(g, m, .13,.28, x,.26,z,'',.18); for(let i=0;i<(k===1?11:7);i++){ const a=i*2.4; if(k===1) bar(g, i%2?leaf:leaf2, V(x,.4,z), V(x+Math.cos(a)*h*.42,.4+h*(.55+.45*rnd()),z+Math.sin(a)*h*.42), .026); else mesh(g, new THREE.SphereGeometry(rnd(.1,.17),6,5), k===3&&i%3===0?pink:i%2?leaf:leaf2, x+Math.cos(a)*.13,.45+h*rnd(.2,.7),z+Math.sin(a)*.13); } };
@@ -3715,7 +3730,7 @@ function royalStand(){
 function apartment(){
   const R=new THREE.Group(), g=new THREE.Group(), AX=101, AZ=169.2, L=23, DP=8.6, NF=6, FH=2.9, H=NF*FH, RC=1.15; g.position.set(AX,0,AZ); R.add(g);
   const sv=seed; seed=6161;
-  const cream=std(0xcdb88e,.9,0,gRain,8), low=std(0xb9aba6,.9,0,gRain,8), pale=std(0xd9d0bb,.9,0,gSoft,4), brown=std(0x5c3529,.9,0,gSoft,4), blueS=std(0x3f638c,.5,.3,gLouv2,1.6), gab=std(0x8c98a2,.7,.15,gSoft,4), roof=std(0x9aa2a8,.5,.35,gSoft,3), conc=std(0xa9a69d,.95,0,gHard,6), wht=std(0xeceae3,.6,0), blk=std(0x24272a,.5,.4), gls=std(0x35524f,.12,.35), teal=std(0x3f7f74,.6,.2), steel=std(0xb9bec0,.4,.6), zinc=std(0x8f9696,.55,.4,gRib,.8), dark=std(0x3b3834,.9,0);
+  const cream=std(0xcdb88e,.9,0,gRain,8), low=std(0xb9aba6,.9,0,gRain,8), pale=std(0xd9d0bb,.9,0,gSoft,4), brown=std(0x5c3529,.9,0,gSoft,4), blueS=std(0x3f638c,.5,.3,gLouv2,1.6), gab=std(0x8c98a2,.7,.15,gSoft,4), roof=std(0x9aa2a8,.5,.35,gSoft,3), conc=std(0xa9a69d,.95,0,gHard,6), wht=std(0xeceae3,.6,0), blk=std(0x24272a,.5,.4), gls=lit(std(0x35524f,.12,.35),.6,.55,.2), teal=std(0x3f7f74,.6,.2), steel=std(0xb9bec0,.4,.6), zinc=std(0x8f9696,.55,.4,gRib,.8), dark=std(0x3b3834,.9,0);
   // ลานคอนกรีตรอบอาคารและทางเข้า
   { const ce=x=>canalEdgeZ(x)-.9, q=[[98.1,168],[126.3,168],[126.3,ce(126.3)],[112.8,ce(112.8)],[112.8,187],[99,187]], o=mesh(R, new THREE.ExtrudeGeometry(new THREE.Shape(q.map(c=>new THREE.Vector2(c[0],-c[1]))),{depth:.33,bevelEnabled:false}), conc, 0,-.3,0); o.rotation.x=-Math.PI/2; span(R, conc, 96.6,99.3, -.3,.028, 178.6,185.4);
     // รั้วเหล็กสีเขียวอมฟ้า เว้นช่องประตูรถเข้าออก
@@ -3847,7 +3862,7 @@ function boonma(){
   // โต๊ะเก้าอี้ไม้และลูกค้าในร้าน
   for(const x of [-5.9,-3.4,3.9,6.1]) for(const z of [-1.8,-4.6,-7.4]){ span(g, wood, x-.65,x+.65, F+.72,F+.77, z-.4,z+.4); cyl(g, blk, .05,.72, x,F+.36,z); cyl(g, blk, .28,.03, x,F+.015,z);
     for(const s of [-1,1]) for(const a of [-.32,.32]){ span(g, frame, x+a-.2,x+a+.2, F+.42,F+.46, z+s*.72-.2,z+s*.72+.2); span(g, frame, x+a-.2,x+a+.2, F+.46,F+.9, z+s*.9-.02,z+s*.9+.02); for(const u of [-.17,.17]) for(const v of [-.17,.17]) span(g, frame, x+a+u-.02,x+a+u+.02, F,F+.42, z+s*.72+v-.02,z+s*.72+v+.02); }
-    for(const a of [-.3,.1,.4]) cyl(g, wht, .1,.03, x+a,F+.785,z+a*.3,'',.13); mesh(g, new THREE.SphereGeometry(.1,7,5), chick, x-.3,F+.81,z-.09).scale.y=.5; span(g, lamp, x-.5,x+.5, H-.17,H-.12, z-.06,z+.06); }
+    for(const a of [-.3,.1,.4]) cyl(g, wht, .1,.03, x+a,F+.785,z+a*.3,'',.13); mesh(g, new THREE.SphereGeometry(.1,7,5), chick, x-.3,F+.81,z-.09).scale.y=.5; span(g, lamp, x-.5,x+.5, H-.17,H-.12, z-.06,z+.06); lampAt(g, x,Math.min(H-.2,2.9),z, 4, true); }
   for(const [x,z,s,c] of [[-6.22,-1.8,-1,0xd98f8f],[-5.58,-1.8,1,0x5b86b8],[-3.08,-1.8,-1,0xe8d27a],[-3.72,-4.6,-1,0x6a8f6a],[3.58,-1.8,-1,0x8a6ac4],[6.42,-4.6,1,0xd0d0cc]]) person(x,F,z+s*.72,s>0?Math.PI:0,c,true);
   // หน้าร้าน: มอเตอร์ไซค์ กรวยจราจร กระบะปูนและพุ่มไม้ฝั่งทิศใต้
   bikeAt(g, 3.0,3.6, .5, std(0x1f4fa0,.35,.3));
@@ -3980,7 +3995,7 @@ function canal(p){
       const Wb=2*xo+2.2-.2, cxb=(-xo-1.3+xo+.9)/2;
       for(const sz of [1,-1]){ const m=mesh(g, new THREE.PlaneGeometry(Wb*.62,bh*.8), std(0xffffff,.6,0,tx), cxb,H-bh/2,sz*.56); if(sz<0) m.rotation.y=Math.PI; } }
     // ร้านค้าริมทางเข้าสารินปาร์คฝั่งทิศตะวันออก (แบบรูปถ่าย): ตู้คอนเทนเนอร์ J&T Express, คีออสก์กาแฟ ณ จันทร์, ตู้ขาวเล็ก — หน้าร้านหันเข้าถนน
-    { const th='"Noto Sans Thai",Tahoma,"Leelawadee UI",sans-serif', rib=c=>std(c,.55,.25,gRib,.5), blk=std(0x1d1f22,.4,.3), gls=std(0x22313a,.1,.4), skin=std(0xc08d68,.75,0), bush=std(0x3f6a2c,1,0);
+    { const th='"Noto Sans Thai",Tahoma,"Leelawadee UI",sans-serif', rib=c=>std(c,.55,.25,gRib,.5), blk=std(0x1d1f22,.4,.3), gls=lit(std(0x22313a,.1,.4),1,.5,.7), skin=std(0xc08d68,.75,0), bush=std(0x3f6a2c,1,0);
       const DS=12, at=(dE,depth)=>{ dE+=DS; let i=N;   // DS: เลื่อนกลุ่มร้านทั้งหมดลึกเข้าไปในหมู่บ้าน (ม.)
         while(i>1 && len-dl[i]<dE) i--; const q=pts[i], a=pts[i-1], b=pts[i+1], tx=b[0]-a[0], tz=b[1]-a[1], l=Math.hypot(tx,tz);
         let nx=tz/l, nz=-tx/l; if(nx>0){ nx=-nx; nz=-nz; } const o=rw+2.3+depth/2, g=new THREE.Group(); g.position.set(q[0]+nx*o,0,q[1]+nz*o); g.rotation.y=Math.atan2(-nx,-nz); p.add(g); return g; };
@@ -4112,7 +4127,7 @@ function canal(p){
       for(const [x,z] of [[cx-hw+.9,gf+.6],[cx+hw-1.5,gf+.6]]){ mesh(p, new THREE.ConeGeometry(.17,.6,12), org, x,.3,z); span(p, M.black, x-.2,x+.2, 0,.04, z-.2,z+.2); }
     }
     // ป้อมยามเล็กกลางถนนเข้าหมู่บ้าน (แบบรูปถ่าย): ป้อมขาวหลังคาจั่วสีเขียว ประตูเลื่อนเหล็กท่อสีขาว ป้ายหยุด กระบะต้นไม้หน้าป้อม บานประตูทึบสีขาวเปิดค้างฝั่งซ้าย
-    { const gz=32, cx=vx, wht=std(0xf1f1ee,.5,.2), grn=std(0x2f8f86,.6,.1), gl=std(0x2a3036,.15,.3), red=std(0xc8222c,.5,0);
+    { const gz=32, cx=vx, wht=std(0xf1f1ee,.5,.2), grn=std(0x2f8f86,.6,.1), gl=lit(std(0x2a3036,.15,.3),1,.5,.6), red=std(0xc8222c,.5,0);
       span(p, M.conc, cx-1.25,cx+1.25, 0,.2, gz-1.6,gz+1.6);                                         // เกาะใต้ป้อม
       span(p, wht, cx-.95,cx+.95, .2,1.15, gz-.95,gz+.95);                                            // ผนังทึบส่วนล่าง
       span(p, gl, cx-.9,cx+.9, 1.15,2.2, gz-.9,gz+.9);                                                // กระจกส่วนบน
@@ -4825,6 +4840,7 @@ function canal(p){
             span(kg, M.conc, b0-.05,b1+.05, .14,.24, c0-.05,c1+.05);                                     // ฐาน
             span(kg, wht, b0,b1, .24,1.05, c0,c1);                                                       // ผนังล่างทึบ
             for(const [x,z] of [[b0,c0],[b1,c0],[b0,c1],[b1,c1]]) span(kg, wht, x-.06,x+.06, 1.05,H, z-.06,z+.06);   // เสามุม
+            lampAt(kg, (b0+b1)/2,H-.3,(c0+c1)/2, 2.8, true);                                            // ไฟในป้อม รปภ.
             span(kg, cl, b0+.02,b1-.02, 1.05,H-.25, c0+.02,c1-.02);                                     // กระจกรอบด้าน
             span(kg, wht, b0,b1, H-.25,H, c0,c1); span(kg, blu, b0-.25,b1+.25, H,H+.12, c0-.25,c1+.25);   // คานบน หลังคาแบนยื่น
             span(kg, std(0x6f7880,.5,.3), b0+.3,b1-.3, .24,2.1, c1,c1+.03); span(kg, M.galv, b1-.45,b1-.38, 1.0,1.1, c1+.03,c1+.06);   // ประตู
@@ -5421,7 +5437,7 @@ function sunPos(ms){                                                      // ม
 }
 // ไฟถนนกลางคืน: วาดแผนที่ความสว่างของโคมทุกดวง (มองจากด้านบน) ลง texture เดียว แล้วให้วัสดุทุกชิ้นหยิบไปบวกแสงเอง
 //  ไม่ใช้ไฟจริงของ three.js เพราะมีเกือบร้อยดวง จะช้ามาก  LMAP = พื้นที่ที่แผนที่ครอบคลุม (เมตร)
-const LMAP = {x:-400, z:-200, s:800}, lampU = {lmT:{value:null}, lmA:{value:0}, lmR:{value:new THREE.Vector3(LMAP.x,LMAP.z,LMAP.s)}};
+const LMAP = {x:-400, z:-200, s:800}, lampU = {lmT:{value:null}, lmA:{value:0}, lmR:{value:new THREE.Vector3(LMAP.x,LMAP.z,LMAP.s)}, lmB:{value:ROOMS.map(([p,a,b,c,d]) => { p.updateWorldMatrix(true,false); const u=p.localToWorld(new THREE.Vector3(a,0,b)), v=p.localToWorld(new THREE.Vector3(c,0,d)); return new THREE.Vector4(u.x,u.z,v.x,v.z); })}};
 const lampGlow = (() => {
   const P=[], Z=[]; for(const q of LAMPS){ q.p.updateWorldMatrix(true,false); q.w=q.v.clone().applyMatrix4(q.p.matrixWorld); P.push(q.w.x,q.w.y,q.w.z); Z.push(q.low?1.1:3.4, q.low?.05:.5); }
   lampU.lmT.value = new THREE.CanvasTexture(cv(2048,2048,(g,w,h)=>{ g.fillStyle='#000'; g.fillRect(0,0,w,h); g.globalCompositeOperation='lighter'; const k=w/LMAP.s;
@@ -5430,16 +5446,35 @@ const lampGlow = (() => {
       g.fillStyle=q; g.fillRect(x-R*k,y-R*k,2*R*k,2*R*k); } }));
   const t=lampU.lmT.value; t.flipY=false; t.generateMipmaps=false; t.minFilter=THREE.LinearFilter;
   const patch = sh => { Object.assign(sh.uniforms, lampU);
-    sh.vertexShader = sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vLm;').replace('#include <fog_vertex>',`#include <fog_vertex>
+    sh.vertexShader = sh.vertexShader.replace('#include <common>',`#include <common>
+      varying vec3 vLm;
+      #ifdef USE_WIN
+        attribute vec3 win; varying vec3 vWin;
+      #endif`).replace('#include <fog_vertex>',`#include <fog_vertex>
       vec4 lmP=vec4(transformed,1.);
       #ifdef USE_INSTANCING
         lmP=instanceMatrix*lmP;
       #endif
-      vLm=(modelMatrix*lmP).xyz;`);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vLm; uniform sampler2D lmT; uniform float lmA; uniform vec3 lmR;').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+      vLm=(modelMatrix*lmP).xyz;
+      #ifdef USE_WIN
+        vWin=win;
+      #endif`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>',`#include <common>
+      varying vec3 vLm; uniform sampler2D lmT; uniform float lmA; uniform vec3 lmR; uniform vec4 lmB[4];
+      #ifdef USE_WIN
+        varying vec3 vWin;
+      #endif`).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
       if(lmA>0.){ vec2 q=(vLm.xz-lmR.xy)/lmR.z; if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){ float up=(vec4(normal,0.)*viewMatrix).y;
         totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.80,.52)*lmA*(.3+.7*max(up,0.))*texture2D(lmT,q).r*(1.-smoothstep(4.,9.,vLm.y));
-        totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.93,.80)*lmA*texture2D(lmT,q).g*(vLm.y<2.98?.3+.7*max(up,0.):vLm.y<3.6&&up<-.3?.35:0.); } }`); };
+        totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.93,.80)*lmA*texture2D(lmT,q).g*(vLm.y<2.98?.3+.7*max(up,0.):vLm.y<3.6&&up<-.3?.35:0.); }
+        if(vLm.y<16.7){ float rm=0.; for(int i=0;i<3;i++) rm=max(rm,step(lmB[i].x,vLm.x)*step(vLm.x,lmB[i].z)*step(lmB[i].y,vLm.z)*step(vLm.z,lmB[i].w));
+          if(vLm.z>=lmB[3].y-.3 && distance(vLm.xz,lmB[3].xy)<lmB[3].z-lmB[3].x) rm=1.;
+          totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.96,.88)*lmA*rm*(.30+.14*abs((vec4(normal,0.)*viewMatrix).y)); }
+        #ifdef USE_WIN
+          if(vWin.x>0.){ vec2 ce=floor(vec2((vLm.x+vLm.z)/3.1,vLm.y/4.2)); float hh=fract(sin(dot(ce,vec2(12.9898,78.233)))*43758.5453);       // บานใหญ่: แบ่งเป็นห้องๆ เปิดไฟไม่พร้อมกัน
+            totalEmissiveRadiance+=mix(vec3(1.,.66,.32),vec3(.82,.93,1.),vWin.y)*vWin.x*lmA*mix(1.,step(.3,hh)*(.6+.6*hh)+.06,vWin.z); }
+        #endif
+      }`); };
   const seen=new Set(); scene.traverse(o => { if(o.material) for(const m of [].concat(o.material)) if(m.isMeshStandardMaterial && !seen.has(m)){ seen.add(m); const old=Object.prototype.hasOwnProperty.call(m,'onBeforeCompile') && m.onBeforeCompile;
     if(old){ m.onBeforeCompile=sh=>{ old(sh); patch(sh); }; m.customProgramCacheKey=()=>old.toString()+'lm'; } else m.onBeforeCompile=patch; } });
   // แสงเรืองที่ตัวโคม
