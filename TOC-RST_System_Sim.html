@@ -5483,7 +5483,7 @@ let lastT=0;
 //  สภาพอากาศปัจจุบัน อ.ธัญบุรี จ.ปทุมธานี (Open-Meteo): เมฆ ฝน หมอก และกลางวัน/กลางคืนตามเวลาจริง
 //  ดูตัวอย่างได้โดยเติมท้าย URL เช่น ?wx=65&cloud=100&hour=14  (wx = รหัสอากาศ WMO, hour = เวลาไทย)
 // ══════════════════════════════════════════════════
-const WXC = {lat:14.02, lon:100.73, every:10*60e3};                        // พิกัดอำเภอธัญบุรี, ดึงข้อมูลใหม่ทุก 10 นาที
+const WXC = {lat:14.0105509, lon:100.7183429, every:10*60e3};                        // พิกัด TOC-RST (ธัญบุรี), ดึงข้อมูลใหม่ทุก 10 นาที
 const wxq = new URLSearchParams(location.search), wxDemo = wxq.has('wx') || wxq.has('hour') || wxq.has('cloud');
 let wxData = null, wxLive = true, wxKey = '', wxAt = 0; const wxNow = {rain:0};
 const rainU = {t:{value:0}, c:{value:new THREE.Vector3()}, a:{value:0}};
