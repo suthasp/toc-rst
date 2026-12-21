@@ -4887,7 +4887,7 @@ const yardCar = (() => {
   const prof=(L,v,a)=>{ const ta=Math.min(v/a,Math.sqrt(L/a)), vm=a*ta, tc=Math.max(0,(L-vm*ta)/vm); return {L,a,ta,vm,tc,T:2*ta+tc}; };
   const P1=prof(path.getLength(),5,1.6), P2=prof(rev.getLength(),1.2,.8), vw=1.2, tw=drv.L/vw, tin=2.0, tp=1.0, tout=1.8, tg=4;
   const t1=tw+tin, t2=t1+P1.T+tp, t3=t2+P2.T+.5, t4=t3+tout;                                     // จุดเปลี่ยนช่วงเวลา
-  return {g, door, drv, path, rev, P1, P2, tw, tin, t1, t2, t3, t4, T:t4+tw+tg};
+  return {clk:0, k:1, g, door, drv, path, rev, P1, P2, tw, tin, t1, t2, t3, t4, T:t4+tw+tg};
 })();
 function yProf(P,k){ if(k<=0) return 0; if(k>=P.T) return P.L;   // หลังสิ้นสุดช่วง: อยู่ปลายทาง (ไม่ไหลย้อน)
   const {a,ta,vm,tc,L}=P; return Math.min(L, k<ta ? .5*a*k*k : k<ta+tc ? .5*a*ta*ta+vm*(k-ta) : .5*a*ta*ta+vm*tc+vm*(k-ta-tc)-.5*a*(k-ta-tc)**2); }
@@ -4907,7 +4907,41 @@ function driveYard(t){
 function walkYard(t){
   for(const w of yardWalkers){ const s=((t*w.v+w.ph)%(2*w.L)+2*w.L)%(2*w.L), back=s>w.L;
     yPose(w, back?2*w.L-s:s, s, back?-1:1); w.g.visible=bldG.visible; }
-  driveYard(t);
+  driveYard(yardCar.clk);
+}
+// ── กันรถกอล์ฟกับรถเก๋งในลานจอดชนกัน: แต่ละคันมีนาฬิกาของตัวเอง เดินช้าลงหรือหยุดเมื่อมีอีกคันอยู่ข้างหน้า
+//   รถเก๋งหยุดเมื่อรถกอล์ฟอยู่บนเส้นทางข้างหน้า / รถกอล์ฟหยุดเมื่อรถเก๋งขวาง หรือกำลังจะตัดหน้า
+//   ช่วงแคบหน้าตึก Call Center ที่สองเส้นทางสวนกัน เข้าได้ทีละคัน
+const roadTab = c => { const L=c.getLength(), n=Math.ceil(L*4), a=[]; for(let i=0;i<=n;i++){ const p=c.getPointAt(i/n), t=c.getTangentAt(i/n); a.push([p.x,p.z,t.x,t.z]); }
+  return {L, at:s=>a[Math.round(clamp(s/L,0,1)*n)], find:(s0,f)=>{ for(let i=Math.ceil(s0/L*n);i<=n;i++) if(f(...a[i])) return i/n*L; return L; }}; };
+const CAR_R={f:2.45,b:2.45,w:1.0}, GOLF_R={f:1.35,b:2.3,w:.7};                                      // ขอบเขตตัวรถ: หน้า หลัง ครึ่งกว้าง (ม.)
+function rectHit(p,A,q,B,m){                                                                       // สี่เหลี่ยมหมุนสองรูปทับกันไหม (เผื่อระยะ m)
+  const ha=(A.f+A.b)/2+m, hb=(B.f+B.b)/2, ca=(A.f-A.b)/2, cb=(B.f-B.b)/2, dx=q[0]+q[2]*cb-p[0]-p[2]*ca, dz=q[1]+q[3]*cb-p[1]-p[3]*ca, wa=A.w+m, wb=B.w;
+  if(dx*dx+dz*dz > (ha+wa+hb+wb)**2) return false;
+  const c=Math.abs(p[2]*q[2]+p[3]*q[3]), n=Math.abs(p[2]*q[3]-p[3]*q[2]);
+  return Math.abs(dx*p[2]+dz*p[3]) < ha+hb*c+wb*n && Math.abs(dx*p[3]-dz*p[2]) < wa+hb*n+wb*c
+      && Math.abs(dx*q[2]+dz*q[3]) < hb+ha*c+wa*n && Math.abs(dx*q[3]-dz*q[2]) < wb+ha*n+wa*c; }
+const road = (() => { golf.paths.forEach(c=>{ const v=6, a=2, L=c.L, ta=Math.min(v/a,Math.sqrt(L/a)), vm=a*ta; c.P={L,a,ta,vm,tc:(L-vm*ta)/vm,T:2*ta+(L-vm*ta)/vm}; c.tab=roadTab(c); });
+  const car=roadTab(yardCar.path), rev=roadTab(yardCar.rev), gate=car.find(car.L*.7,(x,z)=>x<-27&&z<97);
+  return {car, rev, gate, clear:car.find(gate,x=>x>-13), gOut:golf.paths[1].tab.find(0,(x,z)=>z>88), gHold:1.5}; })();
+function traffic(dt){
+  const c=yardCar, r=golf.run, e=c.clk%c.T, drv=e>=c.t1-.05 && e<c.t2, cs=yProf(c.P1,e-c.t1), M=.3;
+  let cp=road.car.at(cs); if(e>=c.t2){ const q=road.rev.at(yProf(c.P2,e-c.t2)); cp=[q[0],q[1],-q[2],-q[3]]; }
+  const ry=golf.g.rotation.y, gp=[golf.g.position.x,golf.g.position.z,Math.sin(ry),Math.cos(ry)], back=r && r.c===golf.paths[1], gs=r?yProf(r.c.P,r.e):0;
+  const rate=(gap,v)=>Math.min(1,Math.sqrt(5*Math.max(0,gap))/v), ease=(k,to)=>Math.min(to,k+dt*.6);
+  // รถเก๋ง
+  let gap=99, seen=false;
+  if(drv){ for(let d=0;d<=26;d+=.5) if(cs+d<=road.car.L && rectHit(road.car.at(cs+d),CAR_R,gp,GOLF_R,M)){ gap=d-2; seen=true; break; }
+    if(back && gs>1 && gs<road.gOut && cs<=road.gate) gap=Math.min(gap, road.gate-cs); }
+  c.k=ease(c.k, rate(gap,5)); c.clk+=dt*c.k;
+  // รถกอล์ฟ
+  if(!r || r.pause) return;
+  gap=99; const T=r.c.tab, fut=e>=c.t1-2 && e<c.t2 && !seen;
+  for(let d=0;d<=16 && gap===99;d+=.5){ if(gs+d>T.L) break; const g=T.at(gs+d);
+    if(rectHit(g,GOLF_R,cp,CAR_R,M)){ gap=d-2; break; }
+    if(fut) for(let q=1;q<=22;q+=1) if(cs+q<=road.car.L && rectHit(g,GOLF_R,road.car.at(cs+q),CAR_R,M)){ gap=d-2; break; } }
+  if(back && gs<=road.gHold && drv && cs>road.gate-10 && cs<road.clear) gap=Math.min(gap, road.gHold-gs);
+  r.k=ease(r.k, rate(gap,6)); r.e+=dt*r.k;
 }
 walkYard(0);
 laundry(); canalShops(); sevenStore(); foodShops(); westRoad(); boonma(); newHomes(); apartment(); royalStand(); morehair(); temfah();
@@ -5005,11 +5039,11 @@ const WALK_HIT = TR.length+8; walkDoors.forEach(q => q.hit.userData.i = WALK_HIT
 const SHRINE_HIT = TR.length+10, GOLF_HIT = TR.length+11; golf.hit.userData.i = GOLF_HIT;
 // คลิกรถกอล์ฟ: วิ่งไปจอดหน้าตึก Call Center / คลิกอีกครั้งวิ่งกลับมาจอดที่เดิม — ระหว่างวิ่งเปิดประตูเลื่อนที่ใกล้ที่จอดเดิมและไม้กั้นรถให้เอง แล้วคืนสภาพเดิมเมื่อจอด
 function golfGo(){
-  if(golf.run){ const r=golf.run, t=performance.now();                 // คลิกรถระหว่างวิ่ง: หยุดรถ / คลิกอีกครั้ง: วิ่งต่อจากจุดเดิม (เลื่อนเวลาเริ่มออกไปเท่าช่วงที่หยุด)
-    if(r.pause){ r.t0+=t-r.pause; r.pause=0; } else r.pause=t; dirty=true; return; }
+  if(golf.run){ const r=golf.run, t=performance.now();                 // คลิกรถระหว่างวิ่ง: หยุดรถ / คลิกอีกครั้ง: วิ่งต่อจากจุดเดิม (เวลาวิ่ง r.e เดินเฉพาะตอนไม่หยุด)
+    r.pause = r.pause?0:t; dirty=true; return; }
   const p0=golf.paths[0].getPoint(0), sg=slideGates.reduce((m,q)=>!m||q.base.distanceTo(p0)<m.base.distanceTo(p0)?q:m, null);
   golfPaxReset(golf.at===0);                                           // ออกจากประตูหน้า: ผู้โดยสารนั่งครบ / ออกจากหน้าตึก Call Center: ทุกคนเข้าตึกไปแล้ว
-  golf.run={c:golf.paths[golf.at], t0:performance.now(), sg, sgOn:sg&&sg.on, boom:boomOpen, cam:true, free:false};   // cam: กล้องตามรถ, free: ผู้ใช้หมุนกล้องเองแล้ว (ตามแต่ไม่บังคับมุม)
+  golf.run={c:golf.paths[golf.at], e:0, k:1, s:0, sg, sgOn:sg&&sg.on, boom:boomOpen, cam:true, free:false};   // cam: กล้องตามรถ, free: ผู้ใช้หมุนกล้องเองแล้ว (ตามแต่ไม่บังคับมุม)
   fly=null; goal.r=Math.min(Math.max(goal.r,9),16); goal.el=.32; touched=true;
   if(sg) sg.on=true; boomOpen=true; dirty=true;
 }
@@ -5224,6 +5258,7 @@ function digExc(t){ const e=window.__exc; if(!e) return; t=((t%12)+12)%12;
   const a=EXC_K[i], b=EXC_K[i+1], u=(t-a[0])/(b[0]-a[0]), s=u*u*(3-2*u), L=k=>a[k]+(b[k]-a[k])*s;
   e.B.rotation.z=L(1); e.A.rotation.z=L(2); e.K.rotation.z=-.5+L(3); e.U.rotation.y=L(4); e.load.visible=t>4.8 && t<9;
 }
+let lastT=0;
 function frame(now){
   requestAnimationFrame(frame);
   if(fly){
@@ -5254,9 +5289,11 @@ function frame(now){
     const sd=(shedOpen?d.s*1.6:0)-d.g.rotation.y;
     if(sd){ d.g.rotation.y += Math.abs(sd)<.003||still ? sd : sd*.09; dirty=renderer.shadowMap.needsUpdate=true; }
   }
+  const nearYard = Math.hypot(cam.x-(-5+DX), cam.z-(BLD.z1+13+DZ)) < 120;
+  if(!still && (golf.run || nearYard)) traffic(clamp((now-lastT)/1000,0,.2));   // เดินเวลาของรถกอล์ฟและรถเก๋ง ไม่ให้ชนกัน
+  lastT=now;
   if(golf.run && !golf.run.pause){                                    // รถกอล์ฟวิ่งตามเส้นทาง (หยุดชั่วคราวเมื่อ pause): ออกตัวเร่ง วิ่งคงที่ แล้วชะลอจอด
-    const r=golf.run, c=r.c, L=c.L, v=6, a=2, ta=Math.min(v/a,Math.sqrt(L/a)), vm=a*ta, da=.5*a*ta*ta, tc=(L-2*da)/vm, T=2*ta+tc, e=still?T:(now-r.t0)/1000;
-    const sd = e<ta ? .5*a*e*e : e<ta+tc ? da+vm*(e-ta) : e<T ? L-.5*a*(T-e)*(T-e) : L, u=clamp(sd/L,0,1);
+    const r=golf.run, c=r.c, P=c.P, T=P.T, e=still?T:r.e, u=clamp(yProf(P,e)/c.L,0,1);                  // เวลาวิ่ง r.e มาจาก traffic() (ช้าลง/หยุดรอเมื่อมีรถขวาง)
     const q=c.getPointAt(u), tg=c.getTangentAt(u); golf.g.position.set(q.x,0,q.z); golf.g.rotation.y=Math.atan2(tg.x,tg.z);
     if(r.cam && !fly){ const k=e<1.2?.25:1; cam.x+=(q.x-cam.x)*k; cam.z+=(q.z-cam.z)*k; goal.x=cam.x; goal.z=cam.z; goal.y=1.2;   // ล็อกตำแหน่งกล้องกับรถ (ไม่หน่วงตามอัตราเฟรม) ช่วงออกตัวค่อยๆ เลื่อนเข้าหา
                     // กล้องวิ่งตามรถ มองจากด้านหลังรถ (ถ้าผู้ใช้ลากหมุนเอง จะตามตำแหน่งแต่คงมุมที่ผู้ใช้เลือก)
@@ -5264,7 +5301,7 @@ function frame(now){
     if(e>=T){ if(r.sg) r.sg.on=r.sgOn; boomOpen=r.boom; golf.run=null; golf.at^=1; if(golf.at===1) golfPaxStart(now); else golfPaxReset(true); }   // ถึงหน้าตึก Call Center: ผู้โดยสารลงทีละคน / กลับถึงประตูหน้า: มีผู้โดยสารชุดใหม่นั่งรอ
     dirty=renderer.shadowMap.needsUpdate=true;
   }
-  if(!still && bldG.visible && Math.hypot(cam.x-(-5+DX), cam.z-(BLD.z1+13+DZ)) < 120){ walkYard(now/1000); dirty=true; }   // คนเดินในลานจอดหลังตึก
+  if(!still && bldG.visible && (nearYard || golf.run)){ walkYard(now/1000); dirty=true; }   // คนเดินในลานจอดหลังตึก
   if(golf.off && !golf.off.done){ golfPaxStep(now); dirty=true; }   // ผู้โดยสารรถกอล์ฟเดินเข้าตึก Call Center
   if(!still){ ccStep(now/1000); dirty=true; }   // พนักงานหญิงเดินเข้าตึก Call Center + ประตูอัตโนมัติ
   if(!still && window.__exc){ digExc(now/1000); dirty=true; }   // รถแมคโคขุดดิน (เป้ากล้องถูกจำกัด z≤84 จึงไม่ใช้เงื่อนไขระยะ)
