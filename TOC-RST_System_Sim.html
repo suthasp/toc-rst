@@ -4679,6 +4679,7 @@ function canal(p){
           for(const s of [-1,1]){ span(gc, wb, s*.6-.04,s*.6+.04, .3,.5, -.55-E,.55); }                    // ขอบข้างตัวถัง
           span(gc, bk, -.6,.6, .18,.36, 1.18,1.3); for(let k=0;k<6;k++) span(gc, k%2?bk:yl, -.55+k*.183,-.55+(k+1)*.183, .22,.32, 1.3,1.31);   // กันชนดำคาดเหลือง
           for(const s of [-1,1]){ span(gc, bk, s*.38-.1,s*.38+.1, .58,.68, 1.18,1.19); span(gc, std(0xffe9b0,.3,0,null,0,{emissive:0x3a2a00}), s*.38-.07,s*.38+.07, .6,.66, 1.19,1.2); }   // ไฟหน้า
+          { const rd=std(0xb3242a,.3,.2); for(const s of [-1,1]){ span(gc, bk, s*.5-.075,s*.5+.075, .4,.58, -1.215-E,-1.2-E); span(gc, rd, s*.5-.055,s*.5+.055, .42,.56, -1.23-E,-1.215-E); } }   // ไฟท้าย
           span(gc, std(0x333333,.5,.2), -.12,.12, .66,.7, 1.18,1.19);                                     // โลโก้
           // เบาะคู่หน้าและเบาะหลังหันท้าย
           span(gc, bk, -.52,.52, .55,.68, -.45,.05); span(gc, bk, -.52,.52, .68,1.1, -.5,-.38);
@@ -5082,7 +5083,20 @@ function ccStep(t){
 }
 ccStep(0);
 // คนขับ: เดินจากหน้าห้อง Gen ไปที่ประตูคนขับ (ขวา) ของกระบะงาน true แถวชิดตึก ขึ้นรถ แล้วขับออกทางวิ่งไปทางตะวันออก เลี้ยวขึ้นถนนข้างลาน วนซ้ำ
-const headU = {hlP:{value:new THREE.Vector4()}, hlD:{value:new THREE.Vector2(1,0)}, h:{value:720}}; let nightOn=false;   // ไฟหน้ารถ: ตำแหน่ง (w = เปิด/ปิด) และทิศที่ส่อง
+const headU = {hlP:{value:[new THREE.Vector4(),new THREE.Vector4()]}, hlD:{value:[new THREE.Vector2(1,0),new THREE.Vector2(0,1)]}, h:{value:720}}; let nightOn=false;   // ไฟหน้ารถ [กระบะงาน, รถกอล์ฟ]: ตำแหน่ง (w = เปิด/ปิด) และทิศที่ส่อง
+// แสงเรืองที่ดวงไฟรถ  L = [x,y,z, ขนาด, ทิศ x,z ในกลุ่มรถ, แดง 0/1] เห็นเฉพาะเมื่อมองสวนทิศของไฟ
+const carGlow = (p, L) => { const q=new THREE.BufferGeometry(), at=(n,k,i)=>q.setAttribute(n,new THREE.Float32BufferAttribute([].concat(...L.map(a=>a.slice(i,i+k))),k)); at('position',3,0); at('sd',4,3);
+  const o=new THREE.Points(q, new THREE.ShaderMaterial({uniforms:{h:headU.h}, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
+    vertexShader:'attribute vec4 sd; uniform float h; varying float v,c; void main(){ c=sd.w; vec4 w=modelMatrix*vec4(position,1.); vec3 e=normalize(cameraPosition-w.xyz), f=normalize((modelMatrix*vec4(sd.y,0.,sd.z,0.)).xyz); v=smoothstep(.05,.8,dot(e,f)); vec4 p=viewMatrix*w; float d=length(p.xyz); v*=1.-smoothstep(150.,500.,d); p.xyz*=max(0.,1.-.15/d); gl_Position=projectionMatrix*p; gl_PointSize=clamp(sd.x*h/d,2.,h*.4); }',
+    fragmentShader:'varying float v,c; void main(){ float k=pow(max(0.,1.-length(gl_PointCoord-.5)*2.),3.)*.8*v; gl_FragColor=vec4((c<.5?vec3(1.,.96,.86):vec3(1.,.12,.06))*k,1.); }'}));
+  o.renderOrder=4; o.frustumCulled=false; p.add(o); };
+// ไฟหน้าและไฟท้ายรถกอล์ฟ: เปิดตอนกลางคืนตั้งแต่ออกตัวจนถึงที่จอด (หยุดรถกลางทางไฟยังเปิด)
+const golfHL = new THREE.Group(); golfHL.visible=false; golf.g.add(golfHL);
+{ const wm=new THREE.MeshBasicMaterial({color:0xfffaf0,toneMapped:false}), rm=new THREE.MeshBasicMaterial({color:0xff2418,toneMapped:false}); for(const m of [-1,1]){ const o=new THREE.Mesh(new THREE.BoxGeometry(.16,.08,.012),wm); o.position.set(m*.38,.63,1.2); golfHL.add(o);
+    const t=new THREE.Mesh(new THREE.BoxGeometry(.11,.14,.012),rm); t.position.set(m*.5,.49,-2.082); golfHL.add(t); }                      // ไฟท้ายแดง
+  carGlow(golfHL, [[.38,.63,1.23, 1.5, 0,1, 0],[-.38,.63,1.23, 1.5, 0,1, 0], [.5,.49,-2.1, .7, 0,-1, 1],[-.5,.49,-2.1, .7, 0,-1, 1]]); }
+function golfHead(){ const g=golf.g, a=g.rotation.y, x=Math.sin(a), z=Math.cos(a), on=nightOn && !!golf.run;
+  golfHL.visible=on; headU.hlD.value[1].set(x,z); headU.hlP.value[1].set(g.position.x+x*1.22,.63,g.position.z+z*1.22,on?1:0); }
 const yardCar = (() => {
   const g=new THREE.Group(), src=new THREE.Group(); scene.add(g); carAt(0,0,0,'pickup',0xf4f4f1,src,null,true);   // กระบะงาน true หัวรถชี้ +x ของกลุ่ม
   span(src, std(0x15171a,.9,0), .4,1.31, .5,1.0, .9,.914);                                          // ช่องประตูด้านในสีเข้ม (เห็นตอนเปิดประตู)
@@ -5098,11 +5112,7 @@ const yardCar = (() => {
   { const wm=new THREE.MeshBasicMaterial({color:0xfffaf0,toneMapped:false,side:THREE.DoubleSide}), rm=new THREE.MeshBasicMaterial({color:0xff2418,toneMapped:false});
     for(const m of [-1,1]){ const w=new THREE.Shape(); [[20,24],[232,58],[220,106],[50,88]].forEach(([u,v],i)=>w[i?'lineTo':'moveTo'](m*(u/1024-.5)*1.76,.63+(.5-v/240)*.4)); const o=new THREE.Mesh(new THREE.ShapeGeometry(w),wm); o.position.x=2.65+.072; o.rotation.y=Math.PI/2; hl.add(o);
       const t=new THREE.Mesh(new THREE.BoxGeometry(.01,.24,.16),rm); t.position.set(-2.65-.054,.9,m*.8); hl.add(t); }
-    const q=new THREE.BufferGeometry(); q.setAttribute('position',new THREE.Float32BufferAttribute([2.78,.72,.66, 2.78,.72,-.66, -2.76,.9,.8, -2.76,.9,-.8],3)); q.setAttribute('sd',new THREE.Float32BufferAttribute([1,1,-1,-1],1));
-    const o=new THREE.Points(q, new THREE.ShaderMaterial({uniforms:{h:headU.h}, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
-      vertexShader:'attribute float sd; uniform float h; varying float v,c; void main(){ c=sd; vec4 w=modelMatrix*vec4(position,1.); vec3 e=normalize(cameraPosition-w.xyz), f=normalize((modelMatrix*vec4(sd,0.,0.,0.)).xyz); v=smoothstep(.05,.8,dot(e,f)); vec4 p=viewMatrix*w; float d=length(p.xyz); v*=1.-smoothstep(150.,500.,d); p.xyz*=max(0.,1.-.15/d); gl_Position=projectionMatrix*p; gl_PointSize=clamp((sd>0.?2.4:.9)*h/d,2.,h*.4); }',
-      fragmentShader:'varying float v,c; void main(){ float k=pow(max(0.,1.-length(gl_PointCoord-.5)*2.),3.)*.8*v; gl_FragColor=vec4((c>0.?vec3(1.,.96,.86):vec3(1.,.12,.06))*k,1.); }'}));
-    o.renderOrder=4; o.frustumCulled=false; hl.add(o); }
+    carGlow(hl, [[2.78,.72,.66, 2.4, 1,0, 0],[2.78,.72,-.66, 2.4, 1,0, 0],[-2.76,.9,.8, .9, -1,0, 1],[-2.76,.9,-.8, .9, -1,0, 1]]); }
   const cx=-4.5, cz=5.3+2.45;                                                                     // ช่องที่ 4 แถวชิดตึก (sx[3], z0r+2.45)
   const drv=yPath({...yardMk(0x2f4f86,0x2a2d33,0x3a3a3a), pts:[yPt(.8,11.3),yPt(cx-1.25,11.3),yPt(cx-1.25,cz+.6)]});
   // เส้นทางเดินหน้า (วนตามลูกศรบนถนน): ออกจากซอง → ทางวิ่งกลางลานไปทางตะวันออก → เลี้ยวเหนือช่องระหว่างเกาะตู้ดับเพลิงกับเกาะกันสาด Call Center
@@ -5133,7 +5143,7 @@ function driveYard(t){
   if(back) tg.negate();
   c.g.position.copy(q); c.g.rotation.y=Math.atan2(-tg.z,tg.x); c.g.visible=vis;
   const on=nightOn && vis && e>=c.tw+1.6 && e<c.t3+.3, n=Math.hypot(tg.x,tg.z)||1;                 // ไฟหน้าเปิดตั้งแต่คนขับปิดประตู จนจอดเข้าซองแล้ว (เฉพาะกลางคืน)
-  c.hl.visible=on; headU.hlD.value.set(tg.x/n,tg.z/n); headU.hlP.value.set(q.x+tg.x/n*2.72,.72,q.z+tg.z/n*2.72,on?1:0);
+  c.hl.visible=on; headU.hlD.value[0].set(tg.x/n,tg.z/n); headU.hlP.value[0].set(q.x+tg.x/n*2.72,.72,q.z+tg.z/n*2.72,on?1:0);
 }
 function walkYard(t){
   for(const w of yardWalkers){ const s=((t*w.v+w.ph)%(2*w.L)+2*w.L)%(2*w.L), back=s>w.L;
@@ -5563,7 +5573,7 @@ const lampGlow = (() => {
         vWin=win;
       #endif`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>',`#include <common>
-      varying vec3 vLm; uniform sampler2D lmT; uniform float lmA; uniform vec3 lmR; uniform vec4 lmB[4]; uniform vec4 hlP; uniform vec2 hlD;
+      varying vec3 vLm; uniform sampler2D lmT; uniform float lmA; uniform vec3 lmR; uniform vec4 lmB[4]; uniform vec4 hlP[2]; uniform vec2 hlD[2];
       #ifdef USE_WIN
         varying vec3 vWin;
       #endif`).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
@@ -5573,8 +5583,8 @@ const lampGlow = (() => {
         if(vLm.y<16.7){ float rm=0.; for(int i=0;i<3;i++) rm=max(rm,step(lmB[i].x,vLm.x)*step(vLm.x,lmB[i].z)*step(lmB[i].y,vLm.z)*step(vLm.z,lmB[i].w));
           if(vLm.z>=lmB[3].y-.3 && distance(vLm.xz,lmB[3].xy)<lmB[3].z-lmB[3].x) rm=1.;
           totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.96,.88)*lmA*rm*(.30+.14*abs((vec4(normal,0.)*viewMatrix).y)); }
-        if(hlP.w>0.){ vec3 d=vLm-hlP.xyz; float f=dot(d.xz,hlD);                                       // ไฟหน้ารถที่วิ่งในลานจอด: ลำแสงคู่ ตัดไฟต่ำ
-          if(f>0.&&f<30.){ float s=dot(d.xz,vec2(-hlD.y,hlD.x)), w=.3+f*.13, a=(s-.66)/w, b=(s+.66)/w; vec3 wn=(vec4(normal,0.)*viewMatrix).xyz;
+        for(int i=0;i<2;i++) if(hlP[i].w>0.){ vec3 d=vLm-hlP[i].xyz; float f=dot(d.xz,hlD[i]), o=i==0?.66:.38;                                       // ไฟหน้ากระบะงานและรถกอล์ฟ: ลำแสงคู่ ตัดไฟต่ำ
+          if(f>0.&&f<30.){ float s=dot(d.xz,vec2(-hlD[i].y,hlD[i].x)), w=.3+f*.13, a=(s-o)/w, b=(s+o)/w; vec3 wn=(vec4(normal,0.)*viewMatrix).xyz;
             float k=(exp(-a*a)+exp(-b*b))*smoothstep(.2,2.5,f)*(1.-smoothstep(9.,30.,f))*(1.-smoothstep(.1,.5,d.y-f*.01))*(wn.y>.6?.8:1.1*max(0.,dot(wn,-normalize(d))));
             totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.96,.86)*lmA*k; } }
         #ifdef USE_GLOW
@@ -5725,6 +5735,7 @@ function frame(now){
   rain.visible = wxNow.rain>0 && !inOff && !camIn;                                       // ฝนไม่ตกในอาคาร
   if(lampGlow.visible){ lampGlow.material.uniforms.h.value=candleU.h.value=headU.h.value=renderer.domElement.height; candleU.t.value=still?0:now/1000%1000; }
   if(rain.visible){ rainU.t.value=still?0:now/1000%1000; rainU.c.value.copy(camera.position); }
+  golfHead();
   renderer.render(scene,camera);
 }
 resize();
