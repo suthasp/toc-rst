@@ -193,7 +193,7 @@ html,body{height:100%;overflow:hidden;background:#a9c4de;color:var(--ink);font-f
 <nav class="bar" id="menu" aria-label="มุมมอง">
   <button id="bHome" type="button" data-en="TR View">มุมมอง TR</button>
   <div class="trs" id="trs"></div>
-  <button id="bFront" type="button" data-en="Front view">มุมมองหน้าโครงการ</button>
+  <button id="bFront" type="button" data-en="TOC-RST front view">มุมมองหน้า TOC-RST</button>
   <button id="bOffice" type="button" data-en="Office window">มองจากห้องทำงาน</button>
   <button id="bCC" type="button" data-en="Call Center window">มองจากตึก Call Center</button>
   <button id="bFence" type="button" aria-pressed="true" data-en="Show fence">แสดงรั้ว</button>
@@ -5380,7 +5380,7 @@ $('bGate').onclick = () => {
   touched = true; toggleGate();
 };
 $('bFence').onclick = () => setFence(!fenceG.visible);
-// มุมมองหน้าโครงการ: จากฝั่งถนนใหญ่เหนือคลอง มองลงไปทางทิศใต้ เห็นประตูหน้า ถนนเข้า ตัวอาคาร และหมู่บ้าน
+// มุมมองหน้า TOC-RST: จากฝั่งถนนใหญ่เหนือคลอง มองลงไปทางทิศใต้ เห็นประตูหน้า ถนนเข้า ตัวอาคาร และหมู่บ้าน
 const frontView = () => ({x:0, y:0, z:200, az:.06, el:.17, r:165*Math.max(1,1.6/camera.aspect)});
 const goFront = instant => { select(-1, instant, frontView()); baseView = frontView; };
 $('bFront').onclick = () => goFront(false);
@@ -5682,7 +5682,7 @@ function frame(now){
 }
 resize();
 // เปิดตรงไปที่เครื่องใดเครื่องหนึ่งได้ เช่น TOC-RST_System_Sim.html#TR5
-{ const i=TR.findIndex(t => '#'+t.name === location.hash.toUpperCase()); if(i>=0) select(i, true); else goFront(true); }   // เปิดครั้งแรก: มุมมองหน้าโครงการ (Front view)
+{ const i=TR.findIndex(t => '#'+t.name === location.hash.toUpperCase()); if(i>=0) select(i, true); else goFront(true); }   // เปิดครั้งแรก: มุมมองหน้า TOC-RST (Front view)
 setLang(); showTemps(); wxLoad();
 setInterval(() => { temps.forEach(d => d.t = clamp(d.t+Math.floor(Math.random()*3)-1,d.base-5,d.base+5)); showTemps(); }, 3000);
 requestAnimationFrame(frame);
