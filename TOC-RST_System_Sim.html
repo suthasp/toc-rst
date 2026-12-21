@@ -389,6 +389,7 @@ const gRoad = grime(.12, 120, (g,w,h)=>{ for(let y=0;y<h;y+=3){ g.fillStyle=`rgb
 
 // โคมไฟถนน: จดตำแหน่งโคม (กลุ่ม, พิกัดในกลุ่ม, รัศมีที่ส่องพื้น) ไว้สร้างแสงตอนกลางคืน ดู "ไฟถนนกลางคืน"
 const carTube = new THREE.MeshStandardMaterial({color:0xf4f4ee, roughness:.4, emissive:0xfff3dc, emissiveIntensity:0}); carTube.userData.uv=0; carTube.userData.noCast=true;   // หลอดไฟใต้หลังคาจอดรถ
+const CANDLES = [];                                                        // เปลวเทียนหน้าศาลพระพรหม [กลุ่ม, จุดปลายไส้เทียน] สร้างเปลวไฟใน candleGlow
 const LAMPS = []; const lampAt = (p,x,y,z,R,low) => LAMPS.push({p, v:new THREE.Vector3(x,y,z), R, low});   // low = โคมใต้หลังคาเตี้ย (ไม่ส่องขึ้นบนหลังคา)
 // เสาไฟลานจอดแบบรูปถ่าย: ฐานปูนขาวหัวแดง โคนเสาคาดแดงขาว เสากัลวาไนซ์เรียว กิ่งโค้งเชิดขึ้น โคม LED แบน
 //  ry = ทิศที่กิ่งยื่น (0 = ตะวันตก, Math.PI = ตะวันออก, -Math.PI/2 = เหนือ, Math.PI/2 = ใต้), two = กิ่งคู่, h = ความสูงเสา, y0 = ระดับพื้น
@@ -942,7 +943,8 @@ function site(p){
   // ศาลพระพรหมบนสนามหญ้าหน้าตึก Call Center (แบบรูปถ่าย): ลานหินขัด 2 ชั้นมีบันไดด้านเหนือ แท่นเสาหินอ่อนขาวคาดทอง ศาลทรงปราสาทยอดทอง
   //   องค์พระพรหมสีทอง โต๊ะหมู่บูชาด้านหน้า ป้ายประวัติดำขอบทองบนเสาสแตนเลส พุ่มไม้ตัดแต่งโค้งล้อมด้านหลังและด้านข้าง (หันหน้าทิศเหนือ)
   { const sx=-55, sz=119.6, gran=std(0xb7b3aa,.55,.05,gHard,2), tile=std(0xd2cdc3,.35,.05), mar=std(0xf4f2ed,.3,.05),
-      gold=std(0xdcaa2e,.28,.85), goldD=std(0xb27f1a,.35,.8), hedge=std(0x3d6a2b,.95,0), hedgeL=std(0x4f7d33,.95,0);
+      gold=std(0xdcaa2e,.28,.85), goldD=std(0xb27f1a,.35,.8), hedge=std(0x3d6a2b,.95,0), hedgeL=std(0x4f7d33,.95,0),
+      SK=.3, goldL=glow(std(0xdcaa2e,.28,.85),SK), goldDL=glow(std(0xb27f1a,.35,.8),SK), marL=glow(std(0xf4f2ed,.3,.05),SK*.7);   // ส่วนในตัวศาลที่ไฟส่องสว่างตอนกลางคืน  SK = ความสว่าง
     span(p, gran, sx-2.3,sx+2.3, 0,.2, sz-2.3,sz+2.4); span(p, tile, sx-2.2,sx+2.2, .2,.21, sz-2.2,sz+2.3);   // ลานชั้นล่าง
     span(p, gran, sx-1.5,sx+1.5, .2,.42, sz-1.9,sz+.9); span(p, tile, sx-1.42,sx+1.42, .42,.43, sz-1.82,sz+.82);  // ลานชั้นบน
     span(p, gran, sx-.9,sx+.9, .2,.31, sz+.9,sz+1.2);                                                   // ขั้นบันไดหน้า
@@ -954,14 +956,17 @@ function site(p){
     span(p, mar, sx-.6,sx+.6, 1.75,1.9, cz-.55,cz+.55);
     // ตัวศาล: ฐาน เสามุมขาวหัวเสาทอง ผนังหลังทอง องค์พระพรหม
     span(p, mar, sx-.5,sx+.5, 1.9,2.05, cz-.5,cz+.5);
-    span(p, gold, sx-.55,sx+.55, 2.03,2.07, cz-.55,cz+.55);
-    for(const dx of [-.42,.42]) for(const dz of [-.42,.42]){ span(p, mar, sx+dx-.07,sx+dx+.07, 2.07,2.85, cz+dz-.07,cz+dz+.07);
-      span(p, gold, sx+dx-.09,sx+dx+.09, 2.75,2.88, cz+dz-.09,cz+dz+.09); span(p, gold, sx+dx-.09,sx+dx+.09, 2.07,2.15, cz+dz-.09,cz+dz+.09); }
-    span(p, goldD, sx-.36,sx+.36, 2.07,2.82, cz-.42,cz-.38);                                            // ผนังหลังลายทอง
-    cyl(p, gold, .13,.12, sx,2.13,cz); cyl(p, gold, .1,.32, sx,2.35,cz,'',.07);                          // ฐานบัว + องค์
-    mesh(p, new THREE.SphereGeometry(.085,12,10), gold, sx,2.58,cz);                                    // พระพักตร์
-    mesh(p, new THREE.ConeGeometry(.06,.16,10), gold, sx,2.72,cz);                                      // ชฎา
-    for(const s of [-1,1]) bar(p, gold, V(sx+s*.08,2.45,cz), V(sx+s*.2,2.35,cz+.08), .025);            // พระกร
+    span(p, goldL, sx-.55,sx+.55, 2.03,2.07, cz-.55,cz+.55);
+    for(const dx of [-.42,.42]) for(const dz of [-.42,.42]){ span(p, marL, sx+dx-.07,sx+dx+.07, 2.07,2.85, cz+dz-.07,cz+dz+.07);
+      span(p, goldL, sx+dx-.09,sx+dx+.09, 2.75,2.88, cz+dz-.09,cz+dz+.09); span(p, goldL, sx+dx-.09,sx+dx+.09, 2.07,2.15, cz+dz-.09,cz+dz+.09); }
+    span(p, goldDL, sx-.36,sx+.36, 2.07,2.82, cz-.42,cz-.38);                                            // ผนังหลังลายทอง
+    cyl(p, goldL, .13,.12, sx,2.13,cz); cyl(p, goldL, .1,.32, sx,2.35,cz,'',.07);                          // ฐานบัว + องค์
+    mesh(p, new THREE.SphereGeometry(.085,12,10), goldL, sx,2.58,cz);                                    // พระพักตร์
+    mesh(p, new THREE.ConeGeometry(.06,.16,10), goldL, sx,2.72,cz);                                      // ชฎา
+    for(const s of [-1,1]) bar(p, goldL, V(sx+s*.08,2.45,cz), V(sx+s*.2,2.35,cz+.08), .025);            // พระกร
+    // ไฟในตัวศาล: หลอด LED ขอบเพดานสี่ด้าน และแสงที่ส่องลงแท่น โต๊ะบูชา และลาน
+    { const led=glow(std(0xffe9c0,.5,0),1.6); for(const s of [-1,1]){ span(p, led, sx-.33,sx+.33, 2.85,2.88, cz+s*.36-.02,cz+s*.36+.02); span(p, led, sx+s*.36-.02,sx+s*.36+.02, 2.85,2.88, cz-.33,cz+.33); }
+      lampAt(p, sx,2.8,cz+.5, 3.6, 2); }
     // หลังคาทรงปราสาทซ้อนชั้น ยอดแหลมทอง ช่อฟ้ามุม
     for(const [w,y,h] of [[1.08,2.88,.1],[.9,2.98,.1],[.72,3.08,.12],[.52,3.2,.14]]) span(p, gold, sx-w/2,sx+w/2, y,y+h, cz-w/2,cz+w/2);
     for(const dx of [-.5,.5]) for(const dz of [-.5,.5]) mesh(p, new THREE.ConeGeometry(.05,.28,8), gold, sx+dx,3.08,cz+dz);
@@ -971,7 +976,12 @@ function site(p){
     // โต๊ะหมู่บูชาด้านหน้า: หน้าโต๊ะหินอ่อนขาว ขาทอง เครื่องบูชา พวงมาลัยดาวเรือง
     span(p, gold, sx-.18,sx+.18, .43,1.0, sz+.18,sz+.5); span(p, mar, sx-.75,sx+.75, 1.0,1.1, sz+.05,sz+.65);
     for(const [dx,c] of [[-.55,0xa06ad0],[.55,0xa06ad0],[-.2,0xf08a1c],[.2,0xf08a1c],[0,0xf2b21c]]) mesh(p, new THREE.SphereGeometry(.09,8,6), std(c,.8,0), sx+dx,1.2,sz+.35);
-    cyl(p, gold, .14,.08, sx,1.14,sz+.35); for(const dx of [-.35,.35]) cyl(p, std(0xd2222a,.5,0), .03,.22, sx+dx,1.21,sz+.25);
+    cyl(p, gold, .14,.08, sx,1.14,sz+.35);
+    // เทียนบูชา: เล่มแดงใหญ่ 2 เล่ม และเทียนเหลืองแถวหน้าโต๊ะ 6 เล่ม จุดไฟตอนกลางคืน
+    { const red=glow(std(0xd2222a,.5,0),.35), wax=glow(std(0xf3c645,.5,0),.55), wick=std(0x2a2420,.9,0);
+      const candle=(m,x,z,r,h)=>{ cyl(p, gold, r*1.8,.02, x,1.11,z); cyl(p, m, r,h, x,1.1+h/2,z); cyl(p, wick, .004,.025, x,1.11+h,z); CANDLES.push([p,V(x,1.12+h,z)]); };
+      for(const dx of [-.35,.35]) candle(red, sx+dx,sz+.25, .03,.22);
+      for(const [dx,h] of [[-.62,.15],[-.44,.12],[-.27,.14],[.27,.13],[.44,.15],[.62,.12]]) candle(wax, sx+dx,sz+.56, .016,h); }
     // ป้ายประวัติศาลสีดำขอบทอง บนเสาสแตนเลส
     const sp=std(0xdfe3e6,.15,.9);
     for(const dx of [-.55,.55]) cyl(p, sp, .025,1.0, sx+dx,.71,sz+1.75);
@@ -5553,6 +5563,13 @@ const lampGlow = (() => {
     vertexShader:'attribute vec2 sz; uniform float h,n,f; varying float v,c; void main(){ c=step(2.,sz.x); vec4 p=viewMatrix*vec4(position,1.); float d=length(p.xyz); p.xyz*=max(0.,1.-sz.y/d); v=1.-.92*smoothstep(n,f,d); gl_Position=projectionMatrix*p; gl_PointSize=clamp(sz.x*h/d,sz.x*1.5,h*.35); }',
     fragmentShader:'uniform float a; varying float v,c; void main(){ float r=length(gl_PointCoord-.5)*2.; float k=pow(max(0.,1.-r),3.)*.55*(.4+.6*c)+c*smoothstep(.2,.08,r); gl_FragColor=vec4(vec3(1.,.86,.62)*k*v*min(a,1.),1.); }'}));
   o.frustumCulled=false; o.visible=false; o.renderOrder=4; scene.add(o); return o; })();
+// เปลวเทียนหน้าศาลพระพรหม: ติดพร้อมไฟถนน เปลวไหวเบาๆ
+const candleU = {a:lampU.lmA, h:{value:720}, t:{value:0}}, candleGlow = (() => {
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute([].concat(...CANDLES.map(([p,v]) => { p.updateWorldMatrix(true,false); return v.clone().applyMatrix4(p.matrixWorld).toArray(); })),3));
+  const o=new THREE.Points(g, new THREE.ShaderMaterial({uniforms:candleU, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
+    vertexShader:'uniform float h,t; varying float f,w,v; void main(){ float s=position.x*37.; f=.88+.08*sin(t*9.+s)+.04*sin(t*23.+s*2.); w=.05*sin(t*3.1+s)+.03*sin(t*7.3+s); vec4 p=viewMatrix*vec4(position,1.); float d=length(p.xyz); v=1.-smoothstep(60.,160.,d); p.xyz*=max(0.,1.-.03/d); gl_Position=projectionMatrix*p; gl_PointSize=clamp(.5*h/d,3.,h*.6); }',
+    fragmentShader:'uniform float a; varying float f,w,v; void main(){ vec2 q=vec2(gl_PointCoord.x-.5,.5-gl_PointCoord.y); float y=clamp(q.y/(.17*f),0.,1.); q.x-=w*y*y*.5; float b=.034*sqrt(y)*(1.-y)*2.4+.0001; float c=(1.-smoothstep(b*.55,b,abs(q.x)))*step(0.,q.y)*step(q.y,.17*f); float r=length(q-vec2(0.,.05))*2.; float k=pow(max(0.,1.-r/.9),2.5)*.4*f; gl_FragColor=vec4((mix(vec3(1.,.93,.62),vec3(1.,.62,.18),y)*c+vec3(1.,.55,.18)*k)*v*min(a,1.),1.); }'}));
+  o.frustumCulled=false; o.visible=false; o.renderOrder=4; scene.add(o); return o; })();
 const wxRain = c => c>=95 ? 1 : ({51:.25,53:.35,55:.45,56:.3,57:.45,61:.45,63:.7,65:1,66:.5,67:.9,80:.5,81:.75,82:1})[c] || 0;
 function wxApply(){
   const on = wxLive && wxData; let o=SKY0, R=0, fg=0;
@@ -5569,7 +5586,7 @@ function wxApply(){
   sun.intensity=2.5*(1-.8*o.gry)*(1-.88*o.nt); sun.color.setHex(0xfff1da).lerp(new THREE.Color(0xffa860),o.dsk*.6).lerp(new THREE.Color(0x9fb8ff),o.nt);
   amb.intensity=(.38+.3*o.gry)*(1-.62*o.nt); amb.color.setHex(0xffdcb4).lerp(new THREE.Color(0xc8d4e4),Math.max(o.gry,o.nt));
   renderer.toneMappingExposure=.8+.35*o.nt;
-  lampU.lmA.value=1.5*ss(.25,.5,o.nt); lampGlow.visible=lampU.lmA.value>0; carTube.emissiveIntensity=1.6*lampU.lmA.value;                 // ไฟถนนติดหลังดวงอาทิตย์ตก ดับตอนเช้า
+  lampU.lmA.value=1.5*ss(.25,.5,o.nt); lampGlow.visible=candleGlow.visible=lampU.lmA.value>0; carTube.emissiveIntensity=1.6*lampU.lmA.value;                 // ไฟถนนติดหลังดวงอาทิตย์ตก ดับตอนเช้า
   const h=Math.max(fg, R*.45); scene.fog.near=300-285*h; scene.fog.far=1250-1000*h;
   lampGlow.material.uniforms.n.value=scene.fog.near; lampGlow.material.uniforms.f.value=scene.fog.far;
   wxNow.rain=R; rainU.a.value=(.25+.35*R)*(1-.45*o.nt); rain.geometry.setDrawRange(0, Math.round(3200*(.3+.7*R))*2);
@@ -5676,7 +5693,7 @@ function frame(now){
   const hit = !onBld && sight.intersectBox(bldBox, tmp), show = inOff || (!camIn && !(hit && hit.distanceTo(sight.origin) < cam.r));
   if(show !== bldG.visible){ bldG.visible = show; entDoors.forEach(d => d.g.visible = show); mdbDoors.forEach(d => d.g.visible = show); fdDoors.forEach(d => d.g.visible = show); renderer.shadowMap.needsUpdate = true; }
   rain.visible = wxNow.rain>0 && !inOff && !camIn;                                       // ฝนไม่ตกในอาคาร
-  if(lampGlow.visible) lampGlow.material.uniforms.h.value=renderer.domElement.height;
+  if(lampGlow.visible){ lampGlow.material.uniforms.h.value=candleU.h.value=renderer.domElement.height; candleU.t.value=still?0:now/1000%1000; }
   if(rain.visible){ rainU.t.value=still?0:now/1000%1000; rainU.c.value.copy(camera.position); }
   renderer.render(scene,camera);
 }
