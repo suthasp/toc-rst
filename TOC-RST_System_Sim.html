@@ -940,8 +940,8 @@ function site(p){
     for(let i=0;i<=n;i++){ const x=sx0+i*sw; span(p, M.paint, x-.06,x+.06, .012,.02, za,zc); }
     span(p, M.paint, sx0,sx0+n*sw, .012,.02, zc-.06,zc+.06);
     for(let i=0;i<n;i++){ const x=sx0+(i+.5)*sw; span(p, M.conc, x-.8,x+.8, .012,.15, zc-.9,zc-.7); }
-    // กระบะแค็บ true 5G จอดช่องสุดท้าย หัวรถชิดขอบเหนือ: ตัวรถขาว ตู้ทึบหลังสีดำ กันชนเหล็กสีดำ โลโก้ true 5G
-    { const g=new THREE.Group(); g.position.set(sx0+(n-.5)*sw,0,zc-2.9); g.rotation.y=-Math.PI/2; p.add(g);
+    // กระบะแค็บ true 5G จอดช่องสุดท้าย ถอยท้ายเข้าซอง หัวรถหันออกถนน (ทิศใต้): ตัวรถขาว ตู้ทึบหลังสีดำ กันชนเหล็กสีดำ โลโก้ true 5G
+    { const g=new THREE.Group(); g.position.set(sx0+(n-.5)*sw,0,zc-2.87); g.rotation.y=Math.PI/2; p.add(g);
       const wh=std(0xeeeeea,.35,.3), bk=std(0x1d1f22,.5,.3), tint=std(0x1b2126,.12,.6), tyre=std(0x1c1c1c,.9,0), rim=std(0xb8bcc0,.35,.7), W=1.8;
       span(g, wh, -2.55,2.5, .45,.98, -W/2,W/2);                                                         // ตัวถังล่าง
       span(g, wh, 1.0,2.45, .98,1.06, -W/2+.04,W/2-.04); span(g, bk, 1.5,1.85, 1.06,1.1, -.2,.2);       // ฝากระโปรง ช่องสคูป
@@ -952,9 +952,17 @@ function site(p){
       span(g, bk, -2.65,-.8, .95,2.1, -.97,.97); span(g, std(0x2c2f33,.5,.3), -2.67,-.78, 2.1,2.14, -.95,.95);   // ตู้ทึบหลังสีดำ
       span(g, bk, -2.7,2.5, .4,.5, -W/2-.02,W/2+.02);                                                    // ชายล่าง/บันไดข้าง
       span(g, bk, 2.5,2.75, .35,.75, -W/2+.05,W/2-.05);                                                   // กันชนหน้าเหล็กดำ
-      for(const z of [-.62,.62]) span(g, bk, 2.6,2.7, .75,1.18, z-.05,z+.05); span(g, bk, 2.6,2.7, 1.12,1.2, -.65,.65);
-      span(g, std(0xd8d4c4,.2,.3), 2.47,2.52, .78,.92, -W/2+.15,-W/2+.5); span(g, std(0xd8d4c4,.2,.3), 2.47,2.52, .78,.92, W/2-.5,W/2-.15);   // ไฟหน้า
-      span(g, std(0x8c8f93,.4,.6), 2.47,2.51, .7,.9, -.35,.35);                                         // กระจังหน้า
+      for(const z of [-.62,.62]) span(g, bk, 2.6,2.7, .75,1.18, z-.05,z+.05); tube(g, bk, [V(2.66,.6,-.87),V(2.66,1.0,-.89),V(2.66,1.14,-.78),V(2.66,1.16,0),V(2.66,1.14,.78),V(2.66,1.0,.89),V(2.66,.6,.87)], .035, 30);   // ราวกันชนโค้งอ้อมไฟหน้า
+      for(const q of [-1,1]){ span(g, std(0xf08a1c,.4,.1), 2.75,2.76, .6,.67, q*.68-.1,q*.68+.1);                 // ไฟหรี่สีส้ม
+        cyl(g, std(0xd9dde0,.2,.4), .05,.02, 2.755,.5,q*.52,'x'); }                                            // ไฟตัดหมอก
+      for(const q of [-1,1]) span(g, std(0xd8dcdc,.15,.4), 2.49,2.53, .78,1.0, q*.7-.17,q*.7+.17);              // ไฟหน้า
+      span(g, std(0x24272a,.5,.4), 2.49,2.52, .74,1.02, -.5,.5);                                       // กระจังหน้า ซี่โครเมียม + ตราวงรี
+      for(const y of [.76,.82,.88,.94,1.0]) span(g, rim, 2.52,2.535, y-.012,y+.012, -.5,.5);
+      decal(g, cv(128,96,(c,w,h)=>{ c.strokeStyle='#e8ebee'; c.lineWidth=9; for(const [rx,ry,y] of [[56,40,48],[18,38,48],[36,16,28]]){ c.beginPath(); c.ellipse(64,y,rx,ry,0,0,Math.PI*2); c.stroke(); } }), .2,.15, 2.545,.89,0, Math.PI/2);
+      // ป้ายทะเบียน (แบบรูปถ่าย): หน้ารถบนกันชน และท้ายรถ
+      { const pl=()=>cv(512,256,(c,w,h)=>{ c.fillStyle='#f6f6f2'; c.fillRect(0,0,w,h); c.strokeStyle='#17181a'; c.lineWidth=9; c.strokeRect(8,8,w-16,h-16); c.fillStyle='#17181a'; c.textAlign='center'; c.textBaseline='middle';
+          c.font='bold 38px Arial, sans-serif'; c.fillText('THAILAND  01',w/2,42); c.font='bold 118px Arial, sans-serif'; c.fillText('54-6089',w/2,122,w-50); c.font='bold 44px Tahoma, sans-serif'; c.fillText('กรุงเทพมหานคร',w/2,213); });
+        decal(g, pl(), .46,.23, 2.765,.56,0, Math.PI/2); decal(g, pl(), .46,.23, -2.565,.74,0, -Math.PI/2); }
       for(const z of [-1,1]) span(g, bk, .85,.95, 1.25,1.4, z*(W/2+.1)-.06,z*(W/2+.1)+.06);              // กระจกมองข้าง
       for(const x of [1.6,-1.55]) for(const z of [-1,1]){ cyl(g, tyre, .38,.27, x,.38,z*(W/2-.12),'z'); cyl(g, rim, .23,.28, x,.38,z*(W/2-.12),'z'); }
       const t5=(fg,bg)=>cv(512,160,(c,w,h)=>{ if(bg){ c.fillStyle=bg; c.fillRect(0,0,w,h); } c.fillStyle=fg; c.textBaseline='middle';
