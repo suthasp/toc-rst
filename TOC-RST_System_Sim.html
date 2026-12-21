@@ -2936,7 +2936,7 @@ function trees(){
     for(const [u,e,h] of [[.06,1.8,9.5],[.26,2.0,10.5],[.46,2.0,9],[.64,1.8,8.5]]){ const [x,z]=ccPt(u,CCP.oi+ccW(u)+e); palm(x+DX, z+DZ, h); }   // ปลูกนอกขอบบ่อ (ไม่บีบเข้าแนวทางรถ)
     seed=sv; }
   { const n0=[P.length,N.length,U.length,C.length], k0=trunk.children.length;
-    for(const [x,z] of XTREE) tree(x, z, rnd(8,10), rnd(4,5));      // เดินลำดับสุ่มเดิมของฉากแล้วลบทิ้ง: ต้นจริงเป็นหูกระจงใหญ่ (ปลูกด้านล่าง)
+    for(const [x,z] of XTREE.slice(0,2)) tree(x, z, rnd(8,10), rnd(4,5));      // เดินลำดับสุ่มเดิมของฉากแล้วลบทิ้ง: ต้นจริงเป็นหูกระจงใหญ่ (ปลูกด้านล่าง)
     P.length=n0[0]; N.length=n0[1]; U.length=n0[2]; C.length=n0[3]; trunk.children.length=k0; }
   // ต้นหูกระจงใหญ่ 5 ต้น บนแถบหญ้าระหว่างถนนหมู่บ้านกับรั้วฝั่งลานจอดมอเตอร์ไซค์: ลำต้นตรงสูง กิ่งแผ่ออกเป็นชั้นแนวนอน พุ่มแบนซ้อนเป็นชั้นๆ ใบเล็กละเอียด
   { const hk=(x,z,h)=>{ cyl(trunk, M.wood, .24,h, x,h/2,z,'',.13);
@@ -2946,8 +2946,8 @@ function trees(){
           for(let j=0;j<3;j++){ const u=.45+j*.25; puff(x+(ex-x)*u, y+.15, z+(ez-z)*u, R*.2, 16, .45, [.42*rnd(.9,1.1),.6,.32]); } }
         puff(x, y+.2, z, R*.25, 14, .45, [.45,.62,.33]); } };
     for(let k=0;k<5;k++) hk(WX-1.7+rnd(-.15,.15), 145+k*11.25, rnd(11,13));
-    { const sv=seed; seed=2468;                                        // ต้นหูกระจงใหญ่ 2 ต้น มุมรั้วริมถนนเลียบคลอง ข้างประตูหน้า (XTREE)
-      XTREE.forEach(([x,z],i)=>hk(x, z, [11.5,13.2][i%2]));
+    { const sv=seed; seed=2468;                                        // ต้นหูกระจงใหญ่ 3 ต้น มุมรั้วริมถนนเลียบคลอง ข้างประตูหน้า (XTREE)
+      XTREE.forEach(([x,z],i)=>hk(x, z, [11.5,13.2,12.3][i%3]));
       seed=sv; }
     { const sv=seed; seed=919;                                         // ต้นหูกระจง 4 ต้น เรียงริมสนามหญ้าหน้าตึก Call Center ฝั่งทางเท้า (ไม่กระทบลำดับสุ่มส่วนอื่น)
       for(const z of [104,110,116,121.6]) hk(-37.6+rnd(-.15,.15), z, rnd(10,11.5));
@@ -4459,6 +4459,9 @@ function canal(p){
         line.fE=[xc-hw2-5.0, fz(xc-hw2-5.0)]; line.fW=[xc+hw2+.7, fz(xc+hw2+.7)];                   // ปลายรั้วสองข้างถนน (ใช้กับแนวต้นโมก)
         fence(xv+.6, xc-hw2-5.0, [xv+.05,zv]);   // ต่อจากหัวกำแพงหมู่บ้านไม่ให้มีช่องว่าง
         for(const [dx,dz] of [[3.2,3.2],[7.6,3.4]]) XTREE.push([xv+dx, fz(xv+dx)-dz]);             // ต้นไม้ใหญ่ 2 ต้น ใกล้มุมรั้ว (หัวกำแพงหมู่บ้าน) ด้านใน
+        { let bx=xv, bd=1e9; const tz0=fz(xv+3.2)-3.2-8;                                               // ต้นที่ 3: ริมรั้วด้านตะวันออก (แนวถนนเข้าหมู่บ้าน) ถัดลงไปทางใต้ 8 ม. ห่างรั้ว 2.8 ม.
+          pts.forEach((q,i)=>{ const a=pts[Math.max(0,i-1)], b=pts[Math.min(N,i+1)], tx=b[0]-a[0], tz=b[1]-a[1], l=Math.hypot(tx,tz), x=q[0]+fo*tz/l, z=q[1]-fo*tx/l; if(Math.abs(z-tz0)<bd){ bd=Math.abs(z-tz0); bx=x; } });
+          XTREE.push([bx+2.8, tz0]); }
         fence(xc+hw2+.7, gx0); fence(gx1, EW-.05);
         // รถกอล์ฟจอดริมขอบคันหินแดงขาว ด้านในประตูหน้า (แบบรูปถ่าย): ตัวรถขาว กันชนดำคาดเหลือง หลังคาผ้าใบเทา กระจกบังลมใส เบาะดำ 2 แถว
         { const n=line.length-1, a=line[n-3], b=line[n-1], dx=b[0]-a[0], dz=b[1]-a[1], l=Math.hypot(dx,dz), ux=dx/l, uz=dz/l;
