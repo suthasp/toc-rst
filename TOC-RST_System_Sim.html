@@ -5579,7 +5579,7 @@ function wxText(){
   const b=$('wx'); if(!wxData){ b.hidden=true; return; } b.hidden=false;
   const c=wxData.code, k=wxData.cloud, d=c>=95?['พายุฝนฟ้าคะนอง','Thunderstorm']:wxRain(c)>=.7?['ฝนตกหนัก','Heavy rain']:c>=61?['ฝนตก','Rain']:c>=51?['ฝนปรอย','Drizzle']:c===45||c===48?['มีหมอก','Fog']
     :wxData.mm>0?['ฝนเล็กน้อย','Light rain']:k<12?['ท้องฟ้าโปร่ง','Clear']:k<50?['มีเมฆบางส่วน','Partly cloudy']:k<88?['มีเมฆมาก','Mostly cloudy']:['ฟ้าครึ้ม','Overcast'];
-  b.textContent = L('ธัญบุรี ','Thanyaburi ')+(wxData.temp==null?'':Math.round(wxData.temp)+'°C ')+L(d[0],d[1]);
+  b.textContent = 'TOC-RST '+(wxData.temp==null?'':Math.round(wxData.temp)+'°C ')+L(d[0],d[1]);
   const m=document.createElement('small'); m.textContent = !wxLive ? L('แสดงท้องฟ้าปกติ · คลิกเพื่อใช้อากาศจริง','Default sky · click for live weather') : wxDemo ? L('ตัวอย่างอากาศ (ไม่ใช่ข้อมูลจริง)','Weather preview (not live)') : L('ข้อมูล ','')+wxData.time+L(' น. · Open-Meteo',' · Open-Meteo'); b.append(m);
   b.setAttribute('aria-pressed', wxLive); b.title = L('คลิกเพื่อสลับท้องฟ้าตามอากาศจริง / ท้องฟ้าปกติ','Click to switch between live weather and default sky');
 }
