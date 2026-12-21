@@ -2935,7 +2935,9 @@ function trees(){
   { const sv=seed;                                                   // ปาล์มรอบบ่อน้ำหน้าตึก Call Center (คงลำดับสุ่มเดิมของฉาก)
     for(const [u,e,h] of [[.06,1.8,9.5],[.26,2.0,10.5],[.46,2.0,9],[.64,1.8,8.5]]){ const [x,z]=ccPt(u,CCP.oi+ccW(u)+e); palm(x+DX, z+DZ, h); }   // ปลูกนอกขอบบ่อ (ไม่บีบเข้าแนวทางรถ)
     seed=sv; }
-  for(const [x,z] of XTREE) tree(x, z, rnd(8,10), rnd(4,5));
+  { const n0=[P.length,N.length,U.length,C.length], k0=trunk.children.length;
+    for(const [x,z] of XTREE) tree(x, z, rnd(8,10), rnd(4,5));      // เดินลำดับสุ่มเดิมของฉากแล้วลบทิ้ง: ต้นจริงเป็นหูกระจงใหญ่ (ปลูกด้านล่าง)
+    P.length=n0[0]; N.length=n0[1]; U.length=n0[2]; C.length=n0[3]; trunk.children.length=k0; }
   // ต้นหูกระจงใหญ่ 5 ต้น บนแถบหญ้าระหว่างถนนหมู่บ้านกับรั้วฝั่งลานจอดมอเตอร์ไซค์: ลำต้นตรงสูง กิ่งแผ่ออกเป็นชั้นแนวนอน พุ่มแบนซ้อนเป็นชั้นๆ ใบเล็กละเอียด
   { const hk=(x,z,h)=>{ cyl(trunk, M.wood, .24,h, x,h/2,z,'',.13);
       const nt=5; for(let t=0;t<nt;t++){ const y=h*(.42+.135*t), R=4.6*(1-t*.17), nb=6, ph=rnd(0,1);
@@ -2944,6 +2946,9 @@ function trees(){
           for(let j=0;j<3;j++){ const u=.45+j*.25; puff(x+(ex-x)*u, y+.15, z+(ez-z)*u, R*.2, 16, .45, [.42*rnd(.9,1.1),.6,.32]); } }
         puff(x, y+.2, z, R*.25, 14, .45, [.45,.62,.33]); } };
     for(let k=0;k<5;k++) hk(WX-1.7+rnd(-.15,.15), 145+k*11.25, rnd(11,13));
+    { const sv=seed; seed=2468;                                        // ต้นหูกระจงใหญ่ 2 ต้น มุมรั้วริมถนนเลียบคลอง ข้างประตูหน้า (XTREE)
+      XTREE.forEach(([x,z],i)=>hk(x, z, [11.5,13.2][i%2]));
+      seed=sv; }
     { const sv=seed; seed=919;                                         // ต้นหูกระจง 4 ต้น เรียงริมสนามหญ้าหน้าตึก Call Center ฝั่งทางเท้า (ไม่กระทบลำดับสุ่มส่วนอื่น)
       for(const z of [104,110,116,121.6]) hk(-37.6+rnd(-.15,.15), z, rnd(10,11.5));
       seed=sv; }
@@ -2991,7 +2996,7 @@ const root = new THREE.Group(), east = new THREE.Group(); east.position.set(DX,0
 // ── คลองและถนนสายหลัก (ทล.305) ด้านหน้าไซต์ทางทิศเหนือ: แนวเฉียงตามแผนที่ ถนนเลียบคลองฝั่งใต้ สะพานจากถนนเข้าหมู่บ้าน
 const SHRUB = [];                                              // พุ่มไม้ตัดแต่งใบไม้ [x,z,r,h] (พิกัดโลก) สร้างใน trees()
 const RTREE = [];                                              // ต้นไม้หลายชนิดริมถนนเข้าหมู่บ้าน [x,z,ชนิด,สูง] (พิกัดโลก) ปลูกใน trees()
-const XTREE = [];                                              // ต้นไม้ใหญ่เพิ่มเติม (พิกัดโลก) ปลูกใน trees()
+const XTREE = [];                                              // ต้นหูกระจงใหญ่เพิ่มเติม (พิกัดโลก) ปลูกใน trees()
 const canalEdgeZ = x => CN.z+(-CN.hw-6.5-x*Math.sin(CN.a))/Math.cos(CN.a);   // ขอบใต้ถนนเลียบคลองที่ x (พิกัดโลก)
 const golf = {g:null, hit:null, paths:null, at:0, run:null, pax:null, off:null};   // pax: กลุ่มผู้โดยสารนั่ง, off: สถานะลงจากรถหน้าตึก Call Center   // รถกอล์ฟ: at 0 = จอดประตูหน้า, 1 = จอดหน้าตึก Call Center
 const booms = []; let boomOpen = false; const slideGates = []; let slideOpen = false; const walkDoors = []; let walkOpen = false;   // ไม้กั้นรถ / ประตูเลื่อนทางเข้า: คลิกเพื่อเปิด-ปิด
