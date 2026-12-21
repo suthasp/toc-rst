@@ -1284,6 +1284,14 @@ function trRack(root, i){
 }
 const cQtc = cv(160,120,(g,w,h)=>{ g.fillStyle='#8e9091'; g.fillRect(0,0,w,h); g.fillStyle='#22262b'; g.font='900 62px Arial'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('QTC',w/2,h/2+3); });
 
+// กิ่งโคมไฟบนเสาไฟฟ้า (แบบรูปถ่าย): ท่อกัลวาไนซ์รัดข้างเสา งอออกแล้วเชิดขึ้นเล็กน้อย ปลายเป็นโคมแบน ยื่นเข้าโครงการ (-x)  y = ความสูงจุดงอ, L = ความยาวกิ่ง
+function armLamp(p, x, z, y=6, L=2.6){
+  const a=x-.2; tube(p, M.galv, [V(a,y-1.1,z),V(a,y-.5,z),V(a,y-.12,z),V(a-.14,y+.03,z),V(a-.7,y+.13,z),V(a-L,y+.45,z)], .032, 24);
+  for(const h of [y-.95,y-.4]) box(p, M.galv, .42,.06,.34, x,h,z);                                        // เหล็กรัดเสา
+  const q=new THREE.Group(); q.position.set(a-L,y+.45,z); q.rotation.z=-.17; p.add(q);
+  span(q, M.galv, -.62,.08, -.035,.045, -.12,.12); span(q, M.black, -.6,-.3, .045,.055, -.1,.1); span(q, M.white, -.58,-.05, -.05,-.035, -.095,.095);
+  lampAt(p, a-L-.3,y+.4,z, 16);
+}
 // เสาติดตั้งชุดมิเตอร์แรงสูง: สวิตช์ใบมีดตัดตอน (Disconnect switch) 3 เฟส, CT 3 ลูก, VT 2 ลูก บนคอนชั้นล่าง และโคมไฟถนน
 function meterPole(p, x, top, z){
   const ctM=std(0x7a5a44,.45,.05), vtM=std(0x8f8a80,.5,.1), steel=M.galv;
@@ -1311,8 +1319,6 @@ function meterPole(p, x, top, z){
   // สายลงกล่องมิเตอร์ และกล่องมิเตอร์บนเสา
   tube(p, M.black, [V(x,yc-.05,z+.12),V(x+.05,yc-1.5,z+.16),V(x+.02,3.4,z+.16)], .02, 6);
   span(p, std(0x9aa0a2,.5,.3), x-.28,x+.28, 2.4,3.3, z+.15,z+.42);
-  // โคมไฟถนนแขนยื่นออกฝั่งทุ่ง
-  bar(p, steel, V(x,6.2,z), V(x-1.5,6.5,z), .035); span(p, M.white, x-1.85,x-1.25, 6.38,6.5, z-.15,z+.15); lampAt(p, x-1.55,6.36,z, 13);
   cyl(p, M.white, .17,.17, x-.5,5.6,z+.18);
 }
 
@@ -1338,6 +1344,7 @@ function rackSite(p){
   PL.push(z5, zN);
   PL.forEach((z,k) => { pole(p,sx,11.7,z, k===PL.length-2 ? 4.0 : 0);   // ที่ป้องกันสัตว์เฉพาะเสาชุดมิเตอร์แรงสูง
     box(p, M.beam, 2.5,.12,.11, sx,top-.06,z); PH.forEach(d => pin(p,sx+d,top,z));
+    armLamp(p, sx,z);
     if(k) PH.forEach(d => sagWire(p, V(sx+d,top+.25,PL[k-1]), V(sx+d,top+.25,z), .4)); });
   meterPole(p, sx, top, PL[PL.length-2]);
   PH.forEach(d => {
