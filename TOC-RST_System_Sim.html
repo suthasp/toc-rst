@@ -389,6 +389,16 @@ const gRoad = grime(.12, 120, (g,w,h)=>{ for(let y=0;y<h;y+=3){ g.fillStyle=`rgb
 // โคมไฟถนน: จดตำแหน่งโคม (กลุ่ม, พิกัดในกลุ่ม, รัศมีที่ส่องพื้น) ไว้สร้างแสงตอนกลางคืน ดู "ไฟถนนกลางคืน"
 const carTube = new THREE.MeshStandardMaterial({color:0xf4f4ee, roughness:.4, emissive:0xfff3dc, emissiveIntensity:0}); carTube.userData.uv=0; carTube.userData.noCast=true;   // หลอดไฟใต้หลังคาจอดรถ
 const LAMPS = []; const lampAt = (p,x,y,z,R,low) => LAMPS.push({p, v:new THREE.Vector3(x,y,z), R, low});   // low = โคมใต้หลังคาเตี้ย (ไม่ส่องขึ้นบนหลังคา)
+// เสาไฟลานจอดแบบรูปถ่าย: ฐานปูนขาวหัวแดง โคนเสาคาดแดงขาว เสากัลวาไนซ์เรียว กิ่งโค้งเชิดขึ้น โคม LED แบน
+//  ry = ทิศที่กิ่งยื่น (0 = ตะวันตก, Math.PI = ตะวันออก, -Math.PI/2 = เหนือ, Math.PI/2 = ใต้), two = กิ่งคู่, h = ความสูงเสา, y0 = ระดับพื้น
+const lampPole = (p,x,z,ry,two,h,y0=0) => { const g=new THREE.Group(); g.position.set(x,y0,z); g.rotation.y=ry; p.add(g);
+  mesh(g, new THREE.CylinderGeometry(.36,.5,.7,4), M.white, 0,.35,0).rotation.y=Math.PI/4;
+  span(g, M.red, -.27,.27, .7,.8, -.27,.27); for(const a of [-1,1]) for(const b of [-1,1]) cyl(g, M.galv, .025,.1, a*.2,.85,b*.2);
+  cyl(g, M.galv, .105,h-.8, 0,.8+(h-.8)/2,0, '', .065);
+  for(let k=0;k<5;k++) cyl(g, k%2?M.red:M.white, .118,.32, 0,.96+k*.32,0);
+  for(const s of two?[-1,1]:[1]){ tube(g, M.galv, [V(0,h-.35,0),V(s*.12,h+.02,0),V(s*.5,h+.24,0),V(s*1.4,h+.46,0),V(s*2.7,h+.76,0)], .045, 18);
+    box(g, M.galv, .8,.07,.26, s*2.95,h+.82,0).rotation.z=s*.23; box(g, M.black, .3,.075,.262, s*3.2,h+.88,0).rotation.z=s*.23;
+    box(g, M.white, .55,.02,.2, s*2.85,h+.755,0).rotation.z=s*.23; lampAt(g, s*2.95,h+.74,0, two?20:17); } };
 // uv = ขนาดลาย (เมตรต่อหนึ่งลาย)
 function std(color, rough, metal, map, uv, more){
   const m = new THREE.MeshStandardMaterial(Object.assign({color, roughness:rough, metalness:metal, map:map||null}, more));
@@ -1793,9 +1803,7 @@ function buildingBack(p){
     cyl(p, fr, .07,.12, fx+1.0,y0+.06,fz);
   }
   const lx=ib+.36, lz=Z+17+1.5, lh=11;   // นอกทางเท้า ฝั่งตะวันตก                                // เสาไฟกิ่งคู่
-  span(p, M.conc, lx-.3,lx+.3, 0,.75, lz-.3,lz+.3);
-  cyl(p, M.galv, .1,lh, lx,.75+lh/2,lz, '', .07);
-  for(const s of [-1,1]){ tube(p, M.galv, [V(lx,lh-.4,lz),V(lx+s*.9,lh+.3,lz),V(lx+s*2.6,lh+.55,lz)], .05, 10); span(p, M.galv, lx+s*2.6-.35,lx+s*2.6+.35, lh+.45,lh+.58, lz-.17,lz+.17); lampAt(p, lx+s*2.6,lh+.43,lz, 20); }
+  lampPole(p, lx,lz, 0, true, lh);
   // หลังคาโรงจอดรถ: เสาเหล็กแถวกลาง คานยื่นสองข้าง หลังคาเมทัลชีทจั่วลาดต่ำ มีช่องจอดทั้งสองฝั่ง
   const tubeM = carTube;
   const carport = (xa,xb,za,zb) => {
@@ -1830,6 +1838,7 @@ function buildingBack(p){
       const n=7, sg=cz===c1?1:-1; for(let k=0;k<n;k++){ const a=(k+.5)/n*Math.PI, b=box(p, k%2?M.white:M.red, Math.PI*R/n+.02,.23,.1, cx+(R-.01)*Math.cos(a),.125,cz+sg*(R-.01)*Math.sin(a)); b.rotation.y=-sg*(a+Math.PI/2); } }
     for(let z=c0;z<c1;z+=.7) for(const [u,v] of [[xb-.06,xb+.04],[xa-.04,xa+.06]]) span(p, ((z-c0)/.7|0)%2?M.white:M.red, u,v, .01,.24, z,Math.min(z+.7,c1)); };
   footway(-17.6,-15.2,99.5,111.5); footway(-17.6,-15.2,119.5,130);
+  lampPole(p, -15.8,105.4, Math.PI, false, 9.5, .16); lampPole(p, -15.8,124.6, Math.PI, false, 9.5, .16);   // เสาไฟบนทางเท้าปลายหลังคา กิ่งยื่นออกทางวิ่งฝั่งตะวันออก
   // ลูกศรสีขาวบนพื้นลานจอด บอกทิศทางเดินรถวนรอบหลังคาจอดรถ (ทิศ: 'W'=+x 'E'=-x 'N'=+z 'S'=-z)
   { const L=4.6, hl=1.5, sw=.17, hw=.6, sh=new THREE.Shape();
     sh.moveTo(-L/2,-sw); sh.lineTo(L/2-hl,-sw); sh.lineTo(L/2-hl,-hw); sh.lineTo(L/2,0); sh.lineTo(L/2-hl,hw); sh.lineTo(L/2-hl,sw); sh.lineTo(-L/2,sw); sh.closePath();
@@ -4335,6 +4344,8 @@ function canal(p){
                 if(rnd()<.5) for(let j=0;j<3;j++) mesh(p, lg, fw, top.x+rnd(-.15,.15), top.y+rnd(-.05,.12), top.z+rnd(-.15,.15)).scale.setScalar(.035); } }
             acc=(acc-L)%1.1; if(acc<0) acc+=1.1; }
           seed=sv; }
+        lampPole(p, 25.7,z0-.55, -Math.PI/2, false, 9.5); lampPole(p, .4,z0-.55, -Math.PI/2, false, 9.5);        // เสาไฟริมรั้วลานหินคลุก กิ่งยื่นเข้าลาน: รั้วใต้ 2 ต้น
+        lampPole(p, 7,z1-.6, Math.PI/2, false, 9.5); lampPole(p, -16,z1-.6, Math.PI/2, false, 9.5);             // รั้วเหนือ 2 ต้น
         const ws=std(0xb9b6ad,.9,0), hx1=oa-.6, hx0=hx1-6.2, hz0=z0+1.7, hz1=hz0+3.2;
         // ต้นไม้ตัดแต่งกิ่ง (ตัดยอดเหลือกิ่งใหญ่ มีใบแตกใหม่ประปราย) 5 ต้น ในกระบะปลูกริมขอบลานปูนแนวรั้ว
         { const bark=std(0x7d7266,.95,0), bk2=std(0x6a6056,.95,0), lf=std(0x5f8a3a,.9,0), lf2=std(0x7aa046,.9,0), sv=seed;
