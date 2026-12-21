@@ -3348,6 +3348,7 @@ function sevenStore(){
   // ร้านค้าคีออสก์ 4 ร้านริมกำแพงซอยหน้า 7-Eleven (แบบรูปถ่าย) เรียงจากฝั่งถนน: โกดังอาหาร, ร่ำรวย หม่าล่าทั้ง, ของกิน (ร้านเขียว), ต่อมะล่ะ หม่าล่า
   { const th='"Noto Sans Thai",Tahoma,"Leelawadee UI",sans-serif', X0=47.35, X1=49.05, FX=X1+.012, rib=(c)=>std(c,.55,.25,gRib,.5);
     const sign=(t,sub,bg,fg,w,h)=>cv(Math.round(w*200),Math.round(h*200),(q,W,H)=>{ q.fillStyle=bg; q.fillRect(0,0,W,H); q.fillStyle=fg; q.textAlign='center'; q.textBaseline='middle'; q.font=`900 ${H*(sub?.55:.68)|0}px ${th}`; q.fillText(t,W/2,H*(sub?.58:.54),W-20); if(sub){ q.font=`700 ${H*.24|0}px ${th}`; q.textAlign='right'; q.fillText(sub,W-14,H*.17); } });
+    const KG=.9;                                                                                          // ความสว่างป้ายร้านคีออสก์ตอนกลางคืน
     const pics=(n,bg)=>cv(128*n,128,(q,W,H)=>{ q.fillStyle=bg; q.fillRect(0,0,W,H); for(let i=0;i<n;i++){ const x=i*128; q.fillStyle='#fff'; q.fillRect(x+8,8,112,112); q.fillStyle=['#d9572b','#e8b23a','#7aa83f','#c2302a'][i%4]; q.beginPath(); q.arc(x+64,70,34,0,7); q.fill(); q.fillStyle='#f5e7c5'; q.beginPath(); q.arc(x+56,62,12,0,7); q.fill(); q.fillStyle='#222'; q.font='700 20px sans-serif'; q.textAlign='center'; q.fillText(['29.-','39.-','49.-','59.-'][i%4],x+64,26); } });
     // ตัวตู้: ส่วนล่างทึบถึงระดับเคาน์เตอร์ yb, ส่วนบนกลวงเปิดช่องขายด้านหน้า (yb..2.05, zo0..zo1) มองเห็นพนักงานขายข้างใน
     const inr=std(0x3a3632,.85,0), lit=std(0xffffff,.5,0,null,0,{emissive:0xfff4dc,emissiveIntensity:.9}), skin=std(0xc08d68,.75,0), hair=std(0x1c1814,.9,0);
@@ -3373,19 +3374,19 @@ function sevenStore(){
     // 1) โกดังอาหาร: ตู้คอนเทนเนอร์ล่างเหลือง บนดำ ป้ายดำตัวอักษรเหลือง แถวเมนูเหลืองใต้ช่องขาย
     { const z0=228.3, z1=231.1, zm=(z0+z1)/2, yl=rib(0xe8b51e), bk=rib(0x23262a);
       body(z0,z1,yl,bk,1.1); span(R, yl, X0-.05,X1+.15, 2.45,2.6, z0-.05,z1+.05);
-      span(R, blk, X1,X1+.06, 2.62,3.25, z0+.1,z1-.1); decal(R, sign('โกดังอาหาร','#คลอง 5','#1d1f22','#f2c21b',2.6,.6), 2.6,.6, X1+.065,2.94,zm, Math.PI/2);
-      decal(R, pics(8,'#f2c21b'), 2.5,.32, FX,.85,zm, Math.PI/2); span(R, M.galv, X1,X1+.3, 1.08,1.12, z0+.1,z1-.1); vend(zm-.35,0x23262a,0xe8b51e); vend(zm+.6,0xf2c21b,null,0x23262a); }
+      span(R, blk, X1,X1+.06, 2.62,3.25, z0+.1,z1-.1); glow(decal(R, sign('โกดังอาหาร','#คลอง 5','#1d1f22','#f2c21b',2.6,.6), 2.6,.6, X1+.065,2.94,zm, Math.PI/2).material, KG);
+      glow(decal(R, pics(8,'#f2c21b'), 2.5,.32, FX,.85,zm, Math.PI/2).material, KG*.5); span(R, M.galv, X1,X1+.3, 1.08,1.12, z0+.1,z1-.1); vend(zm-.35,0x23262a,0xe8b51e); vend(zm+.6,0xf2c21b,null,0x23262a); }
     // 2) ร่ำรวย หม่าล่าทั้ง: คีออสก์ดำ ป้ายดำตัวขาว โคมเต็งลั้งแดง ภาพอาหาร ป้ายธงยืนแดงด้านหน้า
     { const z0=225.1, z1=227.9, zm=(z0+z1)/2, bk=rib(0x1f2124), lan=std(0xd4262c,.5,.05);
-      body(z0,z1,bk,bk,1.1); span(R, blk, X1,X1+.06, 2.55,3.05, z0+.05,z1-.05); decal(R, sign('ร่ำรวย หม่าล่าทั้ง','','#141516','#f4f4f0',2.7,.5), 2.7,.5, X1+.065,2.8,zm, Math.PI/2);
-      decal(R, pics(6,'#141516'), 1.9,.32, FX,.8,zm+.2, Math.PI/2); vend(zm+.1,0xc8201f,null,0x141516);
+      body(z0,z1,bk,bk,1.1); span(R, blk, X1,X1+.06, 2.55,3.05, z0+.05,z1-.05); glow(decal(R, sign('ร่ำรวย หม่าล่าทั้ง','','#141516','#f4f4f0',2.7,.5), 2.7,.5, X1+.065,2.8,zm, Math.PI/2).material, KG);
+      glow(decal(R, pics(6,'#141516'), 1.9,.32, FX,.8,zm+.2, Math.PI/2).material, KG*.5); vend(zm+.1,0xc8201f,null,0x141516);
       for(const z of [z0+.25,z1-.25]){ bar(R, M.galv, V(X1+.2,2.45,z), V(X1+.2,2.25,z), .006); mesh(R, new THREE.SphereGeometry(.17,12,9), lan, X1+.2,2.08,z).scale.y=.8; span(R, std(0xe2b33a,.5,0), X1+.17,X1+.23, 1.84,1.94, z-.03,z+.03); }
       { const bz=z0-.25; span(R, M.galv, X1+.6,X1+.62, .02,2.0, bz-.02,bz+.02); decal(R, cv(200,500,(q,W,H)=>{ q.fillStyle='#e04a5a'; q.fillRect(0,0,W,H); q.fillStyle='#fff'; q.textAlign='center'; q.font=`900 44px ${th}`; q.fillText('หม่าล่า',W/2,70); q.fillStyle='#fff'; q.fillRect(20,150,160,140); q.fillStyle='#c98a3a'; q.beginPath(); q.arc(100,220,52,0,7); q.fill(); q.fillStyle='#fff'; q.font=`900 60px ${th}`; q.fillText('49.-',W/2,400); }), .55,1.4, X1+.63,1.25,bz+.3, Math.PI/2); span(R, blk, X1+.4,X1+.8, 0,.04, bz-.2,bz+.2); } }
     // 3) ของกิน (ร้านเขียว): ผนังเมทัลชีทเขียวอมฟ้า ผ้าใบเขียวเข้มคลุมครึ่งหน้า ป้ายเมนูเขียวด้านล่าง ป้ายเล็กบนหลังคา ป้ายบิลบอร์ดขาวบนเสา
     { const z0=221.9, z1=224.7, zm=(z0+z1)/2, tq=rib(0x3f9a8c), tarp=std(0x1f4a3c,.85,0,null,0,{side:THREE.DoubleSide});
       body(z0,z1,tq,tq,1.1); span(R, tarp, X1+.25,X1+.27, .6,2.5, zm,z1+.05); span(R, tarp, X1,X1+.27, 2.45,2.52, zm,z1+.05);
-      decal(R, pics(6,'#5ea24a'), 2.3,.5, FX,.75,zm-.1, Math.PI/2); vend(zm-.6,0x3f9a8c,0xf2f2ee);
-      span(R, M.white, X1-.4,X1-.38, 2.6,3.0, zm-.6,zm+.6); decal(R, sign('ของกิน','บ้านขนมป้าแดง','#f4f4f0','#1f5aa0',1.2,.4), 1.18,.38, X1-.37,2.8,zm, Math.PI/2);
+      glow(decal(R, pics(6,'#5ea24a'), 2.3,.5, FX,.75,zm-.1, Math.PI/2).material, KG*.5); vend(zm-.6,0x3f9a8c,0xf2f2ee);
+      span(R, M.white, X1-.4,X1-.38, 2.6,3.0, zm-.6,zm+.6); glow(decal(R, sign('ของกิน','บ้านขนมป้าแดง','#f4f4f0','#1f5aa0',1.2,.4), 1.18,.38, X1-.37,2.8,zm, Math.PI/2).material, KG*.6);
       for(const z of [z0+.3,z1-.3]) span(R, M.galv, X0+.6,X0+.66, 2.55,4.4, z-.03,z+.03); span(R, M.white, X0+.66,X0+.7, 3.2,4.35, z0-.1,z1+.1);   // ป้ายบิลบอร์ดขาวว่าง
       decal(R, cv(150,400,(q,W,H)=>{ q.fillStyle='#e9f2ee'; q.fillRect(0,0,W,H); q.fillStyle='#2f7a5a'; q.textAlign='center'; q.font=`800 30px ${th}`; q.fillText('ข้าวเหนียว',W/2,50); for(let i=0;i<4;i++){ q.fillStyle=['#e2b04a','#8bbf6a','#d9572b','#f0d98a'][i]; q.fillRect(20,80+i*75,110,60); } }), .45,1.2, X1+.35,.9,z0+.35, Math.PI/2); }
     // 4) ต่อมะล่ะ หม่าล่า: คีออสก์ขาวผนังลอน ป้ายกลมน้ำตาลเข้มบนหลังคา ลายตัวอักษรหม่าล่าส้มแดงด้านล่าง
@@ -3393,8 +3394,8 @@ function sevenStore(){
       body(z0,z1,wr,wr,1.0); span(R, M.white, X1,X1+.3, 1.0,1.04, z0+.1,z1-.1); vend(zm,0x6b4a3a,null,0xf08a1f);
       const rd=cv(256,256,(q,W)=>{ q.fillStyle='#3a2a22'; q.beginPath(); q.arc(W/2,W/2,124,0,7); q.fill(); q.strokeStyle='#d9b26a'; q.lineWidth=6; q.beginPath(); q.arc(W/2,W/2,112,0,7); q.stroke(); q.fillStyle='#e8742a'; q.beginPath(); q.moveTo(W/2,52); q.quadraticCurveTo(W/2+20,72,W/2+10,92); q.quadraticCurveTo(W/2,84,W/2-10,92); q.quadraticCurveTo(W/2-20,72,W/2,52); q.fill();   // เปลวไฟเล็กเหนือชื่อร้าน
         q.fillStyle='#f3e3c0'; q.textAlign='center'; q.textBaseline='middle'; q.font=`900 54px ${th}`; q.fillText('ต่อมะล่ะ',W/2,128,212); q.fillStyle='#d9b26a'; q.fillRect(W/2-34,158,68,3); q.font=`800 28px ${th}`; q.fillText('หม่าล่า',W/2,182,200); });
-      { const g=new THREE.Group(); g.position.set(X1-.2,3.05,zm); g.rotation.y=Math.PI/2; R.add(g); cyl(g, std(0x3a2a22,.6,.1), .5,.06, 0,0,0,'z'); decal(g, rd, 1.0,1.0, 0,0,.035); }
-      decal(R, cv(512,180,(q,W,H)=>{ q.fillStyle='#f4f4f0'; q.fillRect(0,0,W,H); q.fillStyle='#e0522a'; q.beginPath(); q.moveTo(0,H); q.quadraticCurveTo(80,40,190,70); q.lineTo(150,H); q.fill(); q.fillStyle='#f08a1f'; q.font=`900 120px ${th}`; q.textAlign='left'; q.fillText('หม่าล่า',140,140); q.strokeStyle='#c0262a'; q.lineWidth=4; q.strokeText('หม่าล่า',140,140); }), 2.3,.8, FX,.5,zm, Math.PI/2); } }
+      { const g=new THREE.Group(); g.position.set(X1-.2,3.05,zm); g.rotation.y=Math.PI/2; R.add(g); cyl(g, std(0x3a2a22,.6,.1), .5,.06, 0,0,0,'z'); glow(decal(g, rd, 1.0,1.0, 0,0,.035).material, KG*1.2); }
+      glow(decal(R, cv(512,180,(q,W,H)=>{ q.fillStyle='#f4f4f0'; q.fillRect(0,0,W,H); q.fillStyle='#e0522a'; q.beginPath(); q.moveTo(0,H); q.quadraticCurveTo(80,40,190,70); q.lineTo(150,H); q.fill(); q.fillStyle='#f08a1f'; q.font=`900 120px ${th}`; q.textAlign='left'; q.fillText('หม่าล่า',140,140); q.strokeStyle='#c0262a'; q.lineWidth=4; q.strokeText('หม่าล่า',140,140); }), 2.3,.8, FX,.5,zm, Math.PI/2).material, KG*.45); } }
   // โคมไฟลานจอด 7-Eleven 2 ต้นริมกำแพงซอย แทรกระหว่างร้านคีออสก์ (แบบรูปถ่าย): ฐานปูนสอบ เสาขาวเทา โคม LED แบนสีเทาเข้มติดหัวเสา เชิดหันเข้าลาน
   for(const [x,z,h] of [[48.8,224.9,6.2],[48.8,221.7,6.2]]){ const g=new THREE.Group(), pl=std(0xd3d6d6,.45,.3), hd=std(0x4a4f54,.45,.4); g.position.set(x,.03,z); R.add(g);
     mesh(g, new THREE.CylinderGeometry(.17,.27,.42,4), conc, 0,.21,0).rotation.y=Math.PI/4; span(g, M.galv, -.11,.11, .42,.44, -.11,.11);
@@ -3432,7 +3433,7 @@ function foodShops(){
     // กันสาดหน้าร้าน เสาเหล็ก และป้ายร้าน
     const L=ZP-Z1+.35, aw=box(R, cs, WD-.04,.045,L, m,2.78,Z1+L/2-.1); aw.rotation.x=.09; for(const x of [a+.08,b-.08]){ span(R, steel, x-.035,x+.035, .12,2.62, ZP-.1,ZP-.03); bar(R, steel, V(x,2.93,Z1), V(x,2.57,ZP), .03); }
     for(let k=0;k<12;k++){ const x=a+.02+k*(WD-.04)/12; span(R, k%2?wht:c, x,x+(WD-.04)/12, 2.38,2.6, ZP+.14,ZP+.16); }
-    span(R, wht, a+.06,b-.06, 2.95,4.15, Z1+.02,Z1+.12); decal(R, o.sign, WD-.16,1.16, m,3.55,Z1+.13);
+    span(R, wht, a+.06,b-.06, 2.95,4.15, Z1+.02,Z1+.12); glow(decal(R, o.sign, WD-.16,1.16, m,3.55,Z1+.13).material, .55);   // ป้ายร้านมีไฟในตัวตอนกลางคืน (.55 = ความสว่าง)
     // ภายใน: โคมไฟ พัดลม เมนูบนผนัง ตู้เย็น
     for(const z of [Z0+1.5,Z1+1.8]) { span(R, lamp, m-.6,m+.6, 2.6,2.64, z-.05,z+.05); lampAt(R, m,2.58,z, 4.5, true); }
     decal(R, cv(512,256,(q,w,h)=>{ q.fillStyle='#fffdf3'; q.fillRect(0,0,w,h); q.fillStyle=o.css; q.fillRect(0,0,w,50); q.fillStyle='#fff'; q.textAlign='center'; q.font=`800 36px ${th}`; q.fillText('เมนู',w/2,38); q.fillStyle='#2a2a2a'; q.font=`700 33px ${th}`; o.menu.forEach(([t,v],k)=>{ q.textAlign='left'; q.fillText(t,24,96+k*45,370); q.textAlign='right'; q.fillText(v,w-24,96+k*45); }); }), 1.9,.95, m-.4,1.95,Z0+.15);
@@ -3841,8 +3842,8 @@ function boonma(){
   for(const x of [-HW-.2,-2,3.2]) span(g, steel, x-.035,x+.035, 0,2.45, 2.08,2.15); for(const x of [3.6,HW+1.2]) span(g, steel, x-.035,x+.035, 0,2.25, 3.15,3.22);
   // ป้ายตัวอักษร "บุญมา ไก่ย่าง" บนโครงเหล็กเหนือหลังคา และป้ายกลมรูปไก่
   const word=(c1,c2,lw)=>cv(2048,460,(q,w,h)=>{ q.font=`900 300px ${th}`; q.textAlign='center'; q.textBaseline='middle'; q.lineJoin='round'; q.strokeStyle=c2; q.lineWidth=lw; q.strokeText('บุญมา ไก่ย่าง',w/2,h/2+10,w-80); q.fillStyle=c1; q.fillText('บุญมา ไก่ย่าง',w/2,h/2+10,w-80); });
-  const SX=.6, SY=5.15, SZ=1.0;
-  for(const [c1,c2,lw,z] of [['#4a4d50','#4a4d50',34,0],['#4a4d50','#4a4d50',34,.05],['#f4f4f0','#8d9194',16,.1]]) decal(g, word(c1,c2,lw), 6.6,1.48, SX,SY,SZ+z).material.side=THREE.DoubleSide;
+  const SX=.6, SY=5.15, SZ=1.0, BG=.75;                                                                  // BG = ความสว่างป้ายบุญมาตอนกลางคืน
+  for(const [c1,c2,lw,z] of [['#4a4d50','#4a4d50',34,0],['#4a4d50','#4a4d50',34,.05],['#f4f4f0','#8d9194',16,.1]]) { const m=decal(g, word(c1,c2,lw), 6.6,1.48, SX,SY,SZ+z).material; m.side=THREE.DoubleSide; if(z===.1) glow(m, BG); }
   for(const y of [SY-.5,SY+.42]) bar(g, blk, V(SX-3.1,y,SZ-.05), V(SX+3.1,y,SZ-.05), .025);
   for(const x of [-2.9,-1,1,2.9]){ bar(g, blk, V(SX+x,2.95,SZ-.05), V(SX+x,SY+.45,SZ-.05), .03); bar(g, blk, V(SX+x,SY+.2,SZ-.05), V(SX+x,H+.75,-1.2), .025); }
   for(const x of [-.45,.45]) bar(g, blk, V(SX+.6+x,SY+.4,SZ-.05), V(SX+.6+x*.5,SY+1.1,SZ-.05), .03);
@@ -3851,11 +3852,11 @@ function boonma(){
     q.lineCap='round'; q.strokeStyle='#f3efe2'; q.lineWidth=38; q.beginPath(); q.moveTo(170,310); q.lineTo(112,250); q.stroke(); q.beginPath(); q.moveTo(330,310); q.lineTo(392,262); q.lineTo(392,214); q.stroke();
     C(232,136,22,'#d8262c'); C(262,124,26,'#d8262c'); C(292,138,22,'#d8262c'); C(244,192,9,'#222'); C(286,192,9,'#222');
     q.fillStyle='#f0a02a'; q.beginPath(); q.moveTo(244,212); q.lineTo(288,212); q.lineTo(266,242); q.fill(); q.fillStyle='#27458c'; q.fillRect(190,330,122,82); q.fillStyle='#f0a02a'; q.fillRect(214,424,16,36); q.fillRect(272,424,16,36); });
-  cyl(g, blk, .78,.1, SX+.6,SY+1.5,SZ,'z'); decal(g, logo, 1.54,1.54, SX+.6,SY+1.5,SZ+.06); decal(g, logo, 1.54,1.54, SX+.6,SY+1.5,SZ-.06,Math.PI);
+  cyl(g, blk, .78,.1, SX+.6,SY+1.5,SZ,'z'); glow(decal(g, logo, 1.54,1.54, SX+.6,SY+1.5,SZ+.06).material, BG); glow(decal(g, logo, 1.54,1.54, SX+.6,SY+1.5,SZ-.06,Math.PI).material, BG);
   // บันไดไม้ขึ้นร้าน ทางลาด ป้ายเมนูพื้นน้ำเงิน โคมแขวน
   for(let k=0;k<3;k++) span(g, k%2?wood:flo, E0+.1,1.0, 0,F-.14*k, k*.34,(k+1)*.34);
   { const L=1.9, q=box(g, conc, .95,.06,Math.hypot(L,F), 1.55,F/2-.02,L/2); q.rotation.x=Math.atan2(F,L); for(const x of [1.06,2.04]){ bar(g, steel, V(x,F+.85,.05), V(x,.85,L), .022); for(const t of [.05,.95,1.85]) bar(g, steel, V(x,F*(1-t/L),t), V(x,F*(1-t/L)+.85,t), .018); } }
-  span(g, navy, 2.4,5.0, 1.1,2.15, .02,.07); decal(g, cv(1024,420,(q,w,h)=>{ q.fillStyle='#1c3a78'; q.fillRect(0,0,w,h); q.textAlign='center'; q.fillStyle='#ffd84a'; q.font=`900 128px ${th}`; q.fillText('บุญมา ไก่ย่าง',w/2,150,w-60); q.fillStyle='#fff'; q.font=`700 70px ${th}`; q.fillText('ส้มตำ • ไก่ย่าง • ลาบ • น้ำตก',w/2,265,w-60); q.fillText('รังสิต คลอง 5',w/2,365,w-60); }), 2.5,1.0, 3.7,1.62,.075);
+  span(g, navy, 2.4,5.0, 1.1,2.15, .02,.07); glow(decal(g, cv(1024,420,(q,w,h)=>{ q.fillStyle='#1c3a78'; q.fillRect(0,0,w,h); q.textAlign='center'; q.fillStyle='#ffd84a'; q.font=`900 128px ${th}`; q.fillText('บุญมา ไก่ย่าง',w/2,150,w-60); q.fillStyle='#fff'; q.font=`700 70px ${th}`; q.fillText('ส้มตำ • ไก่ย่าง • ลาบ • น้ำตก',w/2,265,w-60); q.fillText('รังสิต คลอง 5',w/2,365,w-60); }), 2.5,1.0, 3.7,1.62,.075).material, BG);
   for(const [k,x] of [-6.6,-5.2,-3.8,-2.4,-.9,.6,2.1].entries()){ bar(g, blk, V(x,2.8,1.1), V(x,2.45,1.1), .008); mesh(g, new THREE.SphereGeometry(.13,10,8), k%2?yel:red, x,2.32,1.1).scale.y=1.25; cyl(g, k%2?yel:red, .012,.2, x,2.08,1.1,'',.04); }
   // กระบะดอกไม้บนโครงเหล็กขาวหน้ากระจก
   { const a=-HW+.1, b=-2.2, z0=1.45, z1=1.95; for(const z of [z0,z1]) for(const y of [.32,.62]) span(g, wht, a,b, y-.02,y+.02, z-.02,z+.02); for(let x=a;x<=b+.01;x+=(b-a)/4) for(const z of [z0,z1]) span(g, wht, x-.025,x+.025, 0,.64, z-.025,z+.025);
