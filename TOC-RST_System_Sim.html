@@ -4356,7 +4356,7 @@ function canal(p){
                 if(rnd()<.5) for(let j=0;j<3;j++) mesh(p, lg, fw, top.x+rnd(-.15,.15), top.y+rnd(-.05,.12), top.z+rnd(-.15,.15)).scale.setScalar(.035); } }
             acc=(acc-L)%1.1; if(acc<0) acc+=1.1; }
           seed=sv; }
-        lampPole(p, 25.7,z0-.55, -Math.PI/2, false, 9.5); lampPole(p, .4,z0-.55, -Math.PI/2, false, 9.5);        // เสาไฟริมรั้วลานหินคลุก กิ่งยื่นเข้าลาน: รั้วใต้ 2 ต้น
+        lampPole(p, 25.7,z0-.55, Math.PI/2, false, 9.5); lampPole(p, .4,z0-.55, Math.PI/2, true, 9.5);        // เสาไฟริมรั้วลานหินคลุก รั้วใต้ 2 ต้น: ต้นริมกำแพงกิ่งยื่นไปทางใต้ (ลานปูน), ต้นกลางกิ่งคู่เหนือ-ใต้
         lampPole(p, 7,z1-.6, Math.PI/2, false, 9.5); lampPole(p, -16,z1-.6, Math.PI/2, false, 9.5);             // รั้วเหนือ 2 ต้น
         const ws=std(0xb9b6ad,.9,0), hx1=oa-.6, hx0=hx1-6.2, hz0=z0+1.7, hz1=hz0+3.2;
         // ต้นไม้ตัดแต่งกิ่ง (ตัดยอดเหลือกิ่งใหญ่ มีใบแตกใหม่ประปราย) 5 ต้น ในกระบะปลูกริมขอบลานปูนแนวรั้ว
