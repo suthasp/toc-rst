@@ -3392,6 +3392,14 @@ function sevenStore(){
         q.fillStyle='#f3e3c0'; q.textAlign='center'; q.textBaseline='middle'; q.font=`900 54px ${th}`; q.fillText('ต่อมะล่ะ',W/2,128,212); q.fillStyle='#d9b26a'; q.fillRect(W/2-34,158,68,3); q.font=`800 28px ${th}`; q.fillText('หม่าล่า',W/2,182,200); });
       { const g=new THREE.Group(); g.position.set(X1-.2,3.05,zm); g.rotation.y=Math.PI/2; R.add(g); cyl(g, std(0x3a2a22,.6,.1), .5,.06, 0,0,0,'z'); decal(g, rd, 1.0,1.0, 0,0,.035); }
       decal(R, cv(512,180,(q,W,H)=>{ q.fillStyle='#f4f4f0'; q.fillRect(0,0,W,H); q.fillStyle='#e0522a'; q.beginPath(); q.moveTo(0,H); q.quadraticCurveTo(80,40,190,70); q.lineTo(150,H); q.fill(); q.fillStyle='#f08a1f'; q.font=`900 120px ${th}`; q.textAlign='left'; q.fillText('หม่าล่า',140,140); q.strokeStyle='#c0262a'; q.lineWidth=4; q.strokeText('หม่าล่า',140,140); }), 2.3,.8, FX,.5,zm, Math.PI/2); } }
+  // โคมไฟลานจอด 7-Eleven 2 ต้นริมกำแพงซอย แทรกระหว่างร้านคีออสก์ (แบบรูปถ่าย): ฐานปูนสอบ เสาขาวเทา โคม LED แบนสีเทาเข้มติดหัวเสา เชิดหันเข้าลาน
+  for(const [x,z,h] of [[48.8,224.9,6.2],[48.8,221.7,6.2]]){ const g=new THREE.Group(), pl=std(0xd3d6d6,.45,.3), hd=std(0x4a4f54,.45,.4); g.position.set(x,.03,z); R.add(g);
+    mesh(g, new THREE.CylinderGeometry(.17,.27,.42,4), conc, 0,.21,0).rotation.y=Math.PI/4; span(g, M.galv, -.11,.11, .42,.44, -.11,.11);
+    cyl(g, pl, .065,h-.42, 0,.42+(h-.42)/2,0, '', .055); for(const y of [1.55,1.95]) cyl(g, M.galv, .07,.04, 0,y,0);
+    cyl(g, M.black, .012,1.5, .06,1.2,.05);                                                              // ท่อร้อยสายข้างเสา
+    const q=new THREE.Group(); q.position.set(0,h,0); q.rotation.z=.22; g.add(q);                        // หัวโคม: ข้อต่อ ตัวโคมแบน แผ่น LED ด้านล่าง
+    cyl(q, hd, .055,.3, .1,.02,0,'x'); span(q, hd, .2,.86, -.02,.05, -.15,.15); span(q, M.black, .24,.82, .05,.06, -.13,.13); span(q, M.white, .3,.82, -.035,-.02, -.12,.12);
+    lampAt(g, .58,h+.08,0, 14); }
   // รถลูกค้า และมอเตอร์ไซค์ข้างมุมร้าน
   const cg=new THREE.Group(); cg.position.y=.035; R.add(cg); const nz=Math.PI/2, zc=Z1+4.85;
   carAt(52.7,zc,nz,'sedan',0xf2f2ee,cg); carAt(57.9,zc+.3,nz,'pickup',0xf2f2ee,cg); carAt(66,219,CN.a,'suv',0xeeeeea,cg);
