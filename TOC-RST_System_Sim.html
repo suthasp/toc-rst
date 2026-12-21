@@ -2007,10 +2007,29 @@ function buildingBack(p){
       decal(p, cv(1024,96,(c,w,h)=>{ c.clearRect(0,0,w,h); c.fillStyle='#22262b'; c.font='bold 70px Arial, sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('www.atlantapower.com', w/2, h/2+3); }),
         2.2,.21, cx0+(d>0?1.6:2.2),cy1-.29, zf+.05*d, d>0?0:Math.PI);                       // ชื่อเว็บไซต์ผู้ผลิตบนผนังตู้
     }
+    // ปลายตู้ด้านทิศตะวันออก (แบบรูปถ่าย): ประตูตู้คอนเทนเนอร์บานคู่ ขอบยางดำ ลอนนอน ก้านล็อก 4 เส้นพร้อมมือจับ บานพับ และป้าย GEN.8 มุมบนสองข้าง
+    { const g=new THREE.Group(), hw=(cz1-cz0)/2, H=cy1-cy0, Ws=std(0xc4c8c8,.55,.15), rod=std(0xc3c7c9,.35,.55); g.position.set(cx0-.04,cy0,(cz0+cz1)/2); g.rotation.y=-Math.PI/2; p.add(g);   // +x = ทิศเหนือ, +z = ออกนอกตู้
+      span(g, M.black, -hw+.08,hw-.08, .13,H-.17, 0,.012);                                                // ขอบยางดำรอบบาน
+      for(const q of [-1,1]){ span(g, W, q<0?-hw-.02:hw-.08,q<0?-hw+.08:hw+.02, 0,H, 0,.05);                // เสามุมตู้
+        const a=q<0?-hw+.115:.022, b=q<0?-.022:hw-.115; span(g, W, a,b, .17,H-.21, .012,.04);               // บานประตู
+        for(let k=0;k<5;k++){ const y=.42+k*.42; span(g, W, a+.05,b-.05, y,y+.17, .04,.062); span(g, Ws, a+.05,b-.05, y-.03,y, .04,.05); span(g, Ws, a+.05,b-.05, y+.17,y+.185, .04,.05); }   // ลอนนอน
+        for(const x of [.19,.63]){ cyl(g, rod, .017,H-.16, q*x,H/2,.1);                                    // ก้านล็อก
+          for(const y of [.1,H-.1]) span(g, rod, q*x-.05,q*x+.05, y-.05,y+.05, .03,.12);
+          for(const y of [.55,.98,1.85,2.3]) span(g, rod, q*x-.035,q*x+.035, y-.025,y+.025, .04,.125);
+          const y=1.4; cyl(g, rod, .03,.1, q*x,y,.1); span(g, rod, q*x-(x<.3?.2:.06),q*x+(x<.3?.06:.2), y-.014,y+.014, .115,.135); span(g, M.galv, q*x+(x<.3?-.17:.12),q*x+(x<.3?-.12:.17), y-.04,y+.04, .06,.14); }
+        for(const y of [.35,.95,1.75,2.45]) span(g, W, q<0?-hw-.01:hw-.14,q<0?-hw+.14:hw+.01, y-.045,y+.045, .04,.075);   // บานพับ
+        for(const y of [0,H-.12]){ span(g, W, q<0?-hw-.05:hw-.13,q<0?-hw+.13:hw+.05, y,y+.12, 0,.07); span(g, M.gap, q*(hw-.04)-.035,q*(hw-.04)+.035, y+.035,y+.085, .07,.073); }   // ลูกเต๋ามุมตู้
+        decal(g, cv(512,176,(c,w,h)=>{ c.fillStyle='#f3f4f1'; c.fillRect(0,0,w,h); c.fillStyle='#1f4e86'; c.font='900 142px Arial, sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('GEN.8', w/2, h/2+6, w-24); }),
+          .41,.14, q*.905,H-.3,.066); }
+      span(g, M.gap, -.02,.02, .17,H-.21, .012,.02);
+      for(const x of [-.72,.72]) span(g, M.gap, x-.16,x+.16, .02,.1, .05,.052); }                           // ช่องงายก
     // ฝาครอบหม้อน้ำปลายตู้ฝั่งซ้าย (เหนือเกล็ดใหญ่): ด้านใต้โค้งต่ำ สูงขึ้นไปหาหน้าเกล็ดเอียงที่หันไปทางทิศเหนือ (+z) แบบรูปถ่าย
-    { const sh=new THREE.Shape(), a=cz0+.05, b=cz1-.05, xa=cx0+.05, xb=cx0+3.5, ov=.8, yb=.25, Hh=1.9;   // หัวงุ้มไปข้างหน้าทางทิศเหนือ: หน้าเกล็ดเอนออก ส่วนบนยื่นเลยผนังตู้ หลังคาโค้งต่อไปด้านใต้
-      sh.moveTo(a,0); sh.lineTo(b,0); sh.lineTo(b,yb); sh.lineTo(b+ov,Hh); sh.quadraticCurveTo(b-.4,Hh+.35,a+.7,Hh-.15); sh.quadraticCurveTo(a,Hh-.3,a,.9); sh.lineTo(a,0);
+    { const sh=new THREE.Shape(), a=cz0+.05, b=cz1-.05, xa=cx0+.05, xb=cx0+3.5, ov=.88, yb=.06, Hh=1.72;   // หัวงุ้มไปข้างหน้าทางทิศเหนือ: หน้าเกล็ดเอนออก ส่วนบนยื่นเลยผนังตู้ หลังคาโค้งต่อไปด้านใต้
+      sh.moveTo(a,0); sh.lineTo(b,0); sh.lineTo(b,yb); sh.lineTo(b+ov,Hh); sh.lineTo(a+.85,Hh-.06); sh.bezierCurveTo(a+.35,Hh-.08,a,Hh-.45,a,Hh-.95); sh.lineTo(a,0);   // หลังโค้งมนด้านใต้ หลังคาเรียบ หน้าเอียงตรงถึงขอบตู้
+     
       const hm=mesh(p, new THREE.ExtrudeGeometry(sh,{depth:xb-xa,bevelEnabled:false,curveSegments:8}), W, xb,cy1,0); hm.rotation.y=-Math.PI/2;
+      span(p, W, xa-.05,xb+.05, cy1,cy1+.05, a-.05,b+.05); for(let z=a+.15;z<b;z+=.3) cyl(p, M.galv, .015,.02, xa-.055,cy1+.025,z,'x');   // หน้าแปลนยึดฝาครอบ
+      for(const [z,y] of [[b+ov-.2,Hh+.04],[a-.07,.1]]) for(const x of [xa+.05,xb-.05]){ span(p, W, x-.012,x+.012, cy1+y-.06,cy1+y+.05, z-.045,z+.045); cyl(p, M.gap, .02,.028, x,cy1+y+.015,z,'x'); }   // หูยก
       // ตะแกรงเกล็ดระบายลมหม้อน้ำ 3 แผงบนหน้าเอียงด้านเหนือ
       const tilt=Math.atan2(ov,Hh-yb), Ls=Math.hypot(ov,Hh-yb), gr=new THREE.Group(); gr.position.set(0,cy1+(yb+Hh)/2,b+ov/2); gr.rotation.x=tilt; p.add(gr);
       const pw=(xb-xa-.3)/3;
@@ -2018,20 +2037,27 @@ function buildingBack(p){
         span(gr, Lg, u+.04,u+pw-.04, -Ls/2+.12,Ls/2-.1, -.01,.02);
         for(let y=-Ls/2+.2;y<Ls/2-.15;y+=.1) span(gr, M.gap, u+.08,u+pw-.08, y,y+.03, .02,.06); } }
     // ราวกันตกรอบแท่น เว้นช่องบันไดปลายด้าน -x
-    const sz0=gz0+.2, sz1=sz0+1.4;                                                     // ช่องบันไดชิดมุมด้านใต้ (-z) ของปลาย -x
+    const sz0=gz0+.05, sz1=gz0+1.9;                                                     // ช่องบันไดชิดมุมด้านใต้ (-z) ของปลาย -x
     const rail=(ax,az,bx,bz)=>{ const n=Math.max(1,Math.round(Math.hypot(bx-ax,bz-az)/1.6));
       for(let i=0;i<=n;i++){ const t=i/n; cyl(p, M.galv, .03,1.05, ax+(bx-ax)*t,ph+.52,az+(bz-az)*t); }
       for(const y of [ph+.55,ph+1.05]) bar(p, M.galv, V(ax,y,az), V(bx,y,bz), .025); };
     rail(gx0+.1,gz1-.1,gx1-.1,gz1-.1); rail(gx0+.1,gz0+.1,gx1-.1,gz0+.1);
     if(sz0-gz0-.1>.3) rail(gx0+.1,gz0+.1,gx0+.1,sz0); rail(gx0+.1,sz1,gx0+.1,gz1-.1);
     // บันไดปูนขึ้นแท่น พร้อมราวจับ
-    { const n=5, rs=ph/n, ru=.3;
+    { const n=6, rs=ph/n, ru=.28;
       for(let i=0;i<n;i++) span(p, M.conc, gx0-(n-i)*ru,gx0, 0,(i+1)*rs, sz0,sz1);
       for(const z of [sz0+.05,sz1-.05]){ for(const dy of [.55,1.0]) bar(p, M.galv, V(gx0-n*ru,dy,z), V(gx0+.1,ph+dy,z), .025);
         cyl(p, M.galv, .03,1.0, gx0-n*ru+.05,.5,z); } }
-    // เสาหลักแดงขาวรอบแท่น
-    for(let x=gx0+.3;x<=MDB.x1+3.7;x+=1.3) for(const z of [gz1+.35]){                                         // เฉพาะแถวหน้า (ด้านใต้เอาออก มีทางเดินแทน) ยาวต่อผ่านห้อง MDB ถึงหน้าห้อง Day Tank
-      cyl(p, M.white, .09,.9, x,.45,z); for(const y of [.25,.6]) cyl(p, M.red, .095,.14, x,y,z); }
+    // ปลายแท่นข้างบันได (แบบรูปถ่าย): ช่องใต้แท่นปิดตะแกรงเหล็กสีเข้ม 3 บาน ขอบปูนเตี้ยล้อมด้านหน้าถึงมุมเหนือ มีเสาหลักแดงขาว 4 ต้นบนขอบปูน
+    { const bx=gx0-1.05, zn=gz1+.35, bh=.28, net=std(0xffffff,.8,.2,tex(cv(128,128,(c,w,h)=>{ c.fillStyle='#1b1d1f'; c.fillRect(0,0,w,h); c.strokeStyle='#6d7276'; c.lineWidth=3; for(let k=0;k<=w;k+=16){ c.beginPath(); c.moveTo(k,0); c.lineTo(k,h); c.moveTo(0,k); c.lineTo(w,k); c.stroke(); } }), true), .4);
+      const zz=[sz1+.04,sz1+.5,sz1+1.8,gz1-.04]; for(let k=0;k<3;k++){ const a=zz[k], b=zz[k+1]; span(p, net, gx0-.02,gx0+.01, .06,.6, a,b);
+        for(const y of [.06,.58]) span(p, M.galv, gx0-.045,gx0-.01, y,y+.035, a,b); for(const z of [a,b-.035]) span(p, M.galv, gx0-.045,gx0-.01, .06,.61, z,z+.035); }
+      span(p, M.conc, bx-.1,bx+.1, 0,bh, sz1,zn+.1); span(p, M.conc, bx-.1,gx0+.6, 0,bh, zn-.1,zn+.1);
+      for(const [x,z] of [[bx,sz1+.14],[bx,(sz1+zn)/2+.1],[bx,zn],[gx0+.35,zn]]){ cyl(p, M.white, .06,.95, x,bh+.475,z); mesh(p, new THREE.SphereGeometry(.06,12,6), M.white, x,bh+.95,z).scale.y=.4; for(const y of [.12,.52]) cyl(p, M.red, .063,.22, x,bh+y,z); } }
+    // เสาหลักแดงขาวแถวหน้าแท่น บนฐานปูนเตี้ยยาวต่อจากมุมข้างบันได ผ่านห้อง MDB ถึงหน้าห้อง Day Tank  bh = ความสูงฐานปูน
+    { const bh=.28, z=gz1+.35; let x=gx0+1.6;
+      for(;x<=MDB.x1+3.7;x+=1.3){ cyl(p, M.white, .06,.95, x,bh+.475,z); mesh(p, new THREE.SphereGeometry(.06,12,6), M.white, x,bh+.95,z).scale.y=.4; for(const y of [.12,.52]) cyl(p, M.red, .063,.22, x,bh+y,z); }
+      span(p, M.conc, gx0+.6,x-1.3+.3, 0,bh, z-.1,z+.1); }
     // ห้อง MDB ต่อปลายแท่น: พื้นยกระดับเดียวกับแท่น เดินจากทางเดินข้างตู้ Generator เข้าประตูได้ (บานประตูแยกไว้เปิดปิด)
     { const {x0:a,x1:b,za,zb,y0,dz,dw,dh}=MDB, H=y0+3.3, t=.2, Wm=M.bldg, d1=dz+dw;
       span(p, M.conc, a,b, 0,y0, za,zb);
