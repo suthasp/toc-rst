@@ -5148,6 +5148,7 @@ const homeView = () => camera.aspect < 1
   : {x:7, y:1, z:17, az:1.5, el:.6, r:clamp(46*Math.max(1,1.75/camera.aspect),46,68)};
 const trView = i => i>5 ? {x:RACK.x+DX, y:RACK.y+1.2, z:RACK.z(i)+DZ-.6, az:1.95, el:-.12, r:9.5*Math.max(1,1.15/camera.aspect)} : ({x:trX(i), y:PLINTH+(i<4?1.35:1.6), z:i<4?.2:-.1, az:i<4?.5:-.55, el:.16, r:(i<4?5.6:8)*Math.max(1,1.15/camera.aspect)});
 
+let baseView = null;                      // มุมมองที่จัดใหม่เมื่อเปลี่ยนขนาดหน้าต่าง (หน้าโครงการ) ถ้ายังไม่ได้ขยับกล้องเอง
 let sel = -1, touched = false;            // touched = ผู้ใช้ขยับกล้องเองแล้ว
 function setFence(on){ fenceG.visible = on; $('bFence').setAttribute('aria-pressed', on); dirty = true; renderer.shadowMap.needsUpdate = true; }
 let gateOpen = false;
@@ -5167,7 +5168,7 @@ function setLang(){
 $('bLang').onclick = () => { en = !en; try{ localStorage.setItem('tr3d-lang', L('th','en')); }catch(e){} setLang(); };
 function select(i, instant, view){
   if(golf.run) golf.run.cam=false;                                   // กดปุ่มมุมมองอื่นระหว่างรถกอล์ฟวิ่ง: เลิกตามรถ
-  sel = i; touched = false;
+  sel = i; touched = false; baseView = null;
   document.querySelectorAll('.tr').forEach((b,k) => b.setAttribute('aria-pressed', k===i));
   $('card').hidden = i < 0;
   if(i >= 0){
@@ -5194,7 +5195,9 @@ $('bGate').onclick = () => {
 };
 $('bFence').onclick = () => setFence(!fenceG.visible);
 // มุมมองหน้าโครงการ: จากฝั่งถนนใหญ่เหนือคลอง มองลงไปทางทิศใต้ เห็นประตูหน้า ถนนเข้า ตัวอาคาร และหมู่บ้าน
-$('bFront').onclick = () => { select(-1, false, {x:0, y:0, z:200, az:.06, el:.17, r:165*Math.max(1,1.6/camera.aspect)}); touched = true; };
+const frontView = () => ({x:0, y:0, z:200, az:.06, el:.17, r:165*Math.max(1,1.6/camera.aspect)});
+const goFront = instant => { select(-1, instant, frontView()); baseView = frontView; };
+$('bFront').onclick = () => goFront(false);
 // มุมมองจากหน้าต่างห้องทำงานชั้น 2 (หน้าต่างบานที่ 3 จากฝั่งตะวันออก) ยืนข้างโต๊ะพนักงาน มองออกไปทางทิศเหนือ
 $('bOffice').onclick = () => {
   const r=2.6, el=.05, cx=-4.25+.45+DX, cz=ZN-1.6+DZ;
@@ -5267,7 +5270,7 @@ function resize(){
   renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(w,h,false);
   camera.aspect=w/h; camera.updateProjectionMatrix(); dirty = true;
 }
-addEventListener('resize', () => { resize(); if(!touched) go(sel<0?homeView():trView(sel), true); });
+addEventListener('resize', () => { resize(); if(!touched) go(baseView?baseView():sel<0?homeView():trView(sel), true); });
 
 const sight = new THREE.Ray(), tmp = new THREE.Vector3();
 renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
@@ -5370,7 +5373,7 @@ function frame(now){
 }
 resize();
 // เปิดตรงไปที่เครื่องใดเครื่องหนึ่งได้ เช่น TOC-RST_System_Sim.html#TR5
-select(TR.findIndex(t => '#'+t.name === location.hash.toUpperCase()), true);
+{ const i=TR.findIndex(t => '#'+t.name === location.hash.toUpperCase()); if(i>=0) select(i, true); else goFront(true); }   // เปิดครั้งแรก: มุมมองหน้าโครงการ (Front view)
 setLang(); showTemps();
 setInterval(() => { temps.forEach(d => d.t = clamp(d.t+Math.floor(Math.random()*3)-1,d.base-5,d.base+5)); showTemps(); }, 3000);
 requestAnimationFrame(frame);
