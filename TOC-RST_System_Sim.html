@@ -1270,8 +1270,9 @@ function rackSite(p){
   const sx=x1+15.2, top=11.4, a=RACK.z(7)-2.5, b=RACK.z(6)-2.5, zs=[46,74];
   // เสาไฟฟ้าเลียบกำแพงหมู่บ้าน ตั้งแต่เสาต้นทางถึงลานหลังอาคาร 6 ต้น ระยะเท่ากัน
   const PL=[0,1,2,3,4,5].map(k=>zs[0]+k*(130-zs[0])/5);
-  const zN=canalEdgeZ(sx+DX)-DZ-.8;                                  // ต่ออีก 6 ต้นเลียบกำแพง ต้นสุดท้ายตั้งริมถนนเลียบคลอง
-  const z5=zN-18.5;                                                   // ต้นรองสุดท้ายขยับเข้าหาถนน
+  const zF=canalEdgeZ(sx+DX)-DZ-.8, zN=zF-1.0;   // zF: แนวรั้วตาข่าย ต้นสุดท้ายอยู่ในรั้ว 1 ม.
+                                  // ต่ออีก 6 ต้นเลียบกำแพง ต้นสุดท้ายตั้งริมถนนเลียบคลอง
+  const z5=zF-18.5;                                                   // ต้นรองสุดท้ายขยับเข้าหาถนน
   for(let k=1;k<=4;k++) PL.push(130+k*(z5-130)/5);
   PL.push(z5, zN);
   PL.forEach((z,k) => { pole(p,sx,11.7,z, k===PL.length-2 ? 4.0 : 0);   // ที่ป้องกันสัตว์เฉพาะเสาชุดมิเตอร์แรงสูง
@@ -4462,7 +4463,7 @@ function canal(p){
         let xc=line[0][0]; for(let i=1;i<line.length;i++) if(line[i][1]>=fz(line[i][0])){ xc=line[i][0]; break; }      // ถนนภายในตัดแนวรั้ว
         const fo=WX-.1-vx; let xv=WX, zv=0;                                                                    // ปลายกำแพงหมู่บ้านริมถนนเลียบคลอง
         pts.forEach((q,i)=>{ const a=pts[Math.max(0,i-1)], b=pts[Math.min(N,i+1)], tx=b[0]-a[0], tz=b[1]-a[1], l=Math.hypot(tx,tz), x=q[0]+fo*tz/l, z=q[1]-fo*tx/l; if(z<canalEdgeZ(x)-1){ xv=x; zv=z; } });
-        const gx0=EW-17.5, gx1=EW-11.5;                                                                   // ช่องประตูเลื่อน
+        const gx0=EW-10.6, gx1=EW-4.6;                                                                    // ช่องประตูเลื่อน
         line.fE=[xc-hw2-5.0, fz(xc-hw2-5.0)]; line.fW=[xc+hw2+.7, fz(xc+hw2+.7)];                   // ปลายรั้วสองข้างถนน (ใช้กับแนวต้นโมก)
         fence(xv+.6, xc-hw2-5.0, [xv+.05,zv]);   // ต่อจากหัวกำแพงหมู่บ้านไม่ให้มีช่องว่าง
         for(const [dx,dz] of [[3.2,3.2],[7.6,3.4]]) XTREE.push([xv+dx, fz(xv+dx)-dz]);             // ต้นไม้ใหญ่ 2 ต้น ใกล้มุมรั้ว (หัวกำแพงหมู่บ้าน) ด้านใน
