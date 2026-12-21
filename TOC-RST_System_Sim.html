@@ -45,6 +45,12 @@ html,body{height:100%;overflow:hidden;background:#a9c4de;color:var(--ink);font-f
 .compass svg{display:block;width:100%;height:100%}
 .compass text{font:800 13px system-ui,sans-serif;fill:#2b3440;text-anchor:middle;dominant-baseline:central}
 .compass text.n{fill:#c62828}
+/* ป้ายสภาพอากาศปัจจุบัน: คลิกสลับท้องฟ้าจริง/ท้องฟ้าปกติ */
+.wx{position:fixed;left:20px;top:190px;padding:7px 11px;border:0;border-radius:6px;background:rgba(243,242,234,.9);color:var(--ink);font:600 13px/1.4 inherit;font-family:inherit;
+  text-align:left;box-shadow:0 4px 16px rgba(15,25,35,.28);cursor:pointer}
+.wx small{display:block;font-size:11px;font-weight:400}
+.wx:focus-visible{outline:3px solid #1769c2;outline-offset:2px}
+.wx[hidden]{display:none}
 /* เมนูแซนวิชบนมือถือ แท็บเล็ต และหน้าต่างที่แคบกว่าแถบปุ่ม */
 .burger{display:none;position:fixed;right:14px;top:14px;width:48px;height:48px;padding:0;border:0;border-radius:8px;background:rgba(243,242,234,.94);
   color:var(--ink);box-shadow:0 4px 16px rgba(15,25,35,.28);cursor:pointer}
@@ -102,6 +108,7 @@ html,body{height:100%;overflow:hidden;background:#a9c4de;color:var(--ink);font-f
   .card h2{font-size:20px;margin-bottom:4px}
   .card dl{font-size:13px;gap:2px 12px}
   .compass{left:14px;top:76px;width:64px;height:64px}.compass text{font-size:11px}
+  .wx{left:14px;top:148px;font-size:12px;padding:5px 9px}
 }
 /* มือถือแนวนอน: การ์ดข้อมูลชิดขวา ไม่บังหม้อแปลง */
 @media (max-height:500px) and (orientation:landscape){.card{left:auto;right:14px;top:70px;bottom:auto;width:230px}}
@@ -208,6 +215,7 @@ html,body{height:100%;overflow:hidden;background:#a9c4de;color:var(--ink);font-f
     <text class="n" id="cN">N</text><text id="cE">E</text><text id="cS">S</text><text id="cW">W</text>
   </svg>
 </button>
+<button class="wx" id="wx" type="button" hidden></button>
 <div id="msg" hidden></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -275,16 +283,19 @@ let seed = 7;
 const rnd = (a=0, b=1) => { seed = (seed * 16807) % 2147483647; return a + (b - a) * seed / 2147483647; };
 
 // ══════════════════════════════════════════════════
-//  SKY (วาดครั้งเดียวลง texture แล้วใช้เป็นแสงสะท้อนด้วย)
+//  SKY (วาดลง texture แล้วใช้เป็นแสงสะท้อนด้วย วาดใหม่เฉพาะเมื่อสภาพอากาศเปลี่ยน)
+//  cov=เมฆ 0..1, gry=ฟ้าครึ้ม, nt=กลางคืน, dsk=แสงเช้า/เย็น, side=ทิศดวงอาทิตย์ (1 ตะวันตก, -1 ตะวันออก), hz=สีขอบฟ้า
 // ══════════════════════════════════════════════════
-(function sky(){
+const SKY0 = {cov:.5, gry:0, nt:0, dsk:0, side:1};                       // ท้องฟ้าปกติ (ใช้เมื่อดึงข้อมูลอากาศไม่ได้)
+const drawSky = (function sky(){
   const rt = new THREE.WebGLRenderTarget(4096, 2048, {depthBuffer:false, generateMipmaps:false});
   rt.texture.encoding = THREE.sRGBEncoding;
+  const uni = {cov:{value:.5}, gry:{value:0}, nt:{value:0}, dsk:{value:0}, side:{value:1}, hz:{value:new THREE.Vector3()}};
   const mat = new THREE.ShaderMaterial({
-    depthTest:false,
+    depthTest:false, uniforms:uni,
     vertexShader:'varying vec2 u0;void main(){u0=uv;gl_Position=vec4(position.xy,0.,1.);}',
     fragmentShader:`
-      varying vec2 u0;
+      varying vec2 u0; uniform float cov,gry,nt,dsk,side; uniform vec3 hz;
       float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
       float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);
         return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
@@ -297,27 +308,43 @@ const rnd = (a=0, b=1) => { seed = (seed * 16807) % 2147483647; return a + (b - 
         vec3 c=mix(vec3(.68,.80,.91),vec3(.17,.39,.72),pow(smoothstep(0.,.75,y),.62));
         vec2 p=d.xz/(y+.24)*1.25+vec2(3.4,1.7);
         float a=den(p), b=den(p+vec2(.10,.07));
-        float m=smoothstep(.43,.57,a);
+        float k=mix(.72,.28,cov), m=max(smoothstep(k-.07,k+.07,a),smoothstep(.8,1.,cov));
         float lit=clamp(.62+(a-b)*3.2-(a-.52)*1.1,0.,1.);
         vec3 cl=mix(vec3(.60,.67,.76),vec3(.99,.99,.98),lit);
+        cl=mix(cl, vec3(.60,.64,.69)*(.62+.5*lit)*(1.15-.5*gry), gry);
+        c=mix(c,vec3(.62,.67,.72),gry*.8);
         c=mix(c,cl,m*smoothstep(0.,.10,y)*.96);
-        c=mix(vec3(.765,.835,.90),c,smoothstep(-.01,.09,d.y));
+        c=mix(c,vec3(.99,.58,.32),dsk*(1.-gry*.75)*exp(-y*3.5)*(.35+.6*smoothstep(-.6,1.,d.x*side)));
+        c*=mix(vec3(1.),vec3(.07,.09,.16),nt);
+        vec2 sp=vec2(ph,th)*vec2(170.*sin(th)+1.,170.), sc=floor(sp); float sr=h(sc+3.7);
+        c+=nt*nt*(1.-m)*step(.988,sr)*smoothstep(.22,.05,length(fract(sp)-.5))*smoothstep(.05,.3,y)*(.35+.65*h(sc+9.1));
+        c=mix(hz,c,smoothstep(-.01,.09,d.y));
         gl_FragColor=vec4(c,1.);
       }`});
   const s = new THREE.Scene();
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2,2), mat);
   quad.frustumCulled = false; s.add(quad);
-  renderer.setRenderTarget(rt); renderer.render(s, camera); renderer.setRenderTarget(null);
 
   const dome = new THREE.Mesh(new THREE.SphereGeometry(300, 48, 24),
     new THREE.MeshBasicMaterial({map:rt.texture, side:THREE.BackSide, fog:false, toneMapped:false, depthWrite:false}));
   dome.renderOrder = -1; dome.frustumCulled = false; scene.add(dome);
   dome.onBeforeRender = (r, sc, cam) => dome.matrixWorld.makeTranslation(cam.position.x, cam.position.y, cam.position.z);   // โดมฟ้าตามกล้อง (ซูมออกไกลได้ไม่หลุดโดม)
 
-  const pm = new THREE.PMREMGenerator(renderer);
-  scene.environment = pm.fromEquirectangular(rt.texture).texture;
-  pm.dispose();
+  const horizon = (o,nt) => new THREE.Vector3(.765,.835,.90).lerp(new THREE.Vector3(.64,.68,.72), o.gry*.85)
+    .lerp(new THREE.Vector3(.86,.70,.60), o.dsk*(1-o.gry*.75)*.55).multiply(new THREE.Vector3(1,1,1).lerp(new THREE.Vector3(.08,.10,.17), nt));
+  let envRT = null;
+  const rtS = new THREE.WebGLRenderTarget(1024, 512, {depthBuffer:false, generateMipmaps:false}); rtS.texture.encoding = THREE.sRGBEncoding;
+  const pass = (o,nt,to) => { for(const q of ['cov','gry','dsk','side']) uni[q].value=o[q]; uni.nt.value=nt; uni.hz.value.copy(horizon(o,nt));
+    renderer.setRenderTarget(to); renderer.render(s, camera); renderer.setRenderTarget(null); };
+  return o => {
+    pass(o, o.nt, rt); if(o.nt>0) pass(o, o.nt*.72, rtS);                                  // กลางคืน: แสงสะท้อนสว่างกว่าฟ้าจริงเล็กน้อย ให้ยังเห็นรายละเอียด
+    const pm = new THREE.PMREMGenerator(renderer), old = envRT;
+    envRT = pm.fromEquirectangular((o.nt>0?rtS:rt).texture); scene.environment = envRT.texture;
+    pm.dispose(); if(old) old.dispose();
+    const v = horizon(o, o.nt); scene.fog.color.setRGB(v.x, v.y, v.z);
+  };
 })();
+drawSky(SKY0);
 
 const sun = new THREE.DirectionalLight(0xfff1da, 2.5);
 sun.position.set(12, 27, 19); sun.target.position.set(-5, 0, -1);
@@ -325,7 +352,8 @@ sun.castShadow = true;
 sun.shadow.mapSize.set(4096, 4096);
 Object.assign(sun.shadow.camera, {left:-40, right:40, top:26, bottom:-34, near:-40, far:80});
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.025;
-scene.add(sun, sun.target, new THREE.AmbientLight(0xffdcb4, .38));   // แสงสะท้อนจากพื้นคอนกรีต
+const amb = new THREE.AmbientLight(0xffdcb4, .38);
+scene.add(sun, sun.target, amb);   // แสงสะท้อนจากพื้นคอนกรีต
 
 // ══════════════════════════════════════════════════
 //  TEXTURES & MATERIALS
@@ -5231,7 +5259,7 @@ function setLang(){
   document.querySelectorAll('[data-en]').forEach(e => { e.dataset.th = e.dataset.th || e.textContent; e.textContent = L(e.dataset.th, e.dataset.en); });
   $('compass').title = L('เข็มทิศ: คลิกเพื่อหันทิศเหนือขึ้นด้านบน','Compass: click to turn north up'); $('compass').setAttribute('aria-label', L('เข็มทิศ','Compass'));
   $('bLang').textContent = L('English','ไทย'); $('bLang').lang = L('en','th');
-  gateText(); if(sel >= 0) $('cBrand').textContent = brandText(TR[sel]);
+  gateText(); wxText(); if(sel >= 0) $('cBrand').textContent = brandText(TR[sel]);
 }
 $('bLang').onclick = () => { en = !en; try{ localStorage.setItem('tr3d-lang', L('th','en')); }catch(e){} setLang(); };
 function select(i, instant, view){
@@ -5361,6 +5389,71 @@ function digExc(t){ const e=window.__exc; if(!e) return; t=((t%12)+12)%12;
   e.B.rotation.z=L(1); e.A.rotation.z=L(2); e.K.rotation.z=-.5+L(3); e.U.rotation.y=L(4); e.load.visible=t>4.8 && t<9;
 }
 let lastT=0;
+// ══════════════════════════════════════════════════
+//  สภาพอากาศปัจจุบัน อ.ธัญบุรี จ.ปทุมธานี (Open-Meteo): เมฆ ฝน หมอก และกลางวัน/กลางคืนตามเวลาจริง
+//  ดูตัวอย่างได้โดยเติมท้าย URL เช่น ?wx=65&cloud=100&hour=14  (wx = รหัสอากาศ WMO, hour = เวลาไทย)
+// ══════════════════════════════════════════════════
+const WXC = {lat:14.02, lon:100.73, every:10*60e3};                        // พิกัดอำเภอธัญบุรี, ดึงข้อมูลใหม่ทุก 10 นาที
+const wxq = new URLSearchParams(location.search), wxDemo = wxq.has('wx') || wxq.has('hour') || wxq.has('cloud');
+let wxData = null, wxLive = true, wxKey = '', wxAt = 0; const wxNow = {rain:0};
+const rainU = {t:{value:0}, c:{value:new THREE.Vector3()}, a:{value:0}};
+const rain = (() => { const N=3200, P=new Float32Array(N*6), E=new Float32Array(N*2);
+  for(let i=0;i<N;i++){ const x=Math.random()*50, y=Math.random()*24, z=Math.random()*50; P.set([x,y,z,x,y,z],i*6); E[i*2+1]=1; }
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(P,3)); g.setAttribute('e',new THREE.BufferAttribute(E,1));
+  const o=new THREE.LineSegments(g, new THREE.ShaderMaterial({uniforms:rainU, transparent:true, depthWrite:false,
+    vertexShader:`attribute float e; uniform float t; uniform vec3 c; varying float v;
+      void main(){ vec3 p=position; p.y-=t*(15.+3.*fract(p.x*7.)); p=mod(p-c,vec3(50.,24.,50.))+c-vec3(25.,12.,25.); p+=e*vec3(.05,.55,0.);
+        v=(1.-e*.8)*smoothstep(1.,3.,distance(p,c))*step(0.,p.y); gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`,
+    fragmentShader:'uniform float a; varying float v; void main(){ gl_FragColor=vec4(.80,.86,.92,a*v); }'}));
+  o.frustumCulled=false; o.visible=false; o.renderOrder=5; scene.add(o); return o; })();
+const ss = (a,b,x) => { x=clamp((x-a)/(b-a),0,1); return x*x*(3-2*x); };
+function sunPos(ms){                                                      // มุมเงยดวงอาทิตย์ (องศา) และฝั่งที่อยู่ (1 ตะวันตก, -1 ตะวันออก)
+  const D=Math.PI/180, n=ms/864e5+2440587.5-2451545, g=(357.528+.9856003*n)*D, l=(280.46+.9856474*n+1.915*Math.sin(g)+.02*Math.sin(2*g))*D, e=23.44*D;
+  const dec=Math.asin(Math.sin(e)*Math.sin(l)), ha=(280.46062+360.98564737*n+WXC.lon)*D-Math.atan2(Math.cos(e)*Math.sin(l),Math.cos(l)), la=WXC.lat*D;
+  return {el:Math.asin(Math.sin(la)*Math.sin(dec)+Math.cos(la)*Math.cos(dec)*Math.cos(ha))/D, side:Math.sin(ha)>0?1:-1};
+}
+const wxRain = c => c>=95 ? 1 : ({51:.25,53:.35,55:.45,56:.3,57:.45,61:.45,63:.7,65:1,66:.5,67:.9,80:.5,81:.75,82:1})[c] || 0;
+function wxApply(){
+  const on = wxLive && wxData; let o=SKY0, R=0, fg=0;
+  if(on){
+    let ms=Date.now(); if(wxq.has('hour')){ const d=new Date(ms+7*36e5); d.setUTCHours(0,0,0,0); ms=d.getTime()-7*36e5+(+wxq.get('hour')||0)*36e5; }
+    const {el,side}=sunPos(ms), c=wxData.code; R=wxRain(c)||(wxData.mm>0?.3:0); fg=c===45||c===48?1:0;
+    const cov=Math.max(wxData.cloud/100, R?.96:0, fg);
+    const q=v=>Math.round(v*50)/50;                                         // ปัดค่า ไม่ต้องวาดท้องฟ้าใหม่เมื่อเปลี่ยนเพียงเล็กน้อย
+    o={cov:q(cov), gry:q(Math.max(ss(.7,1,cov)*.55, R?.6+R*.4:0, fg*.5)), nt:q(1-ss(-9,3,el)), dsk:q(ss(-9,-1,el)*(1-ss(3,13,el))), side};
+  }
+  wxText();
+  const key=JSON.stringify([o,R,fg]); if(key===wxKey) return; wxKey=key;
+  drawSky(o);
+  sun.intensity=2.5*(1-.8*o.gry)*(1-.88*o.nt); sun.color.setHex(0xfff1da).lerp(new THREE.Color(0xffa860),o.dsk*.6).lerp(new THREE.Color(0x9fb8ff),o.nt);
+  amb.intensity=(.38+.3*o.gry)*(1-.62*o.nt); amb.color.setHex(0xffdcb4).lerp(new THREE.Color(0xc8d4e4),Math.max(o.gry,o.nt));
+  renderer.toneMappingExposure=.8+.35*o.nt;
+  const h=Math.max(fg, R*.45); scene.fog.near=300-285*h; scene.fog.far=1250-1000*h;
+  wxNow.rain=R; rainU.a.value=(.25+.35*R)*(1-.45*o.nt); rain.geometry.setDrawRange(0, Math.round(3200*(.3+.7*R))*2);
+  dirty=true;
+}
+function wxText(){
+  const b=$('wx'); if(!wxData){ b.hidden=true; return; } b.hidden=false;
+  const c=wxData.code, k=wxData.cloud, d=c>=95?['พายุฝนฟ้าคะนอง','Thunderstorm']:wxRain(c)>=.7?['ฝนตกหนัก','Heavy rain']:c>=61?['ฝนตก','Rain']:c>=51?['ฝนปรอย','Drizzle']:c===45||c===48?['มีหมอก','Fog']
+    :wxData.mm>0?['ฝนเล็กน้อย','Light rain']:k<12?['ท้องฟ้าโปร่ง','Clear']:k<50?['มีเมฆบางส่วน','Partly cloudy']:k<88?['มีเมฆมาก','Mostly cloudy']:['ฟ้าครึ้ม','Overcast'];
+  b.textContent = L('ธัญบุรี ','Thanyaburi ')+(wxData.temp==null?'':Math.round(wxData.temp)+'°C ')+L(d[0],d[1]);
+  const m=document.createElement('small'); m.textContent = !wxLive ? L('แสดงท้องฟ้าปกติ · คลิกเพื่อใช้อากาศจริง','Default sky · click for live weather') : wxDemo ? L('ตัวอย่างอากาศ (ไม่ใช่ข้อมูลจริง)','Weather preview (not live)') : L('ข้อมูล ','')+wxData.time+L(' น. · Open-Meteo',' · Open-Meteo'); b.append(m);
+  b.setAttribute('aria-pressed', wxLive); b.title = L('คลิกเพื่อสลับท้องฟ้าตามอากาศจริง / ท้องฟ้าปกติ','Click to switch between live weather and default sky');
+}
+async function wxLoad(){
+  wxAt=Date.now();
+  if(wxDemo) wxData={code:+wxq.get('wx')||0, cloud:clamp(wxq.has('cloud')?+wxq.get('cloud')||0:+wxq.get('wx')>2?100:30,0,100), mm:0, temp:null, time:''};
+  else { const ac=new AbortController(), to=setTimeout(()=>ac.abort(),10000);
+    try{ const q=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${WXC.lat}&longitude=${WXC.lon}&current=temperature_2m,precipitation,weather_code,cloud_cover&timezone=Asia%2FBangkok&forecast_days=1`,{signal:ac.signal, referrerPolicy:'no-referrer'});
+      if(!q.ok) throw 0; const c=(await q.json()).current; if(!c || !Number.isFinite(c.cloud_cover) || !Number.isFinite(c.weather_code)) throw 0;
+      wxData={code:c.weather_code, cloud:c.cloud_cover, mm:c.precipitation||0, temp:c.temperature_2m, time:String(c.time).slice(11,16)};
+    }catch(e){ if(wxData && Date.now()-wxData.at>36e5) wxData=null; }       // ดึงไม่ได้: ใช้ข้อมูลเดิมไม่เกิน 1 ชม. แล้วกลับเป็นท้องฟ้าปกติ
+    clearTimeout(to); if(wxData && wxAt && !wxData.at) wxData.at=Date.now(); }
+  wxApply();
+}
+$('wx').onclick = () => { wxLive=!wxLive; wxApply(); };
+setInterval(() => { if(!document.hidden) wxLoad(); }, WXC.every);
+document.addEventListener('visibilitychange', () => { if(!document.hidden && Date.now()-wxAt>WXC.every) wxLoad(); });
 function frame(now){
   requestAnimationFrame(frame);
   if(fly){
@@ -5439,12 +5532,14 @@ function frame(now){
   const camIn = bldBox.containsPoint(camera.position) && !recessBox.containsPoint(camera.position) && !inOff, onBld = bldBox.containsPoint(sight.origin) || cam.r > 40;
   const hit = !onBld && sight.intersectBox(bldBox, tmp), show = inOff || (!camIn && !(hit && hit.distanceTo(sight.origin) < cam.r));
   if(show !== bldG.visible){ bldG.visible = show; entDoors.forEach(d => d.g.visible = show); mdbDoors.forEach(d => d.g.visible = show); fdDoors.forEach(d => d.g.visible = show); renderer.shadowMap.needsUpdate = true; }
+  rain.visible = wxNow.rain>0 && !inOff && !camIn;                                       // ฝนไม่ตกในอาคาร
+  if(rain.visible){ rainU.t.value=still?0:now/1000%1000; rainU.c.value.copy(camera.position); }
   renderer.render(scene,camera);
 }
 resize();
 // เปิดตรงไปที่เครื่องใดเครื่องหนึ่งได้ เช่น TOC-RST_System_Sim.html#TR5
 { const i=TR.findIndex(t => '#'+t.name === location.hash.toUpperCase()); if(i>=0) select(i, true); else goFront(true); }   // เปิดครั้งแรก: มุมมองหน้าโครงการ (Front view)
-setLang(); showTemps();
+setLang(); showTemps(); wxLoad();
 setInterval(() => { temps.forEach(d => d.t = clamp(d.t+Math.floor(Math.random()*3)-1,d.base-5,d.base+5)); showTemps(); }, 3000);
 requestAnimationFrame(frame);
 })();
