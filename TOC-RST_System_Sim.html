@@ -3248,7 +3248,7 @@ function canalShops(){
   const blockT=tex(cv(512,256,(c,w,h)=>{ c.fillStyle='#8a867d'; c.fillRect(0,0,w,h); for(let r=0;r<8;r++) for(let k=-1;k<8;k++){ const v=150+((k*37+r*53)%34+34)%34; c.fillStyle=`rgb(${v},${v-3},${v-10})`; c.fillRect(k*64+(r%2)*32+2,r*32+2,60,28); }
     for(let k=0;k<16;k++){ const x=(k*97)%w, l=60+(k*61)%150, q=c.createLinearGradient(0,0,0,l); q.addColorStop(0,'rgba(45,43,38,.4)'); q.addColorStop(1,'rgba(45,43,38,0)'); c.fillStyle=q; c.fillRect(x,0,14+(k*13)%26,l); } }));
   const conc=std(0xa9a69d,.95,0,gHard,5), asp=std(0x6a6b6a,.95,0,gHard,6), block=std(0xffffff,.95,0,blockT), mar=std(0x5e2f27,.65,.05), marD=std(0x2b1a17,.8,0), pink=std(0x8a4c3d,.7,.05), brick=std(0x72402f,.85,0,gHard,1.2),
-    wht=std(0xf1f0ea,.6,0), gold=std(0xcf9f34,.35,.6), yel=std(0xe3b93c,.5,.1), gl=lit(std(0x18211f,.1,.4),1,.4,.3), cur=std(0x4c7f6d,.8,0), blk=std(0x1c1d1f,.5,.3), grav=std(0x5c5a56,1,0,gHard,1), tileW=std(0xe6e5df,.35,.05), tile=std(0x6a4538,.8,0,gRib,.5), redW=std(0x7d3b2a,.85,0), lampG=std(0xd9dfe2,.2,.2);
+    wht=std(0xf1f0ea,.6,0), gold=std(0xcf9f34,.35,.6), yel=std(0xe3b93c,.5,.1), gl=lit(std(0x18211f,.1,.4),1,.4,.3), cur=std(0x4c7f6d,.8,0), blk=std(0x1c1d1f,.5,.3), grav=std(0x5c5a56,1,0,gHard,1), tileW=std(0xe6e5df,.35,.05), tile=std(0x6a4538,.8,0,gRib,.5), redW=std(0x7d3b2a,.85,0), lampG=glow(std(0xffe2b0,.2,.1),.9);
   // ซอยข้างร้าน: ช่วงปากซอยคอนกรีต ด้านในลาดยาง
   const ez=x=>canalEdgeZ(x)+.05, zm=226;
   poly(conc, [[LX0-.7,ez(LX0-.7)],[LX1+1,ez(LX1+1)],[LX1,ez(LX1)-2.2],[LX1,zm],[LX0,zm],[LX0,ez(LX0)-1.5]], -.3,.02);
@@ -3261,7 +3261,7 @@ function canalShops(){
   const eu=v=>47.95+.7*(-19.5-v);                                                          // แนวกำแพง ที่ระยะ v
   poly(conc, [W(eu(-19.6),-19.6),W(65.2,-19.6),W(65.2+.7*9.6,-29.2),W(eu(-29.2),-29.2)], -.3,.1);
   // รั้วระแนงไม้สีน้ำตาลแดงปลายมน เสาหัวโคมไฟ
-  const lantern=(x,y,z)=>{ cyl(g, blk, .035,.12, x,y+.06,z); cyl(g, lampG, .07,.2, x,y+.22,z,'',.1); cyl(g, blk, .14,.12, x,y+.38,z,'',.02); };
+  const lantern=(x,y,z)=>{ cyl(g, blk, .035,.12, x,y+.06,z); cyl(g, lampG, .07,.2, x,y+.22,z,'',.1); cyl(g, blk, .14,.12, x,y+.38,z,'',.02); lampAt(g, x,y+.22,z, 3.2, true); };
   const vf=-21.3, f0=eu(vf)+.25, f1=55.1;
   for(const u of [f0,f1]){ span(g, mar, u-.14,u+.14, .05,1.45, vf-.14,vf+.14); lantern(u,1.45,vf); }
   for(const y of [.4,1]) span(g, pink, f0,f1, y,y+.08, vf-.05,vf-.01);
