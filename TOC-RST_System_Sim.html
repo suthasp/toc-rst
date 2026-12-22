@@ -388,7 +388,8 @@ const gSoft = grime(.07, 90), gHard = grime(.2, 170);
 const gRoad = grime(.12, 120, (g,w,h)=>{ for(let y=0;y<h;y+=3){ g.fillStyle=`rgba(40,40,38,${rnd(.02,.2)})`; g.fillRect(0,y,w,1.4); } });
 
 // โคมไฟถนน: จดตำแหน่งโคม (กลุ่ม, พิกัดในกลุ่ม, รัศมีที่ส่องพื้น) ไว้สร้างแสงตอนกลางคืน ดู "ไฟถนนกลางคืน"
-const carTube = new THREE.MeshStandardMaterial({color:0xf4f4ee, roughness:.4, emissive:0xfff3dc, emissiveIntensity:0}); carTube.userData.uv=0; carTube.userData.noCast=true;   // หลอดไฟใต้หลังคาจอดรถ
+const carTube = new THREE.MeshStandardMaterial({color:0xf4f4ee, roughness:.4, emissive:0xfff3dc, emissiveIntensity:0}); carTube.userData.uv=0; carTube.userData.noCast=true;
+const SIGNLIT = [];   // วัสดุป้ายที่ติดไฟตอนกลางคืน (ปรับความสว่างใน wxApply ตามไฟถนน)   // หลอดไฟใต้หลังคาจอดรถ
 const CANDLES = [];                                                        // เปลวเทียนหน้าศาลพระพรหม [กลุ่ม, จุดปลายไส้เทียน] สร้างเปลวไฟใน candleGlow
 const vilGate = {g:null, g2:null, x:0, z:0, o:0, o2:0};                                     // ประตูเลื่อนขาวข้างป้อมยามเล็กในถนนเข้าหมู่บ้าน
 const VROAD = {P:[20,27,-150,-18], E:[-34,27,-52.5,-46]};                // ถนนใหม่ในหมู่บ้านด้านใต้ [x0,x1,z0,z1]: P = ซอยเหนือ-ใต้, E = ซอยตะวันออก-ตะวันตก (ต่อกับซอยข้างกำแพง x -42..-34)
@@ -3876,7 +3877,8 @@ function apartment(){
     span(g, blueS, -.1,L+.1, H-.05,H+2.95, DP,DP+.2); for(let u=0;u<=L;u+=3.83) span(g, steel, u-.04,u+.04, H-.05,H+2.95, DP+.2,DP+.24); }
   // ชื่อตึก "Canal View" ตัวเขียนสีแดงเข้ม บนแผงลอนสีน้ำเงินฝั่งติดถนน (ซ้อนชั้นให้ดูหนา)
   { const name=(col,edge)=>cv(2048,600,(q,w,h)=>{ q.font='700 520px "Segoe Script","Brush Script MT","Snell Roundhand","Dancing Script",cursive'; q.textAlign='center'; q.textBaseline='middle'; q.lineJoin='round'; const k=Math.min(1,(w-120)/q.measureText('Canal View').width); q.translate(w/2,h/2+10); q.scale(k,k); q.strokeStyle=edge; q.lineWidth=22; q.strokeText('Canal View',0,0); q.strokeStyle=q.fillStyle=col; q.lineWidth=12; q.strokeText('Canal View',0,0); q.fillText('Canal View',0,0); });
-    for(const [z,c,e] of [[.3,'#1c0204','#1c0204'],[.35,'#1c0204','#1c0204'],[.4,'#520509','#a08a7c']]){ const m=decal(g, name(c,e), 9.6,2.81, 5.3,H+1.4,DP+z).material; m.roughness=1; m.envMapIntensity=.25; } }
+    for(const [z,c,e] of [[.3,'#1c0204','#1c0204'],[.35,'#1c0204','#1c0204'],[.4,'#520509','#a08a7c']]){ const m=decal(g, name(c,e), 9.6,2.81, 5.3,H+1.4,DP+z).material; m.roughness=1; m.envMapIntensity=.25;
+      if(z===.4){ m.emissive=new THREE.Color(0xffffff); m.emissiveMap=tex(name('#ff3b2a','#ffb39a')); m.emissiveMap.encoding=m.map.encoding; m.emissiveIntensity=0; SIGNLIT.push(m); } } }   // กลางคืน: ตัวอักษรเรืองแสงสีแดง ขอบสว่าง (แบบป้ายไฟ)
   // โรงจอดรถหน้าอาคาร
   { const a=.2, b=16.4, z0=DP+.35, z1=DP+5.4; const rf=box(g, zinc, b-a,.06,z1-z0, (a+b)/2,2.6,(z0+z1)/2); rf.rotation.x=.04; span(g, blk, a,b, 2.36,2.5, z1-.08,z1);
     for(let u=a+.1;u<=b;u+=2.68){ for(const z of [z0+.1,z1-.1]) span(g, steel, u-.05,u+.05, 0,2.5, z-.05,z+.05); span(g, M.paint, u-.04,u+.04, .03,.037, z0,z1); }
@@ -5756,7 +5758,7 @@ function wxApply(){
   sun.intensity=2.5*(1-.8*o.gry)*(1-.88*o.nt); sun.color.setHex(0xfff1da).lerp(new THREE.Color(0xffa860),o.dsk*.6).lerp(new THREE.Color(0x9fb8ff),o.nt);
   amb.intensity=(.38+.3*o.gry)*(1-.62*o.nt); amb.color.setHex(0xffdcb4).lerp(new THREE.Color(0xc8d4e4),Math.max(o.gry,o.nt));
   renderer.toneMappingExposure=.8+.35*o.nt;
-  lampU.lmA.value=1.5*ss(.25,.5,o.nt); lampGlow.visible=candleGlow.visible=nightOn=lampU.lmA.value>0; parkHL.visible=nightOn; driveYard(yardCar.clk); if(still) roadDrive.step(0); carTube.emissiveIntensity=1.6*lampU.lmA.value;                 // ไฟถนนติดหลังดวงอาทิตย์ตก ดับตอนเช้า
+  lampU.lmA.value=1.5*ss(.25,.5,o.nt); lampGlow.visible=candleGlow.visible=nightOn=lampU.lmA.value>0; parkHL.visible=nightOn; driveYard(yardCar.clk); if(still) roadDrive.step(0); carTube.emissiveIntensity=1.6*lampU.lmA.value; for(const m of SIGNLIT) m.emissiveIntensity=.8*lampU.lmA.value;                 // ไฟถนนติดหลังดวงอาทิตย์ตก ดับตอนเช้า
   const h=Math.max(fg, R*.45); scene.fog.near=300-285*h; scene.fog.far=1250-1000*h;
   lampGlow.material.uniforms.n.value=scene.fog.near; lampGlow.material.uniforms.f.value=scene.fog.far;
   wxNow.rain=R; rainU.a.value=(.25+.35*R)*(1-.45*o.nt); rain.geometry.setDrawRange(0, Math.round(3200*(.3+.7*R))*2);
