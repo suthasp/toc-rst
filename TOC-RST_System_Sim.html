@@ -2917,7 +2917,7 @@ function village(p){
   span(p, M.grass, VROAD.P[1],90, -.3,.04, -18,-11.8);                                                 // ถนนด้านใต้ช่วงตะวันตกเอาออก
   for(const [a,b,c,d] of Object.values(VROAD)) span(p, M.soi, a,b, -.3,.036, c,d);
   for(const [cx,cz,sx,sz,R0] of VCOR){ const R=Math.abs(R0), ox=cx+sx*R, oz=cz+sz*R, arc=(r,rev)=>{ const A=[]; for(let i=0;i<=16;i++){ const t=(rev?16-i:i)/16*Math.PI/2; A.push(new THREE.Vector2(ox-sx*r*Math.sin(t), -(oz-sz*r*Math.cos(t)))); } return A; };   // มุมโค้งมน: แผ่นระหว่างมุมฉากกับเส้นโค้ง
-    const sh=new THREE.Shape([new THREE.Vector2(cx,-cz), ...arc(R)]); mesh(p, new THREE.ShapeGeometry(sh).rotateX(-Math.PI/2), R0>0?M.soi:M.grass, 0,R0>0?.037:.041,0);
+    const sh=new THREE.Shape([new THREE.Vector2(cx,-cz), ...arc(R)]); mesh(p, new THREE.ShapeGeometry(sh).rotateX(-Math.PI/2), R0>0?M.soi:M.grass, 0,R0>0?.05:.055,0);   // สูงกว่าสนามหญ้า/ถนนพอไม่ให้กระพริบเมื่อมองไกล
     if(R0>0) mesh(p, new THREE.ExtrudeGeometry(new THREE.Shape([...arc(R), ...arc(R-.2,1)]),{depth:.44,bevelEnabled:false,curveSegments:1}).rotateX(-Math.PI/2), M.conc, 0,-.3,0); }   // ขอบคันหินโค้งตามมุม span(p, M.soi, -52,-42, -.3,0, -25,-18);
   // ถนนเข้าหมู่บ้าน: เลี้ยวโค้งเลียบนอกกำแพงโค้งของไซต์ แล้ววิ่งขึ้นเหนือขนานกำแพงฝั่ง Call Center
   { const R1=VR.r1, R2=VR.r2, ring=new THREE.RingGeometry(R1,R2,64,1,Math.PI/2,Math.PI/2).rotateX(-Math.PI/2);
@@ -2930,7 +2930,7 @@ function village(p){
     for(let z=WCZ+8;z<170;z+=30){ const x=WCX-R2-.8; cyl(p, M.white, .05,4.2, x,2.1,z); mesh(p, new THREE.SphereGeometry(.24,12,8), M.white, x,4.35,z); lampAt(p, x,4.35,z, 9); } }   // เสาไฟทางเท้า
   for(const q of [[-28,VROAD.P[0]-6,-18.2,-18],[-34,-33.8,VROAD.E[3]+6,-24],[-34,-33.8,-150,VROAD.E[2]-5]]) span(p, M.conc, q[0],q[1], -.3,.14, q[2],q[3]);
   span(p, M.grass, WCX,90, -.3,.04, -11.8,WZ-.2);
-  span(p, M.lawn, -33.8,14, -.3,.03, -92,-18.2);
+  for(const [a,b] of [[-92,VROAD.E[2]],[VROAD.E[3],-18.2]]) span(p, M.lawn, -33.8,14, -.3,.03, a,b);   // เว้นช่วงซอย E (ไม่ให้ซ้อนใต้ถนนแล้วกระพริบ)
   for(const x of [-26,-4,18]){ cyl(p, M.white, .05,4.2, x,2.1,-11.2); mesh(p, new THREE.SphereGeometry(.24,12,8), M.white, x,4.35,-11.2); }
   // อาคารส่วนกลางชั้นเดียว หลังคาซ่อนหลังขอบผนัง
   const wing = (a,b,c,d,h,m) => {
@@ -3247,6 +3247,7 @@ function laundry(){
   // รถลูกค้าจอดหัวเข้าร้าน 2 คัน
   const cg=new THREE.Group(); cg.position.y=.145; g.add(cg);
   carAt(X1+2.95,-22.8,Math.PI,'sedan',0xa8977a,cg); carAt(X1+2.95,-26.9,Math.PI,'sedan',0x80705f,cg);
+  for(const z of [-22.8,-26.9]) parkLights(cg,X1+2.95,z,Math.PI,'sedan',1.2);   // เปิดไฟหน้า/ไฟท้ายตอนกลางคืน (หน้ารถส่องเข้าร้าน)
   bake(g);
 }
 // ── ร้านค้าริมถนนเลียบคลอง ติดกำแพงฝั่งตะวันตก และซอยข้างร้าน (แบบรูปถ่าย) ──
@@ -5101,10 +5102,10 @@ const carGlow = (p, L) => { const q=new THREE.BufferGeometry(), at=(n,k,i)=>q.se
 // ไฟหน้าและไฟท้ายรถกอล์ฟ: เปิดตอนกลางคืนตั้งแต่ออกตัวจนถึงที่จอด (หยุดรถกลางทางไฟยังเปิด)
 // ไฟหน้า/ไฟท้ายรถที่จอดหน้าบ้าน: เปิดตอนกลางคืน (เลนส์ + จุดเรืองแสง ไม่ถูก bake) และแสงตกบนซอยหน้าบ้าน
 const parkHL = new THREE.Group(); parkHL.visible=false; scene.add(parkHL);
-const parkLights = (g,x,z,ry,type) => { const o=new THREE.Group(); o.position.set(x,0,z); o.rotation.y=ry; g.add(o); g.updateMatrixWorld(true); o.matrixWorld.decompose(o.position,o.quaternion,o.scale); g.remove(o); parkHL.add(o);
+const parkLights = (g,x,z,ry,type,far) => { const o=new THREE.Group(); o.position.set(x,0,z); o.rotation.y=ry; g.add(o); o.updateWorldMatrix(true,false); o.matrixWorld.decompose(o.position,o.quaternion,o.scale); g.remove(o); parkHL.add(o);
   const h=(type==='suv'?4.75:type==='hatch'?4.0:4.6)/2, W=type==='hatch'?1.72:1.82, L=[], bx=(m,w,hh,d,x,y,z)=>{ const q=new THREE.Mesh(parkLights.bg,m); q.scale.set(w,hh,d); q.position.set(x,y,z); o.add(q); };
   for(const s of [-1,1]){ bx(parkLights.wm,.02,.1,.44, h+.035,.68,s*(W/2-.35)); bx(parkLights.rm,.02,.13,.25, -h-.035,.725,s*(W/2-.2)); L.push([h+.08,.68,s*(W/2-.35), 2.4, 1,0, 0],[-h-.08,.725,s*(W/2-.2), .9, -1,0, 1]); }
-  carGlow(o,L); lampAt(g, x,.9,z+h+3.2, 4.2, 2); };   // แสงไฟหน้าตกบนลาน/ซอยหน้ารั้ว ราว 3 ม. หน้ารถ
+  carGlow(o,L); const d=h+(far??3.2); lampAt(g, x+Math.cos(ry)*d,.9,z-Math.sin(ry)*d, 4.2, 2); };   // แสงไฟหน้าตกบนพื้นหน้ารถ (far = ระยะจากหน้ารถ)
 parkLights.bg=new THREE.BoxGeometry(1,1,1); parkLights.wm=new THREE.MeshBasicMaterial({color:0xfffaf0,toneMapped:false}); parkLights.rm=new THREE.MeshBasicMaterial({color:0xff2418,toneMapped:false});
 const golfHL = new THREE.Group(); golfHL.visible=false; golf.g.add(golfHL);
 { const wm=new THREE.MeshBasicMaterial({color:0xfffaf0,toneMapped:false}), rm=new THREE.MeshBasicMaterial({color:0xff2418,toneMapped:false}); for(const m of [-1,1]){ const o=new THREE.Mesh(new THREE.BoxGeometry(.16,.08,.012),wm); o.position.set(m*.38,.63,1.2); golfHL.add(o);
