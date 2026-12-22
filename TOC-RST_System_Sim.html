@@ -392,7 +392,9 @@ const carTube = new THREE.MeshStandardMaterial({color:0xf4f4ee, roughness:.4, em
 const CANDLES = [];                                                        // เปลวเทียนหน้าศาลพระพรหม [กลุ่ม, จุดปลายไส้เทียน] สร้างเปลวไฟใน candleGlow
 const vilGate = {g:null, x:0, z:0, o:0};                                     // ประตูเลื่อนขาวข้างป้อมยามเล็กในถนนเข้าหมู่บ้าน
 const VROAD = {P:[20,27,-150,-18], E:[-34,27,-52.5,-46]};                // ถนนใหม่ในหมู่บ้านด้านใต้ [x0,x1,z0,z1]: P = ซอยเหนือ-ใต้, E = ซอยตะวันออก-ตะวันตก (ต่อกับซอยข้างกำแพง x -42..-34)
-const inVRoad = (x,z,r) => Object.values(VROAD).some(([a,b,c,d]) => x>a-r && x<b+r && z>c-r && z<d+r);
+const VCOR = [[20,-18,-1,-1,6],[-34,-18,1,-1,6],[20,-46,-1,1,6],[-34,-46,1,1,6],[27,-11.8,-1,-1,-8]];   // มุมถนนโค้งมน [x,z มุม, ทิศเข้าแปลง sx,sz, R]  R>0 = มุมในเติมถนน, R<0 = มุมนอกตัดถนนออก
+const inVRoad = (x,z,r) => Object.values(VROAD).some(([a,b,c,d]) => x>a-r && x<b+r && z>c-r && z<d+r)
+  || VCOR.some(([cx,cz,sx,sz,R]) => R>0 && (x-cx)*sx>-r && (x-cx)*sx<R+r && (z-cz)*sz>-r && (z-cz)*sz<R+r && Math.hypot(x-cx-sx*R, z-cz-sz*R)>R-r);
 const LAMPS = []; const lampAt = (p,x,y,z,R,low) => LAMPS.push({p, v:new THREE.Vector3(x,y,z), R, low});   // low = โคมใต้หลังคาเตี้ย (ไม่ส่องขึ้นบนหลังคา)
 // เสาไฟลานจอดแบบรูปถ่าย: ฐานปูนขาวหัวแดง โคนเสาคาดแดงขาว เสากัลวาไนซ์เรียว กิ่งโค้งเชิดขึ้น โคม LED แบน
 //  ry = ทิศที่กิ่งยื่น (0 = ตะวันตก, Math.PI = ตะวันออก, -Math.PI/2 = เหนือ, Math.PI/2 = ใต้), two = กิ่งคู่, h = ความสูงเสา, y0 = ระดับพื้น
@@ -2913,7 +2915,10 @@ function village(p){
   // ถนนหมู่บ้าน
   span(p, M.soi, WCX,VROAD.P[1], -.3,0, -18,-11.8); span(p, M.soi, -42,-34, -.3,0, -150,-18);
   span(p, M.grass, VROAD.P[1],90, -.3,.04, -18,-11.8);                                                 // ถนนด้านใต้ช่วงตะวันตกเอาออก
-  for(const [a,b,c,d] of Object.values(VROAD)) span(p, M.soi, a,b, -.3,.036, c,d); span(p, M.soi, -52,-42, -.3,0, -25,-18);
+  for(const [a,b,c,d] of Object.values(VROAD)) span(p, M.soi, a,b, -.3,.036, c,d);
+  for(const [cx,cz,sx,sz,R0] of VCOR){ const R=Math.abs(R0), ox=cx+sx*R, oz=cz+sz*R, arc=(r,rev)=>{ const A=[]; for(let i=0;i<=16;i++){ const t=(rev?16-i:i)/16*Math.PI/2; A.push(new THREE.Vector2(ox-sx*r*Math.sin(t), -(oz-sz*r*Math.cos(t)))); } return A; };   // มุมโค้งมน: แผ่นระหว่างมุมฉากกับเส้นโค้ง
+    const sh=new THREE.Shape([new THREE.Vector2(cx,-cz), ...arc(R)]); mesh(p, new THREE.ShapeGeometry(sh).rotateX(-Math.PI/2), R0>0?M.soi:M.grass, 0,R0>0?.037:.041,0);
+    if(R0>0) mesh(p, new THREE.ExtrudeGeometry(new THREE.Shape([...arc(R), ...arc(R-.2,1)]),{depth:.44,bevelEnabled:false,curveSegments:1}).rotateX(-Math.PI/2), M.conc, 0,-.3,0); }   // ขอบคันหินโค้งตามมุม span(p, M.soi, -52,-42, -.3,0, -25,-18);
   // ถนนเข้าหมู่บ้าน: เลี้ยวโค้งเลียบนอกกำแพงโค้งของไซต์ แล้ววิ่งขึ้นเหนือขนานกำแพงฝั่ง Call Center
   { const R1=VR.r1, R2=VR.r2, ring=new THREE.RingGeometry(R1,R2,64,1,Math.PI/2,Math.PI/2).rotateX(-Math.PI/2);
     const vcc=std(0xb4b1a9,.92,0,gHard,6);                                                           // ถนนคอนกรีตสีเทาอ่อน เหมือนช่วงทางเข้าหมู่บ้าน
@@ -2923,7 +2928,7 @@ function village(p){
     for(let z=WCZ+2;z<170;z+=6) span(p, M.paint, WCX-(R1+R2)/2-.06,WCX-(R1+R2)/2+.06, 0,.006, z,z+3);                    // เส้นประกึ่งกลาง
     for(let a=.05;a<Math.PI/2;a+=6/((R1+R2)/2)){ const rm=(R1+R2)/2, b=a+1.5/rm, q=box(p, M.paint, 3,.006,.12, WCX-rm*Math.sin((a+b)/2),.003,WCZ-rm*Math.cos((a+b)/2)); q.rotation.y=(a+b)/2; }
     for(let z=WCZ+8;z<170;z+=30){ const x=WCX-R2-.8; cyl(p, M.white, .05,4.2, x,2.1,z); mesh(p, new THREE.SphereGeometry(.24,12,8), M.white, x,4.35,z); lampAt(p, x,4.35,z, 9); } }   // เสาไฟทางเท้า
-  for(const q of [[-28,VROAD.P[0]-6,-18.2,-18],[-34,-33.8,VROAD.E[3]+5,-24],[-34,-33.8,-150,VROAD.E[2]-5]]) span(p, M.conc, q[0],q[1], -.3,.14, q[2],q[3]);
+  for(const q of [[-28,VROAD.P[0]-6,-18.2,-18],[-34,-33.8,VROAD.E[3]+6,-24],[-34,-33.8,-150,VROAD.E[2]-5]]) span(p, M.conc, q[0],q[1], -.3,.14, q[2],q[3]);
   span(p, M.grass, WCX,90, -.3,.04, -11.8,WZ-.2);
   span(p, M.lawn, -33.8,14, -.3,.03, -92,-18.2);
   for(const x of [-26,-4,18]){ cyl(p, M.white, .05,4.2, x,2.1,-11.2); mesh(p, new THREE.SphereGeometry(.24,12,8), M.white, x,4.35,-11.2); }
