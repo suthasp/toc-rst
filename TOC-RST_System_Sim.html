@@ -3581,7 +3581,7 @@ function newHomes(){
     for(const [a,b] of [[-5.99,.3],[4.7,5.99]]){ span(g, fw, a,b, 0,.7, 6.14,6.26); for(let u=a+.1;u<b-.05;u+=.2) span(g, dark, u-.015,u+.015, .7,1.45, 6.185,6.215); span(g, dark, a,b, 1.43,1.48, 6.18,6.22); }
     for(const u of [-5.94,.35,4.65,5.94]) span(g, fw, u-.13,u+.13, 0,1.7, 6.07,6.33);
     for(let u=.55;u<4.5;u+=.17) span(g, dark, u-.015,u+.015, .1,1.5, 6.185,6.215); for(const y of [.12,.8,1.5]) span(g, dark, .5,4.5, y-.025,y+.025, 6.18,6.22);
-    if(rnd()<.45) carAt(2.5,3.95,-Math.PI/2,['sedan','hatch','suv'][rnd()*3|0],[0xf2f2ee,0x9aa0a4,0x2c3136,0x8f1d24,0x31507a][rnd()*5|0],g);
+    if(rnd()<.45){ const t=['sedan','hatch','suv'][rnd()*3|0]; carAt(2.5,3.95,-Math.PI/2,t,[0xf2f2ee,0x9aa0a4,0x2c3136,0x8f1d24,0x31507a][rnd()*5|0],g); parkLights(g,2.5,3.95,-Math.PI/2,t); }
     const c=Math.cos(ry), n=Math.sin(ry), W=(u,v)=>[x+u*c+v*n, z-u*n+v*c];                            // สวนหน้าบ้าน
     { const [a,b]=W(-4.9,4.9); if(rnd()<.6) RTREE.push([a,b,['plumeria','golden','pink','bush'][rnd()*4|0],rnd(2.8,3.8)]); else SHRUB.push([a,b,.7,1.2]); const [d,e]=W(-2.6,5.4); SHRUB.push([d,e,.5,.7]); }
   };
@@ -5094,6 +5094,13 @@ const carGlow = (p, L) => { const q=new THREE.BufferGeometry(), at=(n,k,i)=>q.se
     fragmentShader:'varying float v,c; void main(){ float k=pow(max(0.,1.-length(gl_PointCoord-.5)*2.),3.)*.8*v; gl_FragColor=vec4((c<.5?vec3(1.,.96,.86):vec3(1.,.12,.06))*k,1.); }'}));
   o.renderOrder=4; o.frustumCulled=false; p.add(o); };
 // ไฟหน้าและไฟท้ายรถกอล์ฟ: เปิดตอนกลางคืนตั้งแต่ออกตัวจนถึงที่จอด (หยุดรถกลางทางไฟยังเปิด)
+// ไฟหน้า/ไฟท้ายรถที่จอดหน้าบ้าน: เปิดตอนกลางคืน (เลนส์ + จุดเรืองแสง ไม่ถูก bake) และแสงตกบนซอยหน้าบ้าน
+const parkHL = new THREE.Group(); parkHL.visible=false; scene.add(parkHL);
+const parkLights = (g,x,z,ry,type) => { const o=new THREE.Group(); o.position.set(x,0,z); o.rotation.y=ry; g.add(o); g.updateMatrixWorld(true); o.matrixWorld.decompose(o.position,o.quaternion,o.scale); g.remove(o); parkHL.add(o);
+  const h=(type==='suv'?4.75:type==='hatch'?4.0:4.6)/2, W=type==='hatch'?1.72:1.82, L=[], bx=(m,w,hh,d,x,y,z)=>{ const q=new THREE.Mesh(parkLights.bg,m); q.scale.set(w,hh,d); q.position.set(x,y,z); o.add(q); };
+  for(const s of [-1,1]){ bx(parkLights.wm,.02,.1,.44, h+.035,.68,s*(W/2-.35)); bx(parkLights.rm,.02,.13,.25, -h-.035,.725,s*(W/2-.2)); L.push([h+.08,.68,s*(W/2-.35), 2.4, 1,0, 0],[-h-.08,.725,s*(W/2-.2), .9, -1,0, 1]); }
+  carGlow(o,L); lampAt(g, x,.9,z+h+3.2, 4.2, 2); };   // แสงไฟหน้าตกบนลาน/ซอยหน้ารั้ว ราว 3 ม. หน้ารถ
+parkLights.bg=new THREE.BoxGeometry(1,1,1); parkLights.wm=new THREE.MeshBasicMaterial({color:0xfffaf0,toneMapped:false}); parkLights.rm=new THREE.MeshBasicMaterial({color:0xff2418,toneMapped:false});
 const golfHL = new THREE.Group(); golfHL.visible=false; golf.g.add(golfHL);
 { const wm=new THREE.MeshBasicMaterial({color:0xfffaf0,toneMapped:false}), rm=new THREE.MeshBasicMaterial({color:0xff2418,toneMapped:false}); for(const m of [-1,1]){ const o=new THREE.Mesh(new THREE.BoxGeometry(.16,.08,.012),wm); o.position.set(m*.38,.63,1.2); golfHL.add(o);
     const t=new THREE.Mesh(new THREE.BoxGeometry(.11,.14,.012),rm); t.position.set(m*.5,.49,-2.082); golfHL.add(t); }                      // ไฟท้ายแดง
@@ -5675,7 +5682,7 @@ function wxApply(){
   sun.intensity=2.5*(1-.8*o.gry)*(1-.88*o.nt); sun.color.setHex(0xfff1da).lerp(new THREE.Color(0xffa860),o.dsk*.6).lerp(new THREE.Color(0x9fb8ff),o.nt);
   amb.intensity=(.38+.3*o.gry)*(1-.62*o.nt); amb.color.setHex(0xffdcb4).lerp(new THREE.Color(0xc8d4e4),Math.max(o.gry,o.nt));
   renderer.toneMappingExposure=.8+.35*o.nt;
-  lampU.lmA.value=1.5*ss(.25,.5,o.nt); lampGlow.visible=candleGlow.visible=nightOn=lampU.lmA.value>0; driveYard(yardCar.clk); if(still) roadDrive.step(0); carTube.emissiveIntensity=1.6*lampU.lmA.value;                 // ไฟถนนติดหลังดวงอาทิตย์ตก ดับตอนเช้า
+  lampU.lmA.value=1.5*ss(.25,.5,o.nt); lampGlow.visible=candleGlow.visible=nightOn=lampU.lmA.value>0; parkHL.visible=nightOn; driveYard(yardCar.clk); if(still) roadDrive.step(0); carTube.emissiveIntensity=1.6*lampU.lmA.value;                 // ไฟถนนติดหลังดวงอาทิตย์ตก ดับตอนเช้า
   const h=Math.max(fg, R*.45); scene.fog.near=300-285*h; scene.fog.far=1250-1000*h;
   lampGlow.material.uniforms.n.value=scene.fog.near; lampGlow.material.uniforms.f.value=scene.fog.far;
   wxNow.rain=R; rainU.a.value=(.25+.35*R)*(1-.45*o.nt); rain.geometry.setDrawRange(0, Math.round(3200*(.3+.7*R))*2);
