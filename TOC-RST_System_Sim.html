@@ -29,13 +29,13 @@ html,body{height:100%;overflow:hidden;background:#a9c4de;color:var(--ink);font-f
 .card dl{display:grid;grid-template-columns:auto auto;gap:6px 12px;font-size:14px;line-height:1.5}
 .card dd{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
 
-.bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;
-  background:rgba(243,242,234,.94);padding:8px;border-radius:8px;box-shadow:0 6px 24px rgba(15,25,35,.28);max-width:calc(100vw - 20px)}
-.bar button{font:inherit;font-size:14px;font-weight:600;height:42px;padding:0 14px;border:1px solid var(--line);border-radius:4px;
+.bar{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:5px;align-items:center;
+  background:rgba(243,242,234,.94);padding:6px;border-radius:8px;box-shadow:0 6px 24px rgba(15,25,35,.28);width:max-content;max-width:calc(100vw - 20px)}
+.bar button{font:inherit;font-size:12.5px;font-weight:600;height:32px;padding:0 9px;border:1px solid var(--line);border-radius:4px;
   background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap}
 .bar button:hover{border-color:var(--ink)}
 .bar button:focus-visible{outline:3px solid #1769c2;outline-offset:2px}
-.bar .tr{font-weight:800;font-size:16px;padding:0 11px;background:var(--plate)}
+.bar .tr{font-weight:800;font-size:13.5px;padding:0 8px;background:var(--plate)}
 .bar button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--ink)}
 .trs{display:flex;gap:4px}
 
@@ -2267,7 +2267,7 @@ function buildingBack(p){
         if(up) d.rotation.set(-Math.PI/2,0,Math.PI/2); return d; };
       // เครื่องกำเนิดไฟฟ้า Cummins (แบบรูปถ่าย): สีเขียวน้ำทะเล แชสซีดำ หม้อน้ำโครงดำ หม้อกรองอากาศกลม 2 ลูกบนเครื่อง ตู้ควบคุมดำตั้งข้างไดชาร์จ
       //   x0 = หน้าหม้อน้ำ ยาว L กว้าง W ไปทาง +x   จอตู้ควบคุม (GENRM.scr) สว่างเขียวเมื่อเดินเครื่อง
-      const cm=std(0x27a99c,.42,.25), sk=std(0x1c1f22,.6,.3), shr=std(0x27a99c,.45,.25,null,0,{side:THREE.DoubleSide}), fan=std(0x2a2d30,.5,.4), scr=std(0x0c1612,.3,.2); scr.emissive=new THREE.Color(0x3dffa0); scr.emissiveIntensity=0; GENRM.scr=scr;
+      const cm=std(0x27a99c,.42,.25), sk=std(0x1c1f22,.6,.3), shr=std(0x27a99c,.45,.25,null,0,{side:THREE.DoubleSide}), fan=std(0x2a2d30,.5,.4), fanY=std(0xe3b324,.5,.1), scr=std(0x0c1612,.3,.2); scr.emissive=new THREE.Color(0x3dffa0); scr.emissiveIntensity=0; GENRM.scr=scr;
       const brand=cv(512,150,(c,W,H)=>{ c.fillStyle='#27a99c'; c.fillRect(0,0,W,H); c.fillStyle='#fff'; c.textAlign='center'; c.textBaseline='middle'; c.font='900 104px Arial,sans-serif'; c.fillText('CUMMINS',W/2,H/2+4,W-30); });
       const gset=(cz,x0,L,W,t1,t2)=>{ const E=cm, H=2.6, x1=x0+L, w=W/2;
         span(p, M.conc, x0-.3,x1+.3, 0,.15, cz-w-.3,cz+w+.3);                                              // แท่นปูน
@@ -2275,16 +2275,17 @@ function buildingBack(p){
         const q=new THREE.Group(); p.add(q);                                                            // ส่วนที่สั่นตอนเดินเครื่อง (แยกจากอาคาร ดู genMov)
         span(q, sk, x0,x0+.5, .42,H, cz-w,cz+w); span(q, M.fin, x0-.02,x0, .55,H-.12, cz-w+.12,cz+w-.12);   // หม้อน้ำโครงดำ
         cyl(q, M.galv, .07,.22, x0+.25,H+.1,cz-w*.5);
-        // พัดลมหม้อน้ำ: วงครอบสั้น ใบพัด 6 ใบ (กลุ่ม f หมุนตอนเดินเครื่อง) ตะแกรงกันด้านเครื่องยนต์
-        { const rf=Math.min(w-.25,.8), fy=.42+(H-.42)/2+.05, fx=x0+.7;
-          span(q, E, x0+.5,x0+.62, .5,H-.1, cz-w+.05,cz+w-.05);
-          mesh(q, new THREE.CylinderGeometry(rf+.06,rf+.06,.3,28,1,true), shr, x0+.72,fy,cz).rotation.z=Math.PI/2;
-          const f=new THREE.Group(); f.position.set(fx,fy,cz); q.add(f); cyl(f, sk, .16,.18, 0,0,0,'x');
-          for(let k=0;k<6;k++){ const b=new THREE.Group(); b.rotation.x=k*Math.PI/3; f.add(b); box(b, fan, .03,rf-.2,.3, 0,.1+(rf-.2)/2,0).rotation.y=.45; }
-          for(const k of [1,.55]) mesh(q, new THREE.TorusGeometry((rf+.06)*k,.015,6,32), M.galv, x0+.88,fy,cz).rotation.y=Math.PI/2;   // ตะแกรงกันวงนอก-วงใน
-          for(let k=0;k<4;k++) box(q, M.galv, .02,2*rf+.1,.02, x0+.88,fy,cz).rotation.x=k*Math.PI/4;
+        // พัดลมหม้อน้ำ: วงครอบตื้น ใบพัด 6 ใบปลายเหลือง (กลุ่ม f หมุนตอนเดินเครื่อง) ยื่นพ้นวงครอบ ตะแกรงวงกลม
+        //   เว้นช่องระหว่างพัดลมกับเครื่องยนต์ (e0) ให้มองเห็นใบพัดจากมุมภายในห้อง Generator (มองลงจากด้านบน)
+        { const rf=Math.min(w-.25,.8), fy=.42+(H-.42)/2+.05, fx=x0+.74;
+          span(q, E, x0+.5,x0+.58, .5,H-.1, cz-w+.05,cz+w-.05);
+          mesh(q, new THREE.CylinderGeometry(rf+.06,rf+.06,.12,28,1,true), shr, x0+.64,fy,cz).rotation.z=Math.PI/2;
+          const f=new THREE.Group(); f.position.set(fx,fy,cz); q.add(f); cyl(f, sk, .17,.2, 0,0,0,'x');
+          for(let k=0;k<6;k++){ const b=new THREE.Group(); b.rotation.x=k*Math.PI/3; f.add(b); const L1=rf-.22;
+            box(b, fan, .03,L1,.36, 0,.12+L1/2,0).rotation.y=.4; box(b, fanY, .035,.14,.37, 0,rf-.17,0).rotation.y=.4; }
+          for(const k of [1,.55]) mesh(q, new THREE.TorusGeometry((rf+.06)*k,.015,6,32), M.galv, x0+.9,fy,cz).rotation.y=Math.PI/2;   // ตะแกรงกันวงนอก-วงใน
           GENS.push({q,f}); }
-        const e0=x0+.85, e1=x0+.85+L*.5, em=(e0+e1)/2, el=e1-e0;                                           // เครื่องยนต์ V16
+        const e0=x0+1.25, e1=e0+L*.47, em=(e0+e1)/2, el=e1-e0;                                           // เครื่องยนต์ V16
         span(q, E, e0,e1, .42,1.3, cz-w*.42,cz+w*.42); span(q, sk, e0+.1,e1-.1, .42,.58, cz-w*.5,cz+w*.5);
         for(const s of [-1,1]){ box(q, E, el,.62,.44, em,1.55,cz+s*w*.36).rotation.x=s*.42;                 // ฝาสูบสองแถวเอียง
           box(q, E, el-.12,.14,.36, em,1.9,cz+s*w*.48).rotation.x=s*.42;
@@ -2323,7 +2324,7 @@ function buildingBack(p){
         const gx0=x0, gx1=x1;
         span(p, M.cab, gx0,gx1, 0,2.1, z0,z1); span(p, M.cabD, gx0-.01,gx1+.01, 2.05,2.12, z0-.01,z1+.01);
         if(t==='GB.15') tag(t,'',.6,.19, (gx0+gx1)/2,1.75,z1+.005, 0); else { span(p, D, gx1,gx1+.01, .3,1.9, (z0+z1)/2-.01,(z0+z1)/2+.01); tag(t,'',.6,.19, gx1+.012,1.75,(z0+z1)/2, Math.PI/2); } }
-      for(const [t,x0,z0] of [['BB.17',15.0,z7-1.85],['BB.16',13.9,z6-2.05]]){ span(p, D, x0,x0+.62, 0,.62, z0,z0+.55); span(p, lbl, x0+.62,x0+.63, .3,.52, z0+.1,z0+.4); }
+      for(const [t,x0,z0] of [['BB.17',15.12,z7-1.85],['BB.16',13.9,z6-2.05]]){ span(p, D, x0,x0+.62, 0,.62, z0,z0+.55); span(p, lbl, x0+.62,x0+.63, .3,.52, z0+.1,z0+.4); }
       // ตู้ไฟฟ้า 2 ตู้ชิดผนังปลายอาคาร
       for(const x0 of [xa+.35,xa+2.45]){ span(p, M.cab, x0,x0+1.9, 0,2.15, iz1-.8,iz1); span(p, M.cabD, x0-.01,x0+1.91, 2.1,2.17, iz1-.81,iz1);
         for(let k=1;k<3;k++) span(p, D, x0+k*.633-.01,x0+k*.633+.01, .1,2.05, iz1-.81,iz1-.8); for(let k=0;k<3;k++) span(p, M.galv, x0+k*.633+.5,x0+k*.633+.53, 1.0,1.25, iz1-.82,iz1-.8); }
