@@ -4164,6 +4164,7 @@ function canal(p){
       for(let d=LT-5;d>0;d-=32){ if(Math.abs(d-(LT-10.5))<3) d-=3.5; PLs.push(at(Math.abs(LT-d-37.5)<2.5 ? d-2.6 : d)); }   // ต้นที่ตรงร้านตัดผมขยับไปทางใต้ให้พ้นตัวร้าน
       PLs.forEach((q,k)=>{ const o=-so*(rw+2.7), x=q.x+o*q.nx, z=q.z+o*q.nz;
         pole(p,x,11.7,z); box(p, M.beam, 2.5,.12,.11, x,top-.06,z).rotation.y=q.ry;
+        { const lg=new THREE.Group(), s=-Math.sign(o); lg.position.set(x,0,z); lg.rotation.y=Math.atan2(s*q.nz,-s*q.nx); p.add(lg); armLamp(lg, 0,0, 7.2, 2.4); }   // กิ่งโคมไฟถนนแบบรูปถ่าย ยื่นเข้าหาถนน ใต้แนวสายไฟ
         q.ph=PH.map(dd=>[x+dd*q.nx, z+dd*q.nz]); q.ph.forEach(([u,v])=>pin(p,u,top,v));
         if(k) q.ph.forEach(([u,v],j)=>sagWire(p, V(PLs[k-1].ph[j][0],top+.25,PLs[k-1].ph[j][1]), V(u,top+.25,v), .45)); });
       // ต้นไม้หลายชนิดสุ่มตามแนวถนนฝั่งเสาไฟฟ้า ตั้งแต่ป้อม รปภ. ถึงก่อนซุ้มประตู: แถวหน้าต้นเตี้ยใต้สายไฟ แถวหลังต้นใหญ่
