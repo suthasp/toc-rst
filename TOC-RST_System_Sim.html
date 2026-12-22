@@ -5195,11 +5195,18 @@ const yardCar = (() => {
   for(const c of [path,inn]) c.arcLengthDivisions=4000;
   const rev=new THREE.CatmullRomCurve3([yPt(-1.6,12.75),yPt(-3.3,12.3),yPt(-4.35,10.8),yPt(-4.5,9.3),yPt(cx,cz)], false, 'centripetal');   // ถอยเข้าซอง
   const prof=(L,v,a)=>{ const ta=Math.min(v/a,Math.sqrt(L/a)), vm=a*ta, tc=Math.max(0,(L-vm*ta)/vm); return {L,a,ta,vm,tc,T:2*ta+tc}; };
-  const P1=prof(path.getLength(),6,1.6), P3=prof(inn.getLength(),5,1.6), P2=prof(rev.getLength(),1.2,.8), wv=1.2, tw=drv.L/wv, tin=2.0, tp=1.0, tout=1.8, tg=4;
+  // ความเร็วแบบเดียวกับรถในหมู่บ้าน (roadDrive): สูงสุด 8 ม./วิ ชะลอตามความโค้ง (แรงเหวี่ยง 2.4) เร่ง 1.4 เบรก 1.8 ออกตัวและจอดที่ความเร็ว 0
+  const P1=vprof(path,8), P3=vprof(inn,8), P2=prof(rev.getLength(),1.2,.8), wv=1.2, tw=drv.L/wv, tin=2.0, tp=1.0, tout=1.8, tg=4;
   const t1=tw+tin, tA=t1+P1.T, t2=tA+P3.T+tp, t3=t2+P2.T+.5, t4=t3+tout;                         // จุดเปลี่ยนช่วงเวลา (tA = ถึงไม้กั้นขาออก: นาฬิกาหยุดจนกลับถึงไม้กั้นขาเข้า)
   return {clk:0, k:1, g, door, hl, drv, path, inn, rev, cOut, cIn, P1, P3, P2, tw, tin, t1, tA, t2, t3, t4, T:t4+tw+tg, away:null, cyc:-1, out:false, gate:false};
 })();
+function vprof(cv,vmax){ const L=cv.getLength(), N=Math.ceil(L/.5), ds=L/N, tg=[], v=[], tt=[0];
+  for(let i=0;i<=N;i++) tg.push(cv.getTangentAt(i/N));
+  for(let i=0;i<=N;i++){ const a=tg[Math.max(0,i-4)], b=tg[Math.min(N,i+4)], w=Math.abs(Math.atan2(a.x*b.z-a.z*b.x,a.x*b.x+a.z*b.z))/(8*ds); v.push(Math.min(vmax,Math.sqrt(2.4/Math.max(w,1e-4)))); }
+  v[0]=v[N]=0; for(let i=0;i<N;i++) v[i+1]=Math.min(v[i+1],Math.sqrt(v[i]**2+2*1.4*ds)); for(let i=N;i>0;i--) v[i-1]=Math.min(v[i-1],Math.sqrt(v[i]**2+2*1.8*ds));
+  for(let i=0;i<N;i++) tt.push(tt[i]+2*ds/(v[i]+v[i+1])); return {L,ds,tt,T:tt[N]}; }
 function yProf(P,k){ if(k<=0) return 0; if(k>=P.T) return P.L;   // หลังสิ้นสุดช่วง: อยู่ปลายทาง (ไม่ไหลย้อน)
+  if(P.tt){ const t=P.tt; let a=0,b=t.length-1; while(b-a>1){ const m=(a+b)>>1; if(t[m]<=k) a=m; else b=m; } return Math.min(P.L,(a+(k-t[a])/(t[b]-t[a]))*P.ds); }   // ตารางเวลา (vprof)
   const {a,ta,vm,tc,L}=P; return Math.min(L, k<ta ? .5*a*k*k : k<ta+tc ? .5*a*ta*ta+vm*(k-ta) : .5*a*ta*ta+vm*tc+vm*(k-ta-tc)-.5*a*(k-ta-tc)**2); }
 function driveYard(t){
   const c=yardCar, e=t%c.T, vis=bldG.visible, dOpen=k=>k<0?0:k<.6?k/.6:k<1.1?1:k<1.6?1-(k-1.1)/.5:0;
@@ -5240,7 +5247,7 @@ function satHit(p,A,ma,q,B,mb){
   const c=Math.abs(p[2]*q[2]+p[3]*q[3]), n=Math.abs(p[2]*q[3]-p[3]*q[2]);
   return Math.abs(dx*p[2]+dz*p[3]) < ha+hb*c+wb*n && Math.abs(dx*p[3]-dz*p[2]) < wa+hb*n+wb*c
       && Math.abs(dx*q[2]+dz*q[3]) < hb+ha*c+wa*n && Math.abs(dx*q[3]-dz*q[2]) < wb+ha*n+wa*c; }
-const road = (() => { golf.paths.forEach(c=>{ const v=6, a=2, L=c.L, ta=Math.min(v/a,Math.sqrt(L/a)), vm=a*ta; c.P={L,a,ta,vm,tc:(L-vm*ta)/vm,T:2*ta+(L-vm*ta)/vm}; c.tab=roadTab(c); });
+const road = (() => { golf.paths.forEach(c=>{ c.arcLengthDivisions=Math.max(c.arcLengthDivisions,2000); c.P=vprof(c,8); c.tab=roadTab(c); });   // รถกอล์ฟวิ่งเร็วเท่ารถคันอื่น
   const car=roadTab(yardCar.path), rev=roadTab(yardCar.rev), inn=roadTab(yardCar.inn), gate=inn.find(0,(x,z)=>x<-27&&z<97);   // gate: ช่วงแคบหน้าตึก Call Center บนขาเข้า
   return {car, rev, inn, gate, clear:inn.find(gate,x=>x>-13), gOut:golf.paths[1].tab.find(0,(x,z)=>z>88), gHold:1.5}; })();
 // เวลาออกของกระบะงาน (เส้นทาง C ร่วมถนนกับรถวง 1): เลื่อนทีละ 1 วินาทีจนไม่มีรถวง 1 คันไหนเข้าใกล้ตลอดทาง (เผื่อระยะตามหลังคันหน้า)
@@ -5275,7 +5282,7 @@ function traffic(dt){
     if(fut) for(let q=1;q<=22;q+=1) if(cs+q<=tab.L && rectHit(g,GOLF_R,tab.at(cs+q),CAR_R,M)){ gap=d-2; break; } }
   if(back && gs<=road.gHold && s3 && cs>road.gate-10 && cs<road.clear) gap=Math.min(gap, road.gHold-gs);
   gap=Math.min(gap, roadDrive.hold(r.c,gs));                                                           // รอรถบนถนนหน้าประตูผ่านก่อนกลับรถ
-  r.k=ease(r.k, rate(gap,6)); r.e+=dt*r.k;
+  r.k=ease(r.k, rate(gap,8)); r.e+=dt*r.k;
 }
 walkYard(0);
 // รปภ. โบกรถบนเกาะกลางหน้าลานจอด: หันหารถที่วิ่งเข้ามาใกล้ โบกกระบองไฟให้ไป / ยกมือให้หยุดเมื่อรถคันนั้นต้องรอ / ไม่มีรถก็ยืนมองซ้ายขวา
@@ -5715,7 +5722,7 @@ const roadDrive = (() => {
     for(let i=0;i<tr.N;i++){ if(Math.abs(tr.X[i]-p[0])>5||Math.abs(tr.Z[i]-p[1])>5) continue; const h=tr.H[i], n=Math.hypot(h[0],h[2]); if(!rectHit(p,GOLF_R,[tr.X[i],tr.Z[i],h[0]/n,h[2]/n],CR,.3)) continue;
       z=z||{s0:d,s1:d,w:new Map()}; z.s1=Math.max(z.s1,d); z.s0=Math.min(z.s0,d); const w=z.w.get(tr)||[1e9,-1e9]; z.w.set(tr,[Math.min(w[0],tr.T[i]),Math.max(w[1],tr.T[i])]); } } return z; });
   const hold=(c,gs)=>{ if(yardCar.away){ const k=performance.now()/1000-yardCar.away.ts;          // กระบะงานกำลังออก/เข้าประตูหน้า: รถกอล์ฟรอ
-      if(c===golf.paths[0] && gs<1 && (k>-4 && k<yc.tOut || k>yc.tIn-8 && k<cEnd+2)) return 0;
+      if(c===golf.paths[0] && gs<1 && (k>-4 && k<yc.tOut || k>yc.tIn-30 && k<cEnd+2)) return 0;
       if(c===golf.paths[1] && gs<yc.sG1 && k>yc.tIn-25 && k<cEnd+1) return Math.max(0,yc.sG1-1-gs); }
     const z=zone[golf.paths.indexOf(c)]; if(!z || gs>z.s0-.4) return 99;                 // ระยะที่รถกอล์ฟยังเดินหน้าได้ก่อนต้องหยุดรอ
     return cars.some(q=>{ const w=z.w.get(q.tr), T=q.tr.T[q.tr.N]; if(!w) return false; const t=(((lt+q.ph)%T)+T)%T; return ((w[0]-t)%T+T)%T<10 || (t>=w[0]&&t<=w[1]); }) ? Math.max(0,z.s0-.8-gs) : 99; };
