@@ -351,10 +351,31 @@ const sun = new THREE.DirectionalLight(0xfff1da, 2.5);
 sun.position.set(12, 27, 19); sun.target.position.set(-5, 0, -1);
 sun.castShadow = true;
 sun.shadow.mapSize.set(4096, 4096);
-Object.assign(sun.shadow.camera, {left:-40, right:40, top:26, bottom:-34, near:-40, far:80});
+Object.assign(sun.shadow.camera, {left:-44, right:44, top:32, bottom:-38, near:-40, far:80});   // กว้างพอเมื่อแสงแดดเปลี่ยนทิศตามเวลาจริง
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.025;
 const amb = new THREE.AmbientLight(0xffdcb4, .38);
 scene.add(sun, sun.target, amb);   // แสงสะท้อนจากพื้นคอนกรีต
+const SUN0 = sun.position.clone();   // ทิศแสงแดดเดิม (ท้องฟ้าปกติ / กลางคืนไม่มีดวงจันทร์)
+// ดวงอาทิตย์และดวงจันทร์บนท้องฟ้า: แผ่นหันหากล้อง วางห่างกล้อง 260 ม. ตามทิศจริง (ไม่โดนหมอก ถูกตึก/ต้นไม้บังได้)
+//  ดวงจันทร์คิดแสงเป็นทรงกลมที่รับแสงจากทิศดวงอาทิตย์จริง ข้างขึ้นข้างแรมและด้านที่สว่างจึงตรงกับจริงเอง
+const skyBody = (() => {
+  const vs='uniform vec3 c,sd; uniform float s; varying vec2 q; varying vec3 l; void main(){ q=position.xy*2.; l=normalize((viewMatrix*vec4(sd,0.)).xyz); vec4 p=viewMatrix*vec4(c,1.); p.xy+=position.xy*s; gl_Position=projectionMatrix*p; }';
+  const U=(s)=>({c:{value:new THREE.Vector3()}, sd:{value:new THREE.Vector3(0,1,0)}, s:{value:s}, a:{value:0}, nt:{value:0}, k:{value:new THREE.Color(1,1,1)}});
+  const sunM=new THREE.ShaderMaterial({uniforms:U(90), vertexShader:vs, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, toneMapped:false,
+    fragmentShader:'uniform float a; uniform vec3 k; varying vec2 q; void main(){ float r=length(q); if(r>1.) discard; float d=1.-smoothstep(.085,.1,r); float h=exp(-r*8.)*.7+exp(-r*2.6)*.25; gl_FragColor=vec4(mix(k,vec3(1.),d)*(d*1.5+h)*a*(1.-r*r),1.); }'});
+  const moonM=new THREE.ShaderMaterial({uniforms:U(34), vertexShader:vs, transparent:true, depthWrite:false, toneMapped:false,
+    fragmentShader:`uniform float a,nt; varying vec2 q; varying vec3 l; void main(){ vec2 p=q/.34; float r=length(p);
+      if(r>1.){ float g=exp(-(r-1.)*1.6)*.16*nt*max(0.,1.-length(q)); if(g<.002) discard; gl_FragColor=vec4(.78,.82,.92,g*a); return; }   // แสงฟุ้งรอบดวงตอนกลางคืน
+      vec3 n=vec3(p,sqrt(1.-r*r)); float lit=smoothstep(-.05,.05,dot(n,l));                                                   // ด้านที่หันหาดวงอาทิตย์
+      float m=1.-.2*smoothstep(.42,.05,length(p-vec2(-.22,.3)))-.17*smoothstep(.3,.04,length(p-vec2(.25,.12)))-.15*smoothstep(.28,.03,length(p-vec2(-.02,-.32)))-.1*smoothstep(.22,.02,length(p-vec2(-.45,-.1)));   // ลายทะเลบนดวงจันทร์ (แอ่งสีเข้ม)
+      gl_FragColor=vec4(mix(vec3(.05,.06,.09),vec3(.99,.97,.9)*m*(.75+.25*n.z),lit),(1.-smoothstep(.95,1.,r))*max(lit,.92*nt)*a); }`});
+  const mk=m=>{ const o=new THREE.Mesh(new THREE.PlaneGeometry(1,1),m); o.frustumCulled=false; o.renderOrder=-.5; o.visible=false; o.userData.d=new THREE.Vector3(0,1,0);
+    o.onBeforeRender=(r,sc,cam)=>m.uniforms.c.value.copy(o.userData.d).multiplyScalar(260).add(cam.position); scene.add(o); return o; };
+  const so=mk(sunM), mo=mk(moonM), up=(o,m,d,a)=>{ o.userData.d.copy(d).normalize(); m.uniforms.a.value=a*ss(-.03,.03,o.userData.d.y); o.visible=m.uniforms.a.value>.003; };
+  return (S,M,o) => { const f=(1-.85*ss(.45,1,o.cov))*(1-.85*o.gry);                                 // เมฆมาก/ฝนตก: ดวงจางลง
+    up(so,sunM,S,f); sunM.uniforms.k.value.setRGB(1,.92,.78).lerp(new THREE.Color(1,.5,.22),o.dsk);
+    if(M){ up(mo,moonM,M,f*(.4+.6*o.nt)); moonM.uniforms.sd.value.copy(S).normalize(); moonM.uniforms.nt.value=o.nt; } else mo.visible=false; };
+})();
 
 // ══════════════════════════════════════════════════
 //  TEXTURES & MATERIALS
@@ -5614,6 +5635,13 @@ const rain = (() => { const N=3200, P=new Float32Array(N*6), E=new Float32Array(
     fragmentShader:'uniform float a; varying float v; void main(){ gl_FragColor=vec4(.80,.86,.92,a*v); }'}));
   o.frustumCulled=false; o.visible=false; o.renderOrder=5; scene.add(o); return o; })();
 const ss = (a,b,x) => { x=clamp((x-a)/(b-a),0,1); return x*x*(3-2*x); };
+// ทิศดวงอาทิตย์และดวงจันทร์ในพิกัดฉาก (x=ตะวันตก, y=ขึ้น, z=เหนือ) ณ เวลา ms ที่พิกัด WXC (สูตรย่อ คลาดราว 1°)
+function astro(ms){ const D=Math.PI/180, n=ms/864e5+2440587.5-2451545, e=23.44*D, la=WXC.lat*D, gst=(280.46062+360.98564737*n+WXC.lon)*D;
+  const vec=([ra,dec])=>{ const h=gst-ra; return new THREE.Vector3(Math.cos(dec)*Math.sin(h), Math.sin(la)*Math.sin(dec)+Math.cos(la)*Math.cos(dec)*Math.cos(h), Math.sin(dec)*Math.cos(la)-Math.cos(dec)*Math.cos(h)*Math.sin(la)); };
+  const eq=(l,b)=>[Math.atan2(Math.sin(l)*Math.cos(e)-Math.tan(b)*Math.sin(e),Math.cos(l)), Math.asin(Math.sin(b)*Math.cos(e)+Math.cos(b)*Math.sin(e)*Math.sin(l))];
+  const g=(357.528+.9856003*n)*D, ls=(280.46+.9856474*n+1.915*Math.sin(g)+.02*Math.sin(2*g))*D;
+  const M=(134.963+13.064993*n)*D, F=(93.272+13.22935*n)*D, lm=(218.316+13.176396*n)*D+6.289*D*Math.sin(M), bm=5.128*D*Math.sin(F);
+  return {sun:vec(eq(ls,0)), moon:vec(eq(lm,bm))}; }
 function sunPos(ms){                                                      // มุมเงยดวงอาทิตย์ (องศา) และฝั่งที่อยู่ (1 ตะวันตก, -1 ตะวันออก)
   const D=Math.PI/180, n=ms/864e5+2440587.5-2451545, g=(357.528+.9856003*n)*D, l=(280.46+.9856474*n+1.915*Math.sin(g)+.02*Math.sin(2*g))*D, e=23.44*D;
   const dec=Math.asin(Math.sin(e)*Math.sin(l)), ha=(280.46062+360.98564737*n+WXC.lon)*D-Math.atan2(Math.cos(e)*Math.sin(l),Math.cos(l)), la=WXC.lat*D;
@@ -5745,14 +5773,21 @@ const candleU = {a:lampU.lmA, h:{value:720}, t:{value:0}}, candleGlow = (() => {
 const wxRain = c => c>=95 ? 1 : ({51:.25,53:.35,55:.45,56:.3,57:.45,61:.45,63:.7,65:1,66:.5,67:.9,80:.5,81:.75,82:1})[c] || 0;
 function wxApply(){
   const on = wxLive && wxData; let o=SKY0, R=0, fg=0;
+  let ms=Date.now(); if(wxq.has('hour')){ const d=new Date(ms+7*36e5); d.setUTCHours(0,0,0,0); ms=d.getTime()-7*36e5+(+wxq.get('hour')||0)*36e5; }
   if(on){
-    let ms=Date.now(); if(wxq.has('hour')){ const d=new Date(ms+7*36e5); d.setUTCHours(0,0,0,0); ms=d.getTime()-7*36e5+(+wxq.get('hour')||0)*36e5; }
     const {el,side}=sunPos(ms), c=wxData.code; R=wxRain(c)||(wxData.mm>0?.3:0); fg=c===45||c===48?1:0;
     const cov=Math.max(wxData.cloud/100, R?.96:0, fg);
     const q=v=>Math.round(v*50)/50;                                         // ปัดค่า ไม่ต้องวาดท้องฟ้าใหม่เมื่อเปลี่ยนเพียงเล็กน้อย
     o={cov:q(cov), gry:q(Math.max(ss(.7,1,cov)*.55, R?.6+R*.4:0, fg*.5)), nt:q(1-ss(-9,3,el)), dsk:q(ss(-9,-1,el)*(1-ss(3,13,el))), side};
   }
   wxText();
+  { const A=on?astro(ms):null, S=A?A.sun:SUN0.clone().sub(sun.target.position), M=A&&A.moon;          // ดวงอาทิตย์/ดวงจันทร์ และทิศแสงแดดตามเวลาจริง
+    skyBody(S,M,o);
+    const L=!A?null:o.nt<.5?S:(M.y>.12?M:null);                                                    // กลางคืน: แสงจันทร์มาจากทิศดวงจันทร์
+    if(L){ const h=Math.hypot(L.x,L.z)||1, el=Math.max(Math.asin(clamp(L.y,-1,1)),22*Math.PI/180);   // แสงต่ำสุด 22° ไม่ให้เงายาวเกินพื้นที่เงา
+      sun.position.set(L.x/h*Math.cos(el),Math.sin(el),L.z/h*Math.cos(el)).multiplyScalar(SUN0.distanceTo(sun.target.position)).add(sun.target.position); }
+    else sun.position.copy(SUN0);
+    renderer.shadowMap.needsUpdate=true; dirty=true; }
   const key=JSON.stringify([o,R,fg]); if(key===wxKey) return; wxKey=key;
   drawSky(o);
   sun.intensity=2.5*(1-.8*o.gry)*(1-.88*o.nt); sun.color.setHex(0xfff1da).lerp(new THREE.Color(0xffa860),o.dsk*.6).lerp(new THREE.Color(0x9fb8ff),o.nt);
@@ -5785,6 +5820,7 @@ async function wxLoad(){
 }
 $('wx').onclick = () => { wxLive=!wxLive; wxApply(); };
 setInterval(() => { if(!document.hidden) wxLoad(); }, WXC.every);
+setInterval(() => { if(!document.hidden) wxApply(); }, 60e3);   // ขยับดวงอาทิตย์/ดวงจันทร์/แสงแดดทุกนาที
 document.addEventListener('visibilitychange', () => { if(!document.hidden && Date.now()-wxAt>WXC.every) wxLoad(); });
 function frame(now){
   requestAnimationFrame(frame);
