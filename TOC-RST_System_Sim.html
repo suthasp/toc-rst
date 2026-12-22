@@ -196,6 +196,7 @@ html,body{height:100%;overflow:hidden;background:#a9c4de;color:var(--ink);font-f
   <button id="bFront" type="button" data-en="TOC-RST front view">มุมมองหน้า TOC-RST</button>
   <button id="bOffice" type="button" data-en="Office window">มองจากห้องทำงาน</button>
   <button id="bCC" type="button" data-en="Call Center window">มองจากตึก Call Center</button>
+  <button id="bSky" type="button" data-en="Sun / Moon">ดวงอาทิตย์/ดวงจันทร์</button>
   <button id="bFence" type="button" aria-pressed="true" data-en="Show fence">แสดงรั้ว</button>
   <button id="bGate" type="button">เปิดประตู</button>
   <button id="bLang" type="button"></button>
@@ -355,7 +356,7 @@ Object.assign(sun.shadow.camera, {left:-44, right:44, top:32, bottom:-38, near:-
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.025;
 const amb = new THREE.AmbientLight(0xffdcb4, .38);
 scene.add(sun, sun.target, amb);   // แสงสะท้อนจากพื้นคอนกรีต
-const SUN0 = sun.position.clone();   // ทิศแสงแดดเดิม (ท้องฟ้าปกติ / กลางคืนไม่มีดวงจันทร์)
+const SUN0 = sun.position.clone(), SKYDIR = {S:null, M:null};   // SKYDIR: ทิศดวงอาทิตย์/ดวงจันทร์ล่าสุด (ใช้กับปุ่มมองท้องฟ้า)   // ทิศแสงแดดเดิม (ท้องฟ้าปกติ / กลางคืนไม่มีดวงจันทร์)
 // ดวงอาทิตย์และดวงจันทร์บนท้องฟ้า: แผ่นหันหากล้อง วางห่างกล้อง 260 ม. ตามทิศจริง (ไม่โดนหมอก ถูกตึก/ต้นไม้บังได้)
 //  ดวงจันทร์คิดแสงเป็นทรงกลมที่รับแสงจากทิศดวงอาทิตย์จริง ข้างขึ้นข้างแรมและด้านที่สว่างจึงตรงกับจริงเอง
 const skyBody = (() => {
@@ -5456,7 +5457,7 @@ let fly = null, dirty = true;
 const clamp = (v,a,b) => Math.min(b, Math.max(a, v));
 function limit(o){
   o.r = clamp(o.r, 2.6, 520); o.x = clamp(o.x,-110,125); o.y = clamp(o.y,.4,22); o.z = clamp(o.z,-5,340);
-  o.el = clamp(o.el, Math.max(-.6, Math.asin(clamp((.35-o.y)/o.r,-1,1))), 1.45);
+  o.el = clamp(o.el, Math.max(-1.45, Math.asin(clamp((.35-o.y)/o.r,-1,1))), 1.45);   // เงยมองฟ้าได้สูง (เมื่อจุดที่มองอยู่สูงกว่ากล้อง)
 }
 function go(to, instant){
   // หมุนไปทางที่ใกล้ที่สุด
@@ -5522,6 +5523,14 @@ $('bFence').onclick = () => setFence(!fenceG.visible);
 const frontView = () => ({x:0, y:0, z:200, az:.06, el:.17, r:165*Math.max(1,1.6/camera.aspect)});
 const goFront = instant => { select(-1, instant, frontView()); baseView = frontView; };
 $('bFront').onclick = () => goFront(false);
+// มองดวงอาทิตย์ (กลางวัน) หรือดวงจันทร์ (กลางคืน): จากกลางคลองหน้า TOC-RST (ไม่มีต้นไม้บัง) เงยหน้ามองไปทางดวงที่อยู่บนฟ้าตอนนั้น
+$('bSky').onclick = () => {
+  const {S,M}=SKYDIR; if(!S) return; const d=(S.y>.03 || !M || M.y<S.y ? S : M).clone();
+  const th=Math.max(Math.asin(clamp(d.y,-1,1)), .05), h=Math.hypot(d.x,d.z)||1; d.set(d.x/h*Math.cos(th), Math.sin(th), d.z/h*Math.cos(th));   // ดวงอยู่ใต้ขอบฟ้า: มองขอบฟ้าทางนั้น
+  const P=[-16.4,th<.3?14:4,306.5], rr=Math.min(40,(21.5-P[1])/Math.sin(th));                     // ดวงอยู่ต่ำ: ยกกล้องขึ้นเหนือยอดไม้ / จุดที่มองสูงไม่เกิน 22 ม.
+  select(-1, false, {x:P[0]+d.x*rr, y:P[1]+d.y*rr, z:P[2]+d.z*rr, az:Math.atan2(-d.x,-d.z), el:-th, r:rr});
+  touched = true;
+};
 // มุมมองจากหน้าต่างห้องทำงานชั้น 2 (หน้าต่างบานที่ 3 จากฝั่งตะวันออก) ยืนข้างโต๊ะพนักงาน มองออกไปทางทิศเหนือ
 $('bOffice').onclick = () => {
   const r=2.6, el=.05, cx=-4.25+.45+DX, cz=ZN-1.6+DZ;
@@ -5782,7 +5791,7 @@ function wxApply(){
   }
   wxText();
   { const A=on?astro(ms):null, S=A?A.sun:SUN0.clone().sub(sun.target.position), M=A&&A.moon;          // ดวงอาทิตย์/ดวงจันทร์ และทิศแสงแดดตามเวลาจริง
-    skyBody(S,M,o);
+    skyBody(S,M,o); SKYDIR.S=S.clone().normalize(); SKYDIR.M=M?M.clone():null;
     const L=!A?null:o.nt<.5?S:(M.y>.12?M:null);                                                    // กลางคืน: แสงจันทร์มาจากทิศดวงจันทร์
     if(L){ const h=Math.hypot(L.x,L.z)||1, el=Math.max(Math.asin(clamp(L.y,-1,1)),22*Math.PI/180);   // แสงต่ำสุด 22° ไม่ให้เงายาวเกินพื้นที่เงา
       sun.position.set(L.x/h*Math.cos(el),Math.sin(el),L.z/h*Math.cos(el)).multiplyScalar(SUN0.distanceTo(sun.target.position)).add(sun.target.position); }
