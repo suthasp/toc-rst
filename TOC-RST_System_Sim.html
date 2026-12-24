@@ -2355,9 +2355,9 @@ function buildingBack(p){
         const px=xa+4.5, pz=fz0+.7, pb=std(0x2f6fb0,.45,.3);                                           // ปั๊มน้ำมันเข้าถัง
         span(p, M.conc, px-.4,px+.4, 0,.12, pz-.3,pz+.3); span(p, D, px-.35,px+.35, .12,.18, pz-.22,pz+.22);
         cyl(p, pb, .14,.42, px+.08,.36,pz,'x'); cyl(p, pb, .1,.06, px+.32,.36,pz,'x'); cyl(p, D, .12,.18, px-.25,.33,pz,'x');
-        cyl(p, M.galv, .035,yh-.36, px-.25,(.36+yh)/2,zh+.1);
+        cyl(p, M.galv, .035,yh-.45, px-.25,(.45+yh)/2,pz); cyl(p, std(0xd23a2a,.5,.1), .055,.12, px-.25,1.0,pz);   // pump riser + valve
         bar(p, M.galv, V(xa+1.2,yh,zh), V(xa+6.1,yh,zh), .035);                                       // ท่อรวม
-        bar(p, M.galv, V(px-.25,yh,zh+.1), V(px-.25,yh,zh), .035);
+        bar(p, M.galv, V(px-.25,yh,pz), V(px-.25,yh,zh), .035); cyl(p, M.galv, .045,.1, px-.25,yh,zh);   // pump line into header at the elbow
         // ท่อน้ำมันจ่ายเครื่อง: ถัง 6/1 + 6/2 -> GEN No.6, ถัง 7 -> GEN No.7  ออกหน้าถังข้ามขอบบ่อ ลงพื้น วิ่งตามทางเดินหน้าบ่อ แล้วเลี้ยวลงตามแนวพื้นฝั่งไดชาร์จ (ข้างท่อ GEN No.5)
         //   l6/l7 = แนว x ที่วิ่งลงทางใต้  y6/y7 = ความสูงท่อจากพื้น (ต่างระดับกันตรงจุดที่ท่อไขว้)  n6/n7 = แนว z หน้าบ่อ
         const lf=ix1-2.6, l7=lf, l6=lf+.15, y6=.12, y7=.25, n6=fz0-.45, n7=fz0-.3, P=(a,b)=>bar(p, M.galv, a, b, .025);
