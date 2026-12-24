@@ -2152,7 +2152,8 @@ function buildingBack(p){
   }
   // ── ห้อง Day Tank (ติดผนัง +x ของห้อง MDB): ห้องปูนเล็กพื้นยกสูง หลังคาแบนมีขอบยื่น ประตูเหล็กบานคู่สีเทาหันออกลานจอด บันไดปูนพร้อมราวสแตนเลส เกล็ดระบายอากาศ ช่องลมฐาน
   {
-    const a=MDB.x1, b=a+3.4, za=80.7+ANX, zb=84.5+ANX, y0=MDB.y0+.05, H=y0+3.0, Wd=M.bldg, gD=std(0x5d6266,.55,.35), zc=(za+zb)/2, dw=.75;
+    const zb=MDB.ez-.4, za=zb-3.8, a=MDB.x1, b=a+3.4,   // zb: ชิดข้างบันไดห้อง MDB (ปลายบันไดฝั่งใต้ ez-.4)
+          y0=MDB.y0+.05, H=y0+3.0, Wd=M.bldg, gD=std(0x5d6266,.55,.35), zc=(za+zb)/2, dw=.75;
     underfloor(a,b,za,zb, y0, [[a+.05,za+.05,b-.05,za+.05],[a+.05,zb-.05,b-.05,zb-.05],[b-.05,za+.05,b-.05,zb-.05],[a+.05,za+.05,a+.05,MDB.za]]);
     span(p, Wd, a,b, y0-.02,H, za,zb);                                                                       // ตัวห้อง
     span(p, M.white, a+.05,b+.12, H,H+.22, za-.12,zb+.12); span(p, M.sheet, a,b, H+.22,H+.24, za,zb);   // แผ่นปิดขอบหลังคา
