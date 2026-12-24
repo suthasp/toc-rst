@@ -2409,7 +2409,6 @@ function buildingBack(p){
       const L=Math.hypot(x1s-x0s,top), ang=Math.atan2(top,x1s-x0s);
       for(const z of [z0+.03,z1-.03]){ const sg=box(p, M.galv, L,.22,.05, (x0s+x1s)/2,top/2-.08,z); sg.rotation.z=ang; }
       span(p, M.galv, x1s,xb, top-.06,top, z0,z1);                                        // ชานพักบนผนังกันตก
-      for(const x of [x1s+.05,xb-.05]) span(p, M.galv, x-.04,x+.04, 0,top, z1-.06,z1);
       for(let i=0;i<=n;i+=4){ const x=x0s+i*ru; cyl(p, M.galv, .022,1, x,i*rs+.5,z1-.03); }
       for(const dy of [.55,1.0]) bar(p, M.galv, V(x0s,dy,z1-.03), V(x1s,top+dy,z1-.03), .022);
       for(const dy of [.55,1.0]) span(p, M.galv, x1s,xb, top+dy-.02,top+dy+.02, z1-.05,z1-.01);
