@@ -2324,8 +2324,9 @@ function buildingBack(p){
         if(t==='GB.15') tag(t,'',.6,.19, (gx0+gx1)/2,1.75,z1+.005, 0); else { span(p, D, gx1,gx1+.01, .3,1.9, (z0+z1)/2-.01,(z0+z1)/2+.01); tag(t,'',.6,.19, gx1+.012,1.75,(z0+z1)/2, Math.PI/2); } }
       for(const [t,x0,z0] of [['BB.17',15.12,z7-1.85],['BB.16',13.9,z6-2.05]]){ span(p, D, x0,x0+.62, 0,.62, z0,z0+.55); span(p, lbl, x0+.62,x0+.63, .3,.52, z0+.1,z0+.4); }
       // ตู้ไฟฟ้า 2 ตู้ชิดผนังปลายอาคาร
-      const ic=zg-.25;   // ตำแหน่งเดิม (ปลายอาคารก่อนขยาย)
-      for(const x0 of [xa+.35,xa+2.45]){ span(p, M.cab, x0,x0+1.9, 0,2.15, ic-.8,ic); span(p, M.cabD, x0-.01,x0+1.91, 2.1,2.17, ic-.81,ic);
+      // ตู้ MDB (GDB) 2 ตู้ ตั้งระหว่าง GEN No.5 กับ No.6 หน้าตู้หันไปทาง No.5  ic = แนวหลังตู้  cx0 = ขอบตู้แรก
+      const ic=(z5+z6)/2+.4, cx0=xa+2.9;
+      for(const x0 of [cx0,cx0+2.1]){ span(p, M.cab, x0,x0+1.9, 0,2.15, ic-.8,ic); span(p, M.cabD, x0-.01,x0+1.91, 2.1,2.17, ic-.81,ic);
         for(let k=1;k<3;k++) span(p, D, x0+k*.633-.01,x0+k*.633+.01, .1,2.05, ic-.81,ic-.8); for(let k=0;k<3;k++) span(p, M.galv, x0+k*.633+.5,x0+k*.633+.53, 1.0,1.25, ic-.82,ic-.8); }
       // กล่องลดเสียงลมเข้า ชิดผนังฝั่งทางเดินข้าง
       for(const [z0,z1] of [[z6-1.9,z6+.5],[z6+.7,rz0-.45]]){ span(p, M.duct, ix1-1.1,ix1, .3,ah-.6, z0,z1); span(p, M.louv, ix1-1.11,ix1-1.1, .45,ah-.75, z0+.12,z1-.12); }
@@ -2336,9 +2337,27 @@ function buildingBack(p){
         for(const x of [tx0+.1,tx1-.1]) for(const z of [tz0+.1,tz1-.1]) span(p, D, x-.05,x+.05, .06,.55, z-.05,z+.05);
         span(p, tk, tx0,tx1, .55,2.0, tz0,tz1); span(p, D, tx0-.01,tx1+.01, .55,.62, tz0-.01,tz1+.01);
         cyl(p, M.galv, .03,1.2, tx0-.04,1.3,tz1-.3); cyl(p, M.galv, .05,.4, tx0+.4,2.2,tz0+.4);             // มาตรวัดระดับ ท่อหายใจ
-        tag('DAY TANK','', (tx1-tx0)-.2,((tx1-tx0)-.2)*.31, (tx0+tx1)/2,2.005,(tz0+tz1)/2, 0,true);
+        tag('DAY TANK','GEN No.5', (tx1-tx0)-.2,((tx1-tx0)-.2)*.5, (tx0+tx1)/2,2.005,(tz0+tz1)/2, 0,true);
         const fx=bx0-.15; bar(p, M.galv, V(tx0+.2,.6,tz1), V(fx,.12,bz1+.1), .025); bar(p, M.galv, V(fx,.12,bz1+.1), V(fx,.12,z7), .025);
         for(const [x,z] of [[xa+2.6+6.6,z5],[xa+2.6+6.6,z6],[xa+2.35+6.0,z7]]) bar(p, M.galv, V(fx,.12,z), V(x-.2,.38,z+.35), .02); }
+      // ถังน้ำมัน (Fuel Tank) 3 ถังชิดผนังปลายอาคารด้านทิศเหนือ: 6/1 6/2 (GEN No.6) และ 7 (GEN No.7) ในบ่อกันน้ำมันขอบปูน
+      //   ปั๊มน้ำมันเข้าถังตั้งระหว่างถัง 6/2 กับ 7 ท่อรวมเหนือถังจ่ายเข้าทุกถัง  fz1 = แนวหลังถัง  fd = ความลึกถัง
+      { const tk=std(0x8e9a8a,.5,.35), fz1=iz1-.15, fd=1.4, fz0=fz1-fd, yt=1.85, yh=yt+.35, zh=fz0+.3;
+        const ftank=(t,x0,x1)=>{ span(p, M.conc, x0-.15,x1+.15, 0,.4, fz0-.15,fz0-.03); span(p, M.conc, x0-.15,x1+.15, 0,.4, fz1+.03,fz1+.12);
+          for(const x of [x0-.15,x1+.03]) span(p, M.conc, x,x+.12, 0,.4, fz0-.15,fz1+.12);
+          span(p, std(0x6d6a62,.9,0), x0-.03,x1+.03, .03,.06, fz0-.03,fz1+.03);
+          for(const x of [x0+.15,x1-.15]) for(const z of [fz0+.15,fz1-.15]) span(p, D, x-.05,x+.05, .06,.5, z-.05,z+.05);
+          span(p, tk, x0,x1, .5,yt, fz0,fz1); span(p, D, x0-.01,x1+.01, .5,.57, fz0-.01,fz1+.01);
+          cyl(p, M.galv, .03,1.0, x0+.25,1.2,fz0-.04); cyl(p, M.galv, .05,.4, x1-.3,yt+.2,fz1-.3);     // มาตรวัดระดับ ท่อหายใจ
+          cyl(p, M.galv, .035,yh-yt, (x0+x1)/2,(yt+yh)/2,zh);                                          // ท่อเติมจากท่อรวม
+          tag('FUEL TANK',t, (x1-x0)-.3,((x1-x0)-.3)*.5, (x0+x1)/2,yt+.005,(fz0+fz1)/2+.1, 0,true); };
+        ftank('6/1', xa+.4,xa+2.0); ftank('6/2', xa+2.2,xa+3.8); ftank('7', xa+5.2,xa+7.0);
+        const px=xa+4.5, pz=fz0+.7, pb=std(0x2f6fb0,.45,.3);                                           // ปั๊มน้ำมันเข้าถัง
+        span(p, M.conc, px-.4,px+.4, 0,.12, pz-.3,pz+.3); span(p, D, px-.35,px+.35, .12,.18, pz-.22,pz+.22);
+        cyl(p, pb, .14,.42, px+.08,.36,pz,'x'); cyl(p, pb, .1,.06, px+.32,.36,pz,'x'); cyl(p, D, .12,.18, px-.25,.33,pz,'x');
+        cyl(p, M.galv, .035,yh-.36, px-.25,(.36+yh)/2,zh+.1);
+        bar(p, M.galv, V(xa+1.2,yh,zh), V(xa+6.1,yh,zh), .035);                                       // ท่อรวม
+        bar(p, M.galv, V(px-.25,yh,zh+.1), V(px-.25,yh,zh), .035); }
       // โคมไฟเพดาน
       const fl=glow(std(0xf6f7f2,.4,0),1.0); for(const z of [(z5+z6)/2+.1,(z6+z7)/2,iz1-1.1]) for(let x=xa+1.6;x<ix1-.8;x+=3){ span(p, M.galv, x-.65,x+.65, ah-.48,ah-.42, z-.1,z+.1); span(p, fl, x-.6,x+.6, ah-.5,ah-.48, z-.07,z+.07); cyl(p, M.galv, .008,.4, x,ah-.22,z); }
       ROOMS[4]=[p, xa+.03,iz0,ix1,iz1];
