@@ -445,7 +445,7 @@ const glow = (m, k) => { m.defines=Object.assign({},m.defines,{USE_GLOW:k.toFixe
 // เทียนบูชา: เชิงทอง ลำเทียน ไส้เทียน เปลวไฟตอนกลางคืน  (x,y,z) = จุดที่วางเทียน, r = รัศมี, h = ความสูง, red = เทียนแดง
 const candle = (() => { let k; return (p,x,y,z,r,h,red) => { k = k || {b:std(0xdcaa2e,.28,.85), r:glow(std(0xd2222a,.5,0),.35), y:glow(std(0xf3c645,.5,0),.55), w:std(0x2a2420,.9,0)};
   cyl(p, k.b, r*1.8,.02, x,y+.01,z); cyl(p, red?k.r:k.y, r,h, x,y+h/2,z); cyl(p, k.w, .004,.025, x,y+h+.01,z); CANDLES.push([p,new THREE.Vector3(x,y+h+.02,z)]); }; })();
-const ROOMS = [], GENRM = {}, GENEX = [], GENS = [], EXH_YT = [5.0,5.33,5.66,5.99,6.32,6.65,7.0];   // EXH_YT: ความสูงท่อไอเสียช่วงวิ่งเข้าท่อตั้ง 7 ท่อ (No.5×2 No.6×2 No.7×2 GEN.8)                      // GENEX: ปากท่อไอเสีย Generator [กลุ่ม, จุด, ทิศ] 0=No.7 1=No.6 2=No.5 3=GEN.8 (ตู้)                                                          // ห้องที่มองเห็นข้างใน: ส่องสว่างทั้งห้อง [กลุ่ม, x0,z0,x1,z1]
+const ROOMS = [], GENRM = {}, GENEX = [], GENS = [], EXH_YT = [5.33,5.66,5.0,5.0,5.0,5.0,7.0];   // EXH_YT: ความสูงท่อไอเสียช่วงวิ่งเข้าท่อตั้ง 7 ท่อ (ช่องซ้าย 0-4 ช่องขวา 5-6 ดู SOUTH/WEST) ท่อบนคานเหล็กแนวนอกกว่าต้องสูงกว่า                      // GENEX: ปากท่อไอเสีย Generator [กลุ่ม, จุด, ทิศ] 0=No.7 1=No.6 2=No.5 3=GEN.8 (ตู้)                                                          // ห้องที่มองเห็นข้างใน: ส่องสว่างทั้งห้อง [กลุ่ม, x0,z0,x1,z1]
 const gLouv = tex(cv(64,128,(g,w,h)=>{ g.fillStyle='#2a2d30'; g.fillRect(0,0,w,h); for(let y=0;y<h;y+=32){ g.fillStyle='#8d9296'; g.fillRect(0,y,w,9); g.fillStyle='#54585c'; g.fillRect(0,y+9,w,7); } }), true);
 const gLouv2 = tex(cv(32,128,(g,w,h)=>{ g.fillStyle='#fff'; g.fillRect(0,0,w,h); for(let y=0;y<h;y+=8){ g.fillStyle='#b5b5b5'; g.fillRect(0,y,w,3); } }), true);
 const gRib = tex(cv(64,64,(g,w,h)=>{ g.fillStyle='#fff'; g.fillRect(0,0,w,h); for(let y=0;y<h;y+=16){ g.fillStyle='#8f8f8f'; g.fillRect(0,y,w,5); g.fillStyle='#cfcfcf'; g.fillRect(0,y+5,w,3); } }), true);
@@ -2370,7 +2370,14 @@ function buildingBack(p){
     //   ถึงข้างตึกใหญ่ตั้งขึ้น แล้ววิ่งเข้าท่อตั้งบนผนังตึก (ช่องซ้าย 5 ท่อ ช่องขวา 2 ท่อ) ความสูงช่วงวิ่งเข้า EXH_YT  ท่อนอกสุด = GEN.8 จากตู้ วิ่งมาบนหลังคาตู้
     { const yr=dy+.28, zn=Z0+.95, XR=[7.35,7.825,8.3,8.775,9.25,10.95,12.25].map(x=>x-AX);   // XR: แนวท่อตั้งบนผนังตึก (กลุ่มตึกไม่ได้เลื่อนตาม AX จึงชดเชย)
       const tail=(xl,k)=>{ const yt=EXH_YT[k], xr=XR[k]; return [V(xl,yr,zn+.4),V(xl,yr+.15,zn+.05),V(xl,yr+.45,zn),V(xl,yt-.3,zn),V(xl+.25,yt,zn),V(xr-.3,yt,zn),V(xr,yt,zn-.25),V(xr,yt+.05,Z0+.6),V(xr,yt+.3,Z0+.3)]; };
-      GX.forEach(([xt,ze],k) => { const xl=xa-.3-.27*k;
+      // GX: 0=No.5 ใต้ 1=No.5 เหนือ 2=No.6 ใต้ 3=No.6 เหนือ 4=No.7 ใต้ 5=No.7 เหนือ
+      //   SOUTH [ท่อตั้ง k, แนว x ในห้อง]: 3 ท่อวิ่งใต้เพดานไปทางใต้ ทะลุผนังห้องด้านทิศใต้ ผ่านในคานเหนือทางเดินลอด แล้วตั้งขึ้นเข้าท่อตั้งบนผนังตึกตรงๆ
+      //   WEST [แนวบนคานเหล็ก, ท่อตั้ง k]: 3 ท่อออกผนังเกล็ดฝั่งลานจอด วางบนคานเหล็ก (เหมือนเดิม)
+      const SOUTH={0:[4,10.75],1:[5,11.45],2:[3,10.3]}, WEST={3:[0,2],4:[1,0],5:[2,1]};   // ท่อตั้งจากซ้าย (ตะวันออก) ไปขวา: No.7 No.7 No.6 No.6 No.5 No.5 GEN.8
+      GX.forEach(([xt,ze],j) => {
+        if(SOUTH[j]){ const [k,xi]=SOUTH[j], xr=XR[k], y=3.8;
+          tube(p, M.steel, [V(xt,2.78,ze),V(xt,3.35,ze),V((xt+xi)/2,3.7,ze-.15),V(xi,y,ze-.4),V(xi,y,(ze+zp)/2),V(xi,y,zp),V(xi,y,za+.3),V(xi,y,za-.05),V((xi+xr)/2,y+.1,Z0+.45),V(xr,y+.45,Z0+.3),V(xr,y+.9,Z0+.3),V(xr,EXH_YT[k]+.3,Z0+.3)], .12, 220); return; }
+        const [l,k]=WEST[j], xl=xa-.3-.27*l;
         tube(p, M.steel, [V(xt,2.78,ze),V(xt,3.4,ze),V(xt-.3,3.7,ze),V(xa+.6,3.7,ze),V(xa-.05,3.7,ze),V(xl+.12,3.78,ze),V(xl,3.98,ze-.12),V(xl,yr,ze-.4),V(xl,yr,(ze+zn)/2),...tail(xl,k)], .12, 220); });
       const xl=xa-1.95, yg=MDB.y0+3.4, ze=zb-.6;                                                                 // GEN.8: ท่อวิ่งไปบนตู้ Generator เลี้ยวลงหลังคาข้างฝาครอบ
       span(p, M.galv, xl-.06,xl+.06, 0,yr-.14, zb+1.7,zb+1.82); span(p, M.galv, xl-.25,xl+.25, yr-.18,yr-.14, zb+1.6,zb+1.92);
