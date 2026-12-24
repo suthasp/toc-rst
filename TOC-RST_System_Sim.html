@@ -2439,7 +2439,7 @@ function buildingBack(p){
     const x=x0-.38;
     const yt=H+1.2+(k%2)*.4;                                     // ปลายท่อพ้นหลังคาแล้วโค้งกลับเข้าหาตัวอาคาร
     cyl(p, M.steel, .13,yt-2.2, x,2.2+(yt-2.2)/2,z);
-    tube(p, M.steel, [V(x,yt-.05,z),V(x,yt+.3,z),V(x+.18,yt+.55,z),V(x+.6,yt+.6,z),V(x+.9,yt+.4,z)], .13, 14);
+    tube(p, M.steel, [V(x,yt-.05,z),V(x,yt+.3,z),V(x+.18,yt+.55,z),V(x+.6,yt+.6,z),V(x+.9,yt+.4,z)], .13, 14); GENEX.push([p, V(x+.92,yt+.37,z), V(.8,-.25,0)]);   // ควันตอนเดินเครื่อง
     tube(p, M.steel, [V(x,2.3,z),V(x,1.6,z),V(x0-.05,1.2,z)], .13, 8);
     for(let y=f;y<H;y+=f) span(p, M.galv, x-.2,x0, y+.3,y+.38, z-.06,z+.06);
   }
@@ -2688,8 +2688,8 @@ function buildingBack(p){
     for(const z of [dz0-3.0,dz0-3.6]) span(p, M.white, X-.03,X, 1.2,1.45, z-.12,z+.12);
     for(const z of [cf+8.6,cf+8.85]) cyl(p, M.white, .05,h2, X-.12,h2/2,z);                                         // ท่อน้ำฝน
     span(p, dk, X-.22,X, 1.2,1.75, cf+7.6,cf+8.1);                                                                  // ตู้ไฟ
-    cyl(p, M.galv, .2,1.4, X-.75,yf-.5,cf+9.4,'x'); bar(p, M.galv, V(X,yf-1.3,cf+9.4), V(X-1.1,yf-.65,cf+9.4), .03);   // ท่อไอเสียยื่น
-    { const ex=X-.6, ez=zs-3.2; cyl(p, M.galv, .22,h2+1.4-1.2, ex,1.2+(h2+.2)/2,ez); cyl(p, M.galv, .26,.3, ex,h2+1.6,ez);  // ท่อไอเสียแนวตั้งขึ้นหลังคา
+    cyl(p, M.galv, .2,1.4, X-.75,yf-.5,cf+9.4,'x'); bar(p, M.galv, V(X,yf-1.3,cf+9.4), V(X-1.1,yf-.65,cf+9.4), .03); GENEX.push([p, V(X-1.47,yf-.5,cf+9.4), V(-1,0,0)]);   // ท่อไอเสียยื่น
+    { const ex=X-.6, ez=zs-3.2; cyl(p, M.galv, .22,h2+1.4-1.2, ex,1.2+(h2+.2)/2,ez); cyl(p, M.galv, .26,.3, ex,h2+1.6,ez); GENEX.push([p, V(ex,h2+1.78,ez), V(0,1,0)]);  // ท่อไอเสียแนวตั้งขึ้นหลังคา
       for(let y=2;y<h2;y+=2.4) span(p, M.galv, ex,X, y,y+.08, ez-.04,ez+.04); }
     // ลานหม้อแปลง: ฐานคอนกรีตยกสูง ผิวโรยหิน รั้วโครงท่อ+ตาข่ายถัก บันไดเหล็ก
     const qa=X-5.6, qb=X-1.7, qz0=zs-5.0, qz1=zs+2.6, qh=1.3, cn=std(0xb9b7b0,.95,0,gRain,6);
