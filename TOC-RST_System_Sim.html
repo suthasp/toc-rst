@@ -2503,6 +2503,12 @@ function buildingBack(p){
           for(const x of [rx0,rx1]) T(V(x,ry0,z),V(x,ry1,Math.min(z+.5,rz1)),.018); }                                      // ค้ำทแยงด้านข้าง
         for(const x of [rx0,rx1]) for(const zc of [zw+.1,rz1-.1]) span(p, tr, x-.03,x+.03, ah+.5,ry0, zc-.03,zc+.03);          // เสารับราง: บนผนังขอบ + ปลายรางในช่อง CDU
         for(const zc of [zw+.1,rz1-.1]) span(p, tr, rx0-.08,rx1+.08, ah+.5,ah+.53, zc-.08,zc+.08);                              // แผ่นฐานเสา
+        { const zm=(rz0+zw+.1)/2, r0=za+.1, L=zw-r0, bz=new THREE.CubicBezierCurve(new THREE.Vector2(r0,.22),new THREE.Vector2(r0+.2*L,1.25),new THREE.Vector2(r0+.5*L,1.35),new THREE.Vector2(r0+.75*L,1.3));   // เสารับรางกลางช่วง (zm) ตั้งบนหลังคาโค้ง
+          let yr=ah+.5; for(let t=0;t<=1;t+=.01){ const q=bz.getPoint(t); if(q.x>=zm){ yr=ah+q.y; break; } }                              // yr: ระดับผิวหลังคาโค้งที่ตำแหน่งเสา
+          for(const x of [rx0,rx1]) span(p, tr, x-.035,x+.035, yr-.05,ry0, zm-.035,zm+.035);                                     // เสา 2 ต้น
+          span(p, tr, rx0-.1,rx1+.1, yr-.02,yr+.02, zm-.12,zm+.12);                                                                 // แผ่นฐานยึดบนหลังคา
+          T(V(rx0,yr+.15,zm),V(rx1,yr+.15,zm),.025); T(V(rx0,yr+.15,zm),V(rx1,ry0,zm),.018);                                          // คานขวางล่าง + ค้ำทแยง
+          for(const x of [rx0,rx1]) for(const d of [-.45,.45]) T(V(x,ry0-.35,zm),V(x,ry0,zm+d),.018); }                                // ค้ำเฉียงรับคานยาว
         const NC=6, NR=5, sx=2.35, s1=1.95, sz=2.3, x0c=xa+1.45, z0c=za+3.6+(zb-zg)+1.8, rzc=r=>r?z0c+s1+(r-1)*sz:z0c, bw=.72;   // ตำแหน่ง CDU (เหมือนชุด CDU ด้านบน)
         const zr=zw+.1, yh=ah+.62, yb=ah+.72, ys=ah+.98, hz=j=>zr+.28+.11*j, rr=j=>j%2?.032:.048, gaps=[0,2,4].map(k=>x0c+(k+.5)*sx);
         for(let j=0;j<NP;j++){ const x=rx0+.1+j*(rx1-rx0-.2)/(NP-1), r=rr(j), y=ry0+.03+r;
