@@ -2311,7 +2311,7 @@ function buildingBack(p){
         frust(M.duct, d1,[py,3.2,cz-Wd/2+.05,cz+Wd/2-.05], x0-.02,[.45,H-.05,cz-w,cz+w]);
         tag(t1,t2, Wd-.4,(Wd-.4)*.5, (d0+d1)/2,3.31,cz, 0,true);
         return e0+.25; };
-      const z7=zg-3.25, z6=zg-6.6, z5=zg-11.05, ze0=zg-1.1, ze1=zg-1.6;
+      const GS=.6, z7=zg-3.25+GS, z6=zg-6.6+GS, z5=zg-11.05, ze0=zg-1.1, ze1=zg-1.6;   // GS: GEN No.7/No.6 (พร้อมตู้ GB/BB ตู้ MDB) เลื่อนไปทางทิศเหนือ
       const xt7=gset(z7, xa+2.35, 6.0, 2.0, 'GEN No.7','2000 KVA');                                     // Cummins ทั้ง 3 เครื่อง
       const xt6=gset(z6, xa+2.6, 6.6, 2.2, 'GEN No.6','2500 KVA');
       const xt5=gset(z5, xa+2.6, 6.6, 2.2, 'GEN No.5','2500 KVA');
@@ -2325,7 +2325,7 @@ function buildingBack(p){
       for(const [t,x0,z0] of [['BB.17',15.12,z7-1.85],['BB.16',13.9,z6-2.05]]){ span(p, D, x0,x0+.62, 0,.62, z0,z0+.55); span(p, lbl, x0+.62,x0+.63, .3,.52, z0+.1,z0+.4); }
       // ตู้ไฟฟ้า 2 ตู้ชิดผนังปลายอาคาร
       // ตู้ MDB (GDB) 2 ตู้ ตั้งระหว่าง GEN No.5 กับ No.6 หน้าตู้หันไปทาง No.5  ic = แนวหลังตู้  cx0 = ขอบตู้แรก
-      const ic=(z5+z6)/2+.4, cx0=xa+2.9;
+      const ic=z6-1.825, cx0=xa+2.9;
       for(const x0 of [cx0,cx0+2.1]){ span(p, M.cab, x0,x0+1.9, 0,2.15, ic-.8,ic); span(p, M.cabD, x0-.01,x0+1.91, 2.1,2.17, ic-.81,ic);
         for(let k=1;k<3;k++) span(p, D, x0+k*.633-.01,x0+k*.633+.01, .1,2.05, ic-.81,ic-.8); for(let k=0;k<3;k++) span(p, M.galv, x0+k*.633+.5,x0+k*.633+.53, 1.0,1.25, ic-.82,ic-.8); }
       // กล่องลดเสียงลมเข้า ชิดผนังฝั่งทางเดินข้าง
@@ -2337,9 +2337,9 @@ function buildingBack(p){
         for(const x of [tx0+.1,tx1-.1]) for(const z of [tz0+.1,tz1-.1]) span(p, D, x-.05,x+.05, .06,.55, z-.05,z+.05);
         span(p, tk, tx0,tx1, .55,2.0, tz0,tz1); span(p, D, tx0-.01,tx1+.01, .55,.62, tz0-.01,tz1+.01);
         cyl(p, M.galv, .03,1.2, tx0-.04,1.3,tz1-.3); cyl(p, M.galv, .05,.4, tx0+.4,2.2,tz0+.4);             // มาตรวัดระดับ ท่อหายใจ
-        tag('DAY TANK','GEN No.5', (tx1-tx0)-.2,((tx1-tx0)-.2)*.5, (tx0+tx1)/2,2.005,(tz0+tz1)/2, 0,true);
-        const fx=bx0-.15; bar(p, M.galv, V(tx0+.2,.6,tz1), V(fx,.12,bz1+.1), .025); bar(p, M.galv, V(fx,.12,bz1+.1), V(fx,.12,z7), .025);
-        for(const [x,z] of [[xa+2.6+6.6,z5],[xa+2.6+6.6,z6],[xa+2.35+6.0,z7]]) bar(p, M.galv, V(fx,.12,z), V(x-.2,.38,z+.35), .02); }
+        tag('FUEL TANK','GEN No.5', (tx1-tx0)-.2,((tx1-tx0)-.2)*.5, (tx0+tx1)/2,2.005,(tz0+tz1)/2, 0,true);
+        const fx=bx0-.15; bar(p, M.galv, V(tx0+.2,.6,tz1), V(fx,.12,bz1+.1), .025); bar(p, M.galv, V(fx,.12,bz1+.1), V(fx,.12,z5), .025);
+        bar(p, M.galv, V(fx,.12,z5), V(xa+2.6+6.6-.2,.38,z5+.35), .02); }                                   // ถังนี้จ่ายเฉพาะ GEN No.5
       // ถังน้ำมัน (Fuel Tank) 3 ถังชิดผนังปลายอาคารด้านทิศเหนือ: 6/1 6/2 (GEN No.6) และ 7 (GEN No.7) ในบ่อกันน้ำมันขอบปูน
       //   ปั๊มน้ำมันเข้าถังตั้งระหว่างถัง 6/2 กับ 7 ท่อรวมเหนือถังจ่ายเข้าทุกถัง  fz1 = แนวหลังถัง  fd = ความลึกถัง
       { const tk=std(0x8e9a8a,.5,.35), fz1=iz1-.15, fd=1.4, fz0=fz1-fd, yt=1.85, yh=yt+.35, zh=fz0+.3;
@@ -2357,7 +2357,17 @@ function buildingBack(p){
         cyl(p, pb, .14,.42, px+.08,.36,pz,'x'); cyl(p, pb, .1,.06, px+.32,.36,pz,'x'); cyl(p, D, .12,.18, px-.25,.33,pz,'x');
         cyl(p, M.galv, .035,yh-.36, px-.25,(.36+yh)/2,zh+.1);
         bar(p, M.galv, V(xa+1.2,yh,zh), V(xa+6.1,yh,zh), .035);                                       // ท่อรวม
-        bar(p, M.galv, V(px-.25,yh,zh+.1), V(px-.25,yh,zh), .035); }
+        bar(p, M.galv, V(px-.25,yh,zh+.1), V(px-.25,yh,zh), .035);
+        // ท่อน้ำมันจ่ายเครื่อง: ถัง 6/1 + 6/2 -> GEN No.6, ถัง 7 -> GEN No.7  ออกหน้าถังข้ามขอบบ่อ ลงพื้น วิ่งตามทางเดินหน้าบ่อ แล้วเลี้ยวลงตามแนวพื้นฝั่งไดชาร์จ (ข้างท่อ GEN No.5)
+        //   l6/l7 = แนว x ที่วิ่งลงทางใต้  y6/y7 = ความสูงท่อจากพื้น (ต่างระดับกันตรงจุดที่ท่อไขว้)  n6/n7 = แนว z หน้าบ่อ
+        const lf=ix1-2.6, l7=lf, l6=lf+.15, y6=.12, y7=.25, n6=fz0-.45, n7=fz0-.3, P=(a,b)=>bar(p, M.galv, a, b, .025);
+        const out=(x,y,n)=>{ P(V(x,.62,fz0+.02),V(x,.62,fz0-.22)); P(V(x,.62,fz0-.22),V(x,y,fz0-.22)); P(V(x,y,fz0-.22),V(x,y,n)); };   // ท่อออกหน้าถัง
+        for(const x of [xa+1.2,xa+3.0]) out(x,y6,n6);
+        P(V(xa+1.2,y6,n6),V(l6,y6,n6)); P(V(l6,y6,n6),V(l6,y6,z6)); bar(p, M.galv, V(l6,y6,z6), V(xa+2.6+6.6-.2,.38,z6+.35), .02);
+        out(xa+6.1,y7,n7);
+        P(V(xa+6.1,y7,n7),V(l7,y7,n7)); P(V(l7,y7,n7),V(l7,y7,z7)); bar(p, M.galv, V(l7,y7,z7), V(xa+2.35+6.0-.2,.38,z7+.35), .02);
+        for(const [x,z,y] of [[xa+2.1,n6,y6],[xa+4.5,n6,y6],[xa+6.6,n6,y6],[l6,(n6+z7)/2,y6],[l6,(z7+z6)/2,y6],[l7,(n7+z7)/2,y7],[(xa+6.1+l7)/2,n7,y7]]) span(p, D, x-.06,x+.06, 0,y-.02, z-.04,z+.04);   // ขารองท่อ
+        for(const x of [xa+1.2,xa+3.0,xa+6.1]) cyl(p, std(0xd23a2a,.5,.1), .04,.05, x,.62,fz0-.12,'z'); }                 // วาล์วหน้าถัง
       // โคมไฟเพดาน
       const fl=glow(std(0xf6f7f2,.4,0),1.0); for(const z of [(z5+z6)/2+.1,(z6+z7)/2,iz1-1.1]) for(let x=xa+1.6;x<ix1-.8;x+=3){ span(p, M.galv, x-.65,x+.65, ah-.48,ah-.42, z-.1,z+.1); span(p, fl, x-.6,x+.6, ah-.5,ah-.48, z-.07,z+.07); cyl(p, M.galv, .008,.4, x,ah-.22,z); }
       ROOMS[4]=[p, xa+.03,iz0,ix1,iz1];
