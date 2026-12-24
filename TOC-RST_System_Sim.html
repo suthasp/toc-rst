@@ -2212,8 +2212,8 @@ function buildingBack(p){
       span(p, M.galv, rxd,rxd+.04, sl+1.75,ry-.1, dz1+.51,dz1+.54);
       // ราวกั้นช่องเปิดฝั่งปลายอาคาร (ใต้บันไดเหล็ก)
       { const zr=zb-.06, top=sl+1.0;
-        for(const x of [rxd+.05,rxd+.85,rxd+1.95,(rxd+1.9+xb)/2,xb-.05]) cyl(p, M.galv, .025,top-(x<rxd+.9?sl:0), x,(top+(x<rxd+.9?sl:0))/2,zr);
-        for(const y of [sl+.45,top]) cyl(p, M.galv, .022,xb-rxd, (rxd+xb)/2,y,zr,'x');
+        for(const x of [rxd+.05,rxd+.85]) cyl(p, M.galv, .025,top-(x<rxd+.9?sl:0), x,(top+(x<rxd+.9?sl:0))/2,zr);
+        for(const y of [sl+.45,top]) cyl(p, M.galv, .022,1.5, rxd+.75,y,zr,'x');   // ราวช่วงชานพัก-บันได จบที่เสา (ช่วงทิศตะวันตกของเสาเปิดโล่ง)
         span(p, B, rxd-.01,rxd+1.5, 0,sl+.45, zr-.1,zr+.06); }                                         // ผนังปูนเตี้ยปิดข้างชานพักหน้าประตู (ช่วงเสาแรก-เสาที่ 2)
       bar(p, M.galv, V(rxd,ry-.1,rz0+.03), V(xb,ry-.1,rz0+.03), .025);                                // ท่อร้อยสายใต้ฝ้า
       span(p, M.white, rxd+.6,rxd+.8, ry-.03,ry, (rz0+rz1)/2-.3,(rz0+rz1)/2+.3); }                      // โคมไฟ
