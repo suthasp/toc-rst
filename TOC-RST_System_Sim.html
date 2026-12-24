@@ -2176,11 +2176,11 @@ function buildingBack(p){
       bar(p, M.galv, V(b+.2,y0+.95,z), V(b+.05,y0+.95,z), .022);
     }
     // ท่อน้ำมันจากห้องไปทางอาคาร Generator
-    cyl(p, M.galv, .045,za-80.15-ANX, a+.6,.35,(za+80.15+ANX)/2,'z');
+    cyl(p, M.galv, .045,.92, a+.6,.35,za-.46,'z');   // ถึงผนังปลายอาคาร Generator (ลอดใต้บันไดเหล็ก)
   }
   // ── อาคาร 1 ชั้นติดตัวตึก เต็มพื้นที่ข้างลานจอด: ผนังเกล็ดระบายอากาศ โครงเหล็กรับท่อลมใหญ่ ดาดฟ้าวาง CDU มีราวกันตก
   {
-    const xa=xg1+.35, xb=x1+5.5, za=Z-2.0, zb=Z+13.5, ah=4.2, yc=ah-.25;   // yc: ระดับตัดหลังคาเมื่อดูภายในห้อง Generator (ผนังแยกชิ้นที่ yc)
+    const xa=xg1+.35, xb=x1+5.5, za=Z-2.0, zg=Z+13.5, zb=MDB.za-.92, ah=4.2, yc=ah-.25;   // zg: ปลายอาคารเดิม (ตำแหน่งเครื่อง Gen อิงค่านี้)  zb: ขยายปลายอาคารไปทางทิศเหนือ ให้บันไดเหล็กปลายอาคาร (กว้าง .9) ชิดผนังห้อง Day Tank/MDB   yc: ระดับตัดหลังคาเมื่อดูภายในห้อง Generator (ผนังแยกชิ้นที่ yc)
     const GX=[];   // จุดออกท่อไอเสียในห้อง Generator [x,z]
     const S2=(m,x0,x1,y0,y1,z0,z1)=>{ if(y0<yc&&y1>yc){ span(p,m,x0,x1,y0,yc,z0,z1); span(p,m,x0,x1,yc,y1,z0,z1); } else span(p,m,x0,x1,y0,y1,z0,z1); };   // za: ขยายห้อง Gen ไปทางทิศใต้ชิดตึก (ห้อง Gen อยู่กับที่ ไม่ตาม ANX ที่เลื่อน Generator/MDB/Day Tank +0.5)
              // กว้างจากแท่งกระจกช่องบันไดถึงขอบทางเท้าข้าง
@@ -2311,7 +2311,7 @@ function buildingBack(p){
         frust(M.duct, d1,[py,3.2,cz-Wd/2+.05,cz+Wd/2-.05], x0-.02,[.45,H-.05,cz-w,cz+w]);
         tag(t1,t2, Wd-.4,(Wd-.4)*.5, (d0+d1)/2,3.31,cz, 0,true);
         return e0+.25; };
-      const z7=zb-3.25, z6=zb-6.6, z5=zb-11.05, ze0=zb-1.1, ze1=zb-1.6;
+      const z7=zg-3.25, z6=zg-6.6, z5=zg-11.05, ze0=zg-1.1, ze1=zg-1.6;
       const xt7=gset(z7, xa+2.35, 6.0, 2.0, 'GEN No.7','2000 KVA');                                     // Cummins ทั้ง 3 เครื่อง
       const xt6=gset(z6, xa+2.6, 6.6, 2.2, 'GEN No.6','2500 KVA');
       const xt5=gset(z5, xa+2.6, 6.6, 2.2, 'GEN No.5','2500 KVA');
@@ -2379,9 +2379,9 @@ function buildingBack(p){
           tube(p, M.steel, [V(xt,2.78,ze),V(xt,3.35,ze),V((xt+xi)/2,3.7,ze-.15),V(xi,y,ze-.4),V(xi,y,(ze+zp)/2),V(xi,y,zp),V(xi,y,za+.3),V(xi,y,za-.05),V((xi+xr)/2,y+.1,Z0+.45),V(xr,y+.45,Z0+.3),V(xr,y+.9,Z0+.3),V(xr,EXH_YT[k]+.3,Z0+.3)], .12, 220); return; }
         const [l,k]=WEST[j], xl=xa-.3-.27*l;
         tube(p, M.steel, [V(xt,2.78,ze),V(xt,3.4,ze),V(xt-.3,3.7,ze),V(xa+.6,3.7,ze),V(xa-.05,3.7,ze),V(xl+.12,3.78,ze),V(xl,3.98,ze-.12),V(xl,yr,ze-.4),V(xl,yr,(ze+zn)/2),...tail(xl,k)], .12, 220); });
-      const xl=xa-1.95, yg=MDB.y0+3.4, ze=zb-.6;                                                                 // GEN.8: ท่อวิ่งไปบนตู้ Generator เลี้ยวลงหลังคาข้างฝาครอบ
-      span(p, M.galv, xl-.06,xl+.06, 0,yr-.14, zb+1.7,zb+1.82); span(p, M.galv, xl-.25,xl+.25, yr-.18,yr-.14, zb+1.6,zb+1.92);
-      tube(p, M.steel, [...[V(1.3,MDB.y0+3.1,Z+18.45),V(1.3,yg-.12,Z+18.45),V(1.6,yg,Z+18.45),V(xl-.35,yg,Z+18.45),V(xl,yg,Z+18.1),V(xl,yg,Z+17.0),V(xl,yg-.06,Z+16.6),V(xl,yr+.05,Z+15.6),V(xl,yr,Z+15.2),V(xl,yr,zb+1)],V(xl,yr,(ze+zn)/2),...tail(xl,6)], .14, 160); }
+      const xl=xa-1.95, yg=MDB.y0+3.4, ze=zg-.6;                                                                 // GEN.8: ท่อวิ่งไปบนตู้ Generator เลี้ยวลงหลังคาข้างฝาครอบ
+      span(p, M.galv, xl-.06,xl+.06, 0,yr-.14, zg+1.7,zg+1.82); span(p, M.galv, xl-.25,xl+.25, yr-.18,yr-.14, zg+1.6,zg+1.92);
+      tube(p, M.steel, [...[V(1.3,MDB.y0+3.1,Z+18.45),V(1.3,yg-.12,Z+18.45),V(1.6,yg,Z+18.45),V(xl-.35,yg,Z+18.45),V(xl,yg,Z+18.1),V(xl,yg,Z+17.0),V(xl,yg-.06,Z+16.6),V(xl,yr+.05,Z+15.6),V(xl,yr,Z+15.2),V(xl,yr,zg+1)],V(xl,yr,(ze+zn)/2),...tail(xl,6)], .14, 160); }
     // แผ่นพื้นคอนกรีตหนา 20 ซม. ยื่นจากปลายอาคาร Gen ไปทางทิศตะวันออก ครอบท่อไอเสียช่วงต้น (ตลอดแนวคานถึงจุดท่อโค้งขึ้น)
     { const t=.2, yb=ah+.45, x0=xa-1.6, z0=Z0+1.85, z1=zb;   // z0: ต่อแผ่นยาวไปทางทิศใต้จนถึงจุดที่ท่อไอเสียโค้งขึ้นดาดฟ้าตึกใหญ่   // x0: ยื่นจากผนังแค่พ้นท่อไอเสีย 2 ท่อ (ยื่นลอย ไม่มีเสา)
       span(p, B, x0,xa, yb,yb+t, z0,z1); span(p, M.white, x0,xa, yb-.01,yb, z0+.02,z1-.02); }
