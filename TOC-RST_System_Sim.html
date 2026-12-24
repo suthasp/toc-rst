@@ -2369,12 +2369,12 @@ function buildingBack(p){
       }                                   // ถังนี้จ่ายเฉพาะ GEN No.5
       // ถังน้ำมัน (Fuel Tank) 3 ถังชิดผนังปลายอาคารด้านทิศเหนือ: 6/1 6/2 (GEN No.6) และ 7 (GEN No.7) ในบ่อกันน้ำมันขอบปูน
       //   ปั๊มน้ำมันเข้าถังตั้งระหว่างถัง 6/2 กับ 7 ท่อรวมเหนือถังจ่ายเข้าทุกถัง  fz1 = แนวหลังถัง  fd = ความลึกถัง
-      { const tk=std(0x8e9a8a,.5,.35), fz1=iz1-.15, fd=1.4, fz0=fz1-fd, yt=1.85, yh=yt+.35, zh=fz0+.3;
+      { const tk=std(0x1e8a6a,.5,.2), tkD=std(0x17715a,.5,.2), fz1=iz1-.15, fd=1.0, fz0=fz1-fd, yt=1.85, yh=yt+.35, zh=fz0+.3;
         const ftank=(t,x0,x1)=>{ span(p, M.conc, x0-.15,x1+.15, 0,.4, fz0-.15,fz0-.03); span(p, M.conc, x0-.15,x1+.15, 0,.4, fz1+.03,fz1+.12);
           for(const x of [x0-.15,x1+.03]) span(p, M.conc, x,x+.12, 0,.4, fz0-.15,fz1+.12);
           span(p, std(0x6d6a62,.9,0), x0-.03,x1+.03, .03,.06, fz0-.03,fz1+.03);
-          for(const x of [x0+.15,x1-.15]) for(const z of [fz0+.15,fz1-.15]) span(p, D, x-.05,x+.05, .06,.5, z-.05,z+.05);
-          span(p, tk, x0,x1, .5,yt, fz0,fz1); span(p, D, x0-.01,x1+.01, .5,.57, fz0-.01,fz1+.01);
+          for(const x of [x0+.15,x1-.15]) for(const z of [fz0+.15,fz1-.15]) span(p, tkD, x-.05,x+.05, .06,.5, z-.05,z+.05);
+          span(p, tk, x0,x1, .5,yt, fz0,fz1); span(p, tkD, x0-.01,x1+.01, .5,.57, fz0-.01,fz1+.01);
           cyl(p, M.galv, .03,1.0, x0+.25,1.2,fz0-.04); cyl(p, M.galv, .05,.4, x1-.3,yt+.2,fz1-.3);     // มาตรวัดระดับ ท่อหายใจ
           cyl(p, M.galv, .035,yh-yt, (x0+x1)/2,(yt+yh)/2,zh);                                          // ท่อเติมจากท่อรวม
           tag('FUEL TANK',t, (x1-x0)-.3,((x1-x0)-.3)*.5, (x0+x1)/2,yt+.005,(fz0+fz1)/2+.1, 0,true); };
