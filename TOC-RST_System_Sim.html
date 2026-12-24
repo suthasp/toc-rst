@@ -2214,7 +2214,25 @@ function buildingBack(p){
       { const zr=zb-.06, top=sl+1.0;
         for(const x of [rxd+.05,rxd+.85]) cyl(p, M.galv, .025,top-(x<rxd+.9?sl:0), x,(top+(x<rxd+.9?sl:0))/2,zr);
         for(const y of [sl+.45,top]) cyl(p, M.galv, .022,1.5, rxd+.75,y,zr,'x');   // ราวช่วงชานพัก-บันได จบที่เสา (ช่วงทิศตะวันตกของเสาเปิดโล่ง)
-        span(p, B, rxd-.01,rxd+1.5, 0,sl+.45, zr-.1,zr+.06); }                                         // ผนังปูนเตี้ยปิดข้างชานพักหน้าประตู (ช่วงเสาแรก-เสาที่ 2)
+        span(p, B, rxd-.01,rxd+1.5, 0,sl+.45, zr-.1,zr+.06);
+        { const bx=rxd+.75, bz0=zr+.08, bz1=bz0+.3, by0=.15, by1=.98, hw=.28, t=.015, wM=std(0xe4e6e2,.5,.2), hM=std(0x111214,.65,.1);   // FUEL_FILL_BOX: fuel receiving cabinet (portrait, like the photo), glass door showing the coiled hose inside
+          span(p, wM, bx-hw,bx+hw, by0,by1, bz0,bz0+t); span(p, wM, bx-hw,bx-hw+t, by0,by1, bz0,bz1); span(p, wM, bx+hw-t,bx+hw, by0,by1, bz0,bz1);   // back + side panels
+          span(p, wM, bx-hw,bx+hw, by0,by0+t, bz0,bz1); span(p, wM, bx-hw-.025,bx+hw+.025, by1,by1+.025, bz0-.01,bz1+.04);                     // bottom + overhanging top cap
+          const wx0=bx-hw+.07, wx1=bx+hw-.06, wy0=by0+.07, wy1=by1-.07;                                                                        // glass window opening in the door
+          span(p, wM, bx-hw,bx+hw, by0,wy0, bz1-t,bz1); span(p, wM, bx-hw,bx+hw, wy1,by1, bz1-t,bz1);                                         // door frame: bottom / top
+          span(p, wM, bx-hw,wx0, wy0,wy1, bz1-t,bz1); span(p, wM, wx1,bx+hw, wy0,wy1, bz1-t,bz1);                                            // door frame: left / right
+          for(const [x0,x1,y0,y1] of [[wx0-.015,wx1+.015,wy0-.015,wy0],[wx0-.015,wx1+.015,wy1,wy1+.015],[wx0-.015,wx0,wy0,wy1],[wx1,wx1+.015,wy0,wy1]]) span(p, hM, x0,x1, y0,y1, bz1-.002,bz1+.003);                                                                // black rubber window gasket
+          span(p, M.glassB, wx0,wx1, wy0,wy1, bz1-.008,bz1-.004);                                                                              // clear glass
+          span(p, std(0x8e918d,.8,.1), bx-hw+t,bx+hw-t, by0+t,by1, bz0+t,bz0+t+.005);                                                         // grey interior back
+          const cx=(wx0+wx1)/2, cy=(wy0+wy1)/2;
+          mesh(p, new THREE.CylinderGeometry(.15,.15,.12,20).rotateX(Math.PI/2), std(0xb9b4a6,.7,.1), cx,cy-.03,bz0+.1);                      // hose reel drum
+          for(let i=0;i<6;i++) mesh(p, new THREE.TorusGeometry(.17+.012*(i%3),.016,8,28), hM, cx+.01*(i%2),cy-.03+.008*i,bz0+.06+.032*i);   // coiled black hose
+          bar(p, hM, V(cx+.12,cy+.12,bz0+.2), V(cx+.08,wy1+.02,bz0+.15), .016); bar(p, hM, V(cx-.15,cy-.12,bz0+.22), V(cx-.05,wy0+.01,bz0+.24), .016);   // loose hose ends
+          span(p, M.galv, bx-hw-.012,bx-hw, cy-.05,cy+.05, bz1-.04,bz1-.02); span(p, M.galv, bx-hw-.03,bx-hw-.012, cy-.015,cy+.015, bz1-.06,bz1); // side latch handle
+          for(const x of [bx-hw+.06,bx+hw-.06]) span(p, M.galv, x-.025,x+.025, by0-.04,by0, zr+.06,bz1-.03);                                // wall brackets (box floats 15 cm above the ground)
+          span(p, std(0xa9aca8,.6,.3), bx+hw+.06,bx+hw+.24, by0+.38,by0+.6, zr+.06,zr+.16);                                                    // small grey junction box on the wall beside the cabinet
+          bar(p, std(0x3d8a93,.5,.2), V(bx-hw,by1-.12,bz0+.12), V(rxd-.25,by1-.12,bz0+.12), .025); } }                                         // blue-green pipe along the wall (east), entering the cabinet top-left
+                                         // ผนังปูนเตี้ยปิดข้างชานพักหน้าประตู (ช่วงเสาแรก-เสาที่ 2)
       bar(p, M.galv, V(rxd,ry-.1,rz0+.03), V(xb,ry-.1,rz0+.03), .025);                                // ท่อร้อยสายใต้ฝ้า
       span(p, M.white, rxd+.6,rxd+.8, ry-.03,ry, (rz0+rz1)/2-.3,(rz0+rz1)/2+.3); }                      // โคมไฟ
     span(p, M.white, xa,xb, ah-.57,ah-.55, za,zp);
