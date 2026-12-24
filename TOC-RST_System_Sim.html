@@ -2190,7 +2190,7 @@ function buildingBack(p){
     const rz0=zb-3.1, rz1=zb-.4, rd=1.8, rx=xb-rd, ry=ah-.35;
     const rxd=rx-1.5;                                                                     // ประตูและบันไดยุบลึกเข้าไปอีก ปลายบันไดเสมอผนังที่ยุบ (แบบรูปถ่าย)
     S2(B, rx-.25,rx, 0,ah, zp,rz0); S2(B, rxd-.25,rxd, 0,ah, rz0-.25,zb); S2(B, rxd-.25,rx, 0,ah, rz0-.25,rz0); S2(B, xa,rx, 0,ah, zp,zp+.25); S2(B, xa,rxd, 0,ah, zb-.25,zb);   // ห้อง Generator ภายในกลวง: ผนังรอบห้อง
-    S2(B, rxd,rx, ry,ah, rz0,zb); S2(B, xb-.4,xb, 0,ah, rz1,zb); S2(B, rx,xb, ry,ah, zp,zb); S2(B, xa-.03,xa+.2, ah-.4,ah, zp,zb);   // ผนังฝั่งทางเดินข้างยุบเข้าไปทั้งแนว (แบบรูปถ่าย) เหลือคานชายคายื่นด้านบน และเสามุม
+    S2(B, rxd,rx, ry,ah, rz0,zb); S2(B, rxd+1.5,rxd+1.9, 0,ah, rz1,zb); S2(B, rx,xb, ry,ah, zp,zb); S2(B, xa-.03,xa+.2, ah-.4,ah, zp,zb);   // ผนังฝั่งทางเดินข้างยุบเข้าไปทั้งแนว (แบบรูปถ่าย) เหลือคานชายคายื่นด้านบน และเสามุม
     { span(p, B, xb-.35,xb, 0,ry, zp,zp+.35); span(p, M.conc, rx,xb, 0,.04, zp,rz0);                             // เสาปลายด้านทางเดินลอด พื้นปูนใต้ชายคา
       span(p, M.white, rx,xb-.02, ry-.02,ry, zp,rz0);                                                            // ฝ้าใต้ชายคา
       for(let z=zp+1.0;z+1.6<rz0-.3;z+=1.75){ span(p, M.louv, rx,rx+.03, .45,ry-.45, z,z+1.6); for(const zz of [z,z+1.56]) span(p, M.white, rx,rx+.05, .45,ry-.45, zz,zz+.04); }   // แผงเกล็ดระบายอากาศบนผนังที่ยุบเข้าไป
@@ -2200,7 +2200,7 @@ function buildingBack(p){
       for(const z of [zp+.6,(zp+rz0)/2]) span(p, M.white, rx+.6,rx+.9, ry-.03,ry-.02, z-.25,z+.25); }            // โคมไฟใต้ชายคา
     S2(B, xa,xb, ah-.55,ah, za,zp);
     { const sl=.6, dz0=rz0+.5, dz1=dz0+1.0, dM=std(0x7d858c,.5,.4);
-      span(p, M.conc, rxd,xb-.4, 0,.04, rz0,zb); span(p, M.white, rxd,rx, ry-.02,ry, rz0,zb); span(p, M.conc, xb-.4,xb, 0,.04, rz0,rz1);                                                         // พื้นช่องเว้า
+      span(p, M.conc, rxd,xb-.4, 0,.04, rz0,zb); span(p, M.white, rxd,rx, ry-.02,ry, rz0,zb); span(p, M.conc, xb-.4,xb, 0,.04, rz0,zb);                                                         // พื้นช่องเว้า
       span(p, M.conc, rxd-.01,rxd+.9, 0,sl, rz0,zb);                                                   // ชานพักหน้าประตู
       for(let i=0;i<2;i++) span(p, M.conc, rxd+.9+i*.3,rxd+1.2+i*.3, 0,sl-(i+1)*.2, rz0,zb);            // ขั้นบันไดลง
       span(p, dM, rxd-.05,rxd, sl,sl+2.1, dz0,dz1);                                                      // ประตูเหล็ก
@@ -2212,8 +2212,8 @@ function buildingBack(p){
       span(p, M.galv, rxd,rxd+.04, sl+1.75,ry-.1, dz1+.51,dz1+.54);
       // ราวกั้นช่องเปิดฝั่งปลายอาคาร (ใต้บันไดเหล็ก)
       { const zr=zb-.06, top=sl+1.0;
-        for(const x of [rxd+.05,rxd+.85,rxd+1.5,xb-.45]) cyl(p, M.galv, .025,top-(x<rxd+.9?sl:0), x,(top+(x<rxd+.9?sl:0))/2,zr);
-        for(const y of [sl+.45,top]) cyl(p, M.galv, .022,xb-.4-rxd, (rxd+xb-.4)/2,y,zr,'x');
+        for(const x of [rxd+.05,rxd+.85,rxd+1.95,(rxd+1.9+xb)/2,xb-.05]) cyl(p, M.galv, .025,top-(x<rxd+.9?sl:0), x,(top+(x<rxd+.9?sl:0))/2,zr);
+        for(const y of [sl+.45,top]) cyl(p, M.galv, .022,xb-rxd, (rxd+xb)/2,y,zr,'x');
         span(p, B, rxd-.01,rxd+1.5, 0,sl+.45, zr-.1,zr+.06); }                                         // ผนังปูนเตี้ยปิดข้างชานพักหน้าประตู (ช่วงเสาแรก-เสาที่ 2)
       bar(p, M.galv, V(rxd,ry-.1,rz0+.03), V(xb,ry-.1,rz0+.03), .025);                                // ท่อร้อยสายใต้ฝ้า
       span(p, M.white, rxd+.6,rxd+.8, ry-.03,ry, (rz0+rz1)/2-.3,(rz0+rz1)/2+.3); }                      // โคมไฟ
