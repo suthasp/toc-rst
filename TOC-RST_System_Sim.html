@@ -445,7 +445,7 @@ const glow = (m, k) => { m.defines=Object.assign({},m.defines,{USE_GLOW:k.toFixe
 // เทียนบูชา: เชิงทอง ลำเทียน ไส้เทียน เปลวไฟตอนกลางคืน  (x,y,z) = จุดที่วางเทียน, r = รัศมี, h = ความสูง, red = เทียนแดง
 const candle = (() => { let k; return (p,x,y,z,r,h,red) => { k = k || {b:std(0xdcaa2e,.28,.85), r:glow(std(0xd2222a,.5,0),.35), y:glow(std(0xf3c645,.5,0),.55), w:std(0x2a2420,.9,0)};
   cyl(p, k.b, r*1.8,.02, x,y+.01,z); cyl(p, red?k.r:k.y, r,h, x,y+h/2,z); cyl(p, k.w, .004,.025, x,y+h+.01,z); CANDLES.push([p,new THREE.Vector3(x,y+h+.02,z)]); }; })();
-const ROOMS = [], GENRM = {}, GENEX = [], GENS = [];                      // GENEX: ปากท่อไอเสีย Generator [กลุ่ม, จุด, ทิศ] 0=No.7 1=No.6 2=No.5 3=GEN.8 (ตู้)                                                          // ห้องที่มองเห็นข้างใน: ส่องสว่างทั้งห้อง [กลุ่ม, x0,z0,x1,z1]
+const ROOMS = [], GENRM = {}, GENEX = [], GENS = [], EXH_YT = [5.0,5.33,5.66,5.99,6.32,6.65,7.0];   // EXH_YT: ความสูงท่อไอเสียช่วงวิ่งเข้าท่อตั้ง 7 ท่อ (No.5×2 No.6×2 No.7×2 GEN.8)                      // GENEX: ปากท่อไอเสีย Generator [กลุ่ม, จุด, ทิศ] 0=No.7 1=No.6 2=No.5 3=GEN.8 (ตู้)                                                          // ห้องที่มองเห็นข้างใน: ส่องสว่างทั้งห้อง [กลุ่ม, x0,z0,x1,z1]
 const gLouv = tex(cv(64,128,(g,w,h)=>{ g.fillStyle='#2a2d30'; g.fillRect(0,0,w,h); for(let y=0;y<h;y+=32){ g.fillStyle='#8d9296'; g.fillRect(0,y,w,9); g.fillStyle='#54585c'; g.fillRect(0,y+9,w,7); } }), true);
 const gLouv2 = tex(cv(32,128,(g,w,h)=>{ g.fillStyle='#fff'; g.fillRect(0,0,w,h); for(let y=0;y<h;y+=8){ g.fillStyle='#b5b5b5'; g.fillRect(0,y,w,3); } }), true);
 const gRib = tex(cv(64,64,(g,w,h)=>{ g.fillStyle='#fff'; g.fillRect(0,0,w,h); for(let y=0;y<h;y+=16){ g.fillStyle='#8f8f8f'; g.fillRect(0,y,w,5); g.fillStyle='#cfcfcf'; g.fillRect(0,y+5,w,3); } }), true);
@@ -1830,7 +1830,7 @@ function buildingBack(p){
     span(p, M.gap, a,b, f-.3,h-.3, Z,Z+.01);
     for(let k=1;k<=3;k++) for(const y of [k*f+.5,k*f+1.0]) span(p, M.galv, a,b, y-.025,y+.025, Z+.5,Z+.55);
     for(let k=1;k<=3;k++) span(p, B, a-.1,b+.1, k*f-.25,k*f+.05, Z,Z+.6);
-    for(let i=0;i<n;i++){ const x=a+.35+i*(b-a-.7)/Math.max(1,n-1); pipe(x,Z+.3,a===7.0&&i<2?(i?6.2:6.7):a===10.6&&i===1?7.3:4.8,H+1.3+(i%2)*.5); if(a===7.0&&i<2 || a===10.6&&i===1) GENEX[a===7.0?i:3]=[p, V(x,H+1.3+(i%2)*.5+.47,Z+.68), V(0,.45,.9)]; }   // 2 ท่อแรกต่อจากท่อไอเสีย Generator
+    for(let i=0;i<n;i++){ const x=a+.35+i*(b-a-.7)/Math.max(1,n-1); const k=a===7.0?i:5+i; pipe(x,Z+.3,EXH_YT[k]+.3,H+1.3+(i%2)*.5); GENEX.push([p, V(x,H+1.3+(i%2)*.5+.47,Z+.68), V(0,.45,.9)]); }   // ท่อตั้งทั้ง 7 รับท่อไอเสีย Generator (ดู EXH_YT)   // 2 ท่อแรกต่อจากท่อไอเสีย Generator
   }
   for(const k of [1,2,3]) win(13.0,14.6, k*f+1.2,k*f+2.6);
   span(p, M.louv, 12.8,x1+.2, 2*f+.5,H+1.6, Z+.05,Z+.45);
@@ -2181,6 +2181,7 @@ function buildingBack(p){
   // ── อาคาร 1 ชั้นติดตัวตึก เต็มพื้นที่ข้างลานจอด: ผนังเกล็ดระบายอากาศ โครงเหล็กรับท่อลมใหญ่ ดาดฟ้าวาง CDU มีราวกันตก
   {
     const xa=xg1+.35, xb=x1+5.5, za=Z-2.0, zb=Z+13.5, ah=4.2, yc=ah-.25;   // yc: ระดับตัดหลังคาเมื่อดูภายในห้อง Generator (ผนังแยกชิ้นที่ yc)
+    const GX=[];   // จุดออกท่อไอเสียในห้อง Generator [x,z]
     const S2=(m,x0,x1,y0,y1,z0,z1)=>{ if(y0<yc&&y1>yc){ span(p,m,x0,x1,y0,yc,z0,z1); span(p,m,x0,x1,yc,y1,z0,z1); } else span(p,m,x0,x1,y0,y1,z0,z1); };   // za: ขยายห้อง Gen ไปทางทิศใต้ชิดตึก (ห้อง Gen อยู่กับที่ ไม่ตาม ANX ที่เลื่อน Generator/MDB/Day Tank +0.5)
              // กว้างจากแท่งกระจกช่องบันไดถึงขอบทางเท้าข้าง
     // ทางเดินลอดใต้อาคารชิดผนังตึกใหญ่ ทะลุจากลานจอดไปถนนด้านหลัง: พื้นปูกระเบื้อง เพดานและโคมไฟ
@@ -2294,7 +2295,7 @@ function buildingBack(p){
           tube(q, E, [V(e0+.3,2.25,cz+s*.3),V(e0+.7,2.6,cz+s*.22),V(e1-1.25,2.62,cz+s*.18)], .1, 14); }    // ท่ออากาศจากหม้อกรองเข้าเทอร์โบ
         span(q, sk, e1-1.45,e1-.1, 2.22,2.3, cz-.3,cz+.3);                                                 // แท่นยึดหม้อกรอง
         for(const x of [e1-1.1,e1-.45]){ cyl(q, M.galv, .32,.7, x,2.65,cz,'z'); for(const s of [-1,1]) cyl(q, sk, .33,.05, x,2.65,cz+s*.34,'z'); }   // หม้อกรองอากาศกลม 2 ลูก
-        cyl(q, E, .1,el, em,1.98,cz,'x'); cyl(q, M.steel, .16,.4, e0+.25,2.3,cz);                           // ท่อร่วมไอดี ท่อออกไอเสีย
+        cyl(q, E, .1,el, em,1.98,cz,'x'); for(const s of [-1,1]) cyl(q, M.steel, .12,.3, e0+.25,2.36,cz+s*.36);   // ท่อออกไอเสียบนเทอร์โบ 2 ตัว                           // ท่อร่วมไอดี ท่อออกไอเสีย
         cyl(q, E, .64,.28, e1+.14,1.06,cz,'x');                                                           // เสื้อล้อช่วยแรง
         const a0=e1+.28, a1=x1-.15, ar=Math.min(w-.12,.92), ay=.42+ar;                                      // ไดชาร์จ ฝาท้าย กล่องต่อสาย
         cyl(q, E, ar,a1-a0, (a0+a1)/2,ay,cz,'x'); cyl(q, E, ar*.8,.12, a1+.06,ay,cz,'x');
@@ -2306,19 +2307,16 @@ function buildingBack(p){
         span(p, sk, px0,px1, .7,2.05, pz0,pz1); span(p, scr, px1,px1+.01, 1.55,1.82, pz0+.1,pz1-.1);
         for(const [z,c] of [[pz0+.13,0x1fbf4a],[pz0+.21,0xd8262c]]) cyl(p, std(c,.4,0), .025,.02, px1+.01,1.4,z,'x');
         const Wd=W+.3, d0=xa+.2, d1=xa+1.4;                                                                // กล่องลดเสียงลมร้อน + ท่อสอบต่อหม้อน้ำ
-        span(p, M.duct, d0,d1, py-.1,ah-.45, cz-Wd/2,cz+Wd/2); span(p, M.louv, d1,d1+.01, py+.1,ah-.65, cz-Wd/2+.15,cz+Wd/2-.15);
-        frust(M.duct, d1,[py,ah-.55,cz-Wd/2+.05,cz+Wd/2-.05], x0-.02,[.45,H-.05,cz-w,cz+w]);
-        tag(t1,t2, Wd-.4,(Wd-.4)*.5, (d0+d1)/2,ah-.44,cz, 0,true);
+        span(p, M.duct, d0,d1, py-.1,3.3, cz-Wd/2,cz+Wd/2); span(p, M.louv, d1,d1+.01, py+.1,3.1, cz-Wd/2+.15,cz+Wd/2-.15);
+        frust(M.duct, d1,[py,3.2,cz-Wd/2+.05,cz+Wd/2-.05], x0-.02,[.45,H-.05,cz-w,cz+w]);
+        tag(t1,t2, Wd-.4,(Wd-.4)*.5, (d0+d1)/2,3.31,cz, 0,true);
         return e0+.25; };
       const z7=zb-3.25, z6=zb-6.6, z5=zb-11.05, ze0=zb-1.1, ze1=zb-1.6;
       const xt7=gset(z7, xa+2.35, 6.0, 2.0, 'GEN No.7','2000 KVA');                                     // Cummins ทั้ง 3 เครื่อง
       const xt6=gset(z6, xa+2.6, 6.6, 2.2, 'GEN No.6','2500 KVA');
       const xt5=gset(z5, xa+2.6, 6.6, 2.2, 'GEN No.5','2500 KVA');
-      // ท่อไอเสีย: No.7 / No.6 ขึ้นแนวเพดานแล้วออกผนังเกล็ดต่อท่อด้านนอก  No.5 ขึ้นทะลุหลังคา (ช่องระหว่างแถว CDU)
-      tube(p, M.steel, [V(xt7,2.45,z7),V(xt7,3.3,z7),V(xt7,3.6,z7+.35),V(xt7,3.6,ze0-.35),V(xt7-.35,3.6,ze0),V(xa+1.1,3.6,ze0),V(xa+.55,3.9,ze0),V(xa+.2,3.98,ze0)], .14, 90);
-      tube(p, M.steel, [V(xt6,2.45,z6),V(xt6,2.9,z6),V(xt6+.3,3.18,z6+.2),V(xt6+.55,3.2,z6+.55),V(xt6+.55,3.2,ze1-.35),V(xt6+.2,3.2,ze1),V(xa+1.1,3.2,ze1),V(xa+.55,3.75,ze1),V(xa+.2,3.98,ze1)], .14, 100);
-      { const zs=za+3.6+.54+.25; tube(p, M.steel, [V(xt5,2.45,z5),V(xt5,3.0,z5),V(xt5,3.3,zs),V(xt5,ah+2.0,zs)], .14, 40); cyl(p, M.steel, .2,.08, xt5,ah+2.06,zs); GENEX[2]=[p, V(xt5,ah+2.12,zs), V(0,1,0)]; }
-      for(const [x,z] of [[xt7,z7],[xt6,z6],[xt5,z5]]) cyl(p, M.galv, .17,.3, x,2.68,z);                     // ท่ออ่อน (bellows)
+      // ท่อไอเสีย เครื่องละ 2 ท่อ (เทอร์โบซ้าย-ขวา): ท่ออ่อนแล้วขึ้นแนวเพดาน วิ่งออกผนังเกล็ดฝั่งลานจอด ไปต่อท่อด้านนอก (GX เรียงตาม z ใช้ต่อในส่วนท่อด้านนอก)
+      for(const [x,z] of [[xt5,z5],[xt6,z6],[xt7,z7]]) for(const s of [-1,1]){ cyl(p, M.galv, .14,.3, x,2.66,z+s*.36); GX.push([x,z+s*.36]); }
       // ตู้ GB และกล่องแบตเตอรี่ BB
       for(const [t,x0,x1,z0,z1] of [['GB.17',15.8,16.6,z7-1.85,z7-.95],['GB.16',15.8,16.6,z6-2.25,z6-1.45],['GB.15',13.0,14.2,iz0,iz0+.35]]){
         const gx0=x0, gx1=x1;
@@ -2368,16 +2366,15 @@ function buildingBack(p){
     }
     span(p, M.galv, fx-.08,fx+.08, dy,dy+.16, za,zb);                                    // คานบนตามแนวเสา
     for(let z=zp+.2;z<=zb;z+=2.4) span(p, M.galv, fx,xa, dy,dy+.14, z-.05,z+.05);          // คานยึดเข้าผนัง
-    // ท่อไอเสีย Generator 3 ท่อ: ออกจากห้อง Generator ปลายอาคาร วางบนคานเหล็ก แล้วโค้งขึ้นไปต่อท่อที่ขึ้นดาดฟ้า (ท่อนอกสุดข้ามไปช่องท่อขวา)
-    for(let i=0;i<3;i++){   // zn: แนวท่อตั้งขึ้นดาดฟ้า ชิดผนังตึก (อิง Z0)
-      const xl=i===2?xa-1.8:xa-(i?.9:1.35), yr=dy+.28, ze=zb-[1.1,1.6,.6][i], zn=Z0+(i===1?1.35:.95), yt=[6.4,5.9,7.0][i], xr=(i===2?12.25:7.35+i*.475)-AX;   // xr: แนวท่อตั้งบนผนังตึก (กลุ่มตึกไม่ได้เลื่อนตาม AX จึงชดเชย)
-      const yg=MDB.y0+3.4;                                                                                       // ระดับท่อช่วงที่พาดเหนือหลังคาตู้ Generator แล้วลดระดับลงมาบนคานเหล็ก (แบบรูปถ่าย)
-      const far = i===2 ? [V(1.3,MDB.y0+3.1,Z+18.45),V(1.3,yg-.12,Z+18.45),V(1.6,yg,Z+18.45),V(xl-.35,yg,Z+18.45),V(xl,yg,Z+18.1),V(xl,yg,Z+17.0),V(xl,yg-.06,Z+16.6),V(xl,yr+.05,Z+15.6),V(xl,yr,Z+15.2),V(xl,yr,zb+1)]   // ท่อนอกสุดวิ่งไปบนตู้ Generator เลี้ยวซ้ายลงหลังคาข้างฝาครอบ
-        : [V(xa+.2,3.98,ze),V(xa-.3,3.98,ze),V(xl+.15,3.98,ze),V(xl,yr-.1,ze-.15),V(xl,yr,ze-.4)];
-      if(i===2){ span(p, M.galv, xl-.06,xl+.06, 0,yr-.14, zb+1.7,zb+1.82); span(p, M.galv, xl-.25,xl+.25, yr-.18,yr-.14, zb+1.6,zb+1.92); }
-      tube(p, M.steel, [...far,V(xl,yr,(ze+zn)/2),
-        V(xl,yr,zn+.4),V(xl,yr+.15,zn+.05),V(xl,yr+.45,zn),V(xl,yt-.3,zn),V(xl+.25,yt,zn),V(xr-.3,yt,zn),V(xr,yt,zn-.25),V(xr,yt+.05,Z0+.6),V(xr,yt+.3,Z0+.3)], .14, 160);
-    }
+    // ท่อไอเสีย Generator: GEN No.5/6/7 เครื่องละ 2 ท่อ (GX เรียงตาม z) ออกผนังเกล็ด วางบนคานเหล็กเรียงเป็นแนว ท่อที่ออกไกลกว่าอยู่แนวนอกกว่า (ไม่ตัดกัน)
+    //   ถึงข้างตึกใหญ่ตั้งขึ้น แล้ววิ่งเข้าท่อตั้งบนผนังตึก (ช่องซ้าย 5 ท่อ ช่องขวา 2 ท่อ) ความสูงช่วงวิ่งเข้า EXH_YT  ท่อนอกสุด = GEN.8 จากตู้ วิ่งมาบนหลังคาตู้
+    { const yr=dy+.28, zn=Z0+.95, XR=[7.35,7.825,8.3,8.775,9.25,10.95,12.25].map(x=>x-AX);   // XR: แนวท่อตั้งบนผนังตึก (กลุ่มตึกไม่ได้เลื่อนตาม AX จึงชดเชย)
+      const tail=(xl,k)=>{ const yt=EXH_YT[k], xr=XR[k]; return [V(xl,yr,zn+.4),V(xl,yr+.15,zn+.05),V(xl,yr+.45,zn),V(xl,yt-.3,zn),V(xl+.25,yt,zn),V(xr-.3,yt,zn),V(xr,yt,zn-.25),V(xr,yt+.05,Z0+.6),V(xr,yt+.3,Z0+.3)]; };
+      GX.forEach(([xt,ze],k) => { const xl=xa-.3-.27*k;
+        tube(p, M.steel, [V(xt,2.78,ze),V(xt,3.4,ze),V(xt-.3,3.7,ze),V(xa+.6,3.7,ze),V(xa-.05,3.7,ze),V(xl+.12,3.78,ze),V(xl,3.98,ze-.12),V(xl,yr,ze-.4),V(xl,yr,(ze+zn)/2),...tail(xl,k)], .12, 220); });
+      const xl=xa-1.95, yg=MDB.y0+3.4, ze=zb-.6;                                                                 // GEN.8: ท่อวิ่งไปบนตู้ Generator เลี้ยวลงหลังคาข้างฝาครอบ
+      span(p, M.galv, xl-.06,xl+.06, 0,yr-.14, zb+1.7,zb+1.82); span(p, M.galv, xl-.25,xl+.25, yr-.18,yr-.14, zb+1.6,zb+1.92);
+      tube(p, M.steel, [...[V(1.3,MDB.y0+3.1,Z+18.45),V(1.3,yg-.12,Z+18.45),V(1.6,yg,Z+18.45),V(xl-.35,yg,Z+18.45),V(xl,yg,Z+18.1),V(xl,yg,Z+17.0),V(xl,yg-.06,Z+16.6),V(xl,yr+.05,Z+15.6),V(xl,yr,Z+15.2),V(xl,yr,zb+1)],V(xl,yr,(ze+zn)/2),...tail(xl,6)], .14, 160); }
     // แผ่นพื้นคอนกรีตหนา 20 ซม. ยื่นจากปลายอาคาร Gen ไปทางทิศตะวันออก ครอบท่อไอเสียช่วงต้น (ตลอดแนวคานถึงจุดท่อโค้งขึ้น)
     { const t=.2, yb=ah+.45, x0=xa-1.6, z0=Z0+1.85, z1=zb;   // z0: ต่อแผ่นยาวไปทางทิศใต้จนถึงจุดที่ท่อไอเสียโค้งขึ้นดาดฟ้าตึกใหญ่   // x0: ยื่นจากผนังแค่พ้นท่อไอเสีย 2 ท่อ (ยื่นลอย ไม่มีเสา)
       span(p, B, x0,xa, yb,yb+t, z0,z1); span(p, M.white, x0,xa, yb-.01,yb, z0+.02,z1-.02); }
