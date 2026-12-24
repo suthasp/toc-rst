@@ -2496,17 +2496,20 @@ function buildingBack(p){
       //   ท่อหุ้มฉนวนดำ 4 เส้นในราง ลงพื้นทางเดินหน้า CDU แถวแรกเป็นท่อเมนวิ่งไปทางทิศตะวันออก แยกท่อคู่ (gas/liquid) ขึ้นเหนือไปตามช่องระหว่างแถวตั้ง CDU
       //   ทุกช่องที่ 2 (แต่ละช่องจ่าย CDU 2 แถวตั้งซ้าย-ขวา) ท่อแยกเข้าตู้ฐาน CDU ทุกตัว
       //   rx0..rx1 = ความกว้างราง  ry0/ry1 = คานล่าง/บน  rz0..rz1 = ช่วงราง  NP = จำนวนท่อ  yh = ความสูงท่อเมน  yb = ท่อแยก  ys = ท่อเข้าตู้
-      { const tr=std(0x4a3b31,.6,.4), ins=std(0x1e1f21,.8,0), rx0=xa+1.45+4*2.35-.275, rx1=xa+1.45+4*2.35+.275, ry0=ah+1.5, ry1=ah+1.9, rz0=za-.05, rz1=zw+.2, NP=4;
+      { const tr=std(0x4a3b31,.6,.4), ins=std(0x1e1f21,.8,0), rx0=xa+1.45+4*2.35-.275, rx1=xa+1.45+4*2.35+.275, ry0=ah+1.5, ry1=ah+1.9, rz0=za-.05, rz1=za+3.6+(zb-zg)+1.8+.3, NP=4;   // rz1: รางยื่นเข้าช่อง CDU ที่เอาออก (แถวหน้า ตัวที่ 2 จากทิศตะวันตก)
         const T=(a,b,r=.025)=>bar(p, tr, a, b, r);
         for(const x of [rx0,rx1]) for(const y of [ry0,ry1]) T(V(x,y,rz0),V(x,y,rz1),.03);                                   // คานยาว 4 เส้น
         for(let z=rz0+.05;z<rz1;z+=.5){ for(const y of [ry0,ry1]) T(V(rx0,y,z),V(rx1,y,z));                               // คานขวาง
           for(const x of [rx0,rx1]) T(V(x,ry0,z),V(x,ry1,Math.min(z+.5,rz1)),.018); }                                      // ค้ำทแยงด้านข้าง
-        for(const x of [rx0,rx1]) span(p, tr, x-.03,x+.03, ah+.5,ry0, zw+.07,zw+.13);                                        // เสารับรางบนผนังขอบ
+        for(const x of [rx0,rx1]) for(const zc of [zw+.1,rz1-.1]) span(p, tr, x-.03,x+.03, ah+.5,ry0, zc-.03,zc+.03);          // เสารับราง: บนผนังขอบ + ปลายรางในช่อง CDU
+        for(const zc of [zw+.1,rz1-.1]) span(p, tr, rx0-.08,rx1+.08, ah+.5,ah+.53, zc-.08,zc+.08);                              // แผ่นฐานเสา
         const NC=6, NR=5, sx=2.35, s1=1.95, sz=2.3, x0c=xa+1.45, z0c=za+3.6+(zb-zg)+1.8, rzc=r=>r?z0c+s1+(r-1)*sz:z0c, bw=.72;   // ตำแหน่ง CDU (เหมือนชุด CDU ด้านบน)
         const zr=zw+.1, yh=ah+.62, yb=ah+.72, ys=ah+.98, hz=j=>zr+.28+.11*j, rr=j=>j%2?.032:.048, gaps=[0,2,4].map(k=>x0c+(k+.5)*sx);
         for(let j=0;j<NP;j++){ const x=rx0+.1+j*(rx1-rx0-.2)/(NP-1), r=rr(j), y=ry0+.03+r;
-          bar(p, ins, V(x,y,rz0-.15), V(x,y,zr-.15), r);                                                                    // ในราง ทะลุผนังตึกใหญ่
-          tube(p, ins, [V(x,y,zr-.15),V(x,y,hz(j)-.2),V(x,yh+.3,hz(j)),V(x,yh,hz(j))], r, 16);                              // โค้งลงทางเดินหน้า CDU
+          const y2=ah+.92, zs=z0c+.05;                                                                                      // y2: ระดับท่อลงจากช่อง CDU วิ่งกลับลงใต้ (ข้ามเหนือท่อเมนเส้นอื่น)
+          bar(p, ins, V(x,y,rz0-.15), V(x,y,zs-.3), r);                                                                     // ในราง ทะลุผนังตึกใหญ่ ถึงช่อง CDU
+          tube(p, ins, [V(x,y,zs-.3),V(x,y,zs-.05),V(x,y-.3,zs+.05),V(x,y2+.3,zs+.05),V(x,y2,zs-.25)], r, 20);              // โค้งลงในช่อง CDU
+          bar(p, ins, V(x,y2,zs-.25), V(x,y2,hz(j)), r); bar(p, ins, V(x,y2,hz(j)), V(x,yh,hz(j)), r);                      // วิ่งลงใต้ แล้วลงเข้าท่อเมน
           bar(p, ins, V(gaps[2]+.2,yh,hz(j)), V(gaps[0]-.2,yh,hz(j)), r); }                                                          // ท่อเมนไปทางทิศตะวันออก
         for(let x=rx0-.6;x>gaps[0];x-=1.8) span(p, tr, x-.05,x+.05, ah+.5,yh-.05, hz(0)-.08,hz(NP-1)+.08);                    // ขารองท่อเมน
         const zl=rzc(NR-1)+.15;
