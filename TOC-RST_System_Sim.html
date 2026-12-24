@@ -2246,10 +2246,15 @@ function buildingBack(p){
     const py=1.1, dz0=zp+3.35, dz1=zp+4.35;   // ประตูอยู่ช่องที่ 2
     span(p, B, xa-.25,xa, 0,py, zp,zb); span(p, M.white, xa-.27,xa, py-.04,py, zp,zb);
     for(let z=zp+.3;z<zb-1;z+=2.4){
+      if(Math.abs(z-(zp+5.1))<.01 || Math.abs(z-(zp+7.5))<.01) continue;   // ช่อง 3-4 ทำแยกด้านล่าง
       if(Math.abs(z-(zp+2.7))<.01 || Math.abs(z-(zp+12.3))<.01){ span(p, B, xa-.03,xa, py,ah-.4, z,z+2.1); }   // zp+12.3: last (6th) bay at the north end is a solid concrete wall (no louver)
       else span(p, M.louv, xa-.03,xa, py,ah-.4, z,z+2.1);
       span(p, M.white, xa-.05,xa, py,ah-.4, z+2.1,z+2.4);
     }
+    { const lz0=zp+6.1, lz1=zp+8.6;   // ช่อง 3-4 รวมเป็นผนังปูนผืนเดียว มีช่องระบายอากาศ (lz0..lz1) อยู่ตรงกลาง ผนังปูนสองข้าง
+      span(p, B, xa-.03,xa, py,ah-.4, zp+5.1,lz0); span(p, B, xa-.03,xa, py,ah-.4, lz1,zp+9.6);
+      span(p, M.louv, xa-.03,xa, py,ah-.4, lz0,lz1);
+      span(p, M.white, xa-.05,xa, py,ah-.4, zp+9.6,zp+9.9); }
     { const dM=std(0x7d858c,.5,.4);
       span(p, dM, xa-.06,xa, py,py+2.1, dz0,dz1);
       span(p, M.white, xa-.09,xa, py,py+2.2, dz0-.08,dz0); span(p, M.white, xa-.09,xa, py,py+2.2, dz1,dz1+.08); span(p, M.white, xa-.09,xa, py+2.1,py+2.2, dz0,dz1);
