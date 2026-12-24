@@ -2462,21 +2462,21 @@ function buildingBack(p){
     // แต่ละชุดมีขาเหล็ก ตู้ฐาน ช่วงสอบ และปล่องลมร้อนเหล็กชุบสังกะสีทรงเหลี่ยมสูงปากเปิดด้านบน เว้นช่องทางเดินระหว่างชุด
     { const NC=6, NR=5, sx=2.35, s1=1.95, sz=2.3, x0c=xa+1.45, z0c=za+3.6+(zb-zg)+1.8, rz=r=>r?z0c+s1+(r-1)*sz:z0c, bw=.72;
       for(let r=0;r<NR;r++) for(let k=0;k<NC;k++){ if(r===0 && k===NC-2) continue;   // removed: front-row CDU, 2nd from the west (the refrigerant pipe rack lands here)
-        const cx=x0c+k*sx, cz=rz(r), y0=ah+.06, dbl=r>0, bd=dbl?.92:.54;
-        for(const sx_ of [-1,1]) for(const sz_ of [-1,1]){ const lx=cx+sx_*(bw-.04), lz=cz+sz_*(bd-.04); span(p, M.galv, lx-.04,lx+.04, y0,y0+.4, lz-.04,lz+.04); }   // ขาเหล็ก
-        span(p, M.galv, cx-bw-.03,cx+bw+.03, y0+.36,y0+.44, cz-bd-.02,cz+bd+.02);                                  // คานรับ
-        span(p, M.cdu, cx-bw,cx+bw, y0+.44,y0+1.15, cz-bd,cz+bd);                                                  // ตู้ฐาน
-        span(p, M.cduD, cx-bw-.01,cx+bw+.01, y0+1.13,y0+1.17, cz-bd-.01,cz+bd+.01);
-        span(p, M.cduD, cx-bw-.01,cx-bw, y0+.55,y0+1.0, cz-bd+.14,cz+bd-.14);                                       // ช่องเกล็ดด้านข้าง
-        for(const [hz,hd] of dbl?[[cz-.46,.4],[cz+.46,.4]]:[[cz,.45]]){ const hx=cx, hw=.62;                       // ปล่องต่อพัดลมแต่ละตัว (คู่หน้า-หลังตามแนวทิศเหนือ)
-          const fg=new THREE.CylinderGeometry(.5*Math.SQRT2, .6*Math.SQRT2, .35, 4); fg.rotateY(Math.PI/4);
-          mesh(p, fg, M.galv, hx,y0+1.35,hz).scale.set(hw/.5,1,hd/.5);                                             // ช่วงสอบเข้าหาปล่อง
-          span(p, M.galv, hx-hw,hx+hw, y0+1.52,y0+3.05, hz-hd,hz+hd);                                              // ปล่องเหลี่ยมสูง
-          span(p, M.cduD, hx-hw-.01,hx+hw+.01, y0+1.52,y0+1.57, hz-hd-.01,hz+hd+.01);                              // หน้าแปลนต่อ
-          for(const y of [y0+2.05,y0+2.55]) span(p, M.cduD, hx-hw-.005,hx+hw+.005, y-.01,y+.01, hz-hd-.005,hz+hd+.005);   // รอยต่อแผ่น
-          span(p, M.cduD, hx-hw-.02,hx+hw+.02, y0+3.0,y0+3.07, hz-hd-.02,hz+hd+.02);                               // ขอบปาก
-          span(p, M.black, hx-hw+.06,hx+hw-.06, y0+3.06,y0+3.08, hz-hd+.06,hz+hd-.06); } }                          // ช่องเปิดด้านบน
-      for(let r=0;r<NR;r++){ const bd=r?.92:.54; for(const z of [rz(r)-bd+.04,rz(r)+bd-.04]) span(p, M.galv, x0c-1,x0c+(NC-1)*sx+1, ah+.06,ah+.1, z-.04,z+.04); } }   // รางเหล็กรับขาแต่ละแถว
+        const cx=x0c+k*sx, cz=rz(r), y0=ah+.62, yl=.45, yt=.68, dbl=r>0, bd=dbl?.92:.54, y1=y0+yl, y2=y1+yt;   // y0: บนแท่นปูน  yl: ความสูงขา  yt: ความสูงตู้ฐาน
+        for(const sx_ of [-1,1]) for(const sz_ of [-1,1]){ const lx=cx+sx_*(bw-.06), lz=cz+sz_*(bd-.06); span(p, M.cdu, lx-.05,lx+.05, y0,y1, lz-.05,lz+.05); }   // ขาตู้สีขาว
+        span(p, M.cdu, cx-bw,cx+bw, y1,y2, cz-bd,cz+bd);                                                            // ตู้ฐานคอยล์สีขาว
+        span(p, M.cduD, cx-bw-.01,cx+bw+.01, y2-.03,y2, cz-bd-.01,cz+bd+.01);                                       // ขอบบนตู้
+        span(p, M.cduD, cx-bw-.01,cx+bw+.01, y1,y1+.03, cz-bd-.01,cz+bd+.01);                                       // ขอบล่างตู้
+        for(const fz of [cz-bd-.006,cz+bd+.001]) for(let q=0;q<Math.floor((2*bw-.2)/.07);q++){ const sxq=cx-bw+.12+q*.07;   // แถวรูระบายอากาศเฉียงด้านหน้า-หลังตู้ (แบบรูปถ่าย)
+          for(const [dy,o] of [[.1,0],[.16,.025]]){ const sl=mesh(p, new THREE.BoxGeometry(.045,.018,.005), M.black, sxq+o,y1+dy,fz+.0025); sl.rotation.z=(q%2?.5:-.5); } }
+        span(p, std(0xd98a1c,.5,.3), cx-bw+.08,cx-bw+.36, y2-.2,y2-.1, cz-bd-.012,cz-bd);                         // ป้ายชื่อเครื่องสีส้ม
+        for(const [hz,hd] of dbl?[[cz-.46,.42],[cz+.46,.42]]:[[cz,.46]]){ const hx=cx, hw=bw-.04, yh0=y2, yh1=y2+1.5;  // ปล่องลมร้อนเหล็กชุบสังกะสีทรงเหลี่ยมตรง ตั้งบนตู้ฐาน
+          span(p, M.galv, hx-hw,hx+hw, yh0,yh1, hz-hd,hz+hd);
+          span(p, M.cduD, hx-hw-.01,hx+hw+.01, yh0,yh0+.05, hz-hd-.01,hz+hd+.01);                                  // หน้าแปลนต่อ
+          for(const y of [yh0+.5,yh0+1.0]) span(p, M.cduD, hx-hw-.005,hx+hw+.005, y-.012,y+.012, hz-hd-.005,hz+hd+.005);   // รอยต่อแผ่น
+          span(p, M.cduD, hx-hw-.02,hx+hw+.02, yh1-.05,yh1+.02, hz-hd-.02,hz+hd+.02);                               // ขอบปาก
+          span(p, M.black, hx-hw+.05,hx+hw-.05, yh1+.01,yh1+.03, hz-hd+.05,hz+hd-.05); } }                          // ช่องเปิดด้านบน
+      for(let r=0;r<NR;r++){ const bd=r?.92:.54; for(const z of [rz(r)-bd+.06,rz(r)+bd-.06]) span(p, B, x0c-bw-.15,x0c+(NC-1)*sx+bw+.15, ah+.5,ah+.62, z-.13,z+.13); } }   // แท่นปูนรับขา (คานปูนเตี้ยตามแนวแถว)
     // ราวกันตกบนผนังกันตก
     const zd=zb+1.1;   // zd: ขอบดาดฟ้าทิศเหนือ ยื่นเลยผนังปลายอาคารเป็นหลังคาคลุมบันไดเหล็ก (บันไดกว้าง .9)
     const zr0=za+3.6+(zb-zg)+1.8-.54-1.0;   // east railing starts at the south railing line (zr); the part south of it was removed
