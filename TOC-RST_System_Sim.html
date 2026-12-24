@@ -2484,8 +2484,11 @@ function buildingBack(p){
     { const wh=3.15, wl=2.0;   // กำแพงปูนบนดาดฟ้าสูงเท่าปลายปล่อง CDU (wh): ตลอดด้านทิศตะวันตก + หักมุมด้านทิศเหนือและใต้ข้างละ wl ม. ครอบบนกันน้ำ
       span(p, B, xb-.2,xb, ah,ah+wh, za,zd); span(p, M.galv, xb-.22,xb+.02, ah+wh,ah+wh+.04, za,zd);
       span(p, B, xb-wl,xb-.2, ah,ah+wh, za,za+.2); span(p, M.galv, xb-wl-.02,xb-.2, ah+wh,ah+wh+.04, za-.02,za+.22);
-      // ด้านทิศเหนือ: กำแพงปูนสูงตลอดแนวที่ขอบดาดฟ้ายื่น (แบบรูปถ่าย)
-      span(p, B, xa-.05,xb-.2, ah,ah+wh, zd-.2,zd); span(p, M.galv, xa-.07,xb-.2, ah+wh,ah+wh+.04, zd-.22,zd+.02); }
+      // ด้านทิศเหนือ: กำแพงปูนหักมุมยาว wl ที่มุมตะวันตก (เหมือนทิศใต้) ที่เหลือเป็นราวกันตกเหล็กแบบด้านทิศใต้ (เสาทุก 1.5 ม. ราว 2 เส้น)
+      const fz=zd-.1, fx0=xa-.05, fx1=xb-wl, fb=ah+.5;
+      span(p, B, fx1,xb-.2, ah,ah+wh, zd-.2,zd); span(p, M.galv, fx1-.02,xb-.2, ah+wh,ah+wh+.04, zd-.22,zd+.02);   // north-west corner return wall (same as south)
+      for(let x=fx0+.1;x<fx1;x+=1.5) cyl(p, M.galv, .025,1.0, x,fb+.5,fz); cyl(p, M.galv, .025,1.0, fx1-.05,fb+.5,fz);
+      for(const y of [fb+.5,fb+1.0]) cyl(p, M.galv, .025,fx1-fx0, (fx0+fx1)/2,y,fz,'x'); }
   }
   }
   // ── ด้านข้างฝั่ง x0: ท่อสแตนเลสเดินตามผนัง ช่องเกล็ดชั้นล่าง หน้าต่าง และของคลุมผ้าใบ
