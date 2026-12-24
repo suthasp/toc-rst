@@ -2214,7 +2214,7 @@ function buildingBack(p){
       { const zr=zb-.06, top=sl+1.0;
         for(const x of [rxd+.05,rxd+.85]) cyl(p, M.galv, .025,top-(x<rxd+.9?sl:0), x,(top+(x<rxd+.9?sl:0))/2,zr);
         for(const y of [sl+.45,top]) cyl(p, M.galv, .022,1.5, rxd+.75,y,zr,'x');   // ราวช่วงชานพัก-บันได จบที่เสา (ช่วงทิศตะวันตกของเสาเปิดโล่ง)
-        span(p, B, rxd-.01,rxd+1.5, 0,sl+.45, zr-.1,zr+.06);
+        span(p, B, rxd-.01,rxd+1.5, 0,sl+.45, zr-.1,zr+.075);   // zr+.075: front face 1.5 cm proud of the landing/steps face (zb) to avoid z-fighting flicker
         { const bx=rxd+.75, bz0=zr+.08, bz1=bz0+.3, by0=.15, by1=.98, hw=.28, t=.015, wM=std(0xe4e6e2,.5,.2), hM=std(0x111214,.65,.1);   // FUEL_FILL_BOX: fuel receiving cabinet (portrait, like the photo), glass door showing the coiled hose inside
           span(p, wM, bx-hw,bx+hw, by0,by1, bz0,bz0+t); span(p, wM, bx-hw,bx-hw+t, by0,by1, bz0,bz1); span(p, wM, bx+hw-t,bx+hw, by0,by1, bz0,bz1);   // back + side panels
           span(p, wM, bx-hw,bx+hw, by0,by0+t, bz0,bz1); span(p, wM, bx-hw-.025,bx+hw+.025, by1,by1+.025, bz0-.01,bz1+.04);                     // bottom + overhanging top cap
