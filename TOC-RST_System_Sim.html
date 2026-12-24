@@ -2443,16 +2443,21 @@ function buildingBack(p){
     { const t=.2, yb=ah+.45, x0=xa-1.6, z0=Z0+1.85, z1=zb;   // z0: ต่อแผ่นยาวไปทางทิศใต้จนถึงจุดที่ท่อไอเสียโค้งขึ้นดาดฟ้าตึกใหญ่   // x0: ยื่นจากผนังแค่พ้นท่อไอเสีย 2 ท่อ (ยื่นลอย ไม่มีเสา)
       span(p, B, x0,xa, yb,yb+t, z0,z1); span(p, M.white, x0,xa, yb-.01,yb, z0+.02,z1-.02); }
     // CDU บนดาดฟ้า: ตู้เหล็กชุบสังกะสีทรงสูง บนแท่นเหล็ก มีตะแกรงพัดลมด้านบน
-    // แถวชิดตึกใหญ่ (เหนือทางเดินลอด): หลังคาเมทัลชีทลอนลาดลงหาตึก แผ่นโปร่งแสง ครอบสันด้านลาน CDU และราวกันตกคั่น
-    { const r0=za+.1, r1=zp+.2, yl=ah+.12, yh=ah+.75, Lr=Math.hypot(r1-r0,yh-yl), ang=Math.atan2(yh-yl,r1-r0);
-      const shm=std(0xb4b3ab,.55,.3), rf=box(p, shm, xb-xa-.2,.05,Lr, (xa+xb)/2,(yl+yh)/2,(r0+r1)/2); rf.rotation.x=-ang;
-      for(let x=xa+.35;x<xb-.1;x+=.35){ const rb=box(p, shm, .07,.04,Lr, x,(yl+yh)/2+.035,(r0+r1)/2); rb.rotation.x=-ang; }   // ลอนสันหลังคา
-      const sk=box(p, std(0xdfe6e4,.4,.1), 1.2,.07,Lr*.8, xb-5.2,(yl+yh)/2+.03,(r0+r1)/2); sk.rotation.x=-ang;           // แผ่นโปร่งแสง
-      span(p, M.galv, xa+.1,xb-.1, yh-.04,yh+.06, r1-.08,r1+.12);                                                     // ครอบสันด้านลาน CDU
-      span(p, B, xa+.1,xb-.1, ah,yh-.02, r1+.12,r1+.3);                                                                // ผนังขอบยกด้านลาน CDU
-      const zr=za+3.6+(zb-zg)+1.8-.54-1.0;   // zr: south railing line on the CDU deck, 1.0 m clear walkway in front of the first CDU row
-      for(let x=xa+.1;x<=xb-.2;x+=1.5) cyl(p, M.galv, .025,1.04, x,ah+.58,zr); cyl(p, M.galv, .025,1.04, xb-.25,ah+.58,zr);                                       // ราวกันตกคั่น
-      for(const y of [ah+.6,ah+1.08]) cyl(p, M.galv, .025,xb-xa-.25, (xa+.05+xb-.2)/2,y,zr,'x'); }
+    // แถวชิดตึกใหญ่ (เหนือทางเดินลอด): หลังคาโค้งเมทัลชีท + ผนังขอบปูนมีราวกันตกคั่นลาน CDU
+    { const zr=za+3.6+(zb-zg)+1.8-.54-1.0;   // zr: แนวราวกันตกทิศใต้บนดาดฟ้า CDU เว้นทางเดิน 1.0 ม. หน้า CDU แถวแรก
+      // หลังคาโค้งเมทัลชีท (แบบรูปถ่าย) คลุมช่วงชิดตึกใหญ่ถึงผนังขอบราวกันตก: ด้านตึกต่ำ โค้งขึ้นสูงสุดค่อนไปทางลาน CDU แล้วงุ้มลงชนผนังขอบ
+      //   r0..rq = ขอบหลังคาแนว z  yk = ความสูงยอดโค้ง  hp = ความสูงผนังขอบ  ปลายด้านทิศตะวันออกมีเกล็ดระบายอากาศ
+      const r0=za+.1, rq=zr-.1, L=rq-r0, yk=1.3, hp=.5, x0r=xa+.05, sh=new THREE.Shape();
+      sh.moveTo(r0,0); sh.lineTo(r0,.22); sh.bezierCurveTo(r0+.2*L,yk-.05, r0+.5*L,yk+.05, r0+.75*L,yk); sh.bezierCurveTo(r0+.92*L,yk-.03, rq-.05,hp-.05, rq,hp-.2); sh.lineTo(rq,0); sh.lineTo(r0,0);
+      const rf=mesh(p, new THREE.ExtrudeGeometry(sh,{depth:xb-x0r,bevelEnabled:false,curveSegments:16}), M.sheet, xb,ah,0); rf.rotation.y=-Math.PI/2;
+      for(let x=x0r+.3;x<xb-.1;x+=.6) span(p, M.galv, x-.02,x+.02, ah,ah+.03, r0,r0+.04);                                  // หัวน็อตยึดขอบล่าง
+      const lz0=r0+.3*L, lz1=r0+.72*L;                                                                                 // เกล็ดระบายอากาศหน้าจั่วโค้งด้านทิศตะวันออก 3 ช่อง
+      span(p, M.galv, x0r-.04,x0r, ah+.68,ah+1.16, lz0-.04,lz1+.04);
+      for(let k=0;k<3;k++){ const a=lz0+k*(lz1-lz0)/3+.03, b=lz0+(k+1)*(lz1-lz0)/3-.03; span(p, M.louv, x0r-.05,x0r-.04, ah+.72,ah+1.12, a,b); }
+      // ผนังขอบปูนกั้นหลังคาโค้งกับลาน CDU มีราวกันตกเหล็กบนผนัง (เสาทุก 1.5 ม. ราว 2 เส้น)
+      span(p, B, xa-.05,xb-.2, ah,ah+hp, zr-.1,zr+.1); span(p, M.galv, xa-.07,xb-.2, ah+hp,ah+hp+.03, zr-.12,zr+.12);
+      for(let x=xa+.05;x<=xb-.2;x+=1.5) cyl(p, M.galv, .025,1.0, x,ah+hp+.5,zr); cyl(p, M.galv, .025,1.0, xb-.25,ah+hp+.5,zr);
+      for(const y of [ah+hp+.5,ah+hp+.98]) cyl(p, M.galv, .025,xb-xa-.25, (xa+.05+xb-.2)/2,y,zr,'x'); }
     // CDU เรียงเป็นตาราง 6×5 แถว (แบบรูปถ่าย): แถว 1 (ชิดตึกใหญ่) ชุดละปล่องเดียว แถว 2-5 ชุดละ 2 พัดลม 2 ปล่อง เรียงคู่ไปทางทิศเหนือ
     // แต่ละชุดมีขาเหล็ก ตู้ฐาน ช่วงสอบ และปล่องลมร้อนเหล็กชุบสังกะสีทรงเหลี่ยมสูงปากเปิดด้านบน เว้นช่องทางเดินระหว่างชุด
     { const NC=6, NR=5, sx=2.35, s1=1.95, sz=2.3, x0c=xa+1.45, z0c=za+3.6+(zb-zg)+1.8, rz=r=>r?z0c+s1+(r-1)*sz:z0c, bw=.72;
@@ -2484,8 +2489,8 @@ function buildingBack(p){
       for(const y of [ah+1.0,ah+1.48]) cyl(p, M.galv, .025,ox1-ox0, (ox0+ox1)/2,y,zb,'x');
       cyl(p, M.galv, .025,1.0, ox0+.05,ah+1.0,(zb+zb+.9)/2); for(const y of [ah+1.0,ah+1.48]) cyl(p, M.galv, .025,.9, ox0+.05,y,zb+.45,'z'); }
     { const wh=3.15, wl=2.0;   // กำแพงปูนบนดาดฟ้าสูงเท่าปลายปล่อง CDU (wh): ตลอดด้านทิศตะวันตก + หักมุมด้านทิศเหนือและใต้ข้างละ wl ม. ครอบบนกันน้ำ
-      span(p, B, xb-.2,xb, ah,ah+wh, za,zd); span(p, M.galv, xb-.22,xb+.02, ah+wh,ah+wh+.04, za,zd);
-      span(p, B, xb-wl,xb-.2, ah,ah+wh, za,za+.2); span(p, M.galv, xb-wl-.02,xb-.2, ah+wh,ah+wh+.04, za-.02,za+.22);
+      const zw=za+3.6+(zb-zg)+1.8-.54-1.0-.1;   // ผนังด้านทิศตะวันตกเริ่มที่ผนังขอบราวกันตกทิศใต้ (ส่วนเหนือหลังคาโค้งเอาออก)
+      span(p, B, xb-.2,xb, ah,ah+wh, zw,zd); span(p, M.galv, xb-.22,xb+.02, ah+wh,ah+wh+.04, zw,zd);
       // ด้านทิศเหนือ: กำแพงปูนหักมุมยาว wl ที่มุมตะวันตก (เหมือนทิศใต้) ที่เหลือเป็นราวกันตกเหล็กแบบด้านทิศใต้ (เสาทุก 1.5 ม. ราว 2 เส้น)
       const fz=zd-.1, fx0=xa-.05, fx1=xb-wl, fb=ah+.5;
       span(p, B, fx1,xb-.2, ah,ah+wh, zd-.2,zd); span(p, M.galv, fx1-.02,xb-.2, ah+wh,ah+wh+.04, zd-.22,zd+.02);   // north-west corner return wall (same as south)
