@@ -156,8 +156,11 @@ html,body{height:100%;overflow:hidden;background:#a9c4de;color:var(--ink);font-f
     <dt data-en="Brand">ยี่ห้อ</dt><dd id="gBrand"></dd>
     <dt data-en="Rating">พิกัด</dt><dd id="gKva"></dd>
     <dt data-en="Max power">กำลังสูงสุด</dt><dd id="gKw"></dd>
+    <dt data-en="Actual load">โหลดใช้งานจริง</dt><dd id="gLoad"></dd>
+    <dt data-en="Supplies">จ่ายให้</dt><dd id="gEmdb"></dd>
+    <dt data-en="Backs up">สำรองให้</dt><dd id="gTr"></dd>
     <dt data-en="Voltage">แรงดัน</dt><dd>400 / 230 V</dd>
-    <dt data-en="Location">ที่ตั้ง</dt><dd data-en="MSC 1F">MSC ชั้น 1</dd>
+    <dt data-en="Location">ที่ตั้ง</dt><dd id="gLoc"></dd>
     <dt data-en="Status">สถานะ</dt><dd id="gStat"></dd>
   </dl>
 </aside>
@@ -282,6 +285,18 @@ const TR = [
   {name:'TR7', brand:'QTC', kva:2000, kw:1600, mdb:'MDB12A', load:841, temp:57},
   {name:'TR8', brand:'QTC', kva:2000, kw:1600, mdb:'MDB12B', load:765, temp:54},
 ];
+// Generator GEN1–GEN8 (ตารางโหลด 15 ธ.ค. 69): load = kW ที่ใช้คิด %Gen Load ในตาราง, emdb = ตู้ที่จ่าย, tr = หม้อแปลงที่สำรองให้
+let GC=0;   // เลข GEN ที่แสดงการ์ดอยู่ (ดู gcText)
+const GEN = {
+  1:{n:'Gen1 Cummins', b:'Cummins', kva:2000, kw:1600, load:839, emdb:'EMDB12A1 + 12A2', tr:'TR7'},
+  2:{n:'Gen2 Cummins', b:'Cummins', kva:2000, kw:1600, load:574, emdb:'EMDB12B2', tr:'TR8'},
+  3:{n:'Gen3 MTU', b:'MTU', kva:1500, kw:1200, load:436, emdb:'EMDB11A', tr:'TR1'},
+  4:{n:'Gen4 Cummins 1500kVA', b:'Cummins', kva:1500, kw:1200, load:396, emdb:'EMDB11B', tr:'TR2'},
+  5:{n:'GEN No.5', b:'Cummins', kva:2500, kw:2000, load:640, emdb:'EMDB13A', tr:'TR3'},
+  6:{n:'GEN No.6', b:'Cummins', kva:2500, kw:2000, load:660, emdb:'EMDB13B', tr:'TR4'},
+  7:{n:'GEN No.7', b:'Cummins', kva:2000, kw:1600, load:620, emdb:'EMDB14B', tr:'TR6'},
+  8:{n:'GEN No.8', b:'–', kva:2000, kw:1600, load:729, emdb:'EMDB14A1 + 14A2', tr:'TR5'},
+};
 // หน่วยเป็นเมตร: x = ตามแนวหม้อแปลง, y = สูง, z = เข้าหาถนน
 const GAP = 4.4, PLINTH = 0.8, PZ = -4.8;
 const trX = i => (i - 2.5) * GAP + (i > 3 ? 0.4 : 0);
@@ -2341,7 +2356,7 @@ function buildingBack(p){
       //   x0 = หน้าหม้อน้ำ ยาว L กว้าง W ไปทาง +x   จอตู้ควบคุม (GENRM.scr) สว่างเขียวเมื่อเดินเครื่อง
       const cm=std(0x27a99c,.42,.25), sk=std(0x1c1f22,.6,.3), shr=std(0x27a99c,.45,.25,null,0,{side:THREE.DoubleSide}), fan=std(0x2a2d30,.5,.4), fanY=std(0xe3b324,.5,.1), scr=std(0x0c1612,.3,.2); scr.emissive=new THREE.Color(0x3dffa0); scr.emissiveIntensity=0; GENRM.scr=scr;
       const brand=cv(512,150,(c,W,H)=>{ c.fillStyle='#27a99c'; c.fillRect(0,0,W,H); c.fillStyle='#fff'; c.textAlign='center'; c.textBaseline='middle'; c.font='900 104px Arial,sans-serif'; c.fillText('CUMMINS',W/2,H/2+4,W-30); });
-      const gset=(cz,x0,L,W,t1,t2)=>{ const E=cm, H=2.6, x1=x0+L, w=W/2;
+      const gset=(cz,x0,L,W,t1,t2)=>{ const E=cm, H=2.6, x1=x0+L, w=W/2; (GENRM.gs||(GENRM.gs={}))[+t1.slice(-1)]={x:(x0+x1)/2, z:cz};   // gs: ตำแหน่งเครื่อง (ปุ่ม GEN No.5–7)
         span(p, M.conc, x0-.3,x1+.3, 0,.15, cz-w-.3,cz+w+.3);                                              // แท่นปูน
         span(p, sk, x0-.05,x1, .15,.42, cz-w,cz+w);                                                        // แชสซีดำ (ถังน้ำมันในฐาน)
         const q=new THREE.Group(); p.add(q);                                                            // ส่วนที่สั่นตอนเดินเครื่อง (แยกจากอาคาร ดู genMov)
@@ -3504,7 +3519,7 @@ function mscGround(p){
     // ท่อลมร้อนหน้าหม้อน้ำถึงผนัง (GEN1/2 มีกล่องลดเสียงตามแบบ)
     if(att){ const xa=mx(700), aw=1.6; span(q, M.duct, xw,xa, .2,2.95, cz-aw,cz+aw); frust(q, M.duct, xa,[.45,2.85,cz-aw+.1,cz+aw-.1], x0-.02,[.45,H-.05,cz-w,cz+w]); lab(t, xw+.2,xa-.2,cz-aw+.1,cz+aw-.1, fl+2.96, true); }
     else { frust(q, M.duct, xw,[.3,2.9,cz-1.2,cz+1.2], x0-.02,[.45,H-.05,cz-w,cz+w]); lab(t, xw+.1,x0-.6,cz-1.1,cz+1.1, fl+2.92, true); }
-    MSC.gens.push({n, x:(x0+x1)/2, z:cz, b:B===MT?'MTU':'Cummins', kva:+t.match(/(\d+) kVA/)[1]}); }   // b/kva ใช้แสดงการ์ด GEN (gcard)
+    MSC.gens.push({n, no:+n[3], x:(x0+x1)/2, z:cz}); }   // no: เลขเครื่อง ใช้ดึงข้อมูลการ์ดจาก GEN
   // ตู้ GB / TIE / GB13 / GB.14 / ตู้ควบคุมชิดผนัง / กล่องลดเสียงลมเข้า ตามแบบ
   for(const [a0,a1,b0,b1,h,t,m] of [[3193,3268,718,765,2.1,'GB1',M.cab],[3193,3268,767,803,2.1,'',M.cab],[3193,3268,805,850,2.1,'TIE',M.cab],[3193,3268,852,900,2.1,'GB2',M.cab],
       [3215,3268,903,955,2.1,'',M.cab],[3215,3268,957,1010,2.1,'GB13',M.cab],[3215,3268,1012,1062,2.1,'GEN3',M.cab],[3215,3268,1064,1115,2.1,'',M.cab],[2870,2937,1007,1062,1.6,'GB.14',M.cab],
@@ -5630,7 +5645,7 @@ const genCut = (() => { GENRM.c=GENRM.p.localToWorld(V(GENRM.cx,0,GENRM.cz));   
   bldG.traverse(o => { if(o.isMesh) Object.assign(o.material, {clippingPlanes:planes, clipIntersection:true, clipShadows:true}); });
   const c = {on:false, R:null, set(v, R=GENRM){ if(v) fit(R); const ch=c.on!==v || (v && c.R!==R); c.on=v; c.R=v?R:null; renderer.localClippingEnabled=v;
     $('bGen').setAttribute('aria-pressed', v && R===GENRM); $('bMsc').setAttribute('aria-pressed', v && R===MSC.R);
-    document.querySelectorAll('.gn').forEach((b,k) => b.setAttribute('aria-pressed', v && R===MSC.R && MSC.k===k)); if(typeof gcText==='function') gcText();
+    if(typeof gcText==='function') gcText();
     if(ch){ renderer.shadowMap.needsUpdate=true; dirty=true; } }};
   return c; })();
 // ── คนเดินไปมาในลานจอดหลังตึก และคนเดินไปขึ้นรถแล้วขับออก (ไม่ bake รวมกับอาคาร)
@@ -6128,7 +6143,7 @@ function setLang(){
 $('bLang').onclick = () => { en = !en; try{ localStorage.setItem('tr3d-lang', L('th','en')); }catch(e){} setLang(); };
 function select(i, instant, view){
   if(golf.run) golf.run.cam=false;                                   // กดปุ่มมุมมองอื่นระหว่างรถกอล์ฟวิ่ง: เลิกตามรถ
-  sel = i; touched = false; baseView = null; genCut.set(false); MSC.k=-1; $('gcard').hidden=true;
+  sel = i; touched = false; baseView = null; MSC.k=-1; GC=0; genCut.set(false);
   document.querySelectorAll('.tr').forEach((b,k) => b.setAttribute('aria-pressed', k===i));
   $('card').hidden = i < 0;
   if(i >= 0){
@@ -6179,23 +6194,29 @@ $('bCC').onclick = () => {
   touched = true;
 };
 // ดูภายในห้อง Generator (ใต้ดาดฟ้า CDU): ตัดหลังคาออก มองลงจากฝั่งทางเดินข้าง (ตะวันตก) หันไปทางผนังเกล็ดฝั่งลานจอด เห็น GEN No.5–7 และ Day Tank  กดซ้ำเพื่อปิดหลังคาคืน
-$('bGen').onclick = () => {
-  if(genCut.on && genCut.R===GENRM){ select(-1); return; }
-  const r=clamp(19/Math.min(1,camera.aspect*1.1),19,36), c=GENRM.c;
-  select(-1, false, {x:c.x, y:.6, z:c.z, az:Math.PI/2, el:1.0, r}); genCut.set(true); touched = true;
-};
+const genRoomGo = () => { const r=clamp(19/Math.min(1,camera.aspect*1.1),19,36), c=GENRM.c;
+  select(-1, false, {x:c.x, y:.6, z:c.z, az:Math.PI/2, el:1.0, r}); genCut.set(true); touched = true; };
+$('bGen').onclick = () => { if(genCut.on && genCut.R===GENRM && !GC){ select(-1); return; } genRoomGo(); };
+// ปุ่ม GEN No.5–7: ดูเครื่องในห้อง Generator อาคารเดิมใกล้ ๆ พร้อมการ์ด / GEN No.8 ยังไม่มีในโมเดล: แสดงการ์ดอย่างเดียว
+const genGo = no => { if(no===8){ GC=8; gcText(); return; } const g=GENRM.gs[no], c=GENRM.p.localToWorld(V(g.x,0,g.z));
+  select(-1, false, {x:c.x, y:c.y+1.2, z:c.z, az:Math.PI/2+.55, el:.62, r:9.5*Math.max(1,1.2/camera.aspect)}); GC=no; genCut.set(true); touched = true; };
 // MSC_VIEW: ปุ่มดูภายในอาคาร MSC ชั้น 1 และ GEN1–GEN4 (ตัดอาคารเหนือ MSC.cut ออก แบบเดียวกับปุ่มห้อง Generator)
 const mscGo = k => { const R=MSC.R, g=MSC.gens[k], c=R.p.localToWorld(g ? V(g.x,0,g.z) : V((BLD.x0+BLD.x1)/2,0,(BLD.z0+ZN)/2));
   const v = g ? {x:c.x, y:MSC.fl+1.2, z:c.z, az:Math.PI/2+.55, el:.62, r:9.5*Math.max(1,1.2/camera.aspect)}
               : {x:c.x+2.5, y:1, z:c.z, az:Math.PI/2, el:1.25, r:clamp(50*Math.max(1,1.5/camera.aspect),50,95)};
-  select(-1, false, v); MSC.k=k; genCut.set(true, R); touched = true; gcText(); };
-// การ์ดข้อมูล GEN แบบเดียวกับการ์ด TR: แสดงเมื่อกดปุ่ม Gen1–Gen4 (กำลังสูงสุด = kVA × PF 0.8)
-function gcText(){ const g=MSC.gens[MSC.k], on=!!g && genCut.on && genCut.R===MSC.R; $('gcard').hidden=!on; if(!on) return; const f=n=>n.toLocaleString('en-US');
-  $('gName').textContent=g.n; $('gBrand').textContent=g.b; $('gKva').textContent=f(g.kva)+' kVA'; $('gKw').textContent=f(g.kva*.8)+' kW';
+  select(-1, false, v); MSC.k=k; GC=g?g.no:0; genCut.set(true, R); touched = true; };
+// การ์ดข้อมูล GEN แบบเดียวกับการ์ด TR (ข้อมูลจาก GEN): GC = เลขเครื่องที่เลือก 1–8, 0 = ไม่แสดง
+function gcText(){ const g=GEN[GC], on=!!g && (GC===8 || genCut.on && genCut.R===(GC<5 ? MSC.R : GENRM)); $('gcard').hidden=!on;
+  document.querySelectorAll('.gn').forEach(b => b.setAttribute('aria-pressed', on && +b.dataset.no===GC)); if(!on) return; const f=n=>n.toLocaleString('en-US');
+  $('gName').textContent=g.n; $('gBrand').textContent=g.b; $('gKva').textContent=f(g.kva)+' kVA'; $('gKw').textContent=f(g.kw)+' kW';
+  $('gLoad').textContent=`${f(g.load)} kW (${Math.round(g.load/g.kw*100)}%)`; $('gEmdb').textContent=g.emdb; $('gTr').textContent=g.tr;
+  $('gLoc').textContent = GC<5 ? L('MSC ชั้น 1','MSC 1F') : GC<8 ? L('ห้อง Generator','Generator room') : L('ยังไม่มีในโมเดล','Not in model');
   $('gStat').textContent = genRun && genRun.on ? L('เดินเครื่อง','Running') : L('พร้อมใช้งาน (Standby)','Standby'); }
 $('bMsc').onclick = () => { if(genCut.on && genCut.R===MSC.R && MSC.k<0){ select(-1); return; } setMenu(false); mscGo(-1); };
-MSC.gens.forEach((g,k) => { const b=document.createElement('button'); b.type='button'; b.className='gn'; b.textContent=g.n; b.setAttribute('aria-pressed','false');
+MSC.gens.forEach((g,k) => { const b=document.createElement('button'); b.type='button'; b.className='gn'; b.textContent=g.n; b.dataset.no=g.no; b.setAttribute('aria-pressed','false');
   b.onclick=()=>{ if(genCut.on && genCut.R===MSC.R && MSC.k===k){ mscGo(-1); return; } setMenu(false); mscGo(k); }; $('gns').appendChild(b); });
+[5,6,7,8].forEach(no => { const b=document.createElement('button'); b.type='button'; b.className='gn'; b.textContent=GEN[no].n; b.dataset.no=no; b.setAttribute('aria-pressed','false');
+  b.onclick=()=>{ if(GC===no && !$('gcard').hidden){ if(no===8){ GC=0; gcText(); } else genRoomGo(); return; } setMenu(false); genGo(no); }; $('gns').appendChild(b); });
 addEventListener('keydown', e => {
   if(e.ctrlKey||e.metaKey||e.altKey) return;
   if(!$('flp').hidden){ if(e.key==='Escape'){ floorLayout(false); canvas.focus(); } return; }   // เปิด Floor Layout อยู่: ไม่ส่งปุ่มให้โมเดล 3D
