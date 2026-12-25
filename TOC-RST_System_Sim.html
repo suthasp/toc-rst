@@ -36,6 +36,7 @@ html,body{height:100%;overflow:hidden;background:#a9c4de;color:var(--ink);font-f
 .bar button:hover{border-color:var(--ink)}
 .bar button:focus-visible{outline:3px solid #1769c2;outline-offset:2px}
 .bar .tr{font-weight:800;font-size:13.5px;padding:0 8px;background:var(--plate)}
+.bar .gn{font-weight:800;font-size:12.5px;padding:0 8px;background:#dce8f4}
 .bar button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--ink)}
 .trs{display:flex;gap:4px}
 
@@ -68,6 +69,7 @@ html,body{height:100%;overflow:hidden;background:#a9c4de;color:var(--ink);font-f
   .bar button{flex:none;height:46px;font-size:15px}
   .bar>button{text-align:left}
   .trs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.trs .tr{padding:0}
+  #gns{grid-template-columns:repeat(2,1fr)}
 }
 /* แผ่น Nameplate หม้อแปลง TR5: แผ่นสแตนเลสตัวอักษรกัด คลิกที่ช่องป้ายข้างตู้ TR5 เพื่อเปิด */
 .np{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(600px,calc(100vw - 28px));max-height:calc(100% - 40px);overflow-y:auto;z-index:3;
@@ -88,6 +90,18 @@ html,body{height:100%;overflow:hidden;background:#a9c4de;color:var(--ink);font-f
 .np .hd svg{width:44px;flex:none}
 .np u{text-decoration:none;text-transform:none}
 .np .ft{text-align:center;font-size:12px;font-weight:700;letter-spacing:1px;margin-top:6px}
+/* FLOOR_LAYOUT: หน้าต่างดูแบบผังชั้น (ภาพแบบจาก PDF) ซูม/เลื่อนได้ */
+.flp{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:rgba(18,20,24,.92)}
+.flp[hidden]{display:none}
+.flp .fh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;color:#fff;font-size:15px}
+.flp .fh b{font-size:17px;margin-right:6px}
+.flp .fh button{border:1px solid #c7ccd1;background:#f6f7f8;color:#1d2024;border-radius:6px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+.flp .fh button[aria-pressed="true"]{background:#f2c94c;border-color:#d9ac22;font-weight:700}
+.flp .fh button:focus-visible{outline:3px solid #1769c2}
+.flp .fh .sp{flex:1}
+.flp .fv{flex:1;position:relative;overflow:hidden;background:#fff;margin:0 14px 14px;border-radius:6px;cursor:grab;touch-action:none}
+.flp .fv.drag{cursor:grabbing}
+.flp .fv img{position:absolute;left:0;top:0;transform-origin:0 0;user-select:none;-webkit-user-drag:none;max-width:none}
 /* ป้ายคาถาบูชาพระพรหม: แผ่นดำขอบทองแบบป้ายจริง คลิกที่ป้ายหน้าศาลเพื่อเปิด */
 .kata{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(580px,calc(100vw - 28px));max-height:calc(100% - 40px);overflow-y:auto;z-index:3;
   background:#151517;color:#f2e6c2;border:3px solid #c9a24a;outline:1px solid #8a6a26;outline-offset:-10px;border-radius:6px;padding:26px 30px 22px;
@@ -177,6 +191,13 @@ html,body{height:100%;overflow:hidden;background:#a9c4de;color:var(--ink);font-f
   <div class="ft">Charoenchai Transformer Co.,Ltd.<br>Bangkok Thailand</div>
 </aside>
 
+<section class="flp" id="flp" role="dialog" aria-labelledby="flpT" hidden>
+  <div class="fh"><b id="flpT" data-en="Floor Layout – MSC Building">Floor Layout – อาคาร MSC</b>
+    <span id="flpFl"></span><span class="sp"></span>
+    <button id="flpOut" type="button" aria-label="ซูมออก">−</button><button id="flpIn" type="button" aria-label="ซูมเข้า">+</button>
+    <button id="flpFit" type="button" data-en="Fit">พอดีจอ</button><button id="flpX" type="button" aria-label="ปิด">✕</button></div>
+  <div class="fv" id="flpV"><img id="flpI" alt="แบบผังชั้น อาคาร MSC" draggable="false"></div>
+</section>
 <aside class="kata" id="kata" role="dialog" aria-labelledby="kataT" hidden>
   <button id="kataX" type="button" aria-label="ปิด">✕</button>
   <h3 id="kataT">คาถาบูชา องค์ท้าวมหาพรหม <small>(แบบเต็ม)</small></h3>
@@ -197,7 +218,10 @@ html,body{height:100%;overflow:hidden;background:#a9c4de;color:var(--ink);font-f
   <button id="bOffice" type="button" data-en="Office window">มองจากห้องทำงาน</button>
   <button id="bCC" type="button" data-en="Call Center window">มองจากตึก Call Center</button>
   <button id="bGen" type="button" aria-pressed="false" data-en="Generator room">ภายในห้อง Generator</button>
+  <button id="bMsc" type="button" aria-pressed="false" data-en="MSC Building 1F">อาคาร MSC ชั้น 1</button>
+  <div class="trs" id="gns"></div>
   <button id="bRun" type="button" aria-pressed="false">เดินเครื่อง Generator</button>
+  <button id="bFloor" type="button" data-en="Floor Layout">Floor Layout</button>
   <button id="bSky" type="button" data-en="Sun / Moon">ดวงอาทิตย์/ดวงจันทร์</button>
   <button id="bFence" type="button" aria-pressed="true" data-en="Show fence">แสดงรั้ว</button>
   <button id="bGate" type="button">เปิดประตู</button>
@@ -3018,6 +3042,7 @@ function buildingBack(p){
 
 // อาคาร 4 ชั้น
 function building(p){
+  const n0=p.children.length;   // MSC_GROUND: นับชิ้นก่อนสร้าง เพื่อเจาะชั้น 1 ให้กลวงตอนท้าย
   const {x0,x1,z0,z1,f,h,fin} = BLD, o=.012, H=h+1.1, nx=11.4, nz=z0+3.2, s0=39.5, rx=x1-1, B=M.bldg;
   // ตัวอาคาร: มุมถนนเว้าเป็นช่องบันได ผนังหลัง TR8 ร่นเข้าไป
   const zp=PIT.z, dk=h-PIT.d;                                                            // บ่อ CDU ด้านหน้า: พื้นดาดฟ้าต่ำกว่าหลังคา
@@ -3174,6 +3199,314 @@ function building(p){
   span(p, M.white, 9.6,10.6, 1.15,3.3, z0-.06,z0); span(p, M.glass, 10.2,10.34, 2.2,2.95, z0-.075,z0);
   const c = box(p, M.bldgD, 6.5,.05,2.4, 7.5,4.85,z0-1.1); c.rotation.x=-.2;
   for(const x of [4.5,6.5,8.5,10.5]){ tube(p, M.rust, [V(x,4.2,z0),V(x,4.53,z0-2.1)], .04, 1); tube(p, M.rust, [V(x,5.0,z0),V(x,4.57,z0-2.1)], .04, 1); }
+  mscHollow(p, n0); mscGround(p);   // อาคาร MSC ชั้น 1: เจาะกล่องอาคารให้กลวง แล้วสร้างห้องตามแบบ
+}
+
+// ── MSC_GROUND: อาคาร MSC ชั้น 1 ภายใน สร้างตามแบบ RST-2-01 GROUND FLOOR (ภาพใน Floor Layout)
+//    พิกัดในข้อมูลทุกจุดเป็น pixel ของภาพ assets/img/msc_1f_ground.png (4400×3400)  ภาพ: ด้านบน = ทิศตะวันออก (-x), ด้านขวา = ทิศใต้ (-z)
+//    mz(ix) → z, mx(iy) → x  (ขอบผนังนอกในภาพ ix 1491–3918, iy 551–2561 ตรงกับผนังนอกโมเดล)
+//    fl = ระดับพื้นชั้น 1, rf = พื้นยก (+0.80 ตามแบบ) ในห้อง MDB/UPS, top = ใต้พื้นชั้น 2, cut = ระดับที่ตัดอาคารออกตอนดูภายใน
+const MSC = {fl:.15, rf:.8, top:4.0, cut:3.4, gens:[], k:-1, R:null};
+const mz = ix => ZN-(ix-1486)/55.22, mx = iy => BLD.x0+(iy-547)/55.89;
+// พื้นที่ภายในชั้น 1 ที่ต้องเจาะกล่องอาคารทึบให้กลวง [x0,x1,z0,z1] (เว้นผนังนอก .3, ช่องเว้า/ห้อง รปภ., ช่องบันไดมุม TR8, ผนังร่น)
+const MSC_IN = [[BLD.x0+.3,14.7,27.7,58.3],[BLD.x0+.3,11.1,BLD.z0+.3,27.7],[BLD.x0+GR.w+.3,BLD.x1-.3,58.3,ZN-.3],[14.7,BLD.x1-.3,27.7,31.9],[14.7,BLD.x1-.3,39.8,58.3]];
+function mscHollow(p, n0){                                   // ตัดกล่อง span ที่สร้างใน building() ออกจากพื้นที่ภายในชั้น 1 (เหลือผนังรอบนอก)
+  const ya=-.05, yb=MSC.top;
+  for(const o of p.children.slice(n0)){
+    if(!o.isMesh || o.geometry!==UNIT || o.rotation.x || o.rotation.y || o.rotation.z) continue;
+    const s=o.scale, q=o.position; let parts=[[q.x-s.x/2,q.x+s.x/2,q.y-s.y/2,q.y+s.y/2,q.z-s.z/2,q.z+s.z/2]], hit=false;
+    for(const r of MSC_IN){ const nx=[];
+      for(const b of parts){ const x0=Math.max(b[0],r[0]), x1=Math.min(b[1],r[1]), y0=Math.max(b[2],ya), y1=Math.min(b[3],yb), z0=Math.max(b[4],r[2]), z1=Math.min(b[5],r[3]);
+        if(x1-x0<1e-4 || y1-y0<1e-4 || z1-z0<1e-4){ nx.push(b); continue; }
+        hit=true;
+        if(b[3]>y1) nx.push([b[0],b[1],y1,b[3],b[4],b[5]]); if(b[2]<y0) nx.push([b[0],b[1],b[2],y0,b[4],b[5]]);
+        if(b[0]<x0) nx.push([b[0],x0,y0,y1,b[4],b[5]]); if(b[1]>x1) nx.push([x1,b[1],y0,y1,b[4],b[5]]);
+        if(b[4]<z0) nx.push([x0,x1,y0,y1,b[4],z0]); if(b[5]>z1) nx.push([x0,x1,y0,y1,z1,b[5]]); }
+      parts=nx; }
+    if(!hit) continue;
+    p.remove(o); for(const b of parts) span(p, o.material, ...b);
+  }
+}
+function mscGround(p){
+  const G=new THREE.Group(); p.add(G);
+  const {fl,rf,top}=MSC, fr=fl+rf, R=(a0,b0,a1,b1)=>[mx(b0),mx(b1),mz(a1),mz(a0)];   // R(ix0,iy0,ix1,iy1) → [x0,x1,z0,z1]
+  const WM=std(0xe9ebe6,.85,0), RF=std(0xd3d7d2,.6,.05, tex(cv(64,64,(g,w,h)=>{ g.fillStyle='#fff'; g.fillRect(0,0,w,h); g.strokeStyle='#9aa09c'; g.lineWidth=3; g.strokeRect(0,0,w,h); }), true), .6),
+    EP=std(0x8b968c,.55,0), GY=std(0xa9aeaa,.7,0), WC=std(0xdfe4e6,.45,0), D=std(0x33383c,.55,.35), UP=std(0x2b2f34,.5,.3), PA=std(0xeef0ec,.5,.1),
+    BR=std(0x1e2124,.6,.3), BC=std(0x59616a,.5,.1), IS=std(0x9aa1a7,.5,.3), sk=std(0x1c1f22,.6,.3), fan=std(0x2a2d30,.5,.4), fanY=std(0xe3b324,.5,.1), scr=std(0x0c1612,.3,.2);
+  // ป้ายชื่อ (ตัวหนังสือรวมในภาพเดียว ลดจำนวนวัสดุ): วางราบบนหลังตู้/พื้น อ่านตามทิศของแบบ (บน = ตะวันออก)
+  const LC=document.createElement('canvas'); LC.width=LC.height=2048; const lg=LC.getContext('2d'), LT=tex(LC);
+  const LM=new THREE.MeshStandardMaterial({map:LT, roughness:.7, transparent:true, polygonOffset:true, polygonOffsetFactor:-2}); LM.userData.noCast=true; LM.userData.uv=0;
+  let nS=0, nB=0;
+  const lab=(t, x0,x1,z0,z1, y, big)=>{
+    if(!t) return; let cx, cy; const cw=big?512:256, ch=big?128:64;
+    if(big){ if(nB>=16) return; cx=(nB%4)*512; cy=1536+Math.floor(nB/4)*128; nB++; } else { if(nS>=192) return; cx=(nS%8)*256; cy=Math.floor(nS/8)*64; nS++; }
+    const L=t.split('\n'), fs=big?(L.length>1?54:78):(L.length>1?24:34);
+    if(!big){ lg.fillStyle='rgba(246,247,243,.96)'; lg.fillRect(cx+3,cy+3,cw-6,ch-6); lg.strokeStyle='#1d2b3a'; lg.lineWidth=2; lg.strokeRect(cx+4,cy+4,cw-8,ch-8); }
+    lg.fillStyle=big?'#173a63':'#1d2b3a'; lg.textAlign='center'; lg.textBaseline='middle'; lg.font=`900 ${fs}px Arial,sans-serif`;
+    L.forEach((s,i)=>lg.fillText(s, cx+cw/2, cy+ch/2+(i-(L.length-1)/2)*fs*1.05+2, cw-16));
+    const ez=z1-z0, ex=x1-x0, W=Math.min(ez*.94, ex*.94*cw/ch), H=W*ch/cw, g=new THREE.PlaneGeometry(W,H), u=g.attributes.uv;
+    for(let i=0;i<u.count;i++) u.setXY(i, (cx+u.getX(i)*cw)/2048, 1-(cy+(1-u.getY(i))*ch)/2048);
+    g.rotateX(-Math.PI/2); g.rotateY(Math.PI/2); mesh(G, g, LM, (x0+x1)/2, y, (z0+z1)/2); };
+  // พื้น: พื้นปูนทั้งชั้น แล้วปูวัสดุตามห้อง  พื้นยก (raised floor) ในห้อง MDB/UPS สูง rf
+  for(const r of MSC_IN) span(G, M.conc, r[0],r[1], 0,fl, r[2],r[3]);
+  for(const [m,a0,b0,a1,b1] of [[M.tileG,1503,873,2010,1552],[M.tileG,1813,1552,2010,2549],[WC,1503,1838,1813,2356],[M.tileG,1503,1552,1813,1838],[M.tileG,2010,1195,2483,1454],
+      [EP,2653,564,3782,1195],[GY,3782,564,3899,1364],[M.tileG,2653,1195,3899,1364],[GY,2653,1364,3269,1623],[GY,3269,1364,3899,2025],[GY,2010,2025,3899,2549]]){ const q=R(a0,b0,a1,b1); span(G, m, q[0],q[1], fl,fl+.01, q[2],q[3]); }
+  for(const [a0,b0,a1,b1] of [[2010,564,2653,1195],[2483,1195,2653,1623],[2010,1454,2483,2025],[2483,1623,3269,2025]]){ const q=R(a0,b0,a1,b1); span(G, RF, q[0],q[1], fl,fr, q[2],q[3]); }
+  // ผนังภายใน: [ix0,iy0,ix1,iy1, ประตู [[ตำแหน่ง px ตามแนวผนัง, กว้าง m],...]]  สูงจากพื้นถึงใต้พื้นชั้น 2 (ตัดออกตอนดูภายใน)
+  const wall=(a0,b0,a1,b1,doors=[])=>{ const t=.075, dh=fl+2.2, H=b0===b1;
+    const c=H?mx(b0):mz(a0), A=H?mz(Math.max(a0,a1)):mx(Math.min(b0,b1)), B=H?mz(Math.min(a0,a1)):mx(Math.max(b0,b1));
+    const S=(u0,u1,y0)=>{ if(u1-u0<.01) return; if(H) span(G, WM, c-t,c+t, y0,top, u0,u1); else span(G, WM, u0,u1, y0,top, c-t,c+t); };
+    let u=A; for(const [d0,d1] of doors.map(([k,w])=>{ const m=H?mz(k):mx(k); return [m-w/2,m+w/2]; }).sort((a,b)=>a[0]-b[0])){ S(u,d0,fl); S(d0,d1,dh); u=d1; } S(u,B,fl); };
+  for(const w of [[2010,1195,2483,1195,[[2060,1.0]]],[2653,1195,3782,1195,[[3191,1.8]]],[2653,1364,3918,1364,[[3010,1.6],[3546,1.0]]],[2010,1454,2483,1454],
+      [2483,1623,3269,1623,[[2581,1.0]]],[2010,2025,3918,2025,[[2420,1.0],[3528,1.0]]],[1491,1195,2010,1195,[[1876,1.8]]],[1491,1588,1813,1588],[1491,1844,1813,1844],
+      [1491,2097,1813,2097],[1491,2356,1813,2356],[3796,1820,3918,1820],[3796,2008,3918,2008],
+      [2010,873,2010,2561,[[1400,1.0],[2410,1.0]]],[1813,1552,1813,2561,[[1731,1.2],[1981,.9],[2231,.9],[2450,.9]]],[2483,1195,2483,2025,[[1320,1.2]]],
+      [2653,551,2653,1623,[[1284,1.2]]],[3269,1364,3269,2025,[[1749,1.0]]],[3782,551,3782,1195],[3108,2025,3108,2561,[[2267,1.0]]],[3796,1820,3796,2008]]) wall(...w);
+  // ขั้นบันไดหน้าประตูห้องพื้นยก: [ix,iy, ทิศลง 'x+'|'z+'|'z-', กว้าง]
+  for(const [a,b,d,w] of [[2060,1195,'x+',1.0],[2483,1320,'z+',1.2],[2653,1284,'z-',1.2],[3269,1749,'z-',1.0],[2420,2025,'x+',1.0]]){
+    const x=mx(b), z=mz(a); for(let k=0;k<3;k++){ const L=(3-k)*.3, y=fl+.2*(k+1);
+      if(d==='x+') span(G, M.conc, x+.08,x+.08+L, fl,y, z-w/2,z+w/2); else if(d==='z+') span(G, M.conc, x-w/2,x+w/2, fl,y, z+.08,z+.08+L); else span(G, M.conc, x-w/2,x+w/2, fl,y, z-.08-L,z-.08); } }
+  // ช่องท่อ/ช่องบันไดในแบบ (พื้นที่แรเงา) และลิฟต์
+  for(const [a0,b0,a1,b1] of [[2724,1230,2903,1355],[2430,1909,2563,2016]]){ const q=R(a0,b0,a1,b1); span(G, WM, q[0],q[1], fl,top, q[2],q[3]); lab('SHAFT', q[0],q[1],q[2],q[3], top+.005); }
+  { const q=R(3796,1820,3918,2008); span(G, D, q[0]+.1,q[1]-.1, fl,top, q[2]+.1,q[3]-.1); span(G, M.steel, (q[0]+q[1])/2-.55,(q[0]+q[1])/2+.55, fl,fl+2.2, q[3]-.02,q[3]); lab('LIFT', q[0],q[1],q[2],q[3], top+.005); }
+  // บันไดหลัก (ข้างโถง): 2 ช่วงขึ้นสวนกัน ชานพักด้านผนังนอก
+  { const [x0,x1,z0,z1]=R(1503,1588,1813,1844), xm=(x0+x1)/2, n=10, run=(z1-z0-1.3)/n, rise=(2.1-fl)/n;
+    for(let i=0;i<n;i++){ const y=fl+rise*(i+1); span(G, M.conc, x0+.1,xm-.05, fl,y, z0+1.2+i*run,z0+1.2+(i+1)*run); span(G, M.conc, xm+.05,x1-.1, 2.1,2.1+rise*(i+1), z1-.1-(i+1)*run,z1-.1-i*run); }
+    span(G, M.conc, x0+.1,x1-.1, fl,2.1, z1-1.2,z1-.1); span(G, WM, xm-.05,xm+.05, fl,top, z0+1.2,z1-1.2); lab('STAIR', x0,x1,z0,z0+1.1, 2.12, false); }
+  // ห้องน้ำ: โถส้วม อ่างล้างมือ ผนังกั้นห้องย่อย
+  { const loo=(x,z)=>{ span(G, PA, x-.2,x+.2, fl,fl+.42, z-.25,z+.25); span(G, PA, x-.25,x+.25, fl+.42,fl+.85, z+.2,z+.3); };
+    for(const iy of [[1844,2097],[2097,2356]]){ const [x0,x1,z0,z1]=R(1503,iy[0],1813,iy[1]);
+      for(let k=0;k<3;k++){ const z=z1-.7-k*1.0; loo(x0+.45,z); span(G, WM, x0,x0+1.2, fl,fl+2.1, z-.5,z-.47); }
+      span(G, PA, x1-.55,x1-.05, fl+.8,fl+.9, z0+.3,z0+2.2); lab('WC', x0+1.4,x1,z0+.3,z1-.3, MSC.cut-.04, true); } }
+  // ตู้อุปกรณ์ตามแบบ: [ix0,ix1,iy0,iy1, สูง, ชื่อ, ชนิด p=ตู้ไฟ s=STS/ตู้เทา u=UPS/แบตตู้ดำ a=PAC i=ตู้เล็ก b=ชั้นแบตเตอรี่, บนพื้นยก]
+  const EQ=[
+    [2054,2095,812,857,2.0,'EB23B','p',1],
+    [2054,2095,859,905,2.0,'EB23A','p',1],
+    [2054,2095,907,952,2.0,'EB24B','p',1],
+    [2054,2095,955,1000,2.0,'EB24A','p',1],
+    [2054,2095,1002,1048,2.0,'EB42B','p',1],
+    [2054,2095,1050,1095,2.0,'EB42A','p',1],
+    [2055,2129,684,716,2.0,'EB34A','p',1],
+    [2131,2205,684,716,2.0,'EB34B','p',1],
+    [2274,2362,668,709,1.9,'PAC-111','a',1],
+    [2528,2614,668,709,1.9,'PAC-112','a',1],
+    [2140,2210,811,936,2.0,'STS16A','s',1],
+    [2140,2210,941,1048,2.0,'STS16B','s',1],
+    [2247,2331,811,1034,2.1,'UMDB16B','p',1],
+    [2358,2438,811,1034,2.1,'UMDB16A','p',1],
+    [2251,2322,1037,1096,1.9,'UPS16B','u',1],
+    [2362,2433,1037,1096,1.9,'UPS16A','u',1],
+    [2144,2192,1052,1109,1.6,'COM BATT16','u',1],
+    [2572,2649,776,825,2.0,'','p',1],
+    [2572,2649,827,876,2.0,'','p',1],
+    [2572,2649,878,927,2.0,'EMDB16B','p',1],
+    [2572,2649,929,978,2.0,'ATS16','p',1],
+    [2572,2649,981,1030,2.0,'GDB','p',1],
+    [2572,2649,1032,1081,2.0,'MDB16B','p',1],
+    [2572,2649,1083,1132,2.0,'MDB16A','p',1],
+    [2572,2649,1134,1183,2.0,'GDB13','p',1],
+    [2572,2649,1185,1234,2.0,'ATS14A1','p',1],
+    [2572,2649,1236,1285,2.0,'EMDB14A1','p',1],
+    [2572,2649,1288,1337,2.0,'','p',1],
+    [2572,2649,1414,1465,2.0,'GDB14','p',1],
+    [2572,2649,1467,1519,2.0,'ATS14A2','p',1],
+    [2572,2649,1521,1572,2.0,'EMDB14A2','p',1],
+    [2120,2224,1484,1516,1.9,'PAC-104','a',1],
+    [2292,2388,1484,1516,1.9,'PAC-106','a',1],
+    [2085,2131,1616,1664,2.0,'EB11A','p',1],
+    [2085,2131,1666,1715,2.0,'TIE','p',1],
+    [2085,2131,1717,1765,2.0,'EB11B','p',1],
+    [2188,2253,1615,1834,2.1,'UMDB-15B','p',1],
+    [2295,2353,1615,1834,2.1,'UMDB-15A','p',1],
+    [2085,2131,1771,1821,2.0,'STS15A','s',1],
+    [2085,2131,1823,1873,2.0,'STS15B','s',1],
+    [2206,2247,1838,1984,1.9,'UPS15B','u',1],
+    [2313,2353,1838,1984,1.9,'UPS15A','u',1],
+    [2085,2138,1900,1959,1.6,'COM BAT15','u',1],
+    [2085,2120,1965,1992,1.6,'SCADA','s',1],
+    [2435,2478,1642,1730,1.9,'PAC-103','a',1],
+    [2435,2478,1732,1819,1.9,'PAC-102','a',1],
+    [2435,2478,1821,1908,1.9,'PAC-101','a',1],
+    [2546,2656,1695,1740,2.0,'UMDB13A','p',1],
+    [2660,2706,1695,1740,2.0,'ACTIVE FILTER','s',1],
+    [2733,2817,1695,1740,2.0,'UPS13A','u',1],
+    [2823,2907,1695,1740,2.0,'UPS11A','u',1],
+    [2912,3007,1695,1740,2.0,'UMDB11A','p',1],
+    [3010,3146,1695,1740,2.0,'CONTROL BYPASS-A','p',1],
+    [3148,3207,1695,1740,2.0,'UPS OUTPUT-A','p',1],
+    [2546,2656,1811,1859,2.0,'UPS13B','u',1],
+    [2660,2706,1811,1859,2.0,'ACTIVE FILTER','s',1],
+    [2733,2831,1811,1859,2.0,'UMDB13B','p',1],
+    [2835,2921,1811,1859,2.0,'UPS11B','u',1],
+    [2921,3016,1811,1859,2.0,'UMDB11B','p',1],
+    [3016,3146,1811,1859,2.0,'CONTROL BYPASS-B','p',1],
+    [3148,3207,1811,1859,2.0,'UPS OUTPUT-B','p',1],
+    [2599,2685,1918,1958,2.0,'COM BAT13','u',1],
+    [2715,2773,1918,1958,2.0,'STS13A','s',1],
+    [2773,2831,1918,1958,2.0,'STS13B','s',1],
+    [2831,2860,1918,1958,2.0,'MTS','p',1],
+    [2860,2903,1918,1958,2.0,'UPS14C','u',1],
+    [2903,2939,1918,1958,2.0,'UPS14A','u',1],
+    [2939,2974,1918,1958,2.0,'UPS14B','u',1],
+    [2974,3010,1918,1958,2.0,'SCADA','s',1],
+    [3016,3067,1918,1958,2.0,'UMDB14','p',1],
+    [3067,3126,1918,1958,2.0,'OUMDB14A','p',1],
+    [3126,3228,1918,1958,2.0,'OUMDB14B','p',1],
+    [3329,3392,1486,1534,2.1,'EMDB11B','p',0],
+    [3394,3456,1486,1534,2.1,'ATS11B','p',0],
+    [3459,3521,1486,1534,2.1,'MDB11B','p',0],
+    [3523,3586,1486,1534,2.1,'MDB11A','p',0],
+    [3588,3650,1486,1534,2.1,'ATS11A','p',0],
+    [3652,3715,1486,1534,2.1,'EMDB11A','p',0],
+    [3329,3414,1677,1740,2.1,'EMDB12A1','p',0],
+    [3416,3500,1677,1740,2.1,'ATS12A1','p',0],
+    [3502,3587,1677,1740,2.1,'MDB12A','p',0],
+    [3589,3673,1677,1740,2.1,'ATS12A2','p',0],
+    [3675,3760,1677,1740,2.1,'EMDB12A2','p',0],
+    [3329,3414,1806,1870,2.1,'EMDB12B1','p',0],
+    [3416,3500,1806,1870,2.1,'ATS12B1','p',0],
+    [3502,3587,1806,1870,2.1,'MDB12B','p',0],
+    [3589,3673,1806,1870,2.1,'ATS12B2','p',0],
+    [3675,3760,1806,1870,2.1,'EMDB12B2','p',0],
+    [3302,3364,1931,1981,2.1,'MDB12B','p',0],
+    [3366,3428,1931,1981,2.1,'TIE','p',0],
+    [3430,3491,1931,1981,2.1,'MDB12A','p',0],
+    [3512,3547,1931,1981,2.1,'EMDB13B','p',0],
+    [3549,3584,1931,1981,2.1,'ATS13B','p',0],
+    [3586,3621,1931,1981,2.1,'MDB13B','p',0],
+    [3623,3658,1931,1981,2.1,'MDB13A','p',0],
+    [3660,3695,1931,1981,2.1,'ATS13A','p',0],
+    [3698,3733,1931,1981,2.1,'EMDB13A','p',0],
+    [3878,3911,1374,1424,2.0,'EB33B','p',0],
+    [3878,3911,1426,1475,2.0,'EB33A','p',0],
+    [3878,3911,1477,1526,2.0,'EB41B','p',0],
+    [3878,3911,1529,1578,2.0,'EB41A','p',0],
+    [3857,3893,1609,1659,2.0,'FUTURE MTS','s',0],
+    [3857,3893,1714,1761,2.0,'EB25B','p',0],
+    [3857,3893,1763,1810,2.0,'EB25A','p',0],
+    [3690,3751,1370,1395,2.0,'EB22B','p',0],
+    [3753,3813,1370,1395,2.0,'EB22A','p',0],
+    [3587,3628,1370,1388,1.8,'DB1','s',0],
+    [3279,3340,1370,1395,2.0,'EB21B','p',0],
+    [3342,3402,1370,1395,2.0,'EB31B','p',0],
+    [2096,2149,2056,2124,1.6,'ISO 15A','i',0],
+    [2151,2203,2056,2124,1.6,'ISO 14C','i',0],
+    [2205,2258,2056,2124,1.6,'ISO 15B','i',0],
+    [2260,2312,2056,2124,1.6,'ISO 16B','i',0],
+    [2126,2206,2163,2467,1.8,'BATT RACK','b',0],
+    [2228,2304,2163,2467,1.8,'BATT RACK','b',0],
+    [2335,2412,2163,2467,1.8,'BATT RACK','b',0],
+    [2435,2510,2163,2467,1.8,'BATT RACK','b',0],
+    [2671,2760,2163,2467,1.8,'BATT RACK','b',0],
+    [2792,2860,2163,2467,1.8,'BATT RACK','b',0],
+    [2896,2967,2163,2467,1.8,'BATT RACK','b',0],
+    [2999,3071,2163,2467,1.8,'BATT RACK','b',0],
+    [2542,2649,2192,2356,1.8,'BATT-RECT.34A','b',0],
+    [2036,2090,2039,2118,1.8,'BMS15A','i',0],
+    [2036,2090,2120,2199,1.8,'BMS15B','i',0],
+    [2036,2090,2201,2280,1.8,'BMS16A','i',0],
+    [2036,2095,2356,2467,1.8,'BATT-RECT','i',0],
+    [2027,2113,2499,2549,1.8,'BATT RECT','i',0],
+    [2224,2313,2499,2549,1.8,'BATT RECT','i',0],
+    [2331,2421,2499,2549,1.8,'BATT RECT','i',0],
+    [2435,2519,2499,2549,1.8,'BATT RECT','i',0],
+    [2599,2689,2499,2549,1.8,'BATT RECT','i',0],
+    [2471,2513,2049,2084,1.9,'PAC (ATLAS)','a',0],
+    [2513,2581,2061,2109,1.8,'COMMON BATT 11','u',0],
+    [3127,3192,2097,2142,1.9,'BATT_RECT','i',0],
+    [3194,3259,2097,2142,1.9,'BATT_RECT','i',0],
+    [3127,3192,2192,2245,1.9,'BATT_RECT','i',0],
+    [3194,3259,2192,2245,1.9,'BATT_RECT','i',0],
+    [3127,3192,2299,2352,1.9,'BATT_RECT','i',0],
+    [3194,3259,2299,2352,1.9,'BATT_RECT','i',0],
+    [3127,3192,2406,2460,1.9,'BATT_RECT','i',0],
+    [3194,3259,2406,2460,1.9,'BATT_RECT','i',0],
+    [3297,3362,2097,2142,1.9,'BATT_RECT','i',0],
+    [3364,3429,2097,2142,1.9,'BATT_RECT','i',0],
+    [3297,3362,2192,2245,1.9,'BATT_RECT','i',0],
+    [3364,3429,2192,2245,1.9,'BATT_RECT','i',0],
+    [3297,3362,2299,2352,1.9,'BATT_RECT','i',0],
+    [3364,3429,2299,2352,1.9,'BATT_RECT','i',0],
+    [3297,3362,2406,2460,1.9,'BATT_RECT','i',0],
+    [3364,3429,2406,2460,1.9,'BATT_RECT','i',0],
+    [3494,3559,2097,2142,1.9,'BATT_RECT','i',0],
+    [3561,3626,2097,2142,1.9,'BATT_RECT','i',0],
+    [3494,3559,2192,2245,1.9,'BATT_RECT','i',0],
+    [3561,3626,2192,2245,1.9,'BATT_RECT','i',0],
+    [3494,3559,2299,2352,1.9,'BATT_RECT','i',0],
+    [3561,3626,2299,2352,1.9,'BATT_RECT','i',0],
+    [3494,3559,2406,2460,1.9,'BATT_RECT','i',0],
+    [3561,3626,2406,2460,1.9,'BATT_RECT','i',0],
+    [3675,3725,2152,2194,1.9,'RECT 32B','i',0],
+    [3675,3725,2196,2239,1.9,'RECT 32B','i',0],
+    [3675,3725,2241,2283,1.9,'RECT 32B','i',0],
+    [3636,3698,2027,2070,1.9,'PAC-109','a',0]];
+  for(const [a0,a1,b0,b1,h,t,k,r] of EQ){ const [x0,x1,z0,z1]=R(a0,b0,a1,b1), y0=r?fr:fl, y1=y0+h;
+    if(k==='b'){ for(const z of [z0+.04,z1-.04]) for(const x of [x0+.04,x1-.04]) span(G, BR, x-.03,x+.03, y0,y1, z-.03,z+.03);
+      for(let j=0;j<4;j++){ const y=y0+.1+j*(h-.15)/4; span(G, BR, x0,x1, y,y+.04, z0,z1); span(G, BC, x0+.06,x1-.06, y+.04,y+.3, z0+.05,z1-.05); }
+      span(G, BR, x0,x1, y1-.04,y1, z0,z1); lab(t, x0,x1,z0,z1, y1+.005); continue; }
+    const m=k==='u'?UP:k==='a'?PA:k==='s'||k==='i'?IS:M.cab; span(G, m, x0,x1, y0,y1, z0,z1); span(G, k==='a'?IS:M.cabD, x0-.005,x1+.005, y1-.06,y1, z0-.005,z1+.005);
+    lab(t, x0,x1,z0,z1, y1+.005); }
+  // รางเคเบิลสายป้อนใหม่ (เส้นหนาในแบบ) ใต้ระดับตัด
+  { const yt=fl+3.0, tr=(a0,b0,a1,b1)=>{ const [x0,x1,z0,z1]=R(Math.min(a0,a1),Math.min(b0,b1),Math.max(a0,a1),Math.max(b0,b1)); span(G, M.galv, x0-.25,x1+.25, yt,yt+.1, z0-.25,z1+.25); };
+    tr(2399,677,2399,2356); tr(2010,2356,2399,2356); tr(2483,2052,3743,2052); tr(3743,1945,3743,2052); }
+  // ── ห้อง Generator: GEN1–GEN4 หม้อน้ำหันเข้าผนังด้านตะวันออก ท่อลมร้อนต่อถึงผนัง ท่อไอเสียขึ้นเพดาน
+  const frust=(q,m,x0,a,x1,b)=>{ const g=new THREE.BoxGeometry(1,1,1), P=g.attributes.position;
+    for(let i=0;i<P.count;i++){ const r=P.getX(i)<0?a:b, u=P.getY(i)+.5, v=P.getZ(i)+.5; P.setXYZ(i, P.getX(i)<0?x0:x1, r[0]+(r[1]-r[0])*u, r[2]+(r[3]-r[2])*v); }
+    g.computeVertexNormals(); return mesh(q,g,m,0,0,0); };
+  const brand=(t,bg)=>cv(512,150,(c,W,H)=>{ c.fillStyle=bg; c.fillRect(0,0,W,H); c.fillStyle='#fff'; c.textAlign='center'; c.textBaseline='middle'; c.font='900 104px Arial,sans-serif'; c.fillText(t,W/2,H/2+4,W-30); });
+  const CU={h:0x27a99c, E:std(0x27a99c,.42,.25), A:std(0x27a99c,.42,.25), b:brand('CUMMINS','#27a99c')}, MT={h:0x3d4247, E:std(0x3d4247,.45,.35), A:std(0x2f3438,.5,.3), b:brand('MTU','#1b3f8b')};
+  const xw=BLD.x0+.3;
+  // [ชื่อปุ่ม, ป้าย, ix กลางเครื่อง, iy แท่นเริ่ม-จบ, กว้าง, ยี่ห้อ, มีกล่องลดเสียงหน้าหม้อน้ำ]
+  for(const [n,t,ic,i0,i1,W,B,att] of [['Gen1 Cummins','GEN 1  CUMMINS\n2000 kVA',3581,755,1080,2.2,CU,1],['Gen2 Cummins','GEN 2  CUMMINS\n2000 kVA',3398,755,1080,2.2,CU,1],
+      ['Gen3 MTU','GEN 3  MTU\n1500 kVA',3031,740,1080,2.0,MT,0],['Gen4 Cummins 1500kVA','GEN 4  CUMMINS\n1500 kVA',2765,740,1080,2.0,CU,0]]){
+    const q=new THREE.Group(); q.position.y=fl; G.add(q);
+    const cz=mz(ic), x0=mx(i0)+.2, L=mx(i1)-mx(i0)-.4, x1=x0+L, w=W/2, H=2.6, E=B.E;
+    span(q, M.conc, x0-.3,x1+.3, -.02,.15, cz-w-.35,cz+w+.35);                                              // แท่นปูน
+    span(q, sk, x0-.05,x1, .15,.42, cz-w,cz+w);                                                               // แชสซี/ถังน้ำมันในฐาน
+    span(q, sk, x0,x0+.5, .42,H, cz-w,cz+w); span(q, M.fin, x0-.02,x0, .55,H-.12, cz-w+.12,cz+w-.12);         // หม้อน้ำ
+    { const rf_=Math.min(w-.25,.8), fy=.42+(H-.42)/2+.05;                                                     // วงครอบ ใบพัด ตะแกรง
+      span(q, E, x0+.5,x0+.58, .5,H-.1, cz-w+.05,cz+w-.05);
+      mesh(q, new THREE.CylinderGeometry(rf_+.06,rf_+.06,.12,28,1,true), std(B.h,.45,.25,null,0,{side:THREE.DoubleSide}), x0+.64,fy,cz).rotation.z=Math.PI/2;
+      cyl(q, sk, .17,.2, x0+.74,fy,cz,'x');
+      for(let k=0;k<6;k++){ const b=new THREE.Group(); b.position.set(x0+.74,fy,cz); b.rotation.x=k*Math.PI/3; q.add(b); const L1=rf_-.22;
+        box(b, fan, .03,L1,.36, 0,.12+L1/2,0).rotation.y=.4; box(b, fanY, .035,.14,.37, 0,rf_-.17,0).rotation.y=.4; }
+      for(const k of [1,.55]) mesh(q, new THREE.TorusGeometry((rf_+.06)*k,.015,6,32), M.galv, x0+.9,fy,cz).rotation.y=Math.PI/2; }
+    const e0=x0+1.25, e1=e0+L*.47, em=(e0+e1)/2, el=e1-e0;                                                   // เครื่องยนต์ V16
+    span(q, E, e0,e1, .42,1.3, cz-w*.42,cz+w*.42); span(q, sk, e0+.1,e1-.1, .42,.58, cz-w*.5,cz+w*.5);
+    for(const s of [-1,1]){ box(q, E, el,.62,.44, em,1.55,cz+s*w*.36).rotation.x=s*.42; box(q, E, el-.12,.14,.36, em,1.9,cz+s*w*.48).rotation.x=s*.42;
+      cyl(q, M.steel, .09,el, em,1.34,cz+s*(w*.62+.06),'x'); cyl(q, M.steel, .2,.3, e0+.25,2.08,cz+s*.36,'z');
+      tube(q, E, [V(e0+.3,2.25,cz+s*.3),V(e0+.7,2.6,cz+s*.22),V(e1-1.25,2.62,cz+s*.18)], .1, 14);
+      cyl(q, M.galv, .14,top-fl-2.2, e0+.25,(2.2+top-fl)/2,cz+s*.36); }                                         // ท่อไอเสียขึ้นเพดาน
+    span(q, sk, e1-1.45,e1-.1, 2.22,2.3, cz-.3,cz+.3);
+    for(const x of [e1-1.1,e1-.45]){ cyl(q, B===MT?sk:M.galv, .32,.7, x,2.65,cz,'z'); for(const s of [-1,1]) cyl(q, sk, .33,.05, x,2.65,cz+s*.34,'z'); }   // หม้อกรองอากาศ
+    cyl(q, E, .1,el, em,1.98,cz,'x'); cyl(q, E, .64,.28, e1+.14,1.06,cz,'x');
+    const a0=e1+.28, a1=x1-.15, ar=Math.min(w-.12,.92), ay=.42+ar;                                            // ไดชาร์จ กล่องต่อสาย
+    cyl(q, B.A, ar,a1-a0, (a0+a1)/2,ay,cz,'x'); cyl(q, B.A, ar*.8,.12, a1+.06,ay,cz,'x');
+    for(let k=1;k<4;k++) cyl(q, sk, ar+.015,.04, a0+(a1-a0)*k/4,ay,cz,'x');
+    span(q, B.A, a0+.25,a1-.4, ay+ar-.15,ay+ar+.38, cz-w*.5,cz+w*.5);
+    decal(q, B.b, .9,.26, a1+.125,ay,cz, Math.PI/2);                                                         // ยี่ห้อที่ฝาท้ายไดชาร์จ
+    const px0=a0+.05, px1=a0+.7, pz0=cz+w+.03, pz1=cz+w+.45;                                                  // ตู้ควบคุมข้างไดชาร์จ
+    for(const z of [pz0+.06,pz1-.06]) span(q, sk, px0+.25,px0+.35, .15,.7, z-.04,z+.04);
+    span(q, sk, px0,px1, .7,2.05, pz0,pz1); span(q, scr, px1,px1+.01, 1.55,1.82, pz0+.1,pz1-.1);
+    // ท่อลมร้อนหน้าหม้อน้ำถึงผนัง (GEN1/2 มีกล่องลดเสียงตามแบบ)
+    if(att){ const xa=mx(700), aw=1.6; span(q, M.duct, xw,xa, .2,2.95, cz-aw,cz+aw); frust(q, M.duct, xa,[.45,2.85,cz-aw+.1,cz+aw-.1], x0-.02,[.45,H-.05,cz-w,cz+w]); lab(t, xw+.2,xa-.2,cz-aw+.1,cz+aw-.1, fl+2.96, true); }
+    else { frust(q, M.duct, xw,[.3,2.9,cz-1.2,cz+1.2], x0-.02,[.45,H-.05,cz-w,cz+w]); lab(t, xw+.1,x0-.6,cz-1.1,cz+1.1, fl+2.92, true); }
+    MSC.gens.push({n, x:(x0+x1)/2, z:cz}); }
+  // ตู้ GB / TIE / GB13 / GB.14 / ตู้ควบคุมชิดผนัง / กล่องลดเสียงลมเข้า ตามแบบ
+  for(const [a0,a1,b0,b1,h,t,m] of [[3193,3268,718,765,2.1,'GB1',M.cab],[3193,3268,767,803,2.1,'',M.cab],[3193,3268,805,850,2.1,'TIE',M.cab],[3193,3268,852,900,2.1,'GB2',M.cab],
+      [3215,3268,903,955,2.1,'',M.cab],[3215,3268,957,1010,2.1,'GB13',M.cab],[3215,3268,1012,1062,2.1,'GEN3',M.cab],[3215,3268,1064,1115,2.1,'',M.cab],[2870,2937,1007,1062,1.6,'GB.14',M.cab],
+      [2867,2930,705,810,2.0,'CONTROL',IS],[3712,3775,708,812,2.0,'CP',IS],[3712,3775,835,938,2.0,'CP',IS],[3712,3775,960,1063,2.0,'CP',IS],[3700,3765,1083,1138,1.5,'',IS],
+      [3880,3910,860,905,2.0,'EB32A',M.cab],[3880,3910,907,950,2.0,'EB32B',M.cab]]){
+    const [x0,x1,z0,z1]=R(a0,b0,a1,b1); span(G, m, x0,x1, fl,fl+h, z0,z1); span(G, M.cabD, x0-.005,x1+.005, fl+h-.06,fl+h, z0-.005,z1+.005); lab(t, x0,x1,z0,z1, fl+h+.005); }
+  for(const [a0,a1,b0,b1] of [[3295,3680,1140,1195],[2690,2832,1112,1195],[2960,3102,1112,1195]]){ const [x0,x1,z0,z1]=R(a0,b0,a1,b1);
+    span(G, M.duct, x0,x1, fl+.2,fl+2.9, z0,z1); span(G, M.louv, x0-.01,x0, fl+.35,fl+2.75, z0+.1,z1-.1); }
+  // ชื่อห้อง: ลอยใต้ระดับตัดเล็กน้อย มองจากด้านบนไม่ถูกตู้บัง
+  for(const [t,a0,b0,a1,b1,y] of [['GENERATOR ROOM',2860,1110,3180,1185,fl],['MDB / UPS 16',2120,1100,2420,1180,fr],['UPS 15',2130,1525,2400,1600,fr],['UPS ROOM',2700,1745,3050,1805,fr],
+      ['MDB 11 / 12 / 13',3330,1545,3700,1660,fl],['BATTERY ROOM',2300,2135,2760,2200,fl],['BATT-RECT ROOM',3130,2470,3600,2540,fl],['LOBBY',1560,1300,1990,1520,fl],['ENTRANCE HALL',1560,920,1990,1150,fl],
+      ['MTS',3790,600,3895,820,fl],['CORRIDOR',2700,1240,3700,1330,fl]]){ const [x0,x1,z0,z1]=R(a0,b0,a1,b1); lab(t, x0,x1,z0,z1, MSC.cut-.04, true); }
+  LT.needsUpdate=true;
+  MSC.R={p, x0:BLD.x0-.6, x1:BLD.x1+1.5, z0:BLD.z0-.6, z1:ZN+.05, y:MSC.cut};
 }
 
 // หมู่บ้านจัดสรรหลังกำแพง: ถนน อาคารส่วนกลาง สนามหญ้า และบ้านสองชั้น
@@ -5278,11 +5611,15 @@ const genMov = GENS.map(({q,f}) => { const wp=f.getWorldPosition(V(0,0,0)); f.pa
   f.position.set(0,0,0); const fo=bake(f); fo.position.copy(wp); o.add(fo); return {o, fo, ph:Math.random()*9}; });
 const bldG = bake(bldSrc);
 // ดูภายในห้อง Generator: ตัดทุกส่วนของอาคารที่อยู่เหนือ GENRM.y ในกรอบห้อง (หลังคา CDU ท่อ) ทิ้ง เฉพาะตอนเปิด (ไม่ตัดเงา จึงมีแดดส่องเข้าห้อง)
-const genCut = (() => { const R=GENRM, a=R.p.localToWorld(V(R.x0,R.y,R.z0)), b=R.p.localToWorld(V(R.x1,R.y,R.z1));
-  R.c=R.p.localToWorld(V(R.cx,0,R.cz));
-  const planes=[new THREE.Plane(V(0,-1,0),a.y+.03), new THREE.Plane(V(-1,0,0),a.x), new THREE.Plane(V(1,0,0),-b.x), new THREE.Plane(V(0,0,-1),a.z), new THREE.Plane(V(0,0,1),-b.z)];
+const genCut = (() => { GENRM.c=GENRM.p.localToWorld(V(GENRM.cx,0,GENRM.cz));   // set(v, R): R = กรอบที่ตัด (GENRM หรือ MSC.R อาคาร MSC ชั้น 1)
+  const planes=[0,1,2,3,4].map(()=>new THREE.Plane());
+  const fit=R=>{ const a=R.p.localToWorld(V(R.x0,R.y,R.z0)), b=R.p.localToWorld(V(R.x1,R.y,R.z1));
+    planes[0].set(V(0,-1,0),a.y+.03); planes[1].set(V(-1,0,0),a.x); planes[2].set(V(1,0,0),-b.x); planes[3].set(V(0,0,-1),a.z); planes[4].set(V(0,0,1),-b.z); };
   bldG.traverse(o => { if(o.isMesh) Object.assign(o.material, {clippingPlanes:planes, clipIntersection:true, clipShadows:true}); });
-  const c = {on:false, set(v){ if(c.on===v) return; c.on=v; renderer.localClippingEnabled=v; $('bGen').setAttribute('aria-pressed', v); renderer.shadowMap.needsUpdate=true; dirty=true; }};
+  const c = {on:false, R:null, set(v, R=GENRM){ if(v) fit(R); const ch=c.on!==v || (v && c.R!==R); c.on=v; c.R=v?R:null; renderer.localClippingEnabled=v;
+    $('bGen').setAttribute('aria-pressed', v && R===GENRM); $('bMsc').setAttribute('aria-pressed', v && R===MSC.R);
+    document.querySelectorAll('.gn').forEach((b,k) => b.setAttribute('aria-pressed', v && R===MSC.R && MSC.k===k));
+    if(ch){ renderer.shadowMap.needsUpdate=true; dirty=true; } }};
   return c; })();
 // ── คนเดินไปมาในลานจอดหลังตึก และคนเดินไปขึ้นรถแล้วขับออก (ไม่ bake รวมกับอาคาร)
 const yardMk = (() => { const skn=std(0xc08a62,.7,0), hr=std(0x1e1a17,.8,0), shoe=std(0x1c1c1c,.8,0);
@@ -5663,6 +6000,33 @@ function golfGo(){
   if(sg) sg.on=true; boomOpen=true; dirty=true;
 }
 const shrineHit = new THREE.Mesh(new THREE.BoxGeometry(1.15,.75,.3)); shrineHit.position.set(-55,.98,119.6+1.75); shrineHit.rotation.x=-.25; shrineHit.updateMatrixWorld(); shrineHit.userData.i = SHRINE_HIT;
+// FLOOR_LAYOUT: แบบผังชั้นอาคาร MSC เพิ่มชั้นอื่นได้ที่ FLOORS (ใส่ไฟล์ภาพใน assets/img)
+const FLOORS=[{th:'ชั้น 1', en:'1F', src:'assets/img/msc_1f_ground.png'}];
+const flp={i:0, s:1, x:0, y:0, pts:new Map(), last:null};
+const flpView=()=>{ const I=$('flpI'); I.style.transform=`translate(${flp.x}px,${flp.y}px) scale(${flp.s})`; };
+const flpFit=()=>{ const V=$('flpV'), I=$('flpI'); if(!I.naturalWidth) return; const w=V.clientWidth, h=V.clientHeight;
+  flp.s=Math.min(w/I.naturalWidth, h/I.naturalHeight); flp.x=(w-I.naturalWidth*flp.s)/2; flp.y=(h-I.naturalHeight*flp.s)/2; flpView(); };
+const flpZoom=(k,cx,cy)=>{ const V=$('flpV'), I=$('flpI'); if(cx==null){ cx=V.clientWidth/2; cy=V.clientHeight/2; }
+  const fit=Math.min(V.clientWidth/I.naturalWidth, V.clientHeight/I.naturalHeight), s=clamp(flp.s*k, fit*.5, 2);
+  flp.x=cx-(cx-flp.x)*s/flp.s; flp.y=cy-(cy-flp.y)*s/flp.s; flp.s=s; flpView(); };
+const flpSet=i=>{ flp.i=i; const I=$('flpI'); I.onload=flpFit; I.src=FLOORS[i].src;
+  document.querySelectorAll('#flpFl button').forEach((b,k)=>b.setAttribute('aria-pressed', k===i)); };
+const floorLayout=on=>{ $('flp').hidden=!on; if(on){ if(!$('flpI').src) flpSet(0); else flpFit(); $('flpX').focus(); } };
+FLOORS.forEach((f,k)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=f.th; b.dataset.en=f.en; b.onclick=()=>flpSet(k); $('flpFl').appendChild(b); });
+$('bFloor').onclick=()=>{ setMenu(false); floorLayout(true); };
+$('flpX').onclick=()=>{ floorLayout(false); canvas.focus(); };
+$('flpFit').onclick=flpFit; $('flpIn').onclick=()=>flpZoom(1.4); $('flpOut').onclick=()=>flpZoom(1/1.4);
+{ const V=$('flpV'), at=e=>{ const r=V.getBoundingClientRect(); return [e.clientX-r.left, e.clientY-r.top]; };
+  V.addEventListener('wheel', e=>{ e.preventDefault(); const [x,y]=at(e); flpZoom(Math.exp(-e.deltaY*.0015), x, y); }, {passive:false});
+  V.addEventListener('pointerdown', e=>{ V.setPointerCapture(e.pointerId); flp.pts.set(e.pointerId, at(e)); flp.last=null; V.classList.add('drag'); });
+  V.addEventListener('pointermove', e=>{ if(!flp.pts.has(e.pointerId)) return; const [x,y]=at(e), [px,py]=flp.pts.get(e.pointerId); flp.pts.set(e.pointerId,[x,y]);
+    if(flp.pts.size===1){ flp.x+=x-px; flp.y+=y-py; flpView(); }
+    else if(flp.pts.size===2){ const [a,b]=[...flp.pts.values()], d=Math.hypot(a[0]-b[0],a[1]-b[1]);   // บีบนิ้วซูม
+      if(flp.last) flpZoom(d/flp.last, (a[0]+b[0])/2, (a[1]+b[1])/2); flp.last=d; } });
+  const up=e=>{ flp.pts.delete(e.pointerId); flp.last=null; if(!flp.pts.size) V.classList.remove('drag'); };
+  V.addEventListener('pointerup', up); V.addEventListener('pointercancel', up);
+  V.addEventListener('dblclick', e=>{ const [x,y]=at(e); flpZoom(2, x, y); });
+  addEventListener('resize', ()=>{ if(!$('flp').hidden) flpFit(); }); }
 const kata = on => { $('kata').hidden = !on; if(on) $('kataX').focus(); };
 // ช่องป้าย Nameplate ข้างตู้ TR5 และ TR6 (ทั้งสองฝั่ง ตำแหน่งเดียวกับช่อง/ตู้ข้างใน trHouse) คลิกแล้วแสดงแผ่นป้ายหม้อแปลงของลูกนั้น
 const NP_HIT = TR.length+12;
@@ -5804,12 +6168,21 @@ $('bCC').onclick = () => {
 };
 // ดูภายในห้อง Generator (ใต้ดาดฟ้า CDU): ตัดหลังคาออก มองลงจากฝั่งทางเดินข้าง (ตะวันตก) หันไปทางผนังเกล็ดฝั่งลานจอด เห็น GEN No.5–7 และ Day Tank  กดซ้ำเพื่อปิดหลังคาคืน
 $('bGen').onclick = () => {
-  if(genCut.on){ select(-1); return; }
+  if(genCut.on && genCut.R===GENRM){ select(-1); return; }
   const r=clamp(19/Math.min(1,camera.aspect*1.1),19,36), c=GENRM.c;
   select(-1, false, {x:c.x, y:.6, z:c.z, az:Math.PI/2, el:1.0, r}); genCut.set(true); touched = true;
 };
+// MSC_VIEW: ปุ่มดูภายในอาคาร MSC ชั้น 1 และ GEN1–GEN4 (ตัดอาคารเหนือ MSC.cut ออก แบบเดียวกับปุ่มห้อง Generator)
+const mscGo = k => { const R=MSC.R, g=MSC.gens[k], c=R.p.localToWorld(g ? V(g.x,0,g.z) : V((BLD.x0+BLD.x1)/2,0,(BLD.z0+ZN)/2));
+  const v = g ? {x:c.x, y:MSC.fl+1.2, z:c.z, az:Math.PI/2+.55, el:.62, r:9.5*Math.max(1,1.2/camera.aspect)}
+              : {x:c.x+2.5, y:1, z:c.z, az:Math.PI/2, el:1.25, r:clamp(50*Math.max(1,1.5/camera.aspect),50,95)};
+  select(-1, false, v); MSC.k=k; genCut.set(true, R); touched = true; };
+$('bMsc').onclick = () => { if(genCut.on && genCut.R===MSC.R && MSC.k<0){ select(-1); return; } setMenu(false); mscGo(-1); };
+MSC.gens.forEach((g,k) => { const b=document.createElement('button'); b.type='button'; b.className='gn'; b.textContent=g.n; b.setAttribute('aria-pressed','false');
+  b.onclick=()=>{ if(genCut.on && genCut.R===MSC.R && MSC.k===k){ mscGo(-1); return; } setMenu(false); mscGo(k); }; $('gns').appendChild(b); });
 addEventListener('keydown', e => {
   if(e.ctrlKey||e.metaKey||e.altKey) return;
+  if(!$('flp').hidden){ if(e.key==='Escape'){ floorLayout(false); canvas.focus(); } return; }   // เปิด Floor Layout อยู่: ไม่ส่งปุ่มให้โมเดล 3D
   if(e.key==='Escape' && !$('kata').hidden){ kata(false); canvas.focus(); return; }
   if(e.key==='Escape' && !$('np').hidden){ nplate(false); canvas.focus(); return; }
   if(e.key==='Escape' && $('menu').classList.contains('open')){ setMenu(false); $('bMenu').focus(); return; }
@@ -6198,7 +6571,8 @@ function frame(now){
   sight.origin.set(cam.x,cam.y,cam.z); sight.direction.subVectors(camera.position,sight.origin).normalize();
   const inOff = officeBox.containsPoint(camera.position);
   for(const [m,op] of officeGlass) m.opacity = inOff ? .04 : op;                         // มองจากในห้อง: กระจกใส
-  const camIn = bldBox.containsPoint(camera.position) && !recessBox.containsPoint(camera.position) && !inOff, onBld = bldBox.containsPoint(sight.origin) || cam.r > 40;
+  const mscIn = genCut.on && genCut.R===MSC.R && camera.position.y > MSC.cut+.3;   // ดูภายใน MSC ชั้น 1: กล้องอยู่เหนือระดับตัด ไม่ต้องซ่อนอาคาร
+  const camIn = bldBox.containsPoint(camera.position) && !recessBox.containsPoint(camera.position) && !inOff && !mscIn, onBld = bldBox.containsPoint(sight.origin) || cam.r > 40;
   const hit = !onBld && sight.intersectBox(bldBox, tmp), show = inOff || (!camIn && !(hit && hit.distanceTo(sight.origin) < cam.r));
   if(show !== bldG.visible){ bldG.visible = show; genMov.forEach(m => m.o.visible = show); entDoors.forEach(d => d.g.visible = show); mdbDoors.forEach(d => d.g.visible = show); fdDoors.forEach(d => d.g.visible = show); renderer.shadowMap.needsUpdate = true; }
   rain.visible = wxNow.rain>0 && !inOff && !camIn;                                       // ฝนไม่ตกในอาคาร
