@@ -2097,6 +2097,7 @@ function buildingBack(p){
   // ── Generator แบบตู้คอนเทนเนอร์บนแท่นปูนยกสูง หน้าลานจอด: ผนังลอนตู้ เกล็ดระบายอากาศ ประตูบริการ ฝาครอบหม้อน้ำบนหลังคา ราวกันตก บันได เสาหลักแดงขาว
   {
     const gx0=-3.5, gx1=10.3, gz0=Z+16, gz1=Z+21, ph=MDB.y0, cx0=gx0+.8, cx1=cx0+12.2, cz0=gz0+1.2, cz1=cz0+2.5, cy0=ph+.15, cy1=cy0+2.9;
+    GENRM.g8={p, x:(cx0+cx1)/2, y:cy0, z:(cz0+cz1)/2};   // ตำแหน่งตู้ GEN No.8 (ปุ่ม GEN No.8)
     const W=std(0xf1f2ef,.45,.15), Wr=std(0xe1e4e2,.5,.15), Lv=std(0xd0d4d3,.6,.2), Lg=std(0x9aa0a2,.7,.2), navy=std(0x1d2b55,.5,.1);
     underfloor(gx0,gx1,gz0,gz1, ph, [[gx0+.05,gz0+.05,gx1,gz0+.05],[gx0+.05,gz1-.05,gx1,gz1-.05],[gx0+.05,gz0+1.9,gx0+.05,gz1-.05]]);   // แท่นปูน มีใต้ถุน
     span(p, M.galv, cx0,cx1, ph,cy0, cz0,cz1);                                         // แท่นเหล็กรองตู้
@@ -2121,6 +2122,8 @@ function buildingBack(p){
         1.04,.52, cx0+7.5,cy1-.5, zf+.09*d, d>0?0:Math.PI);
       decal(p, cv(1024,96,(c,w,h)=>{ c.clearRect(0,0,w,h); c.fillStyle='#22262b'; c.font='bold 70px Arial, sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('www.atlantapower.com', w/2, h/2+3); }),
         2.2,.21, cx0+(d>0?1.6:2.2),cy1-.29, zf+.05*d, d>0?0:Math.PI);                       // ชื่อเว็บไซต์ผู้ผลิตบนผนังตู้
+      decal(p, cv(1024,160,(c,w,h)=>{ c.clearRect(0,0,w,h); c.fillStyle='#1d2b55'; c.font='900 118px Arial, sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('Gen8 2000kVA', w/2, h/2+4, w-20); }),
+        1.3,.2, cx0+9.65,cy1-.235, zf+.1*d, d>0?0:Math.PI);                                 // ชื่อเครื่องบนแถบเหนือบานประตูด้านยาว
     }
     // ปลายตู้ด้านทิศตะวันออก (แบบรูปถ่าย): ประตูตู้คอนเทนเนอร์บานคู่ ขอบยางดำ ลอนนอน ก้านล็อก 4 เส้นพร้อมมือจับ บานพับ และป้าย GEN.8 มุมบนสองข้าง
     { const g=new THREE.Group(), hw=(cz1-cz0)/2, H=cy1-cy0, Ws=std(0xc4c8c8,.55,.15), rod=std(0xc3c7c9,.35,.55); g.position.set(cx0-.04,cy0,(cz0+cz1)/2); g.rotation.y=-Math.PI/2; p.add(g);   // +x = ทิศเหนือ, +z = ออกนอกตู้
@@ -6202,7 +6205,9 @@ const genRoomGo = () => { const r=clamp(19/Math.min(1,camera.aspect*1.1),19,36),
   select(-1, false, {x:c.x, y:.6, z:c.z, az:Math.PI/2, el:1.0, r}); genCut.set(true); touched = true; };
 $('bGen').onclick = () => { if(genCut.on && genCut.R===GENRM && !GC){ select(-1); return; } genRoomGo(); };
 // ปุ่ม GEN No.5–7: ดูเครื่องในห้อง Generator อาคารเดิมใกล้ ๆ พร้อมการ์ด / GEN No.8 ยังไม่มีในโมเดล: แสดงการ์ดอย่างเดียว
-const genGo = no => { if(no===8){ GC=8; gcText(); return; } const g=GENRM.gs[no], c=GENRM.p.localToWorld(V(g.x,0,g.z));
+const genGo = no => { if(no===8){ const g=GENRM.g8, c=g.p.localToWorld(V(g.x,g.y,g.z));
+    select(-1, false, {x:c.x, y:c.y+1, z:c.z, az:.35, el:.42, r:15*Math.max(1,1.2/camera.aspect)}); GC=8; gcText(); touched = true; return; }
+  const g=GENRM.gs[no], c=GENRM.p.localToWorld(V(g.x,0,g.z));
   select(-1, false, {x:c.x, y:c.y+1.2, z:c.z, az:Math.PI/2+.55, el:.62, r:9.5*Math.max(1,1.2/camera.aspect)}); GC=no; genCut.set(true); touched = true; };
 // MSC_VIEW: ปุ่มดูภายในอาคาร MSC ชั้น 1 และ GEN1–GEN4 (ตัดอาคารเหนือ MSC.cut ออก แบบเดียวกับปุ่มห้อง Generator)
 const mscGo = k => { const R=MSC.R, g=MSC.gens[k], c=R.p.localToWorld(g ? V(g.x,0,g.z) : V((BLD.x0+BLD.x1)/2,0,(BLD.z0+ZN)/2));
@@ -6214,13 +6219,13 @@ function gcText(){ const g=GEN[GC], on=!!g && (GC===8 || genCut.on && genCut.R==
   document.querySelectorAll('.gn').forEach(b => b.setAttribute('aria-pressed', on && +b.dataset.no===GC)); if(!on) return; const f=n=>n.toLocaleString('en-US');
   $('gName').textContent=g.n; $('gBrand').textContent=g.b; $('gKva').textContent=f(g.kva)+' kVA'; $('gKw').textContent=f(g.kw)+' kW';
   $('gLoad').textContent=`${f(g.load)} kW (${Math.round(g.load/g.kw*100)}%)`; $('gEmdb').textContent=g.emdb; $('gTr').textContent=g.tr;
-  $('gLoc').textContent = GC<5 ? L('MSC ชั้น 1','MSC 1F') : GC<8 ? L('ห้อง Generator','Generator room') : L('ยังไม่มีในโมเดล','Not in model');
+  $('gLoc').textContent = GC<5 ? L('MSC ชั้น 1','MSC 1F') : GC<8 ? L('ห้อง Generator','Generator room') : L('ตู้คอนเทนเนอร์','Container');
   $('gStat').textContent = genRun && genRun.on ? L('เดินเครื่อง','Running') : L('พร้อมใช้งาน (Standby)','Standby'); }
 $('bMsc').onclick = () => { if(genCut.on && genCut.R===MSC.R && MSC.k<0){ select(-1); return; } setMenu(false); mscGo(-1); };
 MSC.gens.forEach((g,k) => { const b=document.createElement('button'); b.type='button'; b.className='gn'; b.textContent=GEN[g.no].n; b.dataset.no=g.no; b.setAttribute('aria-pressed','false');
   b.onclick=()=>{ if(genCut.on && genCut.R===MSC.R && MSC.k===k){ mscGo(-1); return; } setMenu(false); mscGo(k); }; $('gns').appendChild(b); });
 [5,6,7,8].forEach(no => { const b=document.createElement('button'); b.type='button'; b.className='gn'; b.textContent=GEN[no].n; b.dataset.no=no; b.setAttribute('aria-pressed','false');
-  b.onclick=()=>{ if(GC===no && !$('gcard').hidden){ if(no===8){ GC=0; gcText(); } else genRoomGo(); return; } setMenu(false); genGo(no); }; $('gns').appendChild(b); });
+  b.onclick=()=>{ if(GC===no && !$('gcard').hidden){ if(no===8) select(-1); else genRoomGo(); return; } setMenu(false); genGo(no); }; $('gns').appendChild(b); });
 addEventListener('keydown', e => {
   if(e.ctrlKey||e.metaKey||e.altKey) return;
   if(!$('flp').hidden){ if(e.key==='Escape'){ floorLayout(false); canvas.focus(); } return; }   // เปิด Floor Layout อยู่: ไม่ส่งปุ่มให้โมเดล 3D
