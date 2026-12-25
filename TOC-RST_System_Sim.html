@@ -3486,8 +3486,8 @@ function mscGround(p){
   const CU={h:0x27a99c, E:std(0x27a99c,.42,.25), A:std(0x27a99c,.42,.25), b:brand('CUMMINS','#27a99c')}, MT={h:0x3d4247, E:std(0x3d4247,.45,.35), A:std(0x2f3438,.5,.3), b:brand('MTU','#1b3f8b')};
   const xw=BLD.x0+.3;
   // [ชื่อปุ่ม, ป้าย, ix กลางเครื่อง, iy แท่นเริ่ม-จบ, กว้าง, ยี่ห้อ, มีกล่องลดเสียงหน้าหม้อน้ำ]
-  for(const [n,t,ic,i0,i1,W,B,att] of [['Gen1 Cummins','GEN 1  CUMMINS\n2000 kVA',3581,755,1080,2.2,CU,1],['Gen2 Cummins','GEN 2  CUMMINS\n2000 kVA',3398,755,1080,2.2,CU,1],
-      ['Gen3 MTU','GEN 3  MTU\n1500 kVA',3031,740,1080,2.0,MT,0],['Gen4 Cummins 1500kVA','GEN 4  CUMMINS\n1500 kVA',2765,740,1080,2.0,CU,0]]){
+  for(const [n,t,ic,i0,i1,W,B,att] of [['Gen1 Cummins','GEN No.1\n2000 kVA',3581,755,1080,2.2,CU,1],['Gen2 Cummins','GEN No.2\n2000 kVA',3398,755,1080,2.2,CU,1],
+      ['Gen3 MTU','GEN No.3\n1500 kVA',3031,740,1080,2.0,MT,0],['Gen4 Cummins 1500kVA','GEN No.4\n1500 kVA',2765,740,1080,2.0,CU,0]]){
     const q=new THREE.Group(); q.position.y=fl; G.add(q); const v=new THREE.Group(); q.add(v);   // v = ส่วนที่สั่นตอนเดินเครื่อง (หม้อน้ำ เครื่องยนต์ ไดชาร์จ)
     const cz=mz(ic), x0=mx(i0)+.2, L=mx(i1)-mx(i0)-.4, x1=x0+L, w=W/2, H=2.6, E=B.E;
     span(q, M.conc, x0-.3,x1+.3, -.02,.15, cz-w-.35,cz+w+.35);                                              // แท่นปูน
