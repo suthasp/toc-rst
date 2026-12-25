@@ -150,6 +150,18 @@ html,body{height:100%;overflow:hidden;background:#a9c4de;color:var(--ink);font-f
   </dl>
 </aside>
 
+<aside class="card" id="gcard" aria-live="polite" hidden>
+  <h2 id="gName"></h2>
+  <dl>
+    <dt data-en="Brand">ยี่ห้อ</dt><dd id="gBrand"></dd>
+    <dt data-en="Rating">พิกัด</dt><dd id="gKva"></dd>
+    <dt data-en="Max power">กำลังสูงสุด</dt><dd id="gKw"></dd>
+    <dt data-en="Voltage">แรงดัน</dt><dd>400 / 230 V</dd>
+    <dt data-en="Location">ที่ตั้ง</dt><dd data-en="MSC 1F">MSC ชั้น 1</dd>
+    <dt data-en="Status">สถานะ</dt><dd id="gStat"></dd>
+  </dl>
+</aside>
+
 <aside class="np" id="np" role="dialog" aria-label="Nameplate หม้อแปลง" hidden>
   <button id="npX" type="button" aria-label="ปิด">✕</button>
   <div class="hd"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M20 3 37 20 20 37 3 20Z M20 10 30 20 20 30 10 20Z M12 14 28 26 M28 14 12 26" fill="none" stroke="#2b2a26" stroke-width="2.5"/></svg>
@@ -3492,7 +3504,7 @@ function mscGround(p){
     // ท่อลมร้อนหน้าหม้อน้ำถึงผนัง (GEN1/2 มีกล่องลดเสียงตามแบบ)
     if(att){ const xa=mx(700), aw=1.6; span(q, M.duct, xw,xa, .2,2.95, cz-aw,cz+aw); frust(q, M.duct, xa,[.45,2.85,cz-aw+.1,cz+aw-.1], x0-.02,[.45,H-.05,cz-w,cz+w]); lab(t, xw+.2,xa-.2,cz-aw+.1,cz+aw-.1, fl+2.96, true); }
     else { frust(q, M.duct, xw,[.3,2.9,cz-1.2,cz+1.2], x0-.02,[.45,H-.05,cz-w,cz+w]); lab(t, xw+.1,x0-.6,cz-1.1,cz+1.1, fl+2.92, true); }
-    MSC.gens.push({n, x:(x0+x1)/2, z:cz}); }
+    MSC.gens.push({n, x:(x0+x1)/2, z:cz, b:B===MT?'MTU':'Cummins', kva:+t.match(/(\d+) kVA/)[1]}); }   // b/kva ใช้แสดงการ์ด GEN (gcard)
   // ตู้ GB / TIE / GB13 / GB.14 / ตู้ควบคุมชิดผนัง / กล่องลดเสียงลมเข้า ตามแบบ
   for(const [a0,a1,b0,b1,h,t,m] of [[3193,3268,718,765,2.1,'GB1',M.cab],[3193,3268,767,803,2.1,'',M.cab],[3193,3268,805,850,2.1,'TIE',M.cab],[3193,3268,852,900,2.1,'GB2',M.cab],
       [3215,3268,903,955,2.1,'',M.cab],[3215,3268,957,1010,2.1,'GB13',M.cab],[3215,3268,1012,1062,2.1,'GEN3',M.cab],[3215,3268,1064,1115,2.1,'',M.cab],[2870,2937,1007,1062,1.6,'GB.14',M.cab],
@@ -5618,7 +5630,7 @@ const genCut = (() => { GENRM.c=GENRM.p.localToWorld(V(GENRM.cx,0,GENRM.cz));   
   bldG.traverse(o => { if(o.isMesh) Object.assign(o.material, {clippingPlanes:planes, clipIntersection:true, clipShadows:true}); });
   const c = {on:false, R:null, set(v, R=GENRM){ if(v) fit(R); const ch=c.on!==v || (v && c.R!==R); c.on=v; c.R=v?R:null; renderer.localClippingEnabled=v;
     $('bGen').setAttribute('aria-pressed', v && R===GENRM); $('bMsc').setAttribute('aria-pressed', v && R===MSC.R);
-    document.querySelectorAll('.gn').forEach((b,k) => b.setAttribute('aria-pressed', v && R===MSC.R && MSC.k===k));
+    document.querySelectorAll('.gn').forEach((b,k) => b.setAttribute('aria-pressed', v && R===MSC.R && MSC.k===k)); if(typeof gcText==='function') gcText();
     if(ch){ renderer.shadowMap.needsUpdate=true; dirty=true; } }};
   return c; })();
 // ── คนเดินไปมาในลานจอดหลังตึก และคนเดินไปขึ้นรถแล้วขับออก (ไม่ bake รวมกับอาคาร)
@@ -6116,7 +6128,7 @@ function setLang(){
 $('bLang').onclick = () => { en = !en; try{ localStorage.setItem('tr3d-lang', L('th','en')); }catch(e){} setLang(); };
 function select(i, instant, view){
   if(golf.run) golf.run.cam=false;                                   // กดปุ่มมุมมองอื่นระหว่างรถกอล์ฟวิ่ง: เลิกตามรถ
-  sel = i; touched = false; baseView = null; genCut.set(false);
+  sel = i; touched = false; baseView = null; genCut.set(false); MSC.k=-1; $('gcard').hidden=true;
   document.querySelectorAll('.tr').forEach((b,k) => b.setAttribute('aria-pressed', k===i));
   $('card').hidden = i < 0;
   if(i >= 0){
@@ -6176,7 +6188,11 @@ $('bGen').onclick = () => {
 const mscGo = k => { const R=MSC.R, g=MSC.gens[k], c=R.p.localToWorld(g ? V(g.x,0,g.z) : V((BLD.x0+BLD.x1)/2,0,(BLD.z0+ZN)/2));
   const v = g ? {x:c.x, y:MSC.fl+1.2, z:c.z, az:Math.PI/2+.55, el:.62, r:9.5*Math.max(1,1.2/camera.aspect)}
               : {x:c.x+2.5, y:1, z:c.z, az:Math.PI/2, el:1.25, r:clamp(50*Math.max(1,1.5/camera.aspect),50,95)};
-  select(-1, false, v); MSC.k=k; genCut.set(true, R); touched = true; };
+  select(-1, false, v); MSC.k=k; genCut.set(true, R); touched = true; gcText(); };
+// การ์ดข้อมูล GEN แบบเดียวกับการ์ด TR: แสดงเมื่อกดปุ่ม Gen1–Gen4 (กำลังสูงสุด = kVA × PF 0.8)
+function gcText(){ const g=MSC.gens[MSC.k], on=!!g && genCut.on && genCut.R===MSC.R; $('gcard').hidden=!on; if(!on) return; const f=n=>n.toLocaleString('en-US');
+  $('gName').textContent=g.n; $('gBrand').textContent=g.b; $('gKva').textContent=f(g.kva)+' kVA'; $('gKw').textContent=f(g.kva*.8)+' kW';
+  $('gStat').textContent = genRun && genRun.on ? L('เดินเครื่อง','Running') : L('พร้อมใช้งาน (Standby)','Standby'); }
 $('bMsc').onclick = () => { if(genCut.on && genCut.R===MSC.R && MSC.k<0){ select(-1); return; } setMenu(false); mscGo(-1); };
 MSC.gens.forEach((g,k) => { const b=document.createElement('button'); b.type='button'; b.className='gn'; b.textContent=g.n; b.setAttribute('aria-pressed','false');
   b.onclick=()=>{ if(genCut.on && genCut.R===MSC.R && MSC.k===k){ mscGo(-1); return; } setMenu(false); mscGo(k); }; $('gns').appendChild(b); });
@@ -6490,7 +6506,7 @@ const genRun = (() => { const N=56, P=[], D=[], S=[];
       if(!o.visible) return; r.k=clamp(r.k+(r.on?.02:-.012),0,1); if(!r.on&&r.k===0){ o.visible=false; return; }
       U.on.value=still?(r.on?1:0):r.k; U.dk.value=r.on?Math.exp(-(now-r.t0)/4000):0; U.t.value=still?2.6:now/1000%1000; U.h.value=renderer.domElement.height; U.lt.value=1-.55*Math.min(1,lampU.lmA.value); dirty=true; } };
   return r; })();
-function genText(){ $('bRun').textContent = genRun && genRun.on ? L('หยุดเครื่อง Generator','Stop generators') : L('เดินเครื่อง Generator','Start generators'); $('bRun').setAttribute('aria-pressed', !!(genRun&&genRun.on)); }
+function genText(){ $('bRun').textContent = genRun && genRun.on ? L('หยุดเครื่อง Generator','Stop generators') : L('เดินเครื่อง Generator','Start generators'); $('bRun').setAttribute('aria-pressed', !!(genRun&&genRun.on)); if(typeof gcText==='function') gcText(); }
 $('bRun').onclick = () => {
   const v=!genRun.on; genRun.set(v);
   if(v && !genCut.on){ select(-1, false, {x:3.5, y:11, z:65, az:.95, el:.3, r:clamp(34/Math.min(1,camera.aspect*1.2),34,70)}); touched = true; }   // มองเห็นห้อง Generator และปล่องไอเสียบนดาดฟ้าตึกใหญ่
