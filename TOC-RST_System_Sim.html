@@ -2265,8 +2265,10 @@ function buildingBack(p){
         span(p, fR, xa-fd,xa, fy0,fy1, fz0,fz0+ft); span(p, fR, xa-fd,xa, fy0,fy1, fz1-ft,fz1);           // กรอบซ้าย-ขวา
         span(p, std(0xe9e8e2,.6,0), xa-.04,xa, fy0+ft,fy1-ft, fz0+ft,fz1-ft);                             // แผงขาวด้านใน
         span(p, std(0xc9c6bd,.6,0), xa-.05,xa-.04, fy0+.06,fy1-.1, fz0+.06,fz0+.15);                       // ป้าย/แผงควบคุม
-        span(p, std(0xff2a2a,.4,0,null,0,{emissive:0xff2020,emissiveIntensity:.9}), xa-.05,xa-.04, fy1-.08,fy1-.055, fz0+.07,fz0+.14);   // ไฟแดง
-        span(p, M.glassB, xa-fd+.005,xa-fd+.012, fy0+ft,fy1-ft, fz0+ft,fz1-ft);                           // หน้ากระจก
+        { const fL=std(0x300000,.3,0,null,0,{emissive:0xff0000,emissiveIntensity:1.4}); fL.userData.noCast=true;   // ไฟแดง: สว่างเด่น
+          span(p, fL, xa-.06,xa-.04, fy1-.1,fy1-.05, fz0+.06,fz0+.2); }
+        { const fG=std(0xdfeef4,.05,0,null,0,{transparent:true,opacity:.1,depthWrite:false}); fG.userData.uv=0; fG.userData.noCast=true;   // กระจกใสบางกว่า glassB ให้เห็นไฟแดงชัด
+          span(p, fG, xa-fd+.005,xa-fd+.012, fy0+ft,fy1-ft, fz0+ft,fz1-ft); }                           // หน้ากระจก
       }
       // บันไดเหล็กแนบผนัง: ชานพักหน้าประตู ขั้นบันไดลงขนานผนังไปทาง -z สู่ลานจอด ราวจับสองข้าง ฐานปูนที่เสาและตีนบันได
       const lx=xa-1.15, ix=xa-.22, n=6, rs=py/(n+1), ru=.27, za0=dz0-.25, za1=dz1+.25, sz=za0-n*ru;
