@@ -2259,6 +2259,15 @@ function buildingBack(p){
       span(p, dM, xa-.06,xa, py,py+2.1, dz0,dz1);
       span(p, M.white, xa-.09,xa, py,py+2.2, dz0-.08,dz0); span(p, M.white, xa-.09,xa, py,py+2.2, dz1,dz1+.08); span(p, M.white, xa-.09,xa, py+2.1,py+2.2, dz0,dz1);
       span(p, M.galv, xa-.1,xa-.06, py+1.0,py+1.04, dz1-.25,dz1-.1);
+      { // FIRE_SUPPRESSION_BOX: ตู้ Fire Suppression แดงข้างประตู (ด้านเหนือ) หน้ากระจก เห็นแผงขาวกับไฟแดงข้างใน
+        const fz0=dz1+.14, fz1=fz0+.3, fy0=py+1.15, fy1=fy0+.36, fd=.1, ft=.03, fR=std(0x8f1c1e,.45,.3);
+        span(p, fR, xa-fd,xa, fy0,fy0+ft, fz0,fz1); span(p, fR, xa-fd,xa, fy1-ft,fy1, fz0,fz1);           // กรอบบน-ล่าง
+        span(p, fR, xa-fd,xa, fy0,fy1, fz0,fz0+ft); span(p, fR, xa-fd,xa, fy0,fy1, fz1-ft,fz1);           // กรอบซ้าย-ขวา
+        span(p, std(0xe9e8e2,.6,0), xa-.04,xa, fy0+ft,fy1-ft, fz0+ft,fz1-ft);                             // แผงขาวด้านใน
+        span(p, std(0xc9c6bd,.6,0), xa-.05,xa-.04, fy0+.06,fy1-.1, fz0+.06,fz0+.15);                       // ป้าย/แผงควบคุม
+        span(p, std(0xff2a2a,.4,0,null,0,{emissive:0xff2020,emissiveIntensity:.9}), xa-.05,xa-.04, fy1-.08,fy1-.055, fz0+.07,fz0+.14);   // ไฟแดง
+        span(p, M.glassB, xa-fd+.005,xa-fd+.012, fy0+ft,fy1-ft, fz0+ft,fz1-ft);                           // หน้ากระจก
+      }
       // บันไดเหล็กแนบผนัง: ชานพักหน้าประตู ขั้นบันไดลงขนานผนังไปทาง -z สู่ลานจอด ราวจับสองข้าง ฐานปูนที่เสาและตีนบันได
       const lx=xa-1.15, ix=xa-.22, n=6, rs=py/(n+1), ru=.27, za0=dz0-.25, za1=dz1+.25, sz=za0-n*ru;
       span(p, M.galv, lx,ix, py-.06,py, za0,za1);                                                         // พื้นชานพัก
