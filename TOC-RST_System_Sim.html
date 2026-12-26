@@ -236,7 +236,6 @@ html,body{height:100%;overflow:hidden;background:#a9c4de;color:var(--ink);font-f
   <button id="bMsc" type="button" aria-pressed="false" data-en="MSC Building 1F">อาคาร MSC ชั้น 1</button>
   <div class="trs" id="gns"></div>
   <button id="bRun" type="button" aria-pressed="false">เดินเครื่อง Generator</button>
-  <button id="bFloor" type="button" data-en="Floor Layout">Floor Layout</button>
   <button id="bSky" type="button" data-en="Sun / Moon">ดวงอาทิตย์/ดวงจันทร์</button>
   <button id="bFence" type="button" aria-pressed="true" data-en="Show fence">แสดงรั้ว</button>
   <button id="bGate" type="button">เปิดประตู</button>
@@ -3310,7 +3309,7 @@ function mscGround(p){
     span(G, M.steel, b0-.03,b1+.03, y0-.03,y1+.03, zb-.03,zb); span(G, cork, b0,b1, y0,y1, zb-.04,zb-.03);
     for(const [u,v,w,h] of [[.1,.08,.2,.28],[.34,.1,.2,.28],[.6,.12,.22,.3],[.12,.42,.2,.28],[.36,.44,.2,.26],[.62,.46,.2,.24]]) span(G, pap, b0+u,b0+u+w, y0+v,y0+v+h, zb-.05,zb-.04);
     for(const [x,w,c] of [[b0-.33,.21,std(0xe9e4d6,.8,0)],[b0-.57,.21,blu]]) span(G, c, x,x+w, fl+1.15,fl+1.45, zb-.012,zb);   // โปสเตอร์ข้างบอร์ด
-    const zc=mz(2010)+.075, c0=mx(1012), c1=mx(1067), bd=std(0x2a2f3a,.5,.2), gr=std(0x3b4150,.45,.25), sc=std(0x6aa7d8,.2,.1);
+    const zc=mz(2010)+.075, c0=mx(1005.3)+.01, c1=c0+.98, bd=std(0x2a2f3a,.5,.2), gr=std(0x3b4150,.45,.25), sc=std(0x6aa7d8,.2,.1);
     span(G, bd, c0,c1, fl,fl+.95, zc,zc+.62); span(G, gr, c0,c1, fl+.95,fl+1.05, zc+.02,zc+.6);     // ตัวเครื่อง + ฝากระจก
     for(let k=0;k<3;k++) span(G, gr, c0+.04,c1-.04, fl+.12+k*.26,fl+.14+k*.26, zc+.62,zc+.63);       // ร่องถาดกระดาษ
     span(G, gr, c0+.05,c0+.3, fl+1.05,fl+1.12, zc+.42,zc+.6); span(G, sc, c0+.08,c0+.24, fl+1.1,fl+1.125, zc+.45,zc+.56);   // แผงควบคุม
@@ -6094,7 +6093,7 @@ const flpSet=i=>{ flp.i=i; const I=$('flpI'); I.onload=flpFit; I.src=FLOORS[i].s
   document.querySelectorAll('#flpFl button').forEach((b,k)=>b.setAttribute('aria-pressed', k===i)); };
 const floorLayout=on=>{ $('flp').hidden=!on; if(on){ if(!$('flpI').src) flpSet(0); else flpFit(); $('flpX').focus(); } };
 FLOORS.forEach((f,k)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=f.th; b.dataset.en=f.en; b.onclick=()=>flpSet(k); $('flpFl').appendChild(b); });
-$('bFloor').onclick=()=>{ setMenu(false); floorLayout(true); };
+if($('bFloor')) $('bFloor').onclick=()=>{ setMenu(false); floorLayout(true); };   // ปุ่ม Floor Layout เอาออกแล้ว (ฟังก์ชัน floorLayout ยังอยู่)
 $('flpX').onclick=()=>{ floorLayout(false); canvas.focus(); };
 $('flpFit').onclick=flpFit; $('flpIn').onclick=()=>flpZoom(1.4); $('flpOut').onclick=()=>flpZoom(1/1.4);
 { const V=$('flpV'), at=e=>{ const r=V.getBoundingClientRect(); return [e.clientX-r.left, e.clientY-r.top]; };
