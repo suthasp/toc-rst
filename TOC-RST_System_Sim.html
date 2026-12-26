@@ -3513,7 +3513,10 @@ function mscGround(p){
       cyl(v, M.steel, .09,el, em,1.34,cz+s*(w*.62+.06),'x'); cyl(v, M.steel, .2,.3, e0+.25,2.08,cz+s*.36,'z');
       tube(v, E, [V(e0+.3,2.25,cz+s*.3),V(e0+.7,2.6,cz+s*.22),V(e1-1.25,2.62,cz+s*.18)], .1, 14);
       if(att) cyl(q, M.galv, .14,top-fl-2.2, e0+.25,(2.2+top-fl)/2,cz+s*.36); }                                 // ท่อไอเสียขึ้นเพดาน (GEN1/2 เครื่องละ 2 ท่อ)
-    if(!att){ cyl(q, M.galv, .14,.86, e0+.25,2.3,cz,'z'); cyl(q, M.galv, .18,top-fl-2.3, e0+.25,(2.3+top-fl)/2,cz); }   // GEN3/4: ท่อร่วมจากเทอร์โบ 2 ข้าง ขึ้นเพดานท่อเดียว
+    if(n.startsWith('Gen4')){ const ym=3.05;                                                                  // GEN4: ท่อไอเสีย 2 ท่อขึ้นจากเทอร์โบ แล้วรวมเป็นท่อเดียวขึ้นเพดาน
+      for(const s of [-1,1]) cyl(q, M.galv, .14,ym-2.2, e0+.25,(2.2+ym)/2,cz+s*.36);
+      cyl(q, M.galv, .17,.9, e0+.25,ym,cz,'z'); cyl(q, M.galv, .2,top-fl-ym, e0+.25,(ym+top-fl)/2,cz); }
+    else if(!att){ cyl(q, M.galv, .14,.86, e0+.25,2.3,cz,'z'); cyl(q, M.galv, .18,top-fl-2.3, e0+.25,(2.3+top-fl)/2,cz); }   // GEN3: ท่อร่วมจากเทอร์โบ 2 ข้าง ขึ้นเพดานท่อเดียว
     span(v, sk, e1-1.45,e1-.1, 2.22,2.3, cz-.3,cz+.3);
     for(const x of [e1-1.1,e1-.45]){ cyl(v, B===MT?sk:M.galv, .32,.7, x,2.65,cz,'z'); for(const s of [-1,1]) cyl(v, sk, .33,.05, x,2.65,cz+s*.34,'z'); }   // หม้อกรองอากาศ
     cyl(v, E, .1,el, em,1.98,cz,'x'); cyl(v, E, .64,.28, e1+.14,1.06,cz,'x');
