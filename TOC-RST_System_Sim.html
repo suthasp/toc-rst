@@ -3242,7 +3242,7 @@ function mscHollow(p, n0){                                   // ตัดกล�
   }
 }
 function mscGround(p){
-  const G=new THREE.Group(); p.add(G);
+  const G=new THREE.Group(); p.add(G); MSC.G=G;
   const {fl,rf,top}=MSC, fr=fl+rf, R=(a0,b0,a1,b1)=>[mx(b0),mx(b1),mz(a1),mz(a0)];   // R(ix0,iy0,ix1,iy1) → [x0,x1,z0,z1]
   const WM=std(0xe9ebe6,.85,0), RF=std(0xd3d7d2,.6,.05, tex(cv(64,64,(g,w,h)=>{ g.fillStyle='#fff'; g.fillRect(0,0,w,h); g.strokeStyle='#9aa09c'; g.lineWidth=3; g.strokeRect(0,0,w,h); }), true), .6),
     EP=std(0x8b968c,.55,0), GY=std(0xa9aeaa,.7,0), WC=std(0xdfe4e6,.45,0), D=std(0x33383c,.55,.35), UP=std(0x2b2f34,.5,.3), PA=std(0xeef0ec,.5,.1),
@@ -5671,6 +5671,16 @@ const bldSrc = new THREE.Group(); bldSrc.position.set(DX,0,DZ); building(bldSrc)
 bldSrc.updateMatrixWorld(true);
 const genMov = GENS.map(({q,f}) => { const wp=f&&f.getWorldPosition(V(0,0,0)); if(f) f.parent.remove(f); scene.attach(q); const o=bake(q); scene.remove(q);   // f (ใบพัด) ไม่มีก็ได้ เช่น ตู้ GEN No.8
   let fo=new THREE.Group(); if(f){ f.position.set(0,0,0); fo=bake(f); fo.position.copy(wp); } o.add(fo); return {o, fo, ph:Math.random()*9}; });
+// ของภายในห้อง (อาคาร MSC ชั้น 1 ทั้งหมด + ของในห้อง Generator ที่อยู่ใต้ฝ้า) ใช้วัสดุสำเนาแยก เพื่อปิดการรับเงาแดดเฉพาะภายในตอนดูภายใน (ผนังนอกอาคารยังมีเงา)
+const INM = new Set();
+{ const cp=new Map(), sw=o=>{ if(!o.isMesh) return; let c=cp.get(o.material);
+    if(!c){ const m=o.material; c=m.clone(); if(Object.prototype.hasOwnProperty.call(m,'onBeforeCompile')){ c.onBeforeCompile=m.onBeforeCompile; c.customProgramCacheKey=m.customProgramCacheKey; }
+      cp.set(m,c); INM.add(c); } o.material=c; };
+  if(MSC.G) MSC.G.traverse(sw);
+  if(GENRM.p){ const bb=new THREE.Box3(), a=V(0,0,0), b=V(0,0,0);
+    bldSrc.traverse(o=>{ if(!o.isMesh || INM.has(o.material)) return; bb.setFromObject(o); a.copy(bb.min); b.copy(bb.max); GENRM.p.worldToLocal(a); GENRM.p.worldToLocal(b);
+      const x0=Math.min(a.x,b.x), x1=Math.max(a.x,b.x), z0=Math.min(a.z,b.z), z1=Math.max(a.z,b.z), y1=Math.max(a.y,b.y);
+      const e=.5, y0=Math.min(a.y,b.y); if(x0>=GENRM.x0-e && x1<=GENRM.x1+e && z0>=GENRM.z0-e && z1<=GENRM.z1+e && y0<GENRM.y) sw(o); }); } }   // รวมผนังห้อง (หนาไม่เกิน e) ที่สูงเลยฝ้าด้วย
 const bldG = bake(bldSrc);
 // ดูภายในห้อง Generator: ตัดทุกส่วนของอาคารที่อยู่เหนือ GENRM.y ในกรอบห้อง (หลังคา CDU ท่อ) ทิ้ง เฉพาะตอนเปิด (ไม่ตัดเงา จึงมีแดดส่องเข้าห้อง)
 const genCut = (() => { GENRM.c=GENRM.p.localToWorld(V(GENRM.cx,0,GENRM.cz));   // set(v, R): R = กรอบที่ตัด (GENRM หรือ MSC.R อาคาร MSC ชั้น 1)
@@ -5678,7 +5688,9 @@ const genCut = (() => { GENRM.c=GENRM.p.localToWorld(V(GENRM.cx,0,GENRM.cz));   
   const fit=R=>{ const a=R.p.localToWorld(V(R.x0,R.y,R.z0)), b=R.p.localToWorld(V(R.x1,R.y,R.z1));
     planes[0].set(V(0,-1,0),a.y+.03); planes[1].set(V(-1,0,0),a.x); planes[2].set(V(1,0,0),-b.x); planes[3].set(V(0,0,-1),a.z); planes[4].set(V(0,0,1),-b.z); };
   bldG.traverse(o => { if(o.isMesh) Object.assign(o.material, {clippingPlanes:planes, clipIntersection:true, clipShadows:true}); });
+  const mats=new Set(), rcv=[]; for(const g of [bldG, ...genMov.map(m=>m.o)]) g.traverse(o => { if(o.isMesh && (g!==bldG || INM.has(o.material))){ mats.add(o.material); rcv.push([o, o.receiveShadow]); } });   // เฉพาะของภายใน
   const c = {on:false, R:null, set(v, R=GENRM){ if(v) fit(R); const ch=c.on!==v || (v && c.R!==R); c.on=v; c.R=v?R:null; renderer.localClippingEnabled=v;
+    if(ch && c.ins!==v){ c.ins=v; for(const [o,r] of rcv) o.receiveShadow=v?false:r; mats.forEach(m=>m.needsUpdate=true); }   // ทุกมุมมองภายใน (MSC ชั้น 1, ห้อง Generator): ของภายในห้องและเครื่อง GEN ไม่รับเงาแดด (อยู่ในอาคาร) ผนังนอกอาคารยังมีเงาตามปกติ
     $('bGen').setAttribute('aria-pressed', v && R===GENRM); $('bMsc').setAttribute('aria-pressed', v && R===MSC.R);
     if(typeof gcText==='function') gcText();
     if(ch){ renderer.shadowMap.needsUpdate=true; dirty=true; } }};
