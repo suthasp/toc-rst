@@ -4055,7 +4055,7 @@ function canalShops(){
   { const c=std(0xd8743c,.7,0), u=65.3, v=-20.4; span(g, c, u-.2,u+.2, .1,.14, v-.2,v+.2); cyl(g, c, .16,.7, u,.49,v,'',.03); for(const y of [.2,.42]){ const r=.16-.13*y/.7+.006; cyl(g, wht, r+.005,.09, u,.14+y,v,'',r-.008); } }
   bake(R);
 }
-const SEVDOOR = {};                                                                                 // ประตูเลื่อนอัตโนมัติหน้าร้าน 7-Eleven (สร้างใน sevenStore, ขยับใน sevenCust.step)
+const SEVDOOR = [];                                                                                 // ประตูเลื่อนอัตโนมัติ 7-Eleven ด้านหน้าและมุมเฉียง (สร้างใน sevenStore, ขยับใน sevenCust.step)
 // ── ร้านสะดวกซื้อ 7-Eleven ข้างซอย (แบบรูปถ่ายและภาพถ่ายดาวเทียม) ── พิกัดโลก: หน้าร้านหันไปทางคลอง (+z) มุมหน้าฝั่งตะวันตกปาดเฉียง
 function sevenStore(){
   const R=new THREE.Group(), X0=47.2, X1=68, Z0=201, Z1=213.5, CX=62, CZ=208.5;                    // ตัวร้าน และจุดเริ่ม-จบมุมปาด
@@ -4090,14 +4090,15 @@ function sevenStore(){
     for(let k=0;k<=n;k++){ const u=a+(b-a)*k/n; span(g, blk, u-.04,u+.04, F,C-.2, -.11,.01); }
     for(let k=0;k<n;k++) if(k!==door){ const u=a+(b-a)*k/n+.06, v=a+(b-a)*(k+1)/n-.06; span(g, wht, u,v, 1.0,1.06, -.035,-.03); for(const [m,y] of [[org,.86],[grn,.78],[red,.7]]) span(g, m, u,v, y,y+.06, -.035,-.03); }
     if(door>=0 && !auto){ const u=a+(b-a)*(door+.5)/n; for(const s of [-1,1]) span(g, M.galv, u+s*.09-.02,u+s*.09+.02, .9,1.5, -.02,.02); }
-    if(auto){ const w=(d1-d0)/2, c=X0+(d0+d1)/2; SEVDOOR.x=c; SEVDOOR.z=Z1; SEVDOOR.w=w; SEVDOOR.o=0;          // บานเลื่อนคู่ 2 บาน อยู่หน้ากระจกบานติดตาย เลื่อนแยกออกซ้าย-ขวา
-      SEVDOOR.L=[-1,1].map(s=>{ const q=new THREE.Group(); q.position.set(c+s*w/2,0,Z1); scene.add(q);
+    if(auto){ const w=(d1-d0)/2, c=(d0+d1)/2, pg=new THREE.Group(); pg.position.copy(g.position); pg.rotation.y=g.rotation.y; scene.add(pg);   // บานเลื่อนคู่ 2 บาน อยู่หน้ากระจกบานติดตาย เลื่อนแยกออกซ้าย-ขวา (กลุ่ม pg วางตามแนวผนัง ไม่ bake)
+      pg.updateMatrixWorld(true); const D={c, w, o:0, p:pg.localToWorld(V(c,0,0))}; SEVDOOR.push(D);
+      D.L=[-1,1].map(s=>{ const q=new THREE.Group(); q.position.set(c+s*w/2,0,0); pg.add(q);
         span(q, gl, -w/2,w/2, F+.1,C-.4, .015,.025); span(q, blk, -w/2,w/2, F,F+.1, .005,.035); span(q, blk, -w/2,w/2, C-.4,C-.35, .005,.035);
         for(const e of [-1,1]) span(q, blk, e*w/2-(e>0?.05:0),e*w/2+(e<0?.05:0), F,C-.35, .005,.035);
         span(q, M.galv, -s*(w/2-.12)-.02,-s*(w/2-.12)+.02, .9,1.5, .035,.06);                             // มือจับใกล้ขอบชนกลางประตู
         for(const [m,y] of [[org,.86],[grn,.78],[red,.7]]) span(q, m, -w/2+.06,w/2-.06, y,y+.06, .036,.04);
         return {q,s}; }); } };
-  glaze(gF, sx,LF, 6, 3, true); glaze(gC, .1,LC-.1, 5, 2);
+  glaze(gF, sx,LF, 6, 3, true); glaze(gC, .1,LC-.1, 5, 2, true);
   // ภายในร้าน: โคมไฟ ชั้นวางสินค้า ตู้แช่ เคาน์เตอร์
   for(let x=50;x<66;x+=2.6) for(const z of [203.5,206.5,209.5,212]) if(x<60||z<209) { span(R, lamp, x-.6,x+.6, C-.03,C-.005, z-.1,z+.1); lampAt(R, x,2.9,z, 3.6, true); }
   for(let x=54;x<63;x+=1.9){ span(R, wht, x-.36,x+.36, F,1.75, 204.4,210.2); for(const s of [-1,1]){ const o=mesh(R, new THREE.PlaneGeometry(5.7,1.45), goods, x+s*.37,1.0,207.3); o.rotation.y=s*Math.PI/2; } mesh(R, new THREE.PlaneGeometry(.7,1.45), goods, x,1.0,210.21); }
@@ -6521,7 +6522,7 @@ const sevenCust = (() => {
   const bagM=std(0xf4f4f0,.6,0);
   // ผู้เล่น: [ชนิดรถ, สี, ช่องจอด x, เสื้อ, กางเกง, จุดยืนในร้าน (ทางเดินจากประตู), วินาทีที่ยืนในร้าน]
   const A=[['hatch',0x2f5d8a,55.3,0xe9e4d6,0x2a2d33,[V(DXS,0,211.6),V(63.4,0,211.2),V(63.9,0,206.6),V(64.2,0,206.5)],16],
-           ['sedan',0x9a9da0,60.5,0x3d6b4a,0x23252a,[V(DXS,0,211.6),V(53,0,211.4),V(52.9,0,203.4),V(52.9,0,203.1)],8]].map(([type,col,sx,shirt,pants,shop,S])=>{
+           ['sedan',0x9a9da0,60.5,0x3d6b4a,0x23252a,[V(64.5,0,210.4),V(63.3,0,211.0),V(53,0,211.4),V(52.9,0,203.4),V(52.9,0,203.1)],8]].map(([type,col,sx,shirt,pants,shop,S])=>{
     const g=new THREE.Group(), src=new THREE.Group(), hl=new THREE.Group(); scene.add(g); carAt(0,0,0,type,col,src,plGen());
     const b=bake(src); b.traverse(o=>{ if(o.isMesh) o.castShadow=false; }); g.add(b); g.visible=false;
     const pk=type==='pickup', h=(pk?5.3:type==='suv'?4.75:type==='hatch'?4.0:4.6)/2, Wd=type==='hatch'?1.72:1.82, ty=pk?.95:.725, L=[], bx=(m,w,hh,d,x,y,z)=>{ const o=new THREE.Mesh(bg,m); o.scale.set(w,hh,d); o.position.set(x,y,z); hl.add(o); };
@@ -6537,7 +6538,8 @@ const sevenCust = (() => {
     const dep=route([RE, RE.clone().addScaledVector(hR,2), W(93.5,-22.3), W(98,-19.9), W(104,vw), W(112,vw), W(118,vw), W(125,vw), W(129.6,vw-1.1), ...vil], 7, 7);
     // คนขับ: ลงทางประตูขวา (+x) เดินตามข้างรถไปหน้าร้าน ผ่านช่องเสากันชนเข้าประตู
     const p=yardMk(shirt,pants); p.g.visible=false; const bag=span(p.arms[1], bagM, -.06,.06, -.86,-.58, -.12,.12);
-    const xs=sx+1.3, door=[V(sx+1.05,0,zc-.15), V(xs,0,zc+.1), V(xs,0,Z1+2.05), V(DXS,0,Z1+2.05), V(DXS,0,Z1+.3)];
+    const xs=sx+1.3, CD=SEVDOOR[1].p, door=sx<58 ? [V(sx+1.05,0,zc-.15), V(xs,0,zc+.1), V(xs,0,Z1+2.05), V(DXS,0,Z1+2.05), V(DXS,0,Z1+.3)]   // คันซ้าย: ประตูหน้า
+      : [V(sx+1.05,0,zc-.15), V(xs,0,zc+.1), V(62.2,0,217), CD.clone().add(V(.64*2.4,0,.768*2.4)), CD.clone()];                         // คันขวา: ประตูมุมเฉียง (ตั้งฉากกับผนังเฉียง ผ่านช่องเสากันชน)
     const wIn=yPath({...p, pts:[...door, ...shop]}), wOut=yPath({...p, pts:[...shop.slice(0,-1).reverse(), ...door.slice().reverse()]});
     return {g,hl,h,p,bag,arr,rev,dep,wIn,wOut,S,sx}; });
   // ตารางเวลา: แต่ละคน [ช่วง, วินาที]; คนที่ 2 ออกหลังคันแรกพ้นลานแล้ว
@@ -6546,7 +6548,7 @@ const sevenCust = (() => {
   a0.off=0; a0.ph=ph(a0); a1.off=a0.arr.T+3;
   a1.ph=ph(a1); const need=(a0.off+sum(a0.ph,6)+a0.rev.T+.6+9)-(a1.off+sum(a1.ph,6)); if(need>0){ a1.S+=need; a1.ph=ph(a1); }
   const T=Math.max(a0.off+sum(a0.ph), a1.off+sum(a1.ph))+30;                                         // ว่างราว 30 วินาทีก่อนรอบใหม่
-  const fy=(x,z)=>z<Z1+1.55 && x>47 && x<69.6 ? .18 : .035;                                           // พื้นร้าน/ทางเท้าใต้กันสาด สูงกว่าลานจอด
+  const fy=(x,z)=>(x<62 ? z<Z1+1.55 : (x-62)*.64+(z-Z1)*.768<1.55) && x>47 && x<69.6 ? .18 : .035;   // (มุมเฉียงเริ่มที่ x 62)                                           // พื้นร้าน/ทางเท้าใต้กันสาด สูงกว่าลานจอด
   const put=(a,[q,d],back)=>{ const f=back?d.clone().negate():d; a.g.position.set(q.x,YC,q.z); a.g.rotation.set(0,Math.atan2(-f.z,f.x),0); };
   let lt=0; const step=t=>{ const dt=clamp(t-lt,0,.1); lt=t; for(const a of A){ let k=((t-a.off)%T+T)%T, i=0; while(i<a.ph.length && k>=a.ph[i][1]){ k-=a.ph[i][1]; i++; }
     const s=i<a.ph.length?a.ph[i][0]:'away', p=a.p; let car=true, mv=false, walk=null;
@@ -6562,8 +6564,8 @@ const sevenCust = (() => {
     a.g.visible=car; a.hl.visible=car && mv && nightOn; p.g.visible=!!walk; a.bag.visible=walk===2;
     if(walk) p.g.position.y=fy(p.g.position.x,p.g.position.z); }
     // ประตูเลื่อนอัตโนมัติ: เซนเซอร์เห็นคนในระยะ 2.4 ม. เปิด 0.9 วินาที ค้างจนคนผ่าน แล้วปิด
-    const D=SEVDOOR; if(D.L){ const near=A.some(a=>a.p.g.visible && Math.hypot(a.p.g.position.x-D.x,a.p.g.position.z-D.z)<2.4);
-      D.o=still?0:clamp(D.o+(near?1:-1)*dt/.9,0,1); const e=D.o*D.o*(3-2*D.o); for(const {q,s} of D.L) q.position.x=D.x+s*(D.w/2+e*(D.w-.1)); } };
+    for(const D of SEVDOOR){ const near=A.some(a=>a.p.g.visible && Math.hypot(a.p.g.position.x-D.p.x,a.p.g.position.z-D.p.z)<2.4);
+      D.o=still?0:clamp(D.o+(near?1:-1)*dt/.9,0,1); const e=D.o*D.o*(3-2*D.o); for(const {q,s} of D.L) q.position.x=D.c+s*(D.w/2+e*(D.w-.1)); } };
   step(0); return {A,T,step};
 })();
 const lampGlow = (() => {
