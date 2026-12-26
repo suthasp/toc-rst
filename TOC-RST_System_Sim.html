@@ -3532,9 +3532,22 @@ function mscGround(p){
   // ตู้ GB / TIE / GB13 / GB.14 / ตู้ควบคุมชิดผนัง / กล่องลดเสียงลมเข้า ตามแบบ
   for(const [a0,a1,b0,b1,h,t,m] of [[3193,3268,718,765,2.1,'GB1',M.cab],[3193,3268,767,803,2.1,'',M.cab],[3193,3268,805,850,2.1,'TIE',M.cab],[3193,3268,852,900,2.1,'GB2',M.cab],
       [3215,3268,903,955,2.1,'',M.cab],[3215,3268,957,1010,2.1,'GB13',M.cab],[3215,3268,1012,1062,2.1,'GEN3',M.cab],[3215,3268,1064,1115,2.1,'',M.cab],[2870,2937,1007,1062,1.6,'GB.14',M.cab],
-      [2867,2930,705,810,2.0,'CONTROL',IS],[3712,3775,708,812,2.0,'FUEL TANK\nNo.2',IS],[3712,3775,835,938,2.0,'FUEL TANK\nNo.1',IS],[3712,3775,960,1063,2.0,'FUEL TANK\nNo.3',IS],[3700,3765,1083,1138,1.5,'',IS],
+      [3712,3775,708,812,2.0,'FUEL TANK\nNo.2',IS],[3712,3775,835,938,2.0,'FUEL TANK\nNo.1',IS],[3712,3775,960,1063,2.0,'FUEL TANK\nNo.3',IS],[3700,3765,1083,1138,1.5,'',IS],
       [3880,3910,860,905,2.0,'EB32A',M.cab],[3880,3910,907,950,2.0,'EB32B',M.cab]]){
     const [x0,x1,z0,z1]=R(a0,b0,a1,b1); span(G, m, x0,x1, fl,fl+h, z0,z1); span(G, M.cabD, x0-.005,x1+.005, fl+h-.06,fl+h, z0-.005,z1+.005); lab(t, x0,x1,z0,z1, fl+h+.005); }
+  // ถังน้ำมัน GEN No.4 (Fuel Tank 4/1 สีดำ, 4/2 สีเขียว) ระหว่าง GEN No.4 กับ GEN No.3 ในบ่อกันน้ำมันขอบปูนทาสีเขียวอ่อน (ตามรูปถ่าย)
+  { const bd=std(0xa9d6c2,.6,.05), [bx0,bx1,bz0,bz1]=R(2855,695,2942,1000), bh=fl+.45, bt=.1;
+    span(G, bd, bx0,bx1, fl,fl+.02, bz0,bz1);
+    for(const [x0,x1,z0,z1] of [[bx0,bx1,bz0,bz0+bt],[bx0,bx1,bz1-bt,bz1],[bx0,bx0+bt,bz0,bz1],[bx1-bt,bx1,bz0,bz1]]) span(G, bd, x0,x1, fl,bh, z0,z1);
+    for(const [b0,b1,c,lb,txt] of [[705,815,0x1b1c1e,'FUEL TANK\nGEN.4/1','FUEL TANK GEN.4/1'],[830,990,0x1f8a6c,'FUEL TANK\nGEN.4/2','FUEL TANK GEN.4/2']]){
+      const [x0,x1,z0,z1]=R(2867,b0,2930,b1), tm=std(c,.55,.2), yt=fl+2.0, g=c!==0x1b1c1e;
+      for(const x of [x0+.12,x1-.12]) span(G, M.steel, x-.05,x+.05, fl+.02,fl+.15, z0+.05,z1-.05);   // แท่นรองถัง
+      span(G, tm, x0,x1, fl+.15,yt, z0,z1); lab(lb, x0,x1,z0,z1, yt+.005);
+      cyl(G, std(0x2f7f63,.5,.2), .07,.14, x0+.25,yt+.07,(z0+z1)/2); cyl(G, M.galv, .03,.5, x1-.25,yt+.25,z0+.25);   // ฝาเติม ท่อหายใจ
+      const T=cv(512,64,(q,w,h)=>{ q.fillStyle='#f2f4f2'; q.font='900 44px Arial,sans-serif'; q.textAlign='center'; q.textBaseline='middle'; q.fillText(txt,w/2,h/2+2,w-10); });
+      decal(G, T, (x1-x0)*.8,(x1-x0)*.1, (x0+x1)/2,yt-.25, z1+.006, 0); decal(G, T, (x1-x0)*.8,(x1-x0)*.1, (x0+x1)/2,yt-.25, z0-.006, Math.PI);
+      if(g){ span(G, std(0xd6e6e0,.2,.1), x0+.55,x0+.65, fl+.3,yt-.05, z1,z1+.04); span(G, M.galv, x0+.53,x0+.67, fl+.25,fl+.3, z1,z1+.05);   // หลอดแก้ววัดระดับน้ำมัน + วาล์วแดง
+        cyl(G, M.red, .06,.03, x0+.6,yt+.05,z1+.06, 'z'); } } }
   for(const [a0,a1,b0,b1] of [[3295,3680,1140,1195],[2690,2832,1112,1195],[2960,3102,1112,1195]]){ const [x0,x1,z0,z1]=R(a0,b0,a1,b1);
     span(G, M.duct, x0,x1, fl+.2,fl+2.9, z0,z1); span(G, M.louv, x0-.01,x0, fl+.35,fl+2.75, z0+.1,z1-.1); }
   // ชื่อห้อง: ลอยใต้ระดับตัดเล็กน้อย มองจากด้านบนไม่ถูกตู้บัง
