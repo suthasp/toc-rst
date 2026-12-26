@@ -4055,7 +4055,7 @@ function canalShops(){
   { const c=std(0xd8743c,.7,0), u=65.3, v=-20.4; span(g, c, u-.2,u+.2, .1,.14, v-.2,v+.2); cyl(g, c, .16,.7, u,.49,v,'',.03); for(const y of [.2,.42]){ const r=.16-.13*y/.7+.006; cyl(g, wht, r+.005,.09, u,.14+y,v,'',r-.008); } }
   bake(R);
 }
-const SEVVEND = [];                                                                                 // พนักงานขายในตู้คีออสก์ (ขยับใน sevenCust.kStep)
+const SEVVEND = [], FOODDIN = [];                                                                                 // พนักงานขายในตู้คีออสก์ (ขยับใน sevenCust.kStep)
 const SEVDOOR = [];                                                                                 // ประตูเลื่อนอัตโนมัติ 7-Eleven (ทางเข้า-ออกมุมเฉียง) (สร้างใน sevenStore, ขยับใน sevenCust.step)
 // ── ร้านสะดวกซื้อ 7-Eleven ข้างซอย (แบบรูปถ่ายและภาพถ่ายดาวเทียม) ── พิกัดโลก: หน้าร้านหันไปทางคลอง (+z) มุมหน้าฝั่งตะวันตกปาดเฉียง
 function sevenStore(){
@@ -4212,10 +4212,14 @@ function foodShops(){
   const gl=std(0xa9c6ca,.06,.3); gl.transparent=true; gl.opacity=.22; gl.depthWrite=false; gl.userData.noCast=true;
   // ลานปูนต่อจากลานจอดรถ 7-Eleven ถึงขอบถนน
   { const q=[[73,canalEdgeZ(73)+.05],[80.4,canalEdgeZ(80.4)+.05],[80.4,200],[73,200]], o=mesh(R, new THREE.ExtrudeGeometry(new THREE.Shape(q.map(c=>new THREE.Vector2(c[0],-c[1]))),{depth:.335,bevelEnabled:false}), conc, 0,-.3,0); o.rotation.x=-Math.PI/2; }
-  const person=(x,z,ry,shirt,sit,cap)=>{ const g=new THREE.Group(), y=sit?-.38:0, m=std(shirt,.8,0); g.position.set(x,.12,z); g.rotation.y=ry; R.add(g);
+  // คนในร้าน (ไม่ bake เพื่อให้ขยับได้ ดู sevenCust.kStep): แขนหมุนที่ไหล่ หัวหมุนที่คอ  นั่ง = ลูกค้ากิน (FOODDIN)  ยืน = คนขาย (SEVVEND)
+  const person=(x,z,ry,shirt,sit,cap)=>{ const g=new THREE.Group(), y=sit?-.38:0, m=std(shirt,.8,0); g.position.set(x,.12,z); g.rotation.y=ry; scene.add(g);
     if(sit){ for(const a of [-.1,.1]){ span(g, pants, a-.075,a+.075, .42,.57, -.08,.42); span(g, pants, a-.065,a+.065, .04,.45, .3,.43); } } else for(const a of [-.1,.1]) span(g, pants, a-.08,a+.08, 0,.85, -.08,.09);
-    cyl(g, m, .17,.55, 0,1.1+y,0,'',.2); for(const a of [-1,1]){ bar(g, m, V(a*.22,1.33+y,0), V(a*.26,1.08+y,.12), .05); bar(g, skin, V(a*.26,1.08+y,.12), V(a*.12,1.1+y,.36), .04); }
-    cyl(g, skin, .05,.1, 0,1.42+y,0); mesh(g, new THREE.SphereGeometry(.12,12,9), skin, 0,1.56+y,0).scale.y=1.12; mesh(g, new THREE.SphereGeometry(.127,12,8,0,Math.PI*2,0,Math.PI*.52), cap?std(cap,.7,0):hair, 0,1.58+y,-.015); };
+    const bd=new THREE.Group(); g.add(bd); cyl(bd, m, .17,.55, 0,1.1+y,0,'',.2); const arms=[1,-1].map(a=>{ const s=new THREE.Group(), o=V(a*.22,1.33+y,0); s.position.copy(o); bd.add(s);
+      bar(s, m, V(0,0,0), V(a*.26,1.08+y,.12).sub(o), .05); bar(s, skin, V(a*.26,1.08+y,.12).sub(o), V(a*.12,1.1+y,.36).sub(o), .04); return s; });
+    cyl(bd, skin, .05,.1, 0,1.42+y,0); const hd=new THREE.Group(); hd.position.set(0,1.45+y,0); bd.add(hd);
+    mesh(hd, new THREE.SphereGeometry(.12,12,9), skin, 0,.11,0).scale.y=1.12; mesh(hd, new THREE.SphereGeometry(.127,12,8,0,Math.PI*2,0,Math.PI*.52), cap?std(cap,.7,0):hair, 0,.13,-.015);
+    if(sit) FOODDIN.push({g, bd, arms, hd, i:FOODDIN.length}); else SEVVEND.push({g, arms, hd, ry, i:SEVVEND.length}); };
   const table=(x,z,c)=>{ const m=std(c,.45,.05); span(R, steel, x-.55,x+.55, .84,.87, z-.35,z+.35); for(const a of [-1,1]) for(const b of [-1,1]) span(R, steel, x+a*.48-.02,x+a*.48+.02, .12,.84, z+b*.28-.02,z+b*.28+.02);
     for(const a of [-.27,.27]) for(const b of [-1,1]){ cyl(R, m, .17,.45, x+a,.345,z+b*.62,'',.13); cyl(R, m, .15,.03, x+a,.58,z+b*.62); }
     for(const [k,q] of [chili,wood,wht,green].entries()) cyl(R, q, .03,.13, x-.14+k*.085,.935,z); cyl(R, wht, .11,.05, x-.3,.895,z+.17,'',.14); cyl(R, wht, .11,.05, x+.3,.895,z-.17,'',.14); };
@@ -6573,7 +6577,11 @@ const sevenCust = (() => {
     // พนักงานขายในตู้คีออสก์: สลับมือทำของ/ยื่นของ หันไปหยิบของชั้นหลังร้านเป็นครั้งคราว พยักหน้า
     for(const v of SEVVEND){ const w=t*.9+v.i*3.1, back=Math.max(0,Math.sin(w*.19))**6;
       v.g.rotation.y=v.ry+.25*Math.sin(w*.33)+back*2.6; v.arms[0].rotation.x=-.25*Math.max(0,Math.sin(w*1.9)); v.arms[1].rotation.x=-.3*Math.max(0,Math.sin(w*1.9+2))-back*.4;
-      v.hd.rotation.y=.3*Math.sin(w*.47); v.hd.rotation.x=.08*Math.sin(w*1.1); } };
+      v.hd.rotation.y=.3*Math.sin(w*.47); v.hd.rotation.x=.08*Math.sin(w*1.1); }
+    // ลูกค้านั่งกินในร้านข้าง 7-Eleven: ตักเข้าปาก (แขนขวา) ก้มหน้า โน้มตัว แขนซ้ายจับชาม หันคุยเป็นครั้งคราว
+    for(const d of FOODDIN){ const w=t+d.i*1.7, e=Math.max(0,Math.sin(w*1.6))**2, talk=Math.max(0,Math.sin(w*.23+d.i))**8;
+      d.arms[0].rotation.x=-.95*e*(1-talk); d.arms[1].rotation.x=-.1*Math.sin(w*.5); d.bd.rotation.x=.08*(1-e)*(1-talk);
+      d.hd.rotation.x=.22*(1-e)*(1-talk)-.05*talk; d.hd.rotation.y=talk*.7*(d.i%2?1:-1)+.08*Math.sin(w*.37); } };
   const put=(a,[q,d],back)=>{ const f=back?d.clone().negate():d; a.g.position.set(q.x,YC,q.z); a.g.rotation.set(0,Math.atan2(-f.z,f.x),0); };
   let lt=0; const step=t=>{ const dt=clamp(t-lt,0,.1); lt=t; for(const a of A){ let k=((t-a.off)%T+T)%T, i=0; while(i<a.ph.length && k>=a.ph[i][1]){ k-=a.ph[i][1]; i++; }
     const s=i<a.ph.length?a.ph[i][0]:'away', p=a.p; let car=true, mv=false, walk=null;
