@@ -1950,6 +1950,8 @@ function buildingBack(p){
     // type: sedan | suv | hatch | pickup ; nose ชี้ +x ในกลุ่ม
     const dm={}, dc=(g,k,f,w,h,x,y,z,ry)=>{ if(dm[k]) mesh(g, new THREE.PlaneGeometry(w,h), dm[k], x,y,z).rotation.y=ry; else dm[k]=decal(g,f(),w,h,x,y,z,ry).material; };   // สติกเกอร์ที่ใช้ซ้ำหลายคัน ใช้วัสดุเดียวกัน
     // plate = เลขทะเบียน (ไม่ใส่ = ไม่มีป้าย) ; hx = กระบะ true ของโครงการ ใช้ทรง Hilux มีหลังคาคลุมกระบะทุกคัน
+    const plateCv=t=>cv(512,232,(c,w,H)=>{ c.fillStyle='#f3f5f1'; c.fillRect(0,0,w,H); c.strokeStyle=c.fillStyle='#1f6b4a'; c.lineWidth=8; c.strokeRect(7,7,w-14,H-14); c.textAlign='center'; c.textBaseline='middle';
+      c.font='bold 112px Tahoma, Arial, sans-serif'; c.fillText(t,w/2,92,w-44); c.font='bold 44px Tahoma, sans-serif'; c.fillText('กรุงเทพมหานคร',w/2,188); });   // ป้ายทะเบียนรถเก๋ง/กระบะส่วนบุคคล: พื้นขาว ตัวอักษรเขียว
     const car = carAt = (x,z,ry,type,col,par,plate,work) => {
       const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry; (par||p).add(g);
       const B=pm(col), pk=type==='pickup', L=pk?5.3:type==='suv'?4.75:type==='hatch'?4.0:4.6, W=pk?1.82:type==='hatch'?1.72:1.82, h=L/2, hx=pk&&(!par||work);   // work = กระบะงาน true ที่อยู่ในกลุ่มอื่น (คันที่วิ่งในลานจอด)
@@ -1996,8 +1998,7 @@ function buildingBack(p){
             c.strokeStyle='#5a6066'; c.lineWidth=5; for(const y of [58,80,102,182,202]){ c.beginPath(); c.moveTo(276,y); c.lineTo(748,y); c.stroke(); }
             c.fillStyle='#1b1d20'; c.beginPath(); c.ellipse(512,92,78,56,0,0,7); c.fill(); c.strokeStyle='#eef1f3'; c.lineWidth=9;
             for(const [rx,ry,y] of [[66,46,92],[20,44,92],[42,17,70]]){ c.beginPath(); c.ellipse(512,y,rx,ry,0,0,7); c.stroke(); } }), W-.06,.4, h+.066,.63,0, Math.PI/2);
-          const pl=()=>cv(512,232,(c,w,H)=>{ c.fillStyle='#f3f5f1'; c.fillRect(0,0,w,H); c.strokeStyle=c.fillStyle='#1f6b4a'; c.lineWidth=8; c.strokeRect(7,7,w-14,H-14); c.textAlign='center'; c.textBaseline='middle';
-            c.font='bold 112px Tahoma, Arial, sans-serif'; c.fillText(plate,w/2,92,w-44); c.font='bold 44px Tahoma, sans-serif'; c.fillText('กรุงเทพมหานคร',w/2,188); });
+          const pl=()=>plateCv(plate);
           if(plate) for(const q of [1,-1]) dc(g, plate, pl, .44,.2, q>0?h+.075:-h-.055,q>0?.4:.72,0, q*Math.PI/2); }
       } else {
         const sv=type==='suv', hb=type==='hatch', rb=sv||hb ? -h+.12 : -h+.75, top=sv?1.72:hb?1.48:1.42, hood=sv?h-1.0:hb?h-.9:h-1.1;
@@ -2012,10 +2013,13 @@ function buildingBack(p){
       }
       for(const sz of [-1,1]){ span(g, lamp, h-.02,h+.03, .62,.74, sz*(W/2-.35)-.25,sz*(W/2-.35)+.25); if(!hx) span(g, tail, -h-.03,-h+.02, pk?.85:.65,pk?1.05:.8, sz*(W/2-.2)-.14,sz*(W/2-.2)+.14); }
       span(g, trim, -h-.06,-h+.1, base-.02,base+.2, -W/2+.05,W/2-.05); if(!hx) span(g, trim, h-.1,h+.06, base-.02,base+.18, -W/2+.05,W/2-.05);   // กันชน
+      if(plate && !hx) for(const q of [1,-1]) dc(g, plate, ()=>plateCv(plate), .44,.2, q*(h+.075), q>0?base+.15:base+.32, 0, q*Math.PI/2);   // ป้ายทะเบียนหน้า/ท้าย (รถทั่วไป)
       wheels(g, pk?[h-.95,-h+1.0]:[h-.85,-h+.85], W);
     };
     const st=(xa,k)=>xa+1.25+k*2.5, nose=s=>s<0?Math.PI/2:-Math.PI/2;   // ถอยหลังเข้าจอด: หัวรถหันออกทางวิ่ง
-    const park=(za,zb,list)=>{ const zc=(za+zb)/2; for(const [k,s,t,c,pl] of list) car(st(-15,k), s<0?(za+zc)/2:(zc+zb)/2, nose(s), t, c, null, pl); };
+    const PLT=['1กษ 4127','2ขค 8391','3ฒฉ 6024','กง 5512','4กท 7730','1ฒม 2468','2กพ 9153','3ขธ 1876','6กฮ 3305','1นข 7042','5กว 6619','2ฒจ 4480','7กส 2157','1ขพ 9934','3กค 5201','8กน 3746'];   // เลขทะเบียนรถในลานจอด (สมมติ) ใช้ตามลำดับ
+    let pli=0; const nextPl=()=>PLT[pli++%PLT.length];
+    const park=(za,zb,list)=>{ const zc=(za+zb)/2; for(const [k,s,t,c,pl] of list) car(st(-15,k), s<0?(za+zc)/2:(zc+zb)/2, nose(s), t, c, null, pl||nextPl()); };
     park(99.5,111.5, [[1,-1,'pickup',0xf4f4f1],[2,-1,'pickup',0xf4f4f1],[5,-1,'sedan',0x15171a],[3,1,'suv',0x4a4f55],[7,1,'sedan',0xb9bdc2]]);
     park(119.5,130, [[2,-1,'suv',0xeeeeea],[6,1,'hatch',0x9c2a2a],[8,-1,'pickup',0xf4f4f1,'3ฒฉ 5868']]);   // ตัวที่ 5 = เลขทะเบียน
     // ลานจอดรถยนต์ระหว่างตึก ห้อง Gen และตู้ Generator (แบบรูปถ่าย): แถวใต้ชิดตึก และแถวเหนือหน้าแท่น Generator ต่อยาวถึงหน้าห้อง Gen
@@ -2025,9 +2029,9 @@ function buildingBack(p){
       for(const x of [...sx.map(v=>v-1.25),sx[sx.length-1]+1.25]){ ln(x-.06,x+.06, z0r,z0r+dl); ln(x-.06,x+.06, z1r-dl,z1r); }   // เส้นแบ่งช่องแถวใต้/เหนือ
       ln(sx[0]-1.25,sx[sx.length-1]+1.25, z0r+dl-.06,z0r+dl+.06); ln(sx[0]-1.25,sx[sx.length-1]+1.25, z1r-dl-.06,z1r-dl+.06);   // เส้นท้ายช่อง (ฝั่งทางวิ่ง)
       const S=[['suv',0xb9bdc2],['pickup',0xf4f4f1],['suv',0xf2f2ee],null,['pickup',0xf4f4f1],['hatch',0xf4f4f1]];   // แถวใต้ ชิดตึก (ช่องที่ 4 = รถที่คนขับออก ดู yardCar)
-      S.forEach((c,k)=>{ if(c) car(sx[k], z0r+2.45, -Math.PI/2, c[0], c[1]); });
-      const N=[['pickup',0xf4f4f1],['suv',0xf2f2ee],null,['sedan',0x4a4f55],['pickup',0xf4f4f1],['sedan',0x2c3136]];   // แถวเหนือ หน้าแท่น Generator
-      N.forEach((c,k)=>{ if(c) car(sx[k], z1r-2.45, Math.PI/2, c[0], c[1]); });   // ทุกคันถอยเข้าซอง หัวรถหันออกทางวิ่ง
+      S.forEach((c,k)=>{ if(c) car(sx[k], z0r+2.45, -Math.PI/2, c[0], c[1], null, c[2]||nextPl()); });
+      const N=[['pickup',0xf4f4f1],['suv',0xf2f2ee],null,['sedan',0x4a4f55],['pickup',0xf4f4f1,'3ฒฉ 7142'],['sedan',0x2c3136]];   // ตัวที่ 3 = เลขทะเบียน   // แถวเหนือ หน้าแท่น Generator
+      N.forEach((c,k)=>{ if(c) car(sx[k], z1r-2.45, Math.PI/2, c[0], c[1], null, c[2]||nextPl()); });   // ทุกคันถอยเข้าซอง หัวรถหันออกทางวิ่ง
       // ทางเดินเท้ายกขอบแดงขาว หลังแถวจอดฝั่งเหนือ (จากเกาะตู้ดับเพลิง เลียบแท่น Generator ถึงมุมห้อง Gen) และช่องจอด 2 ช่องถัดไปทางเหนือ วางกรวยห้ามจอด
       { const wx0=ib+.04, wx1=2.2, wz0=z1r+.2,   // wx0: ต่อติดขอบเกาะตู้ดับเพลิง
         wz1=wz0+1.2;   // wz0: ชิดท้ายรถแถวเหนือ (ท้ายกระบะพอดีขอบ)
@@ -5858,7 +5862,7 @@ const golfHL = new THREE.Group(); golfHL.visible=false; golf.g.add(golfHL);
 function golfHead(){ const g=golf.g, a=g.rotation.y, x=Math.sin(a), z=Math.cos(a), on=nightOn && !!golf.run;
   golfHL.visible=on; headU.hlD.value[1].set(x,z); headU.hlP.value[1].set(g.position.x+x*1.22,.63,g.position.z+z*1.22,on?1:0); }
 const yardCar = (() => {
-  const g=new THREE.Group(), src=new THREE.Group(); scene.add(g); carAt(0,0,0,'pickup',0xf4f4f1,src,null,true);   // กระบะงาน true หัวรถชี้ +x ของกลุ่ม
+  const g=new THREE.Group(), src=new THREE.Group(); scene.add(g); carAt(0,0,0,'pickup',0xf4f4f1,src,'2ษณ 1093',true);   // กระบะงาน true หัวรถชี้ +x ของกลุ่ม
   span(src, std(0x15171a,.9,0), .4,1.31, .5,1.0, .9,.914);                                          // ช่องประตูด้านในสีเข้ม (เห็นตอนเปิดประตู)
   g.add(bake(src));
   // ประตูคนขับ (ขวา = +z ของกลุ่ม) บานพับด้านหน้า เปิดออกตอนคนขึ้นรถ
