@@ -1950,8 +1950,8 @@ function buildingBack(p){
     // type: sedan | suv | hatch | pickup ; nose ชี้ +x ในกลุ่ม
     const dm={}, dc=(g,k,f,w,h,x,y,z,ry)=>{ if(dm[k]) mesh(g, new THREE.PlaneGeometry(w,h), dm[k], x,y,z).rotation.y=ry; else dm[k]=decal(g,f(),w,h,x,y,z,ry).material; };   // สติกเกอร์ที่ใช้ซ้ำหลายคัน ใช้วัสดุเดียวกัน
     // plate = เลขทะเบียน (ไม่ใส่ = ไม่มีป้าย) ; hx = กระบะ true ของโครงการ ใช้ทรง Hilux มีหลังคาคลุมกระบะทุกคัน
-    const plateCv=(t,col)=>cv(512,232,(c,w,H)=>{ c.fillStyle='#f3f5f1'; c.fillRect(0,0,w,H); c.strokeStyle=c.fillStyle=[16,8,0].every(b=>(col>>b&255)>=0xe0)?'#1f6b4a':'#111'; c.lineWidth=8; c.strokeRect(7,7,w-14,H-14); c.textAlign='center'; c.textBaseline='middle';
-      c.font='bold 112px Tahoma, Arial, sans-serif'; c.fillText(t,w/2,92,w-44); c.font='bold 44px Tahoma, sans-serif'; c.fillText('กรุงเทพมหานคร',w/2,188); });   // ป้ายทะเบียน: พื้นขาว ตัวอักษรเขียว (รถสีขาว) / ตัวอักษรดำ (รถสีอื่น)
+    const plateCv=(t,col)=>cv(512,232,(c,w,H)=>{ c.fillStyle='#f3f5f1'; c.fillRect(0,0,w,H); c.strokeStyle=c.fillStyle=!PLB.has(t)&&[16,8,0].every(b=>(col>>b&255)>=0xe0)?'#1f6b4a':'#111'; c.lineWidth=8; c.strokeRect(7,7,w-14,H-14); c.textAlign='center'; c.textBaseline='middle';
+      c.font='bold 112px Tahoma, Arial, sans-serif'; c.fillText(t,w/2,92,w-44); c.font='bold 44px Tahoma, sans-serif'; c.fillText('กรุงเทพมหานคร',w/2,188); });   // ป้ายทะเบียน: พื้นขาว ตัวอักษรเขียว (รถสีขาวในลานจอด) / ตัวอักษรดำ (รถสีอื่น และรถนอกลานจอดทุกคัน)
     const car = carAt = (x,z,ry,type,col,par,plate,work) => {
       const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry; (par||p).add(g);
       const B=pm(col), pk=type==='pickup', L=pk?5.3:type==='suv'?4.75:type==='hatch'?4.0:4.6, W=pk?1.82:type==='hatch'?1.72:1.82, h=L/2, hx=pk&&(!par||work);   // work = กระบะงาน true ที่อยู่ในกลุ่มอื่น (คันที่วิ่งในลานจอด)
@@ -3860,7 +3860,7 @@ const booms = []; let boomOpen = false; const slideGates = []; let slideOpen = f
                         // ไม้กั้นรถทางเข้า: คลิกเพื่อยกขึ้น/ลง
 const IR = {o:31.3, w:7};                                    // ถนนภายใน TOC-RST: ระยะเยื้องจากแนวกลางถนนหมู่บ้าน (ไปทาง +x) และความกว้าง 2 ช่องจราจร
 const CN = {z:295, a:Math.atan(.7), hw:13};                 // z: แนวกึ่งกลางคลองที่ x=0, a: มุมเฉียง (ฝั่งตะวันออกเลื่อนขึ้นเหนือ), hw: ครึ่งความกว้างคลอง
-let bikeAt = null, carAt = null;                                              // ฟังก์ชันสร้างรถยนต์ (กำหนดใน building) ใช้ซ้ำนอกอาคาร
+let bikeAt = null, carAt = null; let plN=0; const PLB=new Set(), plGen=()=>{ const L='กขคงจฉชฌญฎฐฒณดตถทธนบผพภมยรลวศษสหฬอฮ', k=plN++, t=(1+k*7%9)+L[(k*11+5)%L.length]+L[(k*5+3)%L.length]+' '+(1000+(k*3517+2741)%9000); PLB.add(t); return t; };   // เลขทะเบียนสมมติรถนอกลานจอด (ไม่ใช้ rnd เพื่อไม่ให้ลำดับสุ่มอื่นเปลี่ยน) PLB = ป้ายตัวอักษรดำเสมอ                                              // ฟังก์ชันสร้างรถยนต์ (กำหนดใน building) ใช้ซ้ำนอกอาคาร
 // ── ร้านซักอบ 24 ชม. หัวมุมถนนเลียบคลองกับถนนเข้าหมู่บ้าน (แบบรูปถ่าย) ──
 // พิกัดตามแนวคลอง: +x = ไปทางถนนเข้าหมู่บ้าน, +z = ไปทางคลอง  ด้านยาวเปิดโล่งหาถนนเลียบคลอง ด้านที่จอดรถหันหาถนนเข้าหมู่บ้าน
 function laundry(){
@@ -3937,7 +3937,7 @@ function laundry(){
   ban(X0+bx*1.5-.55,1.7,'#f3d9d2','ซักฟรี','เปิดใหม่','#c8242c'); ban(X0+bx*1.5+1.2,1.7,'#f5cf3a','ซัก-อบ 20.-','เปิด 24 ชั่วโมง','#c8242c');
   // รถลูกค้าจอดหัวเข้าร้าน 2 คัน
   const cg=new THREE.Group(); cg.position.y=.145; g.add(cg);
-  carAt(X1+2.95,-22.8,Math.PI,'sedan',0xa8977a,cg); carAt(X1+2.95,-26.9,Math.PI,'sedan',0x80705f,cg);
+  carAt(X1+2.95,-22.8,Math.PI,'sedan',0xa8977a,cg,plGen()); carAt(X1+2.95,-26.9,Math.PI,'sedan',0x80705f,cg,plGen());
   for(const z of [-22.8,-26.9]) parkLights(cg,X1+2.95,z,Math.PI,'sedan',1.2);   // เปิดไฟหน้า/ไฟท้ายตอนกลางคืน (หน้ารถส่องเข้าร้าน)
   bake(g);
 }
@@ -4171,7 +4171,7 @@ function sevenStore(){
     lampAt(g, .58,h+.08,0, 14); }
   // รถลูกค้า และมอเตอร์ไซค์ข้างมุมร้าน
   const cg=new THREE.Group(); cg.position.y=.035; R.add(cg); const nz=Math.PI/2, zc=Z1+4.85;
-  carAt(52.7,zc,nz,'sedan',0xf2f2ee,cg); carAt(57.9,zc+.3,nz,'pickup',0xf2f2ee,cg); carAt(66,219,CN.a,'suv',0xeeeeea,cg);
+  carAt(52.7,zc,nz,'sedan',0xf2f2ee,cg,plGen()); carAt(57.9,zc+.3,nz,'pickup',0xf2f2ee,cg,plGen()); carAt(66,219,CN.a,'suv',0xeeeeea,cg,plGen());
   const bc=[std(0x1d1f22,.35,.3),std(0xa3262a,.35,.3),std(0x2f3d6b,.35,.3)]; // (ช่องระหว่าง 7-Eleven กับร้านข้าวมันไก่เป็นร้านบะหมี่เกี๊ยว ดู foodShops)
   bake(R);
 }
@@ -4278,7 +4278,7 @@ function newHomes(){
     for(const [a,b] of [[-5.99,.3],[4.7,5.99]]){ span(g, fw, a,b, 0,.7, 6.14,6.26); for(let u=a+.1;u<b-.05;u+=.2) span(g, dark, u-.015,u+.015, .7,1.45, 6.185,6.215); span(g, dark, a,b, 1.43,1.48, 6.18,6.22); }
     for(const u of [-5.94,.35,4.65,5.94]) span(g, fw, u-.13,u+.13, 0,1.7, 6.07,6.33);
     for(let u=.55;u<4.5;u+=.17) span(g, dark, u-.015,u+.015, .1,1.5, 6.185,6.215); for(const y of [.12,.8,1.5]) span(g, dark, .5,4.5, y-.025,y+.025, 6.18,6.22);
-    if(rnd()<.45){ const t=['sedan','hatch','suv'][rnd()*3|0]; carAt(2.5,3.95,-Math.PI/2,t,[0xf2f2ee,0x9aa0a4,0x2c3136,0x8f1d24,0x31507a][rnd()*5|0],g); parkLights(g,2.5,3.95,-Math.PI/2,t); }
+    if(rnd()<.45){ const t=['sedan','hatch','suv'][rnd()*3|0]; carAt(2.5,3.95,-Math.PI/2,t,[0xf2f2ee,0x9aa0a4,0x2c3136,0x8f1d24,0x31507a][rnd()*5|0],g,plGen()); parkLights(g,2.5,3.95,-Math.PI/2,t); }
     const c=Math.cos(ry), n=Math.sin(ry), W=(u,v)=>[x+u*c+v*n, z-u*n+v*c];                            // สวนหน้าบ้าน
     { const [a,b]=W(-4.9,4.9); if(rnd()<.6) RTREE.push([a,b,['plumeria','golden','pink','bush'][rnd()*4|0],rnd(2.8,3.8)]); else SHRUB.push([a,b,.7,1.2]); const [d,e]=W(-2.6,5.4); SHRUB.push([d,e,.5,.7]); }
   };
@@ -4465,7 +4465,7 @@ function morehair(){
   for(const [x,z] of [[97.6,185.9],[97.9,186.6],[105.9,195.4]]){ span(R, dark, x-.17,x+.17, 0,.04, z-.17,z+.17); cyl(R, org, .13,.62, x,x>100?.45:.34,z,'',.03); cyl(R, wht, .095,.1, x,x>100?.5:.39,z,'',.078); }
   { const x=5.1, z=7.9; span(g, grn, x-.2,x+.2, .5,.54, z-.2,z+.2); span(g, grn, x-.2,x+.2, .54,.95, z-.2,z-.16); for(const a of [-.17,.17]) for(const b of [-.17,.17]) span(g, grn, x+a-.02,x+a+.02, .12,.5, z+b-.02,z+b+.02); }
   bikeAt(R, 101.2,196.6, .5, dark); bikeAt(R, 107.2,192.9, Math.PI/2+.3, org);
-  carAt(98.75,190.6,-Math.PI/2,'pickup',0x8f9498,R);
+  carAt(98.75,190.6,-Math.PI/2,'pickup',0x8f9498,R,plGen());
   // คน: ช่างทำผมกับลูกค้า
   const person=(x,y0,z,ry,c,sit)=>{ const q=new THREE.Group(), y=sit?-.2:0, m=std(c,.8,0); q.position.set(x,y0,z); q.rotation.y=ry; g.add(q); if(sit) for(const a of [-.1,.1]){ span(q, pants, a-.075,a+.075, .6,.75, -.08,.42); span(q, pants, a-.065,a+.065, .15,.62, .3,.43); } else for(const a of [-.1,.1]) span(q, pants, a-.08,a+.08, 0,.85, -.08,.09);
     cyl(q, m, .17,.55, 0,1.1+y,0,'',.2); for(const a of [-1,1]){ bar(q, m, V(a*.22,1.33+y,0), V(a*.26,1.08+y,.12), .05); bar(q, skin, V(a*.26,1.08+y,.12), V(a*.12,1.15+y,.36), .04); } cyl(q, skin, .05,.1, 0,1.42+y,0); mesh(q, new THREE.SphereGeometry(.12,12,9), skin, 0,1.56+y,0).scale.y=1.12; mesh(q, new THREE.SphereGeometry(.13,12,8,0,Math.PI*2,0,Math.PI*.6), hair, 0,1.57+y,-.02); };
@@ -4562,9 +4562,9 @@ function apartment(){
   // โรงจอดรถหน้าอาคาร
   { const a=.2, b=16.4, z0=DP+.35, z1=DP+5.4; const rf=box(g, zinc, b-a,.06,z1-z0, (a+b)/2,2.6,(z0+z1)/2); rf.rotation.x=.04; span(g, blk, a,b, 2.36,2.5, z1-.08,z1);
     for(let u=a+.1;u<=b;u+=2.68){ for(const z of [z0+.1,z1-.1]) span(g, steel, u-.05,u+.05, 0,2.5, z-.05,z+.05); span(g, M.paint, u-.04,u+.04, .03,.037, z0,z1); }
-    const C=[['pickup',0x24272a],['pickup',0x4a4f55],null,['sedan',0x9aa0a4],['suv',0xf2f2ee],['hatch',0x8f1d24]]; C.forEach((c,k)=>{ if(c) carAt(a+1.44+k*2.68,DP+2.95,-Math.PI/2,c[0],c[1],g); });
+    const C=[['pickup',0x24272a],['pickup',0x4a4f55],null,['sedan',0x9aa0a4],['suv',0xf2f2ee],['hatch',0x8f1d24]]; C.forEach((c,k)=>{ if(c) carAt(a+1.44+k*2.68,DP+2.95,-Math.PI/2,c[0],c[1],g,plGen()); });
     for(let k=0;k<4;k++) bikeAt(g, a+6.1+k*.62,DP+2.4, Math.PI/2+.1, [M.red,M.blue,blk,wht][k]); }
-  carAt(121.6,181.2,Math.PI/2,'pickup',0xf2f2ee,R);
+  carAt(121.6,181.2,Math.PI/2,'pickup',0xf2f2ee,R,plGen());
   for(const [x,z] of [[100,170.5],[100,172.2],[100,174]]) SHRUB.push([x,z,.6,1.0]);
   RTREE.push([115.6,187.4,'broad',8.5]);
   seed=sv; return bake(R);
@@ -4655,7 +4655,7 @@ function boonma(){
   bikeAt(g, 3.0,3.6, .5, std(0x1f4fa0,.35,.3));
   for(const [x,z] of [[-HW,2.6],[-2.1,2.7],[2.3,4.4]]){ span(g, blk, x-.17,x+.17, 0,.04, z-.17,z+.17); cyl(g, org, .13,.6, x,.33,z,'',.03); cyl(g, wht, .095,.1, x,.38,z,'',.078); }
   span(g, conc, 8.5,9.1, 0,.45, -6,4.6); span(g, conc, 4.4,9.1, 0,.45, 4.1,4.6); for(let z=-5.6;z<4.4;z+=.85) bush(8.8,z,rnd(.9,1.3),.5); for(let x=4.8;x<8.6;x+=.8) bush(x,4.35,.85,.4);
-  carAt(-6.3,5.1,-Math.PI/2-.3,'sedan',0x8f1d24,g);
+  carAt(-6.3,5.1,-Math.PI/2-.3,'sedan',0x8f1d24,g,plGen());
   seed=sv; return bake(R);
 }
 
@@ -6453,7 +6453,7 @@ const roadDrive = (() => {
   const yc={tOut:C.T[iO], tIn:C.T[iI], sG1:golf.paths[1].tab.find(0,(x,z)=>x*sa+(z-CN.z)*ca>-60)};   // ช่วงเวลาที่กระบะงานอยู่แถวประตูหน้า (รถกอล์ฟรอ)   // วง 1 เข้า-ออกหมู่บ้าน 4 คัน, วง 2 วนในหมู่บ้าน 2 คัน                                                            // ความเร็วสูงสุด (ม./วินาที): วง 1, วง 2
   const mk=c=>new THREE.MeshBasicMaterial({color:c,toneMapped:false}), wm=mk(0xfffaf0), rm=mk(0xff2418), bg=new THREE.BoxGeometry(1,1,1);
   const sm=new THREE.MeshBasicMaterial({color:0, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-3, map:new THREE.CanvasTexture(cv(64,64,(g,w,h)=>{ g.clearRect(0,0,w,h); g.filter='blur(5px)'; g.fillStyle='rgba(0,0,0,.6)'; g.fillRect(9,9,w-18,h-18); }))});   // เงาใต้ท้องรถ
-  const cars=[['sedan',0x2c3136,A,0],['suv',0xb9bec2,A,.25],['pickup',0xf2f2ee,A,.5],['hatch',0x8f1d24,A,.75],['hatch',0xf2f2ee,B,.62],['pickup',0x8d9499,B,.12]].map(([type,col,tr,ph],i)=>{ const g=new THREE.Group(), src=new THREE.Group(), hl=new THREE.Group(); scene.add(g); carAt(0,0,0,type,col,src);
+  const cars=[['sedan',0x2c3136,A,0],['suv',0xb9bec2,A,.25],['pickup',0xf2f2ee,A,.5],['hatch',0x8f1d24,A,.75],['hatch',0xf2f2ee,B,.62],['pickup',0x8d9499,B,.12]].map(([type,col,tr,ph],i)=>{ const g=new THREE.Group(), src=new THREE.Group(), hl=new THREE.Group(); scene.add(g); carAt(0,0,0,type,col,src,plGen());
     const pk=type==='pickup', h=(pk?5.3:type==='suv'?4.75:type==='hatch'?4.0:4.6)/2, W=type==='hatch'?1.72:1.82, ty=pk?.95:.725, L=[], bx=(m,w,hh,d,x,y,z)=>{ const o=new THREE.Mesh(bg,m); o.scale.set(w,hh,d); o.position.set(x,y,z); hl.add(o); };
     const b=bake(src); b.traverse(o=>{ if(o.isMesh) o.castShadow=false; }); g.add(b); g.rotation.order='YZX';
     const sh=new THREE.Mesh(new THREE.PlaneGeometry(2*h+.7,W+.7).rotateX(-Math.PI/2),sm); sh.position.y=.035; g.add(sh);
