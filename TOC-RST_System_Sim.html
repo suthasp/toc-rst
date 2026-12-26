@@ -4055,6 +4055,7 @@ function canalShops(){
   { const c=std(0xd8743c,.7,0), u=65.3, v=-20.4; span(g, c, u-.2,u+.2, .1,.14, v-.2,v+.2); cyl(g, c, .16,.7, u,.49,v,'',.03); for(const y of [.2,.42]){ const r=.16-.13*y/.7+.006; cyl(g, wht, r+.005,.09, u,.14+y,v,'',r-.008); } }
   bake(R);
 }
+const SEVVEND = [];                                                                                 // พนักงานขายในตู้คีออสก์ (ขยับใน sevenCust.kStep)
 const SEVDOOR = [];                                                                                 // ประตูเลื่อนอัตโนมัติ 7-Eleven (ทางเข้า-ออกมุมเฉียง) (สร้างใน sevenStore, ขยับใน sevenCust.step)
 // ── ร้านสะดวกซื้อ 7-Eleven ข้างซอย (แบบรูปถ่ายและภาพถ่ายดาวเทียม) ── พิกัดโลก: หน้าร้านหันไปทางคลอง (+z) มุมหน้าฝั่งตะวันตกปาดเฉียง
 function sevenStore(){
@@ -4150,10 +4151,12 @@ function sevenStore(){
       span(R, M.galv, X0+.07,X0+.32, 1.55,1.58, zo0,zo1); for(let z=zo0+.15;z<zo1-.1;z+=.22) cyl(R, std([0xd9572b,0xe8b23a,0x7aa83f,0xc2302a][(z*9|0)%4],.5,0), .05,.16, X0+.2,1.66,z);   // ชั้นวางของหลังร้าน
       span(R, M.galv, X1-.35,X1+.12, yb,yb+.035, zo0,zo1); span(R, hi, X0,X1, 2.45,2.55, z0,z1); span(R, hi, X0-.05,X1+.12, 2.45,2.55, z0-.05,z1+.05); };
     // พนักงานขายยืนในตู้ หันหน้าออกช่องขาย (+x) ขาอยู่หลังส่วนล่างทึบ
-    const vend=(z,shirt,cap,apron)=>{ const g=new THREE.Group(), m=std(shirt,.8,0); g.position.set(X0+.75,.04,z); g.rotation.y=Math.PI/2; R.add(g);
+    //   ไม่ bake: ขยับได้ (ดู sevenCust.kStep) แขนหมุนที่ไหล่ ศีรษะหมุนที่คอ
+    const vend=(z,shirt,cap,apron)=>{ const g=new THREE.Group(), m=std(shirt,.8,0), hd=new THREE.Group(); g.position.set(X0+.75,.04,z); g.rotation.y=Math.PI/2; scene.add(g);
       cyl(g, m, .17,.55, 0,1.1,0,'',.2); if(apron) span(g, std(apron,.8,0), -.15,.15, .85,1.32, .17,.19);
-      for(const a of [-1,1]){ bar(g, m, V(a*.22,1.33,0), V(a*.26,1.1,.12), .05); bar(g, skin, V(a*.26,1.1,.12), V(a*.12,1.12,.38), .04); }
-      cyl(g, skin, .05,.1, 0,1.42,0); mesh(g, new THREE.SphereGeometry(.12,12,9), skin, 0,1.56,0).scale.y=1.12; mesh(g, new THREE.SphereGeometry(.127,12,8,0,Math.PI*2,0,Math.PI*.52), cap?std(cap,.7,0):hair, 0,1.58,-.015); };
+      const arms=[-1,1].map(a=>{ const q=new THREE.Group(); q.position.set(a*.22,1.33,0); g.add(q); bar(q, m, V(0,0,0), V(a*.04,-.23,.12), .05); bar(q, skin, V(a*.04,-.23,.12), V(-a*.1,-.21,.38), .04); return q; });
+      cyl(g, skin, .05,.1, 0,1.42,0); hd.position.y=1.45; g.add(hd); mesh(hd, new THREE.SphereGeometry(.12,12,9), skin, 0,.11,0).scale.y=1.12; mesh(hd, new THREE.SphereGeometry(.127,12,8,0,Math.PI*2,0,Math.PI*.52), cap?std(cap,.7,0):hair, 0,.13,-.015);
+      SEVVEND.push({g, arms, hd, ry:g.rotation.y, i:SEVVEND.length}); };
     // ลูกค้ายืนซื้อของหน้าช่องขาย หันหน้าเข้าร้าน (-x)
     const cust=(z,shirt,pants,hr,bag)=>{ const g=new THREE.Group(), m=std(shirt,.8,0), pm=std(pants,.8,0); g.position.set(X1+.62,.03,z); g.rotation.y=-Math.PI/2; R.add(g);
       for(const a of [-.1,.1]){ span(g, pm, a-.08,a+.08, .05,.85, -.08,.09); span(g, std(0x2a2a2a,.7,0), a-.08,a+.08, 0,.07, -.08,.14); }
@@ -6566,7 +6569,11 @@ const sevenCust = (() => {
     if(mode==='in') yPose(o.wIn,k*vP,k*vP); else if(mode==='shop') yPose(o.wIn,o.wIn.L,0); else if(mode==='out') yPose(o.wOut,k*vP,k*vP);
     else { const w=t+o.i*2.3; g.position.set(KX,0,o.z); g.rotation.y=-Math.PI/2+.2*Math.sin(w*.41)*Math.sin(w*.13);        // ยืนหน้าช่องขาย: เอี้ยวตัว ยื่นมือ ทิ้งน้ำหนักขา
       o.p.arms[0].rotation.x=-.25-.55*Math.max(0,Math.sin(w*.7))**2; o.p.arms[1].rotation.x=.06*Math.sin(w*1.3); o.p.legs[0].rotation.x=.05*Math.sin(w*.3); o.p.legs[1].rotation.x=-.05*Math.sin(w*.3); }
-    g.position.y=fy(g.position.x,g.position.z); } };
+    g.position.y=fy(g.position.x,g.position.z); }
+    // พนักงานขายในตู้คีออสก์: สลับมือทำของ/ยื่นของ หันไปหยิบของชั้นหลังร้านเป็นครั้งคราว พยักหน้า
+    for(const v of SEVVEND){ const w=t*.9+v.i*3.1, back=Math.max(0,Math.sin(w*.19))**6;
+      v.g.rotation.y=v.ry+.25*Math.sin(w*.33)+back*2.6; v.arms[0].rotation.x=-.25*Math.max(0,Math.sin(w*1.9)); v.arms[1].rotation.x=-.3*Math.max(0,Math.sin(w*1.9+2))-back*.4;
+      v.hd.rotation.y=.3*Math.sin(w*.47); v.hd.rotation.x=.08*Math.sin(w*1.1); } };
   const put=(a,[q,d],back)=>{ const f=back?d.clone().negate():d; a.g.position.set(q.x,YC,q.z); a.g.rotation.set(0,Math.atan2(-f.z,f.x),0); };
   let lt=0; const step=t=>{ const dt=clamp(t-lt,0,.1); lt=t; for(const a of A){ let k=((t-a.off)%T+T)%T, i=0; while(i<a.ph.length && k>=a.ph[i][1]){ k-=a.ph[i][1]; i++; }
     const s=i<a.ph.length?a.ph[i][0]:'away', p=a.p; let car=true, mv=false, walk=null;
