@@ -3312,7 +3312,7 @@ function mscGround(p){
     const x=mx(b), z=mz(a); for(let k=0;k<3;k++){ const L=(3-k)*.3, y=fl+.2*(k+1);
       if(d==='x+') span(G, M.conc, x+.08,x+.08+L, fl,y, z-w/2,z+w/2); else if(d==='z+') span(G, M.conc, x-w/2,x+w/2, fl,y, z+.08,z+.08+L); else span(G, M.conc, x-w/2,x+w/2, fl,y, z-.08-L,z-.08); } }
   // ช่องท่อ/ช่องบันไดในแบบ (พื้นที่แรเงา) และลิฟต์
-  for(const [a0,b0,a1,b1] of [[2724,1230,2903,1355],[2430,1909,2563,2016]]){ const q=R(a0,b0,a1,b1); span(G, WM, q[0],q[1], fl,top, q[2],q[3]); lab('SHAFT', q[0],q[1],q[2],q[3], top+.005); }
+  for(const [a0,b0,a1,b1] of [[2430,1909,2563,2016]]){ const q=R(a0,b0,a1,b1); span(G, WM, q[0],q[1], fl,top, q[2],q[3]); lab('SHAFT', q[0],q[1],q[2],q[3], top+.005); }   // ช่อง SHAFT [2724,1230,2903,1355] ปลายทางเดินข้างห้อง Generator ลบออกแล้ว
   { const q=R(3796,1820,3918,2008); span(G, D, q[0]+.1,q[1]-.1, fl,top, q[2]+.1,q[3]-.1); span(G, M.steel, (q[0]+q[1])/2-.55,(q[0]+q[1])/2+.55, fl,fl+2.2, q[3]-.02,q[3]); lab('LIFT', q[0],q[1],q[2],q[3], top+.005); }
   // บันไดหลัก (ข้างโถง): 2 ช่วงขึ้นสวนกัน ชานพักด้านผนังนอก
   { const [x0,x1,z0,z1]=R(1503,1588,1813,1844), xm=(x0+x1)/2, n=10, run=(z1-z0-1.3)/n, rise=(2.1-fl)/n;
