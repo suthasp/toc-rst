@@ -91,17 +91,6 @@ html,body{height:100%;overflow:hidden;background:#a9c4de;color:var(--ink);font-f
 .np u{text-decoration:none;text-transform:none}
 .np .ft{text-align:center;font-size:12px;font-weight:700;letter-spacing:1px;margin-top:6px}
 /* FLOOR_LAYOUT: หน้าต่างดูแบบผังชั้น (ภาพแบบจาก PDF) ซูม/เลื่อนได้ */
-.flp{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:rgba(18,20,24,.92)}
-.flp[hidden]{display:none}
-.flp .fh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;color:#fff;font-size:15px}
-.flp .fh b{font-size:17px;margin-right:6px}
-.flp .fh button{border:1px solid #c7ccd1;background:#f6f7f8;color:#1d2024;border-radius:6px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
-.flp .fh button[aria-pressed="true"]{background:#f2c94c;border-color:#d9ac22;font-weight:700}
-.flp .fh button:focus-visible{outline:3px solid #1769c2}
-.flp .fh .sp{flex:1}
-.flp .fv{flex:1;position:relative;overflow:hidden;background:#fff;margin:0 14px 14px;border-radius:6px;cursor:grab;touch-action:none}
-.flp .fv.drag{cursor:grabbing}
-.flp .fv img{position:absolute;left:0;top:0;transform-origin:0 0;user-select:none;-webkit-user-drag:none;max-width:none}
 /* ป้ายคาถาบูชาพระพรหม: แผ่นดำขอบทองแบบป้ายจริง คลิกที่ป้ายหน้าศาลเพื่อเปิด */
 .kata{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(580px,calc(100vw - 28px));max-height:calc(100% - 40px);overflow-y:auto;z-index:3;
   background:#151517;color:#f2e6c2;border:3px solid #c9a24a;outline:1px solid #8a6a26;outline-offset:-10px;border-radius:6px;padding:26px 30px 22px;
@@ -206,13 +195,6 @@ html,body{height:100%;overflow:hidden;background:#a9c4de;color:var(--ink);font-f
   <div class="ft">Charoenchai Transformer Co.,Ltd.<br>Bangkok Thailand</div>
 </aside>
 
-<section class="flp" id="flp" role="dialog" aria-labelledby="flpT" hidden>
-  <div class="fh"><b id="flpT" data-en="Floor Layout – MSC Building">Floor Layout – อาคาร MSC</b>
-    <span id="flpFl"></span><span class="sp"></span>
-    <button id="flpOut" type="button" aria-label="ซูมออก">−</button><button id="flpIn" type="button" aria-label="ซูมเข้า">+</button>
-    <button id="flpFit" type="button" data-en="Fit">พอดีจอ</button><button id="flpX" type="button" aria-label="ปิด">✕</button></div>
-  <div class="fv" id="flpV"><img id="flpI" alt="แบบผังชั้น อาคาร MSC" draggable="false"></div>
-</section>
 <aside class="kata" id="kata" role="dialog" aria-labelledby="kataT" hidden>
   <button id="kataX" type="button" aria-label="ปิด">✕</button>
   <h3 id="kataT">คาถาบูชา องค์ท้าวมหาพรหม <small>(แบบเต็ม)</small></h3>
@@ -6080,33 +6062,6 @@ function golfGo(){
   if(sg) sg.on=true; boomOpen=true; dirty=true;
 }
 const shrineHit = new THREE.Mesh(new THREE.BoxGeometry(1.15,.75,.3)); shrineHit.position.set(-55,.98,119.6+1.75); shrineHit.rotation.x=-.25; shrineHit.updateMatrixWorld(); shrineHit.userData.i = SHRINE_HIT;
-// FLOOR_LAYOUT: แบบผังชั้นอาคาร MSC เพิ่มชั้นอื่นได้ที่ FLOORS (ใส่ไฟล์ภาพใน assets/img)
-const FLOORS=[{th:'ชั้น 1', en:'1F', src:'assets/img/msc_1f_ground.png'}];
-const flp={i:0, s:1, x:0, y:0, pts:new Map(), last:null};
-const flpView=()=>{ const I=$('flpI'); I.style.transform=`translate(${flp.x}px,${flp.y}px) scale(${flp.s})`; };
-const flpFit=()=>{ const V=$('flpV'), I=$('flpI'); if(!I.naturalWidth) return; const w=V.clientWidth, h=V.clientHeight;
-  flp.s=Math.min(w/I.naturalWidth, h/I.naturalHeight); flp.x=(w-I.naturalWidth*flp.s)/2; flp.y=(h-I.naturalHeight*flp.s)/2; flpView(); };
-const flpZoom=(k,cx,cy)=>{ const V=$('flpV'), I=$('flpI'); if(cx==null){ cx=V.clientWidth/2; cy=V.clientHeight/2; }
-  const fit=Math.min(V.clientWidth/I.naturalWidth, V.clientHeight/I.naturalHeight), s=clamp(flp.s*k, fit*.5, 2);
-  flp.x=cx-(cx-flp.x)*s/flp.s; flp.y=cy-(cy-flp.y)*s/flp.s; flp.s=s; flpView(); };
-const flpSet=i=>{ flp.i=i; const I=$('flpI'); I.onload=flpFit; I.src=FLOORS[i].src;
-  document.querySelectorAll('#flpFl button').forEach((b,k)=>b.setAttribute('aria-pressed', k===i)); };
-const floorLayout=on=>{ $('flp').hidden=!on; if(on){ if(!$('flpI').src) flpSet(0); else flpFit(); $('flpX').focus(); } };
-FLOORS.forEach((f,k)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=f.th; b.dataset.en=f.en; b.onclick=()=>flpSet(k); $('flpFl').appendChild(b); });
-if($('bFloor')) $('bFloor').onclick=()=>{ setMenu(false); floorLayout(true); };   // ปุ่ม Floor Layout เอาออกแล้ว (ฟังก์ชัน floorLayout ยังอยู่)
-$('flpX').onclick=()=>{ floorLayout(false); canvas.focus(); };
-$('flpFit').onclick=flpFit; $('flpIn').onclick=()=>flpZoom(1.4); $('flpOut').onclick=()=>flpZoom(1/1.4);
-{ const V=$('flpV'), at=e=>{ const r=V.getBoundingClientRect(); return [e.clientX-r.left, e.clientY-r.top]; };
-  V.addEventListener('wheel', e=>{ e.preventDefault(); const [x,y]=at(e); flpZoom(Math.exp(-e.deltaY*.0015), x, y); }, {passive:false});
-  V.addEventListener('pointerdown', e=>{ V.setPointerCapture(e.pointerId); flp.pts.set(e.pointerId, at(e)); flp.last=null; V.classList.add('drag'); });
-  V.addEventListener('pointermove', e=>{ if(!flp.pts.has(e.pointerId)) return; const [x,y]=at(e), [px,py]=flp.pts.get(e.pointerId); flp.pts.set(e.pointerId,[x,y]);
-    if(flp.pts.size===1){ flp.x+=x-px; flp.y+=y-py; flpView(); }
-    else if(flp.pts.size===2){ const [a,b]=[...flp.pts.values()], d=Math.hypot(a[0]-b[0],a[1]-b[1]);   // บีบนิ้วซูม
-      if(flp.last) flpZoom(d/flp.last, (a[0]+b[0])/2, (a[1]+b[1])/2); flp.last=d; } });
-  const up=e=>{ flp.pts.delete(e.pointerId); flp.last=null; if(!flp.pts.size) V.classList.remove('drag'); };
-  V.addEventListener('pointerup', up); V.addEventListener('pointercancel', up);
-  V.addEventListener('dblclick', e=>{ const [x,y]=at(e); flpZoom(2, x, y); });
-  addEventListener('resize', ()=>{ if(!$('flp').hidden) flpFit(); }); }
 const kata = on => { $('kata').hidden = !on; if(on) $('kataX').focus(); };
 // ช่องป้าย Nameplate ข้างตู้ TR5 และ TR6 (ทั้งสองฝั่ง ตำแหน่งเดียวกับช่อง/ตู้ข้างใน trHouse) คลิกแล้วแสดงแผ่นป้ายหม้อแปลงของลูกนั้น
 const NP_HIT = TR.length+12;
@@ -6274,7 +6229,6 @@ MSC.gens.forEach((g,k) => { const b=document.createElement('button'); b.type='bu
   b.onclick=()=>{ if(GC===no && !$('gcard').hidden){ if(no===8) select(-1); else genRoomGo(); return; } setMenu(false); genGo(no); }; $('gns').appendChild(b); });
 addEventListener('keydown', e => {
   if(e.ctrlKey||e.metaKey||e.altKey) return;
-  if(!$('flp').hidden){ if(e.key==='Escape'){ floorLayout(false); canvas.focus(); } return; }   // เปิด Floor Layout อยู่: ไม่ส่งปุ่มให้โมเดล 3D
   if(e.key==='Escape' && !$('kata').hidden){ kata(false); canvas.focus(); return; }
   if(e.key==='Escape' && !$('np').hidden){ nplate(false); canvas.focus(); return; }
   if(e.key==='Escape' && $('menu').classList.contains('open')){ setMenu(false); $('bMenu').focus(); return; }
