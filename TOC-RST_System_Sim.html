@@ -407,10 +407,25 @@ const skyBody = (() => {
       gl_FragColor=vec4(mix(vec3(.05,.06,.09),vec3(.99,.97,.9)*m*(.75+.25*n.z),lit),(1.-smoothstep(.95,1.,r))*max(lit,.92*nt)*a); }`});
   const mk=m=>{ const o=new THREE.Mesh(new THREE.PlaneGeometry(1,1),m); o.frustumCulled=false; o.renderOrder=-.5; o.visible=false; o.userData.d=new THREE.Vector3(0,1,0);
     o.onBeforeRender=(r,sc,cam)=>m.uniforms.c.value.copy(o.userData.d).multiplyScalar(260).add(cam.position); scene.add(o); return o; };
+  // เงาดวงจันทร์สะท้อนบนน้ำในคลอง: แถบแสงระยิบบนผิวน้ำ ตรงจุดที่มุมสะท้อนจากกล้องชี้ไปหาดวงจันทร์ (แผ่นแบนบนผิวน้ำ ยืดยาวเข้าหากล้อง ตัดนอกแนวน้ำทิ้ง)
+  const mrM=new THREE.ShaderMaterial({uniforms:{c:{value:new THREE.Vector3()}, ax:{value:new THREE.Vector2(0,1)}, w:{value:1}, ln:{value:1}, a:{value:0}, tm:{value:0}, cn:{value:new THREE.Vector4()}},
+    transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, toneMapped:false,
+    vertexShader:'uniform vec3 c; uniform vec2 ax; uniform float w,ln; varying vec2 q; varying vec3 wp; void main(){ q=position.xy; vec2 pr=vec2(-ax.y,ax.x); wp=c+vec3(pr.x*position.x*w+ax.x*position.y*ln,0.,pr.y*position.x*w+ax.y*position.y*ln); gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.); }',
+    fragmentShader:`uniform float a,tm; uniform vec4 cn; varying vec2 q; varying vec3 wp; void main(){
+      if(abs(wp.x*cn.y+(wp.z-cn.x)*cn.z)>cn.w) discard;                                                             // นอกผิวน้ำในคลอง
+      float sh=.5+.5*sin(q.y*46.+tm*2.3+sin(q.x*11.+tm*1.1)*2.4)*sin(q.y*19.-tm*1.6+q.x*6.);                           // คลื่นระยิบ
+      float i=(exp(-q.x*q.x*5.-q.y*q.y*2.5)*sh*sh*.9+exp(-q.x*q.x*40.-q.y*q.y*30.)*.55)*a; if(i<.003) discard;
+      gl_FragColor=vec4(vec3(.96,.94,.86)*i,1.); }`});
+  const mr=new THREE.Mesh(new THREE.PlaneGeometry(2,2),mrM); mr.frustumCulled=false; mr.visible=false; mr.renderOrder=1; mr.userData.a=0; scene.add(mr);
+  mr.onBeforeRender=(r,sc,cam)=>{ const d=mo.userData.d, P=cam.position, WY=-1.245, U=mrM.uniforms; U.a.value=0;
+    if(P.y<=WY+.1 || d.y<.02) return; const t=(P.y-WY)/d.y, hd=Math.hypot(d.x,d.z); if(t>900 || hd<1e-4) return;   // จุดสะท้อนอยู่ไกลเกิน / ดวงจันทร์อยู่กลางหัว
+    U.c.value.set(P.x+d.x*t, WY, P.z+d.z*t); U.ax.value.set(d.x/hd, d.z/hd);
+    const wd=t*.07+.4; U.w.value=wd; U.ln.value=Math.min(wd*(1.3+1.2/Math.max(d.y,.08)), t*.8);                         // ดวงต่ำ = แถบยาว
+    U.cn.value.set(CN.z, Math.sin(CN.a), Math.cos(CN.a), CN.hw-2.3); U.tm.value=performance.now()/1000; U.a.value=mr.userData.a; };
   const so=mk(sunM), mo=mk(moonM), up=(o,m,d,a)=>{ o.userData.d.copy(d).normalize(); m.uniforms.a.value=a*ss(-.03,.03,o.userData.d.y); o.visible=m.uniforms.a.value>.003; };
   return (S,M,o) => { const f=(1-.85*ss(.45,1,o.cov))*(1-.85*o.gry);                                 // เมฆมาก/ฝนตก: ดวงจางลง
     up(so,sunM,S,f); sunM.uniforms.k.value.setRGB(1,.92,.78).lerp(new THREE.Color(1,.5,.22),o.dsk);
-    if(M){ up(mo,moonM,M,f*(.4+.6*o.nt)); moonM.uniforms.sd.value.copy(S).normalize(); moonM.uniforms.nt.value=o.nt; } else mo.visible=false; };
+    if(M){ up(mo,moonM,M,f*(.4+.6*o.nt)); moonM.uniforms.sd.value.copy(S).normalize(); moonM.uniforms.nt.value=o.nt; mr.userData.a=moonM.uniforms.a.value*o.nt*(.25+.75*(1-S.clone().normalize().dot(mo.userData.d))/2)*.8; mr.visible=mr.userData.a>.01; } else mo.visible=mr.visible=false; };   // เงาสะท้อน: เฉพาะกลางคืน สว่างตามข้างขึ้นข้างแรม
 })();
 
 // ══════════════════════════════════════════════════
