@@ -4970,15 +4970,34 @@ function canal(p){
       const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
       geo.setIndex(idx); geo.computeVertexNormals(); if(geo.attributes.normal.array[1]<0){ idx.reverse(); geo.setIndex(idx); geo.computeVertexNormals(); }
       mesh(p, geo, M.road, 0,0,0);
+      // ปากทางออกถนนเลียบคลอง: มุมโค้งบานออกทั้งสองฝั่ง รัศมี FR ผิวคอนกรีตเดียวกับถนน ขอบคันหินตามแนวโค้ง (ทางเท้า/คันหินตรงสิ้นสุดที่จุดเริ่มโค้ง)
+      const FR=4, fil={};
+      { const n0=line.length-1, [ex,ez]=line[n0], ql=line[n0-1], ul=Math.hypot(ex-ql[0],ez-ql[1]), u=[(ex-ql[0])/ul,(ez-ql[1])/ul], n=nrm[n0];
+        const L0=[ex,canalEdgeZ(ex)], m=[-Math.sin(CN.a),-Math.cos(CN.a)], dm=(x,z)=>(x-L0[0])*m[0]+(z-L0[1])*m[1], um=u[0]*m[0]+u[1]*m[1];
+        for(const s of [-1,1]){
+          const bx=ex+s*(hw2+FR)*n[0], bz=ez+s*(hw2+FR)*n[1], tc=(FR-dm(bx,bz))/um, C=[bx+tc*u[0],bz+tc*u[1]];
+          const kx=ex+s*hw2*n[0], kz=ez+s*hw2*n[1], tk=-dm(kx,kz)/um, K=[kx+tk*u[0],kz+tk*u[1]];
+          const th1=Math.atan2(-s*n[1],-s*n[0]); let da=Math.atan2(-m[1],-m[0])-th1; while(da>Math.PI) da-=2*Math.PI; while(da<-Math.PI) da+=2*Math.PI;
+          const arc=[]; for(let j=0;j<=16;j++){ const th=th1+da*j/16; arc.push([C[0]+FR*Math.cos(th),C[1]+FR*Math.sin(th),th]); }
+          fil[s]={T:arc[0], u};
+          const fp=[K[0],.013,K[1]], fu=[K[0]/20,K[1]/20], fi=[];
+          arc.forEach(([x,z],j)=>{ fp.push(x,.013,z); fu.push(x/20,z/20); if(j) fi.push(0,j,j+1); });
+          const fg=new THREE.BufferGeometry(); fg.setAttribute('position',new THREE.Float32BufferAttribute(fp,3)); fg.setAttribute('uv',new THREE.Float32BufferAttribute(fu,2));
+          fg.setIndex(fi); fg.computeVertexNormals(); if(fg.attributes.normal.array[1]<0){ fi.reverse(); fg.setIndex(fi); fg.computeVertexNormals(); }
+          mesh(p, fg, M.road, 0,0,0);
+          for(let j=1;j<arc.length;j++){ const tm=(arc[j-1][2]+arc[j][2])/2, r=FR-.12, cx=C[0]+r*Math.cos(tm), cz=C[1]+r*Math.sin(tm), l=r*Math.abs(da)/16+.02;
+            box(p, j%2?(s<0?M.red:M.black):M.white, .24,.16,l, cx,.08,cz).rotation.y=Math.atan2(-Math.sin(tm),Math.cos(tm)); }
+        } }
+      const pastF=(x,z,s)=>(x-fil[s].T[0])*fil[s].u[0]+(z-fil[s].T[1])*fil[s].u[1]>0;
       // รอยต่อแผ่นคอนกรีตขวางถนนทุก 5 ม. และแนวรอยต่อกลางถนน, ขอบคันหินทาสีสลับ (ฝั่งรั้ว -x ขาวแดง, ฝั่งตะวันตก +x ขาวดำ), เสาไฟกิ่งเดี่ยวฝั่งตะวันตก
       let acc=0, lamp=8, k=0;
       line.forEach((q,i)=>{ if(!i) return; const a=line[i-1], d=Math.hypot(q[0]-a[0],q[1]-a[1]), ry=Math.atan2(q[0]-a[0],q[1]-a[1]), mx=(q[0]+a[0])/2, mz=(q[1]+a[1])/2;
         acc+=d; const [nx,nz]=nrm[i];
         box(p, M.joint, .025,.004,d, mx,.016,mz).rotation.y=ry;
         if(mz<canalEdgeZ(mx)-.6)
-        for(const s of [-1,1]){ const cx=mx+s*(hw2+.12)*nx, cz=mz+s*(hw2+.12)*nz; if(s<0 && cz>d0-.1 && cz<d1+.1) continue;
+        for(const s of [-1,1]){ const cx=mx+s*(hw2+.12)*nx, cz=mz+s*(hw2+.12)*nz; if(s<0 && cz>d0-.1 && cz<d1+.1) continue; if(pastF(mx,mz,s)) continue;
           box(p, k%2?(s<0?M.red:M.black):M.white, .24,.16,d+.01, cx,.08,cz).rotation.y=ry; }
-        if(mz<canalEdgeZ(mx)-.6) box(p, M.conc, 1.8,.14,d+.02, mx+(hw2+1.14)*nx,.07,mz+(hw2+1.14)*nz).rotation.y=ry;             // ทางเท้าฝั่งขาวดำ
+        if(mz<canalEdgeZ(mx)-.6 && !pastF(mx,mz,1)) box(p, M.conc, 1.8,.14,d+.02, mx+(hw2+1.14)*nx,.07,mz+(hw2+1.14)*nz).rotation.y=ry;             // ทางเท้าฝั่งขาวดำ
         k++;
         if(acc>=5){ acc=0; box(p, M.joint, IR.w,.004,.025, q[0],.016,q[1]).rotation.y=ry; }
         lamp-=d; if(lamp<=0){ lamp=30; const lx=q[0]+(hw2+.8)*nx, lz=q[1]+(hw2+.8)*nz;
@@ -4991,7 +5010,7 @@ function canal(p){
       for(let i=1;i<line.length;i++){ if(cum[i-1]>cum[cum.length-1]-9.6) break; const a=line[i-1], q=line[i], d=Math.hypot(q[0]-a[0],q[1]-a[1]);
         { const ox=q[0]-(cw+3.2)*nrm[i][0], oz=q[1]-(cw+3.2)*nrm[i][1]; if(oz>canalEdgeZ(ox)-.2) break; }   // หลังคายาวจนถึงถนนเลียบคลอง
         const g=new THREE.Group(); g.position.set((q[0]+a[0])/2,0,(q[1]+a[1])/2); g.rotation.y=Math.atan2(q[0]-a[0],q[1]-a[1]); p.add(g);
-        const gm=g.position.z; if(gm<d0-.2 || gm>d1+.2) span(g, M.conc, -cw-3.2,-cw, -.3,.15, -d/2-.01,d/2+.01);   // พื้นทางเท้า (เว้นช่องทางรถแยก)
+        const gm=g.position.z; if((gm<d0-.2 || gm>d1+.2) && !pastF(g.position.x,gm,-1)) span(g, M.conc, -cw-3.2,-cw, -.3,.15, -d/2-.01,d/2+.01);   // พื้นทางเท้า (เว้นช่องทางรถแยก)
         if(cum[i]>cEnd) continue;                                                                      // ทางเท้าเลยปลายหลังคาต่อไปถึงกำแพง/ประตูรั้วด้านหน้า (ไม่มีหลังคา)
         if(q[1]<d1+1.2){ pk=4; continue; }                                                              // ช่วงข้างอาคารชั้นเดียวและทางรถแยกไม่มีหลังคา
         for(let k=0;k<ns;k++){ const t0=-A+2*A*k/ns, t1=-A+2*A*(k+1)/ns, tm=(t0+t1)/2, w=2*R*Math.sin((t1-t0)/2)+.02;
