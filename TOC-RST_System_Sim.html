@@ -4161,7 +4161,7 @@ function sevenStore(){
       if(bag) mesh(g, new THREE.BoxGeometry(.18,.24,.1), std(bag,.6,0), .26,.62,.02);
       cyl(g, skin, .05,.1, 0,1.42,0); mesh(g, new THREE.SphereGeometry(.12,12,9), skin, 0,1.56,0).scale.y=1.12; mesh(g, new THREE.SphereGeometry(.127,12,8,0,Math.PI*2,0,Math.PI*.52), std(hr||0x1c1814,.9,0), 0,1.58,-.015);
       if(!hr) span(g, std(0x1c1814,.9,0), -.11,.11, 1.32,1.58, -.13,-.05); };
-    cust(229.3,0x5b86b8,0x2e3440,null,0xf2f2ee); cust(230.35,0xe8d27a,0x3a4a6a,0x3a2a22); cust(226.7,0xd98f8f,0x2e3440,null,0xd4262c); cust(222.95,0x6a8f6a,0x5a4a3a,0x2a2420); cust(220.4,0x8a6ac4,0x2e3440,null,0xf2f2ee);
+    // ลูกค้าหน้าช่องขาย 5 คนเป็นคนขยับได้ (ยืนซื้อ เดินเข้า-ออก 7-Eleven) ดู sevenCust → K
     // 1) โกดังอาหาร: ตู้คอนเทนเนอร์ล่างเหลือง บนดำ ป้ายดำตัวอักษรเหลือง แถวเมนูเหลืองใต้ช่องขาย
     { const z0=228.3, z1=231.1, zm=(z0+z1)/2, yl=rib(0xe8b51e), bk=rib(0x23262a);
       body(z0,z1,yl,bk,1.1); span(R, yl, X0-.05,X1+.15, 2.45,2.6, z0-.05,z1+.05);
@@ -6550,6 +6550,23 @@ const sevenCust = (() => {
   a1.ph=ph(a1); const need=(a0.off+sum(a0.ph,6)+a0.rev.T+.6+9)-(a1.off+sum(a1.ph,6)); if(need>0){ a1.S+=need; a1.ph=ph(a1); }
   const T=Math.max(a0.off+sum(a0.ph), a1.off+sum(a1.ph))+30;                                         // ว่างราว 30 วินาทีก่อนรอบใหม่
   const fy=(x,z)=>(x<62 ? z<Z1+1.55 : (x-62)*.64+(z-Z1)*.768<1.55) && x>47 && x<69.6 ? .18 : .035;   // (มุมเฉียงเริ่มที่ x 62)                                           // พื้นร้าน/ทางเท้าใต้กันสาด สูงกว่าลานจอด
+  // ลูกค้าหน้าร้านคีออสก์ริมกำแพงซอย: ยืนซื้อของ ยื่นมือจ่าย/รับของเป็นจังหวะ เอี้ยวตัวไปมา
+  //   3 คนสลับกันเดินเลียบหน้าคีออสก์ → หน้ารถที่จอด (ระหว่างกันชนล้อกับเสากันชน) → ประตูมุมเฉียง → เลือกของในร้าน แล้วเดินกลับมายืนที่เดิม
+  //   [z ช่องขาย, เสื้อ, กางเกง, ผมยาว, ถุง, จุดยืนในร้าน, วินาทีในร้าน, วินาทียืนที่คีออสก์ก่อนเดิน, เฟส]
+  const KX=49.67, KW=50.15, hrM=std(0x1c1814,.9,0), CD=SEVDOOR[0].p, CO=CD.clone().add(V(.64*2.4,0,.768*2.4));
+  const K=[[229.3,0x5b86b8,0x2e3440,1,0xf2f2ee], [230.35,0xe8d27a,0x3a4a6a,0,0,[V(57.2,0,211.3),V(57.2,0,211.0)],18,30,0],
+           [226.7,0xd98f8f,0x2e3440,1,0xd4262c,[V(60.4,0,211.3),V(60.4,0,211.0)],12,45,35], [222.95,0x6a8f6a,0x5a4a3a,0],
+           [220.4,0x8a6ac4,0x2e3440,1,0xf2f2ee,[V(55.2,0,211.4),V(54.95,0,206.2),V(54.65,0,206.2)],16,40,80]].map(([z,sh,pa,lh,bag,shop,S,st,ph],i)=>{
+    const p=yardMk(sh,pa,bag||undefined), o={p,z,i,S,st,ph}; if(lh) span(p.g, hrM, -.12,.12, 1.3,1.68, -.16,-.06);
+    if(shop){ const pts=[V(KX,0,z),V(KW,0,z),V(KW,0,Z1+2.05),V(61.9,0,Z1+2.1),CO,CD,V(64.5,0,210.4),V(63.3,0,211.0),...shop];
+      o.wIn=yPath({...p,pts}); o.wOut=yPath({...p,pts:pts.slice(0,-1).reverse()}); o.P=st+o.S+(o.wIn.L+o.wOut.L)/vP; }
+    return o; });
+  const kStep=t=>{ for(const o of K){ const g=o.p.g; let mode='stand', k=0;
+    if(o.wIn){ k=((t+o.ph)%o.P+o.P)%o.P-o.st; const ti=o.wIn.L/vP; if(k>=0){ if(k<ti) mode='in'; else if((k-=ti)<o.S) mode='shop'; else { k-=o.S; mode='out'; } } }
+    if(mode==='in') yPose(o.wIn,k*vP,k*vP); else if(mode==='shop') yPose(o.wIn,o.wIn.L,0); else if(mode==='out') yPose(o.wOut,k*vP,k*vP);
+    else { const w=t+o.i*2.3; g.position.set(KX,0,o.z); g.rotation.y=-Math.PI/2+.2*Math.sin(w*.41)*Math.sin(w*.13);        // ยืนหน้าช่องขาย: เอี้ยวตัว ยื่นมือ ทิ้งน้ำหนักขา
+      o.p.arms[0].rotation.x=-.25-.55*Math.max(0,Math.sin(w*.7))**2; o.p.arms[1].rotation.x=.06*Math.sin(w*1.3); o.p.legs[0].rotation.x=.05*Math.sin(w*.3); o.p.legs[1].rotation.x=-.05*Math.sin(w*.3); }
+    g.position.y=fy(g.position.x,g.position.z); } };
   const put=(a,[q,d],back)=>{ const f=back?d.clone().negate():d; a.g.position.set(q.x,YC,q.z); a.g.rotation.set(0,Math.atan2(-f.z,f.x),0); };
   let lt=0; const step=t=>{ const dt=clamp(t-lt,0,.1); lt=t; for(const a of A){ let k=((t-a.off)%T+T)%T, i=0; while(i<a.ph.length && k>=a.ph[i][1]){ k-=a.ph[i][1]; i++; }
     const s=i<a.ph.length?a.ph[i][0]:'away', p=a.p; let car=true, mv=false, walk=null;
@@ -6565,9 +6582,10 @@ const sevenCust = (() => {
     a.g.visible=car; a.hl.visible=car && mv && nightOn; p.g.visible=!!walk; a.bag.visible=walk===2;
     if(walk) p.g.position.y=fy(p.g.position.x,p.g.position.z); }
     // ประตูเลื่อนอัตโนมัติ: เซนเซอร์เห็นคนในระยะ 2.4 ม. เปิด 0.9 วินาที ค้างจนคนผ่าน แล้วปิด
-    for(const D of SEVDOOR){ const near=A.some(a=>a.p.g.visible && Math.hypot(a.p.g.position.x-D.p.x,a.p.g.position.z-D.p.z)<2.4);
+    kStep(t); const PP=[...A.map(a=>a.p.g), ...K.map(o=>o.p.g)];
+    for(const D of SEVDOOR){ const near=PP.some(g=>g.visible && Math.hypot(g.position.x-D.p.x,g.position.z-D.p.z)<2.4);
       D.o=still?0:clamp(D.o+(near?1:-1)*dt/.9,0,1); const e=D.o*D.o*(3-2*D.o); for(const {q,s} of D.L) q.position.x=D.c+s*(D.w/2+e*(D.w-.1)); } };
-  step(0); return {A,T,step};
+  step(0); return {A,K,T,step};
 })();
 const lampGlow = (() => {
   const P=[], Z=[]; for(const q of LAMPS){ q.p.updateWorldMatrix(true,false); q.w=q.v.clone().applyMatrix4(q.p.matrixWorld); if(q.low===2) continue; P.push(q.w.x,q.w.y,q.w.z); Z.push(q.low?1.1:3.4, q.low?.05:.5); }   // low = 2: แสงจากป้าย ไม่มีดวงไฟ
