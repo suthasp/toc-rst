@@ -1950,8 +1950,8 @@ function buildingBack(p){
     // type: sedan | suv | hatch | pickup ; nose ชี้ +x ในกลุ่ม
     const dm={}, dc=(g,k,f,w,h,x,y,z,ry)=>{ if(dm[k]) mesh(g, new THREE.PlaneGeometry(w,h), dm[k], x,y,z).rotation.y=ry; else dm[k]=decal(g,f(),w,h,x,y,z,ry).material; };   // สติกเกอร์ที่ใช้ซ้ำหลายคัน ใช้วัสดุเดียวกัน
     // plate = เลขทะเบียน (ไม่ใส่ = ไม่มีป้าย) ; hx = กระบะ true ของโครงการ ใช้ทรง Hilux มีหลังคาคลุมกระบะทุกคัน
-    const plateCv=t=>cv(512,232,(c,w,H)=>{ c.fillStyle='#f3f5f1'; c.fillRect(0,0,w,H); c.strokeStyle=c.fillStyle='#1f6b4a'; c.lineWidth=8; c.strokeRect(7,7,w-14,H-14); c.textAlign='center'; c.textBaseline='middle';
-      c.font='bold 112px Tahoma, Arial, sans-serif'; c.fillText(t,w/2,92,w-44); c.font='bold 44px Tahoma, sans-serif'; c.fillText('กรุงเทพมหานคร',w/2,188); });   // ป้ายทะเบียนรถเก๋ง/กระบะส่วนบุคคล: พื้นขาว ตัวอักษรเขียว
+    const plateCv=(t,col)=>cv(512,232,(c,w,H)=>{ c.fillStyle='#f3f5f1'; c.fillRect(0,0,w,H); c.strokeStyle=c.fillStyle=[16,8,0].every(b=>(col>>b&255)>=0xe0)?'#1f6b4a':'#111'; c.lineWidth=8; c.strokeRect(7,7,w-14,H-14); c.textAlign='center'; c.textBaseline='middle';
+      c.font='bold 112px Tahoma, Arial, sans-serif'; c.fillText(t,w/2,92,w-44); c.font='bold 44px Tahoma, sans-serif'; c.fillText('กรุงเทพมหานคร',w/2,188); });   // ป้ายทะเบียน: พื้นขาว ตัวอักษรเขียว (รถสีขาว) / ตัวอักษรดำ (รถสีอื่น)
     const car = carAt = (x,z,ry,type,col,par,plate,work) => {
       const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry; (par||p).add(g);
       const B=pm(col), pk=type==='pickup', L=pk?5.3:type==='suv'?4.75:type==='hatch'?4.0:4.6, W=pk?1.82:type==='hatch'?1.72:1.82, h=L/2, hx=pk&&(!par||work);   // work = กระบะงาน true ที่อยู่ในกลุ่มอื่น (คันที่วิ่งในลานจอด)
@@ -1998,7 +1998,7 @@ function buildingBack(p){
             c.strokeStyle='#5a6066'; c.lineWidth=5; for(const y of [58,80,102,182,202]){ c.beginPath(); c.moveTo(276,y); c.lineTo(748,y); c.stroke(); }
             c.fillStyle='#1b1d20'; c.beginPath(); c.ellipse(512,92,78,56,0,0,7); c.fill(); c.strokeStyle='#eef1f3'; c.lineWidth=9;
             for(const [rx,ry,y] of [[66,46,92],[20,44,92],[42,17,70]]){ c.beginPath(); c.ellipse(512,y,rx,ry,0,0,7); c.stroke(); } }), W-.06,.4, h+.066,.63,0, Math.PI/2);
-          const pl=()=>plateCv(plate);
+          const pl=()=>plateCv(plate,col);
           if(plate) for(const q of [1,-1]) dc(g, plate, pl, .44,.2, q>0?h+.075:-h-.055,q>0?.4:.72,0, q*Math.PI/2); }
       } else {
         const sv=type==='suv', hb=type==='hatch', rb=sv||hb ? -h+.12 : -h+.75, top=sv?1.72:hb?1.48:1.42, hood=sv?h-1.0:hb?h-.9:h-1.1;
@@ -2013,7 +2013,7 @@ function buildingBack(p){
       }
       for(const sz of [-1,1]){ span(g, lamp, h-.02,h+.03, .62,.74, sz*(W/2-.35)-.25,sz*(W/2-.35)+.25); if(!hx) span(g, tail, -h-.03,-h+.02, pk?.85:.65,pk?1.05:.8, sz*(W/2-.2)-.14,sz*(W/2-.2)+.14); }
       span(g, trim, -h-.06,-h+.1, base-.02,base+.2, -W/2+.05,W/2-.05); if(!hx) span(g, trim, h-.1,h+.06, base-.02,base+.18, -W/2+.05,W/2-.05);   // กันชน
-      if(plate && !hx) for(const q of [1,-1]) dc(g, plate, ()=>plateCv(plate), .44,.2, q*(h+.075), q>0?base+.15:base+.32, 0, q*Math.PI/2);   // ป้ายทะเบียนหน้า/ท้าย (รถทั่วไป)
+      if(plate && !hx) for(const q of [1,-1]) dc(g, plate, ()=>plateCv(plate,col), .44,.2, q*(h+.075), q>0?base+.15:base+.32, 0, q*Math.PI/2);   // ป้ายทะเบียนหน้า/ท้าย (รถทั่วไป)
       wheels(g, pk?[h-.95,-h+1.0]:[h-.85,-h+.85], W);
     };
     const st=(xa,k)=>xa+1.25+k*2.5, nose=s=>s<0?Math.PI/2:-Math.PI/2;   // ถอยหลังเข้าจอด: หัวรถหันออกทางวิ่ง
