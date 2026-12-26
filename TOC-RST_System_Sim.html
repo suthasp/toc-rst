@@ -3150,8 +3150,8 @@ function building(p){
     span(p, M.gap, a,b, y1+.08,4.25, z0-.02,z0); mesh(p, new THREE.PlaneGeometry(b-a,4.25-y1-.08), SHED.grid, (a+b)/2,(y1+4.33)/2,z0-.05).rotation.y=Math.PI; }
   span(p, M.white, -11.6,-10.2, 1.25,3.75, z0-.05,z0); span(p, M.louv, -11.5,-10.3, 1.35,3.65, z0-.07,z0);
   // ชานยาวขอบแดงลอก ใต้ชานโล่ง และฐานทึบด้านขวา
-  span(p, M.conc, -9.9,3.6, .95,1.15, z0-1.5,z0); span(p, M.white, -9.9,3.6, .62,1.16, z0-1.56,z0-1.5);
-  for(let x=-9.2;x<3.5;){ const w=rnd(.15,.9); span(p, M.red, x,Math.min(3.55,x+w), rnd(.64,.76),rnd(.95,1.14), z0-1.568,z0-1.56); x+=w+rnd(.05,.35); }
+  span(p, M.conc, -9.9,2.6, .95,1.15, z0-1.5,z0); span(p, M.white, -9.9,2.6, .62,1.16, z0-1.56,z0-1.5);   // ปลายตะวันตก 2.6 = เสาแดงปลายชานรับของ (เดิม 3.6 ซ้อนกับชานรับของ ทำให้พื้นกระพริบ)
+  for(let x=-9.2;x<2.5;){ const w=rnd(.15,.9); span(p, M.red, x,Math.min(2.55,x+w), rnd(.64,.76),rnd(.95,1.14), z0-1.568,z0-1.56); x+=w+rnd(.05,.35); }
   span(p, M.gap, -9.9,2.7, 0,.95, z0-.1,z0); for(let x=-9.5;x<2.6;x+=3.2) span(p, M.conc, x,x+.3, 0,.95, z0-1.2,z0);
   span(p, B, x0,-9.9, 0,1.15, z0-1.5,z0);
   for(let k=1;k<4;k++) span(p, B, x0-.8,x0, k*f+.2,k*f+1.1, z0+2,z0+4);
