@@ -4752,7 +4752,7 @@ function canal(p){
     let len=0, dl=[0];
     for(let i=1;i<=N;i++){ len+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]); dl.push(len); }
     pts.forEach((q,i)=>{ const a=pts[Math.max(0,i-1)], b=pts[Math.min(N,i+1)], tx=b[0]-a[0], tz=b[1]-a[1], l=Math.hypot(tx,tz), nx=tz/l, nz=-tx/l;
-      for(const s of [-1,1]){ const x=q[0]+s*rw*nx, z=q[1]+s*rw*nz; pos.push(x,.001,z); uv.push(x/60,z/60); }
+      for(const s of [-1,1]){ const x=q[0]+s*rw*nx, z=Math.min(q[1]+s*rw*nz, canalEdgeZ(x)+.05); pos.push(x,.001,z); uv.push(x/60,z/60); }   // ไม่ให้ปูนล้นทับถนนเลียบคลอง
       if(i<N) idx.push(2*i,2*i+2,2*i+1, 2*i+1,2*i+2,2*i+3); });
     const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
     geo.setIndex(idx); geo.computeVertexNormals(); if(geo.attributes.normal.array[1]<0){ idx.reverse(); geo.setIndex(idx); geo.computeVertexNormals(); }
