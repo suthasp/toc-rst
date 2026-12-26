@@ -3270,16 +3270,16 @@ function mscGround(p){
   const LC=document.createElement('canvas'); LC.width=LC.height=2048; const lg=LC.getContext('2d'), LT=tex(LC);
   const LM=new THREE.MeshStandardMaterial({map:LT, roughness:.7, transparent:true, polygonOffset:true, polygonOffsetFactor:-2}); LM.userData.noCast=true; LM.userData.uv=0;
   let nS=0, nB=0;
-  const lab=(t, x0,x1,z0,z1, y, big)=>{
+  const lab=(t, x0,x1,z0,z1, y, big, rot, bf)=>{   // rot = วางป้ายตามแนวแกน x (ตู้บางที่ยาวตาม x เช่น PAC แนบผนัง)
     if(!t) return; let cx, cy; const cw=big?512:256, ch=big?128:64;
     if(big){ if(nB>=16) return; cx=(nB%4)*512; cy=1536+Math.floor(nB/4)*128; nB++; } else { if(nS>=192) return; cx=(nS%8)*256; cy=Math.floor(nS/8)*64; nS++; }
-    const L=t.split('\n'), fs=big?(L.length>1?54:78):(L.length>1?24:34);
+    const L=t.split('\n'), fs=big?(L.length>1?54:78):(L.length>1?24:bf?46:34);   // bf = ตัวอักษรป้ายเล็กใหญ่ขึ้น (PAC)
     if(!big){ lg.fillStyle='rgba(246,247,243,.96)'; lg.fillRect(cx+3,cy+3,cw-6,ch-6); lg.strokeStyle='#1d2b3a'; lg.lineWidth=2; lg.strokeRect(cx+4,cy+4,cw-8,ch-8); }
     lg.fillStyle=big?'#173a63':'#1d2b3a'; lg.textAlign='center'; lg.textBaseline='middle'; lg.font=`900 ${fs}px Arial,sans-serif`;
     L.forEach((s,i)=>lg.fillText(s, cx+cw/2, cy+ch/2+(i-(L.length-1)/2)*fs*1.05+2, cw-16));
-    const ez=z1-z0, ex=x1-x0, W=Math.min(ez*.94, ex*.94*cw/ch), H=W*ch/cw, g=new THREE.PlaneGeometry(W,H), u=g.attributes.uv;
+    const ez=z1-z0, ex=x1-x0, W=rot?Math.min(ex*.94, ez*.94*cw/ch):Math.min(ez*.94, ex*.94*cw/ch), H=W*ch/cw, g=new THREE.PlaneGeometry(W,H), u=g.attributes.uv;
     for(let i=0;i<u.count;i++) u.setXY(i, (cx+u.getX(i)*cw)/2048, 1-(cy+(1-u.getY(i))*ch)/2048);
-    g.rotateX(-Math.PI/2); g.rotateY(Math.PI/2); mesh(G, g, LM, (x0+x1)/2, y, (z0+z1)/2); };
+    g.rotateX(-Math.PI/2); g.rotateY(rot?Math.PI:Math.PI/2); mesh(G, g, LM, (x0+x1)/2, y, (z0+z1)/2); };
   // พื้น: พื้นปูนทั้งชั้น แล้วปูวัสดุตามห้อง  พื้นยก (raised floor) ในห้อง MDB/UPS สูง rf
   for(const r of MSC_IN) span(G, M.conc, r[0],r[1], 0,fl, r[2],r[3]);
   for(const [m,a0,b0,a1,b1] of [[M.tileG,1503,873,2010,1552],[M.tileG,1813,1552,2010,2549],[WC,1503,1838,1813,2356],[M.tileG,1503,1552,1813,1838],[M.tileG,2010,1195,2483,1454],
@@ -3359,9 +3359,9 @@ function mscGround(p){
     [2313,2353,1838,1984,1.9,'UPS15A','u',1],
     [2085,2138,1900,1959,1.6,'COM BAT15','u',1],
     [2085,2120,1965,1992,1.6,'SCADA','s',1],
-    [2435,2478,1642,1730,1.9,'PAC-103','a',1],
-    [2435,2478,1732,1819,1.9,'PAC-102','a',1],
-    [2435,2478,1821,1908,1.9,'PAC-101','a',1],
+    [2489,2511,1642,1730,1.9,'PAC-103','a',1],
+    [2489,2511,1732,1819,1.9,'PAC-102','a',1],
+    [2489,2511,1821,1908,1.9,'PAC-101','a',1],
     [2546,2656,1695,1740,2.0,'UMDB13A','p',1],
     [2660,2706,1695,1740,2.0,'ACTIVE FILTER','s',1],
     [2733,2817,1695,1740,2.0,'UPS13A','u',1],
@@ -3481,7 +3481,7 @@ function mscGround(p){
       for(let j=0;j<4;j++){ const y=y0+.1+j*(h-.15)/4; span(G, BR, x0,x1, y,y+.04, z0,z1); span(G, BC, x0+.06,x1-.06, y+.04,y+.3, z0+.05,z1-.05); }
       span(G, BR, x0,x1, y1-.04,y1, z0,z1); lab(t, x0,x1,z0,z1, y1+.005); continue; }
     const m=k==='u'?UP:k==='a'?PA:k==='s'||k==='i'?IS:M.cab; span(G, m, x0,x1, y0,y1, z0,z1); span(G, k==='a'?IS:M.cabD, x0-.005,x1+.005, y1-.06,y1, z0-.005,z1+.005);
-    lab(t, x0,x1,z0,z1, y1+.005); }
+    lab(t, x0,x1,z0,z1, y1+.005, 0, k==='a'&&x1-x0>2*(z1-z0), /^PAC-10[1-6]$/.test(t)); }
   // รางเคเบิลสายป้อนใหม่ (เส้นหนาในแบบ) ใต้ระดับตัด
   { const yt=fl+3.0, tr=(a0,b0,a1,b1)=>{ const [x0,x1,z0,z1]=R(Math.min(a0,a1),Math.min(b0,b1),Math.max(a0,a1),Math.max(b0,b1)); span(G, M.galv, x0-.25,x1+.25, yt,yt+.1, z0-.25,z1+.25); };
     tr(2399,677,2399,2356); tr(2010,2356,2399,2356); tr(2483,2052,3743,2052); tr(3743,1945,3743,2052); }
