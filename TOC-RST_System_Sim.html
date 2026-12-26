@@ -3481,7 +3481,7 @@ function mscGround(p){
       for(let j=0;j<4;j++){ const y=y0+.1+j*(h-.15)/4; span(G, BR, x0,x1, y,y+.04, z0,z1); span(G, BC, x0+.06,x1-.06, y+.04,y+.3, z0+.05,z1-.05); }
       span(G, BR, x0,x1, y1-.04,y1, z0,z1); lab(t, x0,x1,z0,z1, y1+.005); continue; }
     const m=k==='u'?UP:k==='a'?PA:k==='s'||k==='i'?IS:M.cab; span(G, m, x0,x1, y0,y1, z0,z1); span(G, k==='a'?IS:M.cabD, x0-.005,x1+.005, y1-.06,y1, z0-.005,z1+.005);
-    lab(t, x0,x1,z0,z1, y1+.005, 0, k==='a'&&x1-x0>2*(z1-z0), /^PAC-10[1-6]$/.test(t)); }
+    lab(t, x0,x1,z0,z1, y1+.005, 0, k==='a'&&x1-x0>2*(z1-z0), /^PAC-\d+$/.test(t)); }
   // รางเคเบิลสายป้อนใหม่ (เส้นหนาในแบบ) ใต้ระดับตัด
   { const yt=fl+3.0, tr=(a0,b0,a1,b1)=>{ const [x0,x1,z0,z1]=R(Math.min(a0,a1),Math.min(b0,b1),Math.max(a0,a1),Math.max(b0,b1)); span(G, M.galv, x0-.25,x1+.25, yt,yt+.1, z0-.25,z1+.25); };
     tr(2399,677,2399,2356); tr(2010,2356,2399,2356); tr(2483,2052,3743,2052); tr(3743,1945,3743,2052); }
