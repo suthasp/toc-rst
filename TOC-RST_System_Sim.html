@@ -4084,7 +4084,15 @@ function sevenStore(){
   const lamp=std(0xffffff,.5,0,null,0,{emissive:0xffffff,emissiveIntensity:.9});
   const goods=std(0xffffff,.7,0,tex(cv(512,256,(c,w,h)=>{ const pal=['#d9342b','#f0b52e','#2f7fc0','#3c9a55','#f4f1e8','#e77a2c','#7a4aa0','#e56a94','#8ac4d8']; c.fillStyle='#50565a'; c.fillRect(0,0,w,h); let k=7;
     for(let r=0;r<5;r++){ for(let x=3;x<w-8;){ k=(k*73+41)%997; const bw=9+k%16, bh=26+k%16; c.fillStyle=pal[k%9]; c.fillRect(x,r*51+47-bh,bw,bh); c.fillStyle='rgba(255,255,255,.45)'; c.fillRect(x+2,r*51+47-bh*.65,bw-4,5); x+=bw+2; } c.fillStyle='#e9ebea'; c.fillRect(0,r*51+47,w,4); } })));
-  const GI=.55, wI=glow(std(0xf3f3ef,.5,.05),GI); glow(flo,GI*.8); glow(goods,GI);                   // ไฟในร้านสว่างตอนกลางคืน: ผิวภายใน (พื้น ฝ้า ชั้นวาง สินค้า เคาน์เตอร์) เรืองตามระดับไฟ GI
+  // ชั้นเหล้า-ไวน์หลังเคาน์เตอร์: ขวดไวน์ (คอยาว) วิสกี้/เหล้าขาว (ขวดเหลี่ยม) เบียร์ ฉลากสี เรียง 4 ชั้น
+  const liq=std(0xffffff,.35,.1,tex(cv(512,192,(c,w,h)=>{ c.fillStyle='#3a332c'; c.fillRect(0,0,w,h); let k=11; const RH=48;
+    const B=[['#1f3b23','#e9dfc2',0],['#4a1018','#f1e6c8',0],['#2a1a10','#d9b45a',0],['#b5651d','#1d1d1d',1],['#c9862a','#f2f0ea',1],['#d8e2da','#2f7fc0',1],['#e7ecef','#c0262c',1],['#6b3b17','#f0b52e',2],['#2c5a2a','#f4f1e8',2]];
+    for(let r=0;r<4;r++){ const yb=r*RH+RH-4; c.fillStyle='#5a4a3a'; c.fillRect(0,yb,w,4);
+      for(let x=4;x<w-14;){ k=(k*73+41)%997; const [bc,lc,t]=B[k%9], n=1+k%3;
+        for(let j=0;j<n && x<w-14;j++){ const bw=t===1?13:t===2?8:10, bh=t===2?24:t===1?30:28, nh=t===0?12:t===1?6:7;
+          c.fillStyle=bc; c.fillRect(x,yb-bh,bw,bh); c.fillRect(x+bw*.32,yb-bh-nh,bw*.36,nh); c.fillStyle=t===0?'#c8a64a':'#222'; c.fillRect(x+bw*.3,yb-bh-nh-2,bw*.4,3);
+          c.fillStyle=lc; c.fillRect(x+1,yb-bh*.62,bw-2,bh*.32); c.fillStyle='rgba(255,255,255,.28)'; c.fillRect(x+1.5,yb-bh+2,1.5,bh-4); x+=bw+2; } x+=3; } } })));
+  const GI=.55, wI=glow(std(0xf3f3ef,.5,.05),GI); glow(flo,GI*.8); glow(goods,GI); glow(liq,GI);                   // ไฟในร้านสว่างตอนกลางคืน: ผิวภายใน (พื้น ฝ้า ชั้นวาง สินค้า เคาน์เตอร์) เรืองตามระดับไฟ GI
   // ซอยเลี้ยวหลังร้านไปทางทิศตะวันตก ลานจอดรถคอนกรีต
   poly(std(0x6a6b6a,.95,0,gHard,6), [[42.2,200.05],[46.2,200.05],[46.2,200],[78,200],[78,196],[42.2,196]], -.3,.015);
   const ez=x=>canalEdgeZ(x)+.05, XE=73;
@@ -4121,7 +4129,7 @@ function sevenStore(){
   for(let x=50;x<66;x+=2.6) for(const z of [203.5,206.5,209.5,212]) if(x<60||z<209) { span(R, lamp, x-.6,x+.6, C-.03,C-.005, z-.1,z+.1); lampAt(R, x,2.9,z, 3.6, true); }
   for(let x=54;x<63;x+=1.9){ span(R, wI, x-.36,x+.36, F,1.75, 204.4,210.2); for(const s of [-1,1]){ const o=mesh(R, new THREE.PlaneGeometry(5.7,1.45), goods, x+s*.37,1.0,207.3); o.rotation.y=s*Math.PI/2; } mesh(R, new THREE.PlaneGeometry(.7,1.45), goods, x,1.0,210.21); }
   for(let x=49;x<66.5;x+=2.5){ span(R, blk, x,x+2.45, F,2.5, 201.2,202); mesh(R, new THREE.PlaneGeometry(2.3,1.9), goods, x+1.22,1.3,202.02); span(R, lamp, x+.05,x+2.4, 2.32,2.46, 202,202.03); }
-  span(R, wI, 64.6,65.3, F,1.15, 203.2,208); span(R, grn, 64.58,64.6, .75,.95, 203.2,208); span(R, blk, 64.7,65.1, 1.15,1.5, 204.5,204.9); { const o=mesh(R, new THREE.PlaneGeometry(4.6,1.6), goods, X1-.17,1.7,205.5); o.rotation.y=-Math.PI/2; }
+  span(R, wI, 64.6,65.3, F,1.15, 203.2,208); span(R, grn, 64.58,64.6, .75,.95, 203.2,208); span(R, blk, 64.7,65.1, 1.15,1.5, 204.5,204.9); { const o=mesh(R, new THREE.PlaneGeometry(4.6,1.6), liq, X1-.17,1.7,205.5); o.rotation.y=-Math.PI/2; }
   // แถบป้ายส้ม-เขียว-แดง และโลโก้
   const GK=.42, sW=glow(std(0xf3f3ef,.5,.05),GK), sO=glow(std(0xee7a22,.5,0),GK), sG=glow(std(0x0f7a4a,.5,0),GK*1.3), sR=glow(std(0xd8262c,.5,0),GK*1.3), sign=(...a)=>glow(decal(...a).material,GK);   // ป้ายมีไฟในตัวตอนกลางคืน GK = ความสว่าง
   const strip=(g,a,b)=>{ span(g, sW, a,b, 3.42,4.36, 0,.1); for(let u=a+1;u<b;u+=2) lampAt(g, u,2.9,.9, 3.2, 2); for(const [m,y] of [[sO,4.12],[sG,3.82],[sR,3.52]]) span(g, m, a,b, y,y+.15, .1,.11); };
@@ -6596,7 +6604,7 @@ const sevenCust = (() => {
   const sm=new THREE.MeshBasicMaterial({color:0, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-3, map:new THREE.CanvasTexture(cv(64,64,(g,w,h)=>{ g.clearRect(0,0,w,h); g.filter='blur(5px)'; g.fillStyle='rgba(0,0,0,.6)'; g.fillRect(9,9,w-18,h-18); }))});   // เงาใต้ท้องรถ
   const bagM=std(0xf4f4f0,.6,0);
   // ผู้เล่น: [ชนิดรถ, สี, ช่องจอด x, เสื้อ, กางเกง, จุดยืนในร้าน (ทางเดินจากประตู), วินาทีที่ยืนในร้าน]
-  const A=[['hatch',0x2f5d8a,55.3,0xe9e4d6,0x2a2d33,[V(64.5,0,210.4),V(63.9,0,208.8),V(63.9,0,206.6),V(64.2,0,206.5)],16],
+  const A=[['hatch',0x2f5d8a,55.3,0xe9e4d6,0x2a2d33,[V(64.5,0,210.4),V(63.9,0,208.8),V(63.9,0,205.0),V(64.2,0,204.85)],16],
            ['sedan',0x9a9da0,60.5,0x3d6b4a,0x23252a,[V(64.5,0,210.4),V(63.3,0,211.0),V(53,0,211.4),V(52.9,0,203.4),V(52.9,0,203.1)],8]].map(([type,col,sx,shirt,pants,shop,S])=>{
     const g=new THREE.Group(), src=new THREE.Group(), hl=new THREE.Group(); scene.add(g); carAt(0,0,0,type,col,src,plGen());
     const b=bake(src); b.traverse(o=>{ if(o.isMesh) o.castShadow=false; }); g.add(b); g.visible=false;
@@ -6649,6 +6657,21 @@ const sevenCust = (() => {
     for(const d of FOODDIN){ const w=t+d.i*1.7, e=Math.max(0,Math.sin(w*1.6))**2, talk=Math.max(0,Math.sin(w*.23+d.i))**8;
       d.arms[0].rotation.x=-.95*e*(1-talk); d.arms[1].rotation.x=-.1*Math.sin(w*.5); d.bd.rotation.x=.08*(1-e)*(1-talk);
       d.hd.rotation.x=.22*(1-e)*(1-talk)-.05*talk; d.hd.rotation.y=talk*.7*(d.i%2?1:-1)+.08*Math.sin(w*.37); } };
+  // พนักงานแคชเชียร์หลังเคาน์เตอร์ (เสื้อเขียว) หันหาลูกค้า: เมื่อลูกค้าคันที่ 1 มายืนหน้าเครื่องคิดเงิน (16 วินาที)
+  //   ทักทาย → หยิบสินค้ายิงบาร์โค้ดทีละชิ้น → ใส่ถุง → รับเงิน (ลูกค้ายื่นเงิน) → ทอนเงิน/ยื่นถุง  ไม่มีลูกค้า: ยืนรอ จัดของ มองไปรอบ ๆ
+  const cash=yardMk(0x1f8a55,0x22252a); cash.g.position.set(65.95,.18,204.9); cash.g.rotation.y=-Math.PI/2;
+  span(cash.g, std(0xee7a22,.6,0), -.172,.172, 1.32,1.36, -.172,.172);                                  // แถบส้มที่คอเสื้อ
+  const cStep=(t,k,cu)=>{ const a=cash.arms, ss=x=>x<=0?0:x>=1?1:x*x*(3-2*x), win=(x,p,q)=>ss((x-p)/.4)*(1-ss((x-q)/.4));
+    let ry=-Math.PI/2, rA=0, rZ=0, lA=0, cA=0;
+    if(k>=0){ const sc=win(k,1.5,7.2), sw=Math.sin((k-1.5)*Math.PI/1.1);                                  // ยิงบาร์โค้ด: แขนขวากวาดสินค้าจากเคาน์เตอร์ผ่านเครื่องสแกน
+      rA=-.75*sc-.25*sc*Math.abs(sw); rZ=.35*sc*sw; lA=-.45*sc;
+      const bg=win(k,7.4,9.2); lA+=-.7*bg; rA+=-.6*bg; ry+=-.35*bg;                                         // ใส่ถุง (เอี้ยวไปข้างเครื่องคิดเงิน)
+      const pay=win(k,9.6,11.4); cA=-1.05*pay; rA+=-1.0*win(k,10.3,11.6);                                     // ลูกค้ายื่นเงิน พนักงานรับ
+      const ch=win(k,12.2,14.2); rA+=-1.1*ch; cA+=-.8*win(k,12.6,14.4);                                      // ทอนเงิน + ยื่นถุง ลูกค้ารับ
+      ry+=.12*Math.sin(k*.9); }
+    else { const w=t*.8; ry+=.5*Math.sin(w*.21)*Math.sin(w*.07); rA=-.3*Math.max(0,Math.sin(w*.6))**3; lA=-.2*Math.max(0,Math.sin(w*.6+1))**3; }
+    cash.g.rotation.y=ry; a[0].rotation.x=rA; a[0].rotation.z=rZ; a[1].rotation.x=lA;
+    if(cu && k>=0){ cu.arms[0].rotation.x=cA; cu.arms[1].rotation.x=-.25*win(k,1,6); } };
   const put=(a,[q,d],back)=>{ const f=back?d.clone().negate():d; a.g.position.set(q.x,YC,q.z); a.g.rotation.set(0,Math.atan2(-f.z,f.x),0); };
   let lt=0; const step=t=>{ const dt=clamp(t-lt,0,.1); lt=t; for(const a of A){ let k=((t-a.off)%T+T)%T, i=0; while(i<a.ph.length && k>=a.ph[i][1]){ k-=a.ph[i][1]; i++; }
     const s=i<a.ph.length?a.ph[i][0]:'away', p=a.p; let car=true, mv=false, walk=null;
@@ -6666,6 +6689,8 @@ const sevenCust = (() => {
     headU.hlD.value[j].set(hx,hz); headU.hlP.value[j].set(a.g.position.x+hx*(a.h+.06),a.g.position.y+.68,a.g.position.z+hz*(a.h+.06),on?1:0);
     if(walk) p.g.position.y=fy(p.g.position.x,p.g.position.z); }
     // ประตูเลื่อนอัตโนมัติ: เซนเซอร์เห็นคนในระยะ 2.4 ม. เปิด 0.9 วินาที ค้างจนคนผ่าน แล้วปิด
+    { const a=A[0]; let k=((t-a.off)%T+T)%T, i=0; while(i<a.ph.length && k>=a.ph[i][1]){ k-=a.ph[i][1]; i++; }
+      cStep(t, i<a.ph.length && a.ph[i][0]==='shop' ? k : -1, a.p); }                                     // แคชเชียร์คิดเงินลูกค้าคันที่ 1
     kStep(t); const PP=[...A.map(a=>a.p.g), ...K.map(o=>o.p.g)];
     for(const D of SEVDOOR){ const near=PP.some(g=>g.visible && Math.hypot(g.position.x-D.p.x,g.position.z-D.p.z)<2.4);
       D.o=still?0:clamp(D.o+(near?1:-1)*dt/.9,0,1); const e=D.o*D.o*(3-2*D.o); for(const {q,s} of D.L) q.position.x=D.c+s*(D.w/2+e*(D.w-.1)); } };
