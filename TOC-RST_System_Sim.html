@@ -6435,8 +6435,15 @@ function astro(ms){ const D=Math.PI/180, n=ms/864e5+2440587.5-2451545, e=23.44*D
   const vec=([ra,dec])=>{ const h=gst-ra; return new THREE.Vector3(Math.cos(dec)*Math.sin(h), Math.sin(la)*Math.sin(dec)+Math.cos(la)*Math.cos(dec)*Math.cos(h), Math.sin(dec)*Math.cos(la)-Math.cos(dec)*Math.cos(h)*Math.sin(la)); };
   const eq=(l,b)=>[Math.atan2(Math.sin(l)*Math.cos(e)-Math.tan(b)*Math.sin(e),Math.cos(l)), Math.asin(Math.sin(b)*Math.cos(e)+Math.cos(b)*Math.sin(e)*Math.sin(l))];
   const g=(357.528+.9856003*n)*D, ls=(280.46+.9856474*n+1.915*Math.sin(g)+.02*Math.sin(2*g))*D;
-  const M=(134.963+13.064993*n)*D, F=(93.272+13.22935*n)*D, lm=(218.316+13.176396*n)*D+6.289*D*Math.sin(M), bm=5.128*D*Math.sin(F);
-  return {sun:vec(eq(ls,0)), moon:vec(eq(lm,bm))}; }
+  // ดวงจันทร์: พจน์หลักของ Meeus (คลาดราว 0.3°) + ระยะทาง → แก้พารัลแลกซ์ (มองจากผิวโลก ต่ำลงราว 1°) และการหักเหของบรรยากาศใกล้ขอบฟ้า
+  //   ทำให้เวลาขึ้น/ตกของดวงจันทร์ในโมเดลตรงกับเวลาจริงในระดับนาที (เดิมเร็วไปราว 10 นาที)
+  const Dm=(297.8502+12.19074912*n)*D, M=(134.9634+13.06499295*n)*D, Ms=(357.5291+.98560028*n)*D, F=(93.2721+13.22935024*n)*D;
+  const lm=(218.3165+13.17639648*n+6.289*Math.sin(M)+1.274*Math.sin(2*Dm-M)+.658*Math.sin(2*Dm)+.214*Math.sin(2*M)-.186*Math.sin(Ms)-.114*Math.sin(2*F)-.059*Math.sin(2*Dm-2*M)-.057*Math.sin(2*Dm-Ms-M)+.053*Math.sin(2*Dm+M))*D;
+  const bm=(5.128*Math.sin(F)+.281*Math.sin(M+F)+.278*Math.sin(M-F)+.173*Math.sin(2*Dm-F)+.055*Math.sin(2*Dm-M+F)+.046*Math.sin(2*Dm-M-F))*D;
+  const km=385001-20905*Math.cos(M)-3699*Math.cos(2*Dm-M)-2956*Math.cos(2*Dm)-570*Math.cos(2*M);
+  const app=(v,par)=>{ let h=Math.asin(clamp(v.y,-1,1)); h-=par*Math.cos(h); const hd=h/D; if(hd>-2) h+=1.02/Math.tan((hd+10.3/(hd+5.11))*D)/60*D*ss(-2,-1,hd);   // พารัลแลกซ์ + การหักเหแสง (Bennett)
+    const r=Math.hypot(v.x,v.z)||1; return new THREE.Vector3(v.x/r*Math.cos(h), Math.sin(h), v.z/r*Math.cos(h)); };
+  return {sun:app(vec(eq(ls,0)),0), moon:app(vec(eq(lm,bm)),Math.asin(6378.14/km))}; }
 function sunPos(ms){                                                      // มุมเงยดวงอาทิตย์ (องศา) และฝั่งที่อยู่ (1 ตะวันตก, -1 ตะวันออก)
   const D=Math.PI/180, n=ms/864e5+2440587.5-2451545, g=(357.528+.9856003*n)*D, l=(280.46+.9856474*n+1.915*Math.sin(g)+.02*Math.sin(2*g))*D, e=23.44*D;
   const dec=Math.asin(Math.sin(e)*Math.sin(l)), ha=(280.46062+360.98564737*n+WXC.lon)*D-Math.atan2(Math.cos(e)*Math.sin(l),Math.cos(l)), la=WXC.lat*D;
