@@ -6653,7 +6653,7 @@ const sevenCust = (() => {
     g.position.y=fy(g.position.x,g.position.z);
     const dD=Math.hypot(g.position.x-SEVDOOR[0].p.x,g.position.z-SEVDOOR[0].p.z);
     if(mode!=='in') o.gr=0; else if(!o.gr && dD<1.2){ o.gr=1; greet(t); }                              // ลูกค้าเดินผ่านประตูเข้าร้าน → พนักงานทักทาย
-    if(mode!=='out') o.gx=0; else if(!o.gx && dD<1.2){ o.gx=1; greet(t,1,o.p.g,o.fem); } }                         // ลูกค้าเดินออกประตู → ขอบคุณ
+    if(mode!=='out') o.gx=0; else if(!o.gx && dD<1.2){ o.gx=1; greet(t,1,o.p.g,false); } }                         // ลูกค้าเดินออกประตู → ขอบคุณ
     // พนักงานขายในตู้คีออสก์: สลับมือทำของ/ยื่นของ หันไปหยิบของชั้นหลังร้านเป็นครั้งคราว พยักหน้า
     for(const v of SEVVEND){ const w=t*.9+v.i*3.1, back=Math.max(0,Math.sin(w*.19))**6;
       v.g.rotation.y=v.ry+.25*Math.sin(w*.33)+back*2.6; v.arms[0].rotation.x=-.25*Math.max(0,Math.sin(w*1.9)); v.arms[1].rotation.x=-.3*Math.max(0,Math.sin(w*1.9+2))-back*.4;
@@ -6704,7 +6704,7 @@ const grPick=()=>{ const v=speechSynthesis.getVoices().filter(v=>/^th/i.test(v.l
 if(window.speechSynthesis){ grPick(); speechSynthesis.onvoiceschanged=grPick; }
 const say=lines=>{ if(!window.speechSynthesis || !grF && !grM || document.hidden || navigator.userActivation && !navigator.userActivation.hasBeenActive || camera.position.distanceTo(GR_C)>GR_NEAR) return;
   speechSynthesis.cancel(); for(const [txt,fem] of lines){ const vc=fem?grF||grM:grM||grF, u=new SpeechSynthesisUtterance(txt); u.voice=vc; u.lang=vc.lang; u.rate=1; u.pitch=fem?(grF?F_PITCH:F_PITCH_ALT):(grM?M_PITCH:.75); u.volume=clamp(1.15-camera.position.distanceTo(GR_C)/GR_NEAR,.15,1); speechSynthesis.speak(u); } };
-// ลูกค้าตอบ "ขอบคุณครับ" (ผมยาว = "ขอบคุณค่ะ") หลังพนักงานขอบคุณ: ป้ายคำพูดเหนือศีรษะลูกค้า เดินตามไปขณะออกจากร้าน + เสียงต่อจากพนักงาน
+// ลูกค้าทุกคนตอบ "ขอบคุณครับ" (เสียงผู้ชาย) หลังพนักงานขอบคุณ: ป้ายคำพูดเหนือศีรษะลูกค้า เดินตามไปขณะออกจากร้าน + เสียงต่อจากพนักงาน
 const CU_M='ขอบคุณครับ', CU_F='ขอบคุณค่ะ', CU_DLY=1.2, CU_SHOW=2.2;
 const bCU=new THREE.Sprite(new THREE.SpriteMaterial({map:bTM, transparent:true, depthWrite:false})); bCU.scale.set(.82,.36,1); bCU.visible=false; bCU.renderOrder=5; scene.add(bCU); const cuB={sp:bCU,g:null,t0:-99};
 const greet=(t,bye,cg,cf)=>{ GRB.forEach((b,i)=>{ b.t0=t+i*.35; b.sp.material.map=bye?b.ty:b.gr; });
