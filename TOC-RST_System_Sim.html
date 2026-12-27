@@ -6640,7 +6640,7 @@ const sevenCust = (() => {
   const K=[[229.3,0x5b86b8,0x2e3440,1,0xf2f2ee], [230.35,0xe8d27a,0x3a4a6a,0,0,[V(57.2,0,211.3),V(57.2,0,211.0)],18,30,0],
            [226.7,0xd98f8f,0x2e3440,1,0xd4262c,[V(63.9,0,208.7),V(63.9,0,207.2),V(64.2,0,207.1)],16,45,35], [222.95,0x6a8f6a,0x5a4a3a,0],
            [220.4,0x8a6ac4,0x2e3440,1,0xf2f2ee,[V(55.2,0,211.4),V(54.95,0,206.2),V(54.65,0,206.2)],16,40,80]].map(([z,sh,pa,lh,bag,shop,S,st,ph],i)=>{
-    const p=yardMk(sh,pa,bag||undefined), o={p,z,i,S,st,ph,pk:-1}; if(lh) span(p.g, hrM, -.12,.12, 1.3,1.68, -.16,-.06);
+    const p=yardMk(sh,pa,bag||undefined), o={p,z,i,S,st,ph,pk:-1,fem:!!lh}; if(lh) span(p.g, hrM, -.12,.12, 1.3,1.68, -.16,-.06);
     if(shop){ const pts=[V(KX,0,z),V(KW,0,z),V(KW,0,Z1+2.05),V(61.9,0,Z1+2.1),CO,CD,V(64.5,0,210.4),V(63.3,0,211.0),...shop];
       o.wIn=yPath({...p,pts}); o.wOut=yPath({...p,pts:pts.slice(0,-1).reverse()}); o.P=st+o.S+(o.wIn.L+o.wOut.L)/vP; }
     return o; });
@@ -6653,7 +6653,7 @@ const sevenCust = (() => {
     g.position.y=fy(g.position.x,g.position.z);
     const dD=Math.hypot(g.position.x-SEVDOOR[0].p.x,g.position.z-SEVDOOR[0].p.z);
     if(mode!=='in') o.gr=0; else if(!o.gr && dD<1.2){ o.gr=1; greet(t); }                              // ลูกค้าเดินผ่านประตูเข้าร้าน → พนักงานทักทาย
-    if(mode!=='out') o.gx=0; else if(!o.gx && dD<1.2){ o.gx=1; greet(t,1); } }                         // ลูกค้าเดินออกประตู → ขอบคุณ
+    if(mode!=='out') o.gx=0; else if(!o.gx && dD<1.2){ o.gx=1; greet(t,1,o.p.g,o.fem); } }                         // ลูกค้าเดินออกประตู → ขอบคุณ
     // พนักงานขายในตู้คีออสก์: สลับมือทำของ/ยื่นของ หันไปหยิบของชั้นหลังร้านเป็นครั้งคราว พยักหน้า
     for(const v of SEVVEND){ const w=t*.9+v.i*3.1, back=Math.max(0,Math.sin(w*.19))**6;
       v.g.rotation.y=v.ry+.25*Math.sin(w*.33)+back*2.6; v.arms[0].rotation.x=-.25*Math.max(0,Math.sin(w*1.9)); v.arms[1].rotation.x=-.3*Math.max(0,Math.sin(w*1.9+2))-back*.4;
@@ -6704,10 +6704,16 @@ const grPick=()=>{ const v=speechSynthesis.getVoices().filter(v=>/^th/i.test(v.l
 if(window.speechSynthesis){ grPick(); speechSynthesis.onvoiceschanged=grPick; }
 const say=lines=>{ if(!window.speechSynthesis || !grF && !grM || document.hidden || navigator.userActivation && !navigator.userActivation.hasBeenActive || camera.position.distanceTo(GR_C)>GR_NEAR) return;
   speechSynthesis.cancel(); for(const [txt,fem] of lines){ const vc=fem?grF||grM:grM||grF, u=new SpeechSynthesisUtterance(txt); u.voice=vc; u.lang=vc.lang; u.rate=1; u.pitch=fem?(grF?F_PITCH:F_PITCH_ALT):(grM?M_PITCH:.75); u.volume=clamp(1.15-camera.position.distanceTo(GR_C)/GR_NEAR,.15,1); speechSynthesis.speak(u); } };
-const greet=(t,bye)=>{ GRB.forEach((b,i)=>{ b.t0=t+i*.35; b.sp.material.map=bye?b.ty:b.gr; });
-  const m=GRB.some(b=>b.c.male); say(bye ? [[TY_F,1], ...(m?[[TY_M,0]]:[])] : [[GR_TXT,1], ...(m?[[GR_M,0]]:[])]); };   // 1 = เสียงผู้หญิง, 0 = เสียงผู้ชาย   // ขอบคุณ: เสียงผู้หญิง (ค่ะ) แล้วตามด้วยเสียงต่ำ (ครับ)
+// ลูกค้าตอบ "ขอบคุณครับ" (ผมยาว = "ขอบคุณค่ะ") หลังพนักงานขอบคุณ: ป้ายคำพูดเหนือศีรษะลูกค้า เดินตามไปขณะออกจากร้าน + เสียงต่อจากพนักงาน
+const CU_M='ขอบคุณครับ', CU_F='ขอบคุณค่ะ', CU_DLY=1.2, CU_SHOW=2.2;
+const bCU=new THREE.Sprite(new THREE.SpriteMaterial({map:bTM, transparent:true, depthWrite:false})); bCU.scale.set(.82,.36,1); bCU.visible=false; bCU.renderOrder=5; scene.add(bCU); const cuB={sp:bCU,g:null,t0:-99};
+const greet=(t,bye,cg,cf)=>{ GRB.forEach((b,i)=>{ b.t0=t+i*.35; b.sp.material.map=bye?b.ty:b.gr; });
+  if(bye && cg){ cuB.g=cg; cuB.t0=t+CU_DLY; bCU.material.map=cf?bTF:bTM; }
+  const m=GRB.some(b=>b.c.male); say(bye ? [[TY_F,1], ...(m?[[TY_M,0]]:[]), ...(cg?[[cf?CU_F:CU_M,cf?1:0]]:[])] : [[GR_TXT,1], ...(m?[[GR_M,0]]:[])]); };   // 1 = เสียงผู้หญิง, 0 = เสียงผู้ชาย   // ขอบคุณ: เสียงผู้หญิง (ค่ะ) แล้วตามด้วยเสียงต่ำ (ครับ)
 const grStep=t=>{ for(const b of GRB){ const k=t-b.t0, on=k>=0 && k<GR_SHOW; b.sp.visible=on; if(!on) continue;
-  b.sp.position.set(b.c.g.position.x, b.c.g.position.y+2.15+.05*Math.min(1,k*4), b.c.g.position.z); b.sp.material.opacity=Math.min(1,k*5,(GR_SHOW-k)*3); } };
+  b.sp.position.set(b.c.g.position.x, b.c.g.position.y+2.15+.05*Math.min(1,k*4), b.c.g.position.z); b.sp.material.opacity=Math.min(1,k*5,(GR_SHOW-k)*3); }
+  { const k=t-cuB.t0, on=!!cuB.g && cuB.g.visible && k>=0 && k<CU_SHOW; bCU.visible=on;
+    if(on){ bCU.position.set(cuB.g.position.x, cuB.g.position.y+2.15+.05*Math.min(1,k*4), cuB.g.position.z); bCU.material.opacity=Math.min(1,k*5,(CU_SHOW-k)*3); } } };
 const stockStep=t=>{ const c=STOCK, w=t*.7, up=Math.max(0,Math.sin(w*.9))**2, hi=.5+.5*Math.sin(w*.23), look=Math.max(0,Math.sin(w*.11))**10;   // หยิบขวดจากกล่องขึ้นวางชั้น สลับชั้นสูง-ต่ำ บางครั้งหันมองหน้าร้าน
   c.g.position.z=c.z+.7*Math.sin(w*.05); c.g.rotation.y=c.ry+look*2.4+.15*Math.sin(w*.4);
   c.arms[0].rotation.x=-(1.2+1.3*hi)*up; c.arms[1].rotation.x=-(.6+.8*hi)*up*.8-.15; c.arms[0].rotation.z=.1*up; };
@@ -6722,7 +6728,7 @@ const stockStep=t=>{ const c=STOCK, w=t*.7, up=Math.max(0,Math.sin(w*.9))**2, hi
     else { put(a,a.arr.at(a.arr.T)); if(s==='getin') mv=k>.9; }                                       // จอดอยู่ (ติดเครื่องก่อนถอยออก)
     if(s==='in'){ const d=k*vP; yPose(a.wIn,d,d); walk=1; if(!a.gr && Math.hypot(p.g.position.x-SEVDOOR[0].p.x,p.g.position.z-SEVDOOR[0].p.z)<1.2){ a.gr=1; greet(t); } }
     else if(s==='shop'){ yPose(a.wIn,a.wIn.L,0); walk=1; }
-    else if(s==='out'){ const d=k*vP; yPose(a.wOut,d,d); walk=2; if(!a.gx && Math.hypot(p.g.position.x-SEVDOOR[0].p.x,p.g.position.z-SEVDOOR[0].p.z)<1.2){ a.gx=1; greet(t,1); } }
+    else if(s==='out'){ const d=k*vP; yPose(a.wOut,d,d); walk=2; if(!a.gx && Math.hypot(p.g.position.x-SEVDOOR[0].p.x,p.g.position.z-SEVDOOR[0].p.z)<1.2){ a.gx=1; greet(t,1,p.g,false); } }
     if(s!=='in') a.gr=0; if(s!=='out') a.gx=0;
     const on=car && mv && nightOn, ry=a.g.rotation.y, hx=Math.cos(ry), hz=-Math.sin(ry), j=8+A.indexOf(a);     // ไฟหน้าเปิดตอนกลางคืนขณะรถเคลื่อน (เข้า ถอย ออก) + ลำแสงตกบนพื้น
     a.g.visible=car; a.hl.visible=on; p.g.visible=!!walk; a.bag.visible=walk===2;
