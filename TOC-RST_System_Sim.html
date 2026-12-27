@@ -6697,12 +6697,15 @@ const bubTex=txt=>new THREE.CanvasTexture(cv(256,112,(c,w,h)=>{ c.fillStyle='#ff
   c.fillStyle='#1d3a2a'; c.font='700 40px "Noto Sans Thai",Tahoma,sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(txt,w/2,46,w-30); }));
 const bGR=bubTex(GR_TXT), bGM=bubTex(GR_M), bTF=bubTex(TY_F), bTM=bubTex(TY_M);
 const GRB=[...CASH,STOCK].map(c=>{ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:bGR, transparent:true, depthWrite:false})); sp.scale.set(.82,.36,1); sp.visible=false; sp.renderOrder=5; scene.add(sp); return {c,sp,t0:-99,ty:c.male?bTM:bTF,gr:c.male?bGM:bGR}; });
-let grVoice=null; const grPick=()=>{ const v=speechSynthesis.getVoices().filter(v=>/^th/i.test(v.lang)); grVoice=v.find(v=>/premwadee|achara|female|หญิง/i.test(v.name))||v[0]||null; };
+// เสียงผู้หญิง: Premwadee (Edge ออนไลน์) / Achara / เสียงไทยอื่นที่ไม่ใช่เสียงผู้ชาย  เสียงผู้ชาย: Niwat / Pattara (Windows มีให้ในเครื่อง)
+//   ถ้าเครื่องมีแต่เสียงผู้ชาย (เช่น Chrome บน Windows มีแค่ Pattara) จะยกระดับเสียงขึ้นสูง (F_PITCH_ALT) ให้ใกล้เสียงผู้หญิง
+let grF=null, grM=null; const MALE=/niwat|pattara|male|ชาย/i, F_PITCH=1.1, F_PITCH_ALT=1.9, M_PITCH=1;
+const grPick=()=>{ const v=speechSynthesis.getVoices().filter(v=>/^th/i.test(v.lang)); grF=v.find(v=>/premwadee|achara|female|หญิง/i.test(v.name))||v.find(v=>!MALE.test(v.name))||null; grM=v.find(v=>MALE.test(v.name))||null; };
 if(window.speechSynthesis){ grPick(); speechSynthesis.onvoiceschanged=grPick; }
-const say=lines=>{ if(!window.speechSynthesis || !grVoice || document.hidden || navigator.userActivation && !navigator.userActivation.hasBeenActive || camera.position.distanceTo(GR_C)>GR_NEAR) return;
-  speechSynthesis.cancel(); for(const [txt,pitch] of lines){ const u=new SpeechSynthesisUtterance(txt); u.voice=grVoice; u.lang=grVoice.lang; u.rate=1; u.pitch=pitch; u.volume=clamp(1.15-camera.position.distanceTo(GR_C)/GR_NEAR,.15,1); speechSynthesis.speak(u); } };
+const say=lines=>{ if(!window.speechSynthesis || !grF && !grM || document.hidden || navigator.userActivation && !navigator.userActivation.hasBeenActive || camera.position.distanceTo(GR_C)>GR_NEAR) return;
+  speechSynthesis.cancel(); for(const [txt,fem] of lines){ const vc=fem?grF||grM:grM||grF, u=new SpeechSynthesisUtterance(txt); u.voice=vc; u.lang=vc.lang; u.rate=1; u.pitch=fem?(grF?F_PITCH:F_PITCH_ALT):(grM?M_PITCH:.75); u.volume=clamp(1.15-camera.position.distanceTo(GR_C)/GR_NEAR,.15,1); speechSynthesis.speak(u); } };
 const greet=(t,bye)=>{ GRB.forEach((b,i)=>{ b.t0=t+i*.35; b.sp.material.map=bye?b.ty:b.gr; });
-  const m=GRB.some(b=>b.c.male); say(bye ? [[TY_F,1.25], ...(m?[[TY_M,.85]]:[])] : [[GR_TXT,1.25], ...(m?[[GR_M,.85]]:[])]); };   // ขอบคุณ: เสียงผู้หญิง (ค่ะ) แล้วตามด้วยเสียงต่ำ (ครับ)
+  const m=GRB.some(b=>b.c.male); say(bye ? [[TY_F,1], ...(m?[[TY_M,0]]:[])] : [[GR_TXT,1], ...(m?[[GR_M,0]]:[])]); };   // 1 = เสียงผู้หญิง, 0 = เสียงผู้ชาย   // ขอบคุณ: เสียงผู้หญิง (ค่ะ) แล้วตามด้วยเสียงต่ำ (ครับ)
 const grStep=t=>{ for(const b of GRB){ const k=t-b.t0, on=k>=0 && k<GR_SHOW; b.sp.visible=on; if(!on) continue;
   b.sp.position.set(b.c.g.position.x, b.c.g.position.y+2.15+.05*Math.min(1,k*4), b.c.g.position.z); b.sp.material.opacity=Math.min(1,k*5,(GR_SHOW-k)*3); } };
 const stockStep=t=>{ const c=STOCK, w=t*.7, up=Math.max(0,Math.sin(w*.9))**2, hi=.5+.5*Math.sin(w*.23), look=Math.max(0,Math.sin(w*.11))**10;   // หยิบขวดจากกล่องขึ้นวางชั้น สลับชั้นสูง-ต่ำ บางครั้งหันมองหน้าร้าน
