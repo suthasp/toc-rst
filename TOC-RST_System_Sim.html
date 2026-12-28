@@ -6256,7 +6256,7 @@ const sv = {on:false, back:null, eye:1.6}; let svPlace = false;                 
 const clamp = (v,a,b) => Math.min(b, Math.max(a, v));
 function limit(o){
   if(sv.on){ o.r=.05; o.el=clamp(o.el,-1.35,1.35); o.y=clamp(o.y,.4,90); return; }     // มุมมองคนยืน: กล้องอยู่ที่ตา หมุนมองรอบตัว
-  o.r = clamp(o.r, 2.6, 520); o.x = clamp(o.x,-110,125); o.y = clamp(o.y,.4,22); o.z = clamp(o.z,-5,340);
+  o.r = clamp(o.r, 2.6, 520); o.x = clamp(o.x,-110,125); o.y = clamp(o.y,.4,22); o.z = clamp(o.z,-5,380);   // z ถึง 380: ดูลานจอดเฮลิคอปเตอร์ (HELI_PAD z 351) ได้
   o.el = clamp(o.el, Math.max(-1.45, Math.asin(clamp((.35-o.y)/o.r,-1,1))), 1.45);   // เงยมองฟ้าได้สูง (เมื่อจุดที่มองอยู่สูงกว่ากล้อง)
 }
 function go(to, instant){
