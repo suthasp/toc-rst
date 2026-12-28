@@ -3311,6 +3311,43 @@ const F4_UNITS = [
   ...[[401,371],[402,414],[403,490],[404,521],[405,555],[406,586],[407,627.5],[408,657.5],[409,699],[429,735]].map(([n,X])=>['PAC '+n,X,274,1.6,.9]), ['XDC 401',447.5,274,1.9,.9],
   ...[['42B',462.5],['42A',483.5],['44B',514],['44A',535],['40B',565],['43A',585],['41B',614],['41A',635]].map(([n,X])=>['PPC'+n,X,581.5,1,.6]),
   ...[['45B',400],['45A',425],['46B',581],['46A',627.5]].map(([n,X])=>['PPC'+n,X,381.5,1,.6])];
+// ชื่อ Rack ตามแบบ (อ่านจากตัวอักษรในไฟล์ PDF แล้วจับคู่กับช่องตู้): 'แถบ,กลุ่ม k,ฝั่ง (1 = เหนือ, -1 = ใต้),ลำดับตู้จากทิศตะวันออก' → ชื่อ (\n = ขึ้นบรรทัดใหม่)
+const F4_RN = {
+  "A,0,1,1":"IP-IVR-I","A,0,1,2":"IP-IVR-I","A,0,1,3":"IP-IVR-I","A,0,-1,0":"Network","A,0,-1,1":"SFA","A,0,-1,2":"SFA",
+  "A,0,-1,3":"SFA","A,0,-1,4":"Workforce(WFM)","A,1,1,1":"NCDS\n(LDAP)","A,1,1,2":"NCDS\n(Report)","A,1,1,3":"NCDS\n(Storage)","A,1,1,4":"New OM\nProject#2",
+  "A,1,1,5":"New OM\nProject#2","A,1,1,6":"Project\nEmail Channel","A,1,1,7":"New OM\nProject#2","A,1,-1,0":"Network","A,1,-1,1":"Dlive","A,1,-1,2":"NT Obsolete\nFrom YNV to RST",
+  "A,1,-1,3":"NT Obsolete\nFrom YNV to RST","A,1,-1,4":"New OM\nProject#1","A,1,-1,5":"New OM\nProject#2","A,1,-1,6":"New OM\nProject#3","A,1,-1,7":"New OM\nProject#4","A,2,1,0":"Network",
+  "A,2,-1,0":"Network","A,2,-1,1":"NCCA G+","A,2,-1,3":"PPM","A,2,-1,6":"MNP Gateway","A,4,1,0":"Network","A,4,1,1":"EBS\nPhase II",
+  "A,4,1,2":"EBS\nPhase II","A,4,1,3":"EBS\nPhase II","A,4,1,4":"New E-Refill\nRack 1","A,4,1,5":"New E-Refill\nRack 2","A,4,1,6":"New GCO\nATM SIM","A,4,1,7":"New GCO\nATM SIM",
+  "A,4,-1,4":"EBS\nPhase II","A,4,-1,5":"EBS","A,4,-1,6":"Phase II","A,5,1,0":"Network","A,5,1,1":"SFA","A,5,1,2":"AG",
+  "A,5,1,3":"AG &\nMayom","A,5,1,4":"VG &\nMayom","A,5,1,5":"New CC&B\n( nebula12 )","A,5,1,6":"WeblogicHA","B,3,1,3":"Network","B,3,1,4":"Network",
+  "B,3,1,5":"Network","B,3,1,6":"Testing","B,3,-1,0":"Network","B,3,-1,1":"Network","B,3,-1,2":"Network","B,3,-1,3":"Access\nSW",
+  "B,3,-1,4":"Network\nAccess\nSW","B,3,-1,5":"Network","B,4,1,1":"Network\nConsolidate","B,4,1,2":"Project\nNetwork","B,4,1,3":"MNP Gateway","B,4,1,4":"Network\nCall Center consolidate",
+  "B,4,1,5":"Log Server\nRack 1(NSP)","B,4,-1,0":"Network\n(IS)","B,4,-1,1":"Network","B,4,-1,2":"(IS)","B,4,-1,3":"Network\nCore SW","B,4,-1,4":"Network",
+  "B,4,-1,5":"Core SW\nNetwork","B,5,-1,0":"IDU\nRack","B,5,-1,1":"Server IBM\nX3200","B,5,-1,5":"Network\nDTN\nDDC Project","B,5,-1,6":"Network\nDTN\nDDC Project","C,0,1,0":"Network\nSCON",
+  "C,0,1,1":"SCON. Relo\nServer#1","C,0,1,2":"SCON. Relo\nServer#3","C,0,1,3":"SCON. Relo\nServer#4","C,0,1,4":"Abacut\nESB","C,0,1,5":"Abacut\nESB","C,0,1,6":"Abacut\nESB",
+  "C,0,-1,0":"SCON. Relo\nServer#2","C,0,-1,1":"Server Con.\nStorage#1","C,0,-1,2":"SCON\nPhasell","C,0,-1,3":"SCON\nPhasell","C,1,1,0":"Network\nSCON","C,1,1,1":"Server Con.\nServer#1",
+  "C,1,1,2":"Server Con.\nServer#2","C,1,1,3":"Server Con.\nServer#3","C,1,1,4":"SCON. Relo\nServere#11","C,1,1,5":"IPIVR Rack#1\nServer","C,1,1,6":"IPIVR Rack#2\nServer","C,1,1,7":"IPIVR Rack#3\nStorage",
+  "C,1,-1,0":"SCON. Relo\nServer#5","C,1,-1,1":"SCON. Relo\nServer#6","C,1,-1,2":"SCON. Relo\nServer#7","C,1,-1,3":"SCON. Relo","C,1,-1,4":"Server#8\nSCON. Relo","C,1,-1,5":"Storage#9",
+  "C,1,-1,6":"EBS phase2","C,1,-1,7":"Relocate\nTape Library\nTS3500","C,2,1,0":"Network","C,2,1,1":"NBU\nMedia Server","C,2,1,2":"Legato\nMedia Server","C,2,1,3":"Legato\nTape Library\n5d",
+  "C,2,1,4":"Legato\nVTL Rack1","C,2,1,5":"Legato\nVTL Rack2","C,2,1,6":"EBS phase 2\nVMWare","C,2,1,7":"Media Server","C,2,-1,0":"SAN\nDirector","C,2,-1,1":"NBU\nVTL-TS7510",
+  "C,2,-1,2":"NBU\nVTL-TS7520","C,3,1,4":"Storage con","C,3,1,5":"CG5","C,3,1,6":"CG6","C,3,1,7":"CG7","C,3,-1,0":"Network\nCore",
+  "C,3,-1,1":"Network\nPublic#1","C,3,-1,2":"Network","C,3,-1,3":"Public#2","C,3,-1,4":"Network\nCactus02,03","C,4,1,0":"Network\nEBS","C,4,1,1":"Network\nNFS,OOB",
+  "C,4,1,2":"Net Con.","C,4,1,3":"Rack#3","C,4,1,4":"Net Con.\nRack#4","C,4,1,5":"Net Con.","C,4,1,6":"Rack#5","C,5,1,1":"ODF",
+  "D,0,1,0":"New Order\nManagement\nStorage","D,0,1,1":"Storage con","D,0,1,2":"Storage con","D,0,1,3":"DA4","D,0,1,4":"DA5","D,0,1,5":"DA6",
+  "D,0,1,6":"DA7","D,0,1,7":"DA8","D,0,-1,0":"New MD\nCollection\nStorage","D,0,-1,2":"DB3","D,0,-1,3":"DB4","D,0,-1,4":"New Ter\nadata bar",
+  "D,0,-1,5":"New Ter\nadata bar","D,0,-1,6":"Storage con\nBack up","D,0,-1,7":"Network","D,1,1,0":"Abacus\nProject","D,1,1,1":"Abacus\nProject","D,1,1,2":"Abacus\nProject",
+  "D,1,1,3":"Abacus\nProject","D,1,1,4":"Abacus\nProject","D,1,1,5":"Abacus\nProject","D,1,1,6":"Abacus\nProject","D,1,1,7":"Abacus\nProject","D,1,-1,7":"Network",
+  "D,2,1,6":"MD\ncellection","D,2,-1,0":"provisioning\nRack#1","D,2,-1,1":"provisioning\nRack#2","D,2,-1,2":"SDP\nProject","D,2,-1,3":"New CPA\nRack#1","D,2,-1,4":"New CPA\nRack#2",
+  "D,2,-1,6":"Network","D,3,1,0":"3 G\nProject","D,3,1,1":"EDW\nProject","D,3,1,2":"EDW\nProject","D,3,1,3":"EDW\nProject","D,3,1,4":"EDW\nProject",
+  "D,3,1,5":"EDW\nProject","D,3,-1,0":"SIEM\nProject\nSecurity","D,3,-1,1":"SIP-I\nConvertor","D,3,-1,2":"AG&UMS\nProject\nSecurity","D,3,-1,3":"SIEM\nProject\nSecurity","D,3,-1,4":"3 G\nProject",
+  "D,3,-1,5":"3 G\nProject","D,3,-1,6":"3 G\nProject","D,3,-1,7":"EDW\nNetwork","D,4,1,0":"Dsmart\nProject","D,4,1,1":"Dsmart\nProject","D,4,1,2":"Dsmart\nProject",
+  "D,4,1,3":"Dsmart\nProject","D,4,1,4":"Dsmart\nProject","D,4,1,5":"Dsmart\nProject","D,4,1,6":"Dsmart\nProject","D,4,1,7":"Dsmart\nNetwork","D,4,-1,0":"Abacus\nProject",
+  "D,4,-1,1":"SDP\nProject","D,4,-1,2":"SDP\nProject","D,4,-1,3":"Dsmart\nProject","D,4,-1,4":"Dsmart\nProject","D,4,-1,5":"Dsmart\nProject","D,4,-1,6":"Dsmart\nProject",
+  "D,4,-1,7":"Dsmart\nNetwork","D,5,1,0":"OSS\nProject","D,5,1,1":"OSS\nProject","D,5,1,2":"OSS\nProject","D,5,1,3":"OSS\nProject","D,5,1,4":"OSS\nProject",
+  "D,5,1,5":"OSS\nProject","D,5,1,6":"OSS\nProject","D,5,1,7":"OSS\nProject","D,5,-1,0":"Abacus\nProject","D,5,-1,1":"Abacus\nProject","D,5,-1,2":"Abacus\nProject",
+  "D,5,-1,3":"Abacus\nProject","D,5,-1,4":"Abacus\nProject","D,5,-1,5":"Abacus\nProject","D,5,-1,6":"Abacus\nProject","D,5,-1,7":"Abacus\nProject"
+};
 function f4Hall(p){
   const G=new THREE.Group(); p.add(G); F4.G=G;
   const {fl,rf,rk}=F4, top=fl+rf, [hx0,hx1,,hy1,hz0,hz1]=F4_IN[0];
@@ -3331,6 +3368,14 @@ function f4Hall(p){
     const ez=z1-z0, ex=x1-x0, W=Math.min(ez*.94, ex*.94*4), H=W/4, g=new THREE.PlaneGeometry(W,H), u=g.attributes.uv;
     for(let i=0;i<u.count;i++) u.setXY(i, (cx+u.getX(i)*256)/2048, 1-(cy+(1-u.getY(i))*64)/1024);
     g.rotateX(-Math.PI/2); g.rotateY(Math.PI/2); mesh(G, g, LM, (x0+x1)/2, y, (z0+z1)/2); };
+  // ป้ายชื่อ Rack บนหลังตู้ (ภาพรวมแยก ช่องละ 192×96 ได้ 210 ช่อง) ข้อความตามแนวลึกตู้ อ่านตามทิศของแบบ
+  const RC=cv(2048,2048,()=>{}), rg=RC.getContext('2d'), RM=new THREE.MeshStandardMaterial({map:tex(RC), roughness:.7, transparent:true, polygonOffset:true, polygonOffsetFactor:-2}); RM.userData.uv=0; RM.userData.noCast=true; let nR=0;
+  const rlab=(t, x0,x1,z0,z1, y, dark)=>{ if(nR>=210) return; const cx=(nR%10)*192, cy=Math.floor(nR/10)*96; nR++; const L=t.split('\n'), fs=L.length>2?24:L.length>1?30:36;
+    rg.fillStyle=dark?'rgba(236,240,244,.95)':'rgba(22,26,30,.92)'; rg.fillRect(cx+2,cy+2,188,92); rg.fillStyle=dark?'#14202c':'#f2f6f8'; rg.textAlign='center'; rg.textBaseline='middle'; rg.font=`800 ${fs}px Arial,sans-serif`;
+    L.forEach((q,i)=>rg.fillText(q, cx+96, cy+48+(i-(L.length-1)/2)*fs*1.08+2, 180));
+    const W=Math.min((z1-z0)*.94,(x1-x0)*.94*2), H=W/2, g=new THREE.PlaneGeometry(W,H), u=g.attributes.uv;
+    for(let i=0;i<u.count;i++) u.setXY(i, (cx+u.getX(i)*192)/2048, 1-(cy+(1-u.getY(i))*96)/2048);
+    g.rotateX(-Math.PI/2); g.rotateY(Math.PI/2); mesh(G, g, RM, (x0+x1)/2, y, (z0+z1)/2); };
   // พื้นยกทั้งห้อง และผนังด้านในสีขาว
   span(G, RF, hx0,hx1, fl,top, hz0,hz1);
   for(const [a,b,c,d] of [[hx0,hx0+.02,hz0,hz1],[hx1-.02,hx1,hz0,hz1],[hx0,hx1,hz0,hz0+.02],[hx0,hx1,hz1-.02,hz1]]) span(G, WL, a,b, top,hy1, c,d);
@@ -3340,13 +3385,14 @@ function f4Hall(p){
       for(let i=0;i<n;i++) for(const j of [0,1]){ if(chk && (i+j)%2) continue; const x=xa+i*w, z=zc-.6+j*.6;
         span(G, PF, x+.005,x+w-.005, top-.01,top+.004, z+.005,z+.595); for(let q=0;q<(chk?3:4);q++) air.push(x+rr()*w, z+rr()*.6, rr()); }
       for(const s of [-1,1]){ const zf=zc+s*.6, zr=zf+s*.45, nm=bn+String.fromCharCode(65+2*k+(s>0?0:1))+'1';   // แถวตู้: หน้าตู้หันเข้าทางเดินลมเย็น (s>0 = ฝั่งเหนือ)
-        for(let i=0;i<n;i++){ if(rr()<.07) continue; const x=xa+i*w, m=RK[rr()<.72?0:rr()<.7?1:2], h=rk-(rr()<.15?.25:0);
+        for(let i=0;i<n;i++){ const rn=F4_RN[[bn,k,s,i].join()]; if(rr()<.07 && !rn) continue; const x=xa+i*w, mi=rr()<.72?0:rr()<.7?1:2, m=RK[mi], h=rk-(rr()<.15?.25:0);
+          if(rn) rlab(rn, x+.01,x+w-.01, s>0?zf+.02:zr-.08,s>0?zr+.08:zf-.02, top+h+.005, mi===2);                                                        // ชื่อ Rack ตามแบบ
           span(G, m, x+.01,x+w-.01, top,top+h, zr-.45,zr+.45);
           span(G, DR, x+.04,x+w-.04, top+.05,top+h-.05, s>0?zf-.012:zf, s>0?zf:zf+.012);                                   // ประตูหน้าตู้แบบตะแกรง
           for(let q=0;q<2;q++){ const y=top+.4+rr()*(h-.7), a=x+.08+rr()*(w-.3); span(G, LED[Math.floor(rr()*3)], a,a+.14, y,y+.025, s>0?zf-.02:zf, s>0?zf:zf+.02); } }
-        span(G, GV, xa,xb, top+rk+.32,top+rk+.36, zr-.17,zr+.17); for(const e of [-.17,.15]) span(G, GV, xa,xb, top+rk+.36,top+rk+.44, zr+e,zr+e+.02);   // รางสายเหนือแถวตู้
-        for(let x=xa+1.2;x<xb;x+=1.2) span(G, GV, x,x+.03, top+rk+.36,top+hy1-top, zr-.01,zr+.01);                                           // เหล็กแขวนรางจากเพดาน
-        lab(nm, xa+.02,xa+.6, zr-.42,zr+.42, top+rk+.005); }
+        const zt=zr+s*.28; span(G, GV, xa,xb, top+rk+.32,top+rk+.36, zt-.15,zt+.15); for(const e of [-.15,.13]) span(G, GV, xa,xb, top+rk+.36,top+rk+.44, zt+e,zt+e+.02);   // รางสายเหนือแถวตู้ ชิดด้านหลังตู้ (ไม่บังป้ายชื่อด้านหน้า)
+        for(let x=xa+1.2;x<xb;x+=1.2) span(G, GV, x,x+.03, top+rk+.36,top+hy1-top, zt-.01,zt+.01);                                           // เหล็กแขวนรางจากเพดาน
+        lab(nm, xa-.62,xa-.04, zr-.42,zr+.42, top+.006); }   // ชื่อแถวตู้บนพื้นหน้าปลายแถว (ด้านตะวันออก)
       span(G, YL, xa,xb, top+rk+.5,top+rk+.6, zc-.12,zc+.12); } });                                   // รางสายไฟเบอร์สีเหลืองเหนือทางเดิน
   for(const [n,X,Y,dz,dx] of F4_UNITS){ const z=f4z(X), x=f4x(Y), pac=n[0]==='P'&&n[1]==='A'||n[0]==='X', h=pac?1.95:1.9;
     span(G, pac?PK:PP, x-dx/2,x+dx/2, top,top+h, z-dz/2,z+dz/2);
