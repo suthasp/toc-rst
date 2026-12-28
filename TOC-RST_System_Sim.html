@@ -6806,6 +6806,8 @@ const heliSnd = (() => { let ac=null, N=null; const lp=new THREE.Vector3(), rt=n
     if(N.pn){ rt.set(1,0,0).applyQuaternion(camera.quaternion); N.pn.pan.setTargetAtTime(clamp(rt.dot(p.clone().sub(c))/d,-1,1)*.7,T,.1); } };
   return {step}; })();
 const HELI_C={x:15,z:125}, HELI_RX=190, HELI_RZ=160, HELI_ALT=75, HELI_SPD=28, HELI_BANK=.32;
+// ไฟส่องพื้นตอนกลางคืน: HELI_SL = ความสว่าง, HELI_SA = ครึ่งมุมลำแสง (เรเดียน), HELI_AHEAD = ส่องไปข้างหน้า (ม.), HELI_SWEEP = ส่ายซ้าย-ขวา (ม.)
+const HELI_SL=1, HELI_SA=.15, HELI_AHEAD=28, HELI_SWEEP=14;
 const heli = (() => {
   const g=new THREE.Group(); g.rotation.order='YXZ'; scene.add(g);
   const od=std(0x4f5a3a,.55,.25), odD=std(0x3c4530,.6,.25), blk=std(0x1c1d1e,.6,.4), yel=std(0xe0b21e,.5,.1), wht=std(0xe8e8e2,.5,.1),
@@ -6836,7 +6838,18 @@ const heli = (() => {
   const tr=new THREE.Group(); tr.position.set(.16,2.45,-5.75); g.add(tr);   // ใบพัดหาง
   for(const a of [0,Math.PI/2]){ const b=box(tr, blk, .03,1.35,.13, 0,0,0); b.rotation.x=a; }
   const B=[box(g, bcn, .14,.09,.14, 0,2.74,-.6), box(g, bcn, .14,.09,.14, 0,.4,.2)];   // ไฟกะพริบ
+  const lamp=box(g, new THREE.MeshBasicMaterial({color:0xfff6dc,toneMapped:false}), .26,.08,.26, 0,.62,1.25);   // โคมไฟส่องใต้หัว
   g.traverse(o=>{ if(o.isMesh){ o.castShadow=false; o.receiveShadow=false; } });
+  const sl=new THREE.SpotLight(0xfff1d6, 0, 0, HELI_SA, .45, 1); sl.castShadow=false; scene.add(sl, sl.target);   // ไฟส่องพื้นจริง (ใส่ไว้ตั้งแต่แรก กลางวันความสว่าง 0 ไม่ต้องคอมไพล์ shader ใหม่)
+  const bg=new THREE.ConeGeometry(Math.tan(HELI_SA)*.92,1,28,1,true).translate(0,-.5,0);   // ลำแสงในอากาศ: ยอดกรวยอยู่ที่โคม ยาว 1 แล้วขยายตามระยะถึงพื้น
+  const beam=new THREE.Mesh(bg, new THREE.ShaderMaterial({uniforms:{k:{value:0}}, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide,
+    vertexShader:'varying float vy; varying vec3 vn,vv; void main(){ vy=uv.y; vec4 p=modelViewMatrix*vec4(position,1.); vn=normalize(normalMatrix*normal); vv=normalize(-p.xyz); gl_Position=projectionMatrix*p; }',
+    fragmentShader:'uniform float k; varying float vy; varying vec3 vn,vv; void main(){ float e=pow(abs(dot(vn,vv)),1.5); float a=k*(.04+.2*pow(vy,3.))*e; gl_FragColor=vec4(vec3(1.,.95,.84)*a,1.); }'}));
+  beam.frustumCulled=false; beam.visible=false; beam.renderOrder=6; scene.add(beam);
+  const pool=new THREE.Mesh(new THREE.CircleGeometry(1,40).rotateX(-Math.PI/2), new THREE.MeshBasicMaterial({transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, toneMapped:false, polygonOffset:true, polygonOffsetFactor:-4,
+    map:new THREE.CanvasTexture(cv(128,128,(c,w,h)=>{ const q=c.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2); q.addColorStop(0,'rgba(255,240,210,.55)'); q.addColorStop(.6,'rgba(255,236,200,.3)'); q.addColorStop(1,'rgba(255,236,200,0)'); c.fillStyle=q; c.fillRect(0,0,w,h); }))}));
+  pool.visible=false; pool.renderOrder=6; scene.add(pool);                                       // แสงเป็นวงบนพื้น (ช่วยให้เห็นชัดบนวัสดุที่สะท้อนแสงน้อย)
+  const lw=new THREE.Vector3(), tg=new THREE.Vector3(), dv=new THREE.Vector3(), DN=new THREE.Vector3(0,-1,0);
   const W=HELI_SPD/((HELI_RX+HELI_RZ)/2);                              // ความเร็วเชิงมุม (เรเดียน/วินาที)
   const at=th=>V(HELI_C.x+HELI_RX*Math.cos(th), HELI_ALT+6*Math.sin(2*th), HELI_C.z-HELI_RZ*Math.sin(th));
   const step=t=>{ const th=t*W, q=at(th), n=at(th+.01), tx=n.x-q.x, tz=n.z-q.z, h=Math.atan2(tx,tz);
@@ -6844,6 +6857,12 @@ const heli = (() => {
     const cx=HELI_C.x-q.x, cz=HELI_C.z-q.z, side=cx*Math.cos(h)-cz*Math.sin(h);
     g.rotation.z=-HELI_BANK*Math.sign(side);                           // เอียงเข้าหาศูนย์กลางวงเลี้ยว
     rot.rotation.y=t*31; tr.rotation.x=t*95;
+    const k=Math.min(1,lampU.lmA.value/1.5); lamp.visible=beam.visible=pool.visible=k>0; sl.intensity=HELI_SL*k;   // ค่อย ๆ สว่างตอนพลบค่ำ
+    if(k>0){ g.updateMatrixWorld(); lw.set(0,.5,1.25).applyMatrix4(g.matrixWorld); const ch=Math.cos(h), shh=Math.sin(h), sw=HELI_SWEEP*Math.sin(t*.35);
+      tg.set(q.x+shh*HELI_AHEAD+ch*sw, 0, q.z+ch*HELI_AHEAD-shh*sw);                       // จุดบนพื้น: ข้างหน้าลำ ส่ายช้า ๆ ซ้าย-ขวา
+      sl.position.copy(lw); sl.target.position.copy(tg); sl.target.updateMatrixWorld();
+      dv.subVectors(tg,lw); const L=dv.length(); beam.position.copy(lw); beam.quaternion.setFromUnitVectors(DN, dv.divideScalar(L)); beam.scale.setScalar(L); beam.material.uniforms.k.value=k;
+      const r=L*Math.tan(HELI_SA)*1.05; pool.position.set(tg.x,.06,tg.z); pool.scale.set(r*1.15,1,r*1.15*Math.max(1,L/lw.y)); pool.rotation.y=h; pool.material.opacity=k; }
     const on=(t%1.2)<.12; B[0].visible=on; B[1].visible=((t+.6)%1.2)<.12; heliSnd.step(q,t); };
   step(0); return {g,step};
 })();
@@ -6930,7 +6949,7 @@ function wxApply(){
   sun.intensity=2.5*(1-.8*o.gry)*(1-.88*o.nt); sun.color.setHex(0xfff1da).lerp(new THREE.Color(0xffa860),o.dsk*.6).lerp(new THREE.Color(0x9fb8ff),o.nt);
   amb.intensity=(.38+.3*o.gry)*(1-.62*o.nt); amb.color.setHex(0xffdcb4).lerp(new THREE.Color(0xc8d4e4),Math.max(o.gry,o.nt));
   renderer.toneMappingExposure=.8+.35*o.nt;
-  lampU.lmA.value=1.5*ss(.25,.5,o.nt); lampGlow.visible=candleGlow.visible=nightOn=lampU.lmA.value>0; parkHL.visible=nightOn; driveYard(yardCar.clk); if(still){ roadDrive.step(0); hwyDrive.step(0); } carTube.emissiveIntensity=1.6*lampU.lmA.value; for(const m of SIGNLIT) m.emissiveIntensity=.8*lampU.lmA.value;                 // ไฟถนนติดหลังดวงอาทิตย์ตก ดับตอนเช้า
+  lampU.lmA.value=1.5*ss(.25,.5,o.nt); lampGlow.visible=candleGlow.visible=nightOn=lampU.lmA.value>0; parkHL.visible=nightOn; driveYard(yardCar.clk); if(still){ roadDrive.step(0); hwyDrive.step(0); heli.step(0); } carTube.emissiveIntensity=1.6*lampU.lmA.value; for(const m of SIGNLIT) m.emissiveIntensity=.8*lampU.lmA.value;                 // ไฟถนนติดหลังดวงอาทิตย์ตก ดับตอนเช้า
   const h=Math.max(fg, R*.45); scene.fog.near=300-285*h; scene.fog.far=1250-1000*h;
   lampGlow.material.uniforms.n.value=scene.fog.near; lampGlow.material.uniforms.f.value=scene.fog.far;
   wxNow.rain=R; rainU.a.value=(.25+.35*R)*(1-.45*o.nt); rain.geometry.setDrawRange(0, Math.round(3200*(.3+.7*R))*2);
