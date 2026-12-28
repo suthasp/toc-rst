@@ -484,6 +484,7 @@ const VROAD = {P:[20,27,-150,-18], E:[-34,27,-52.5,-46]};                // ถ�
 const VCOR = [[20,-18,-1,-1,6],[-34,-18,1,-1,6],[20,-46,-1,1,6],[-34,-46,1,1,6],[27,-11.8,-1,-1,-8]];   // มุมถนนโค้งมน [x,z มุม, ทิศเข้าแปลง sx,sz, R]  R>0 = มุมในเติมถนน, R<0 = มุมนอกตัดถนนออก
 const inVRoad = (x,z,r) => Object.values(VROAD).some(([a,b,c,d]) => x>a-r && x<b+r && z>c-r && z<d+r)
   || VCOR.some(([cx,cz,sx,sz,R]) => R>0 && (x-cx)*sx>-r && (x-cx)*sx<R+r && (z-cz)*sz>-r && (z-cz)*sz<R+r && Math.hypot(x-cx-sx*R, z-cz-sz*R)>R-r);
+const HWY_LP=36, HWY_LM=420, HWY_L=800, HWY_ZM=28.5;   // เสาไฟถนนสายหลัก: ระยะห่าง, ขอบเขตที่อยู่ในแผนที่แสง, ครึ่งความยาวถนน, แนวเกาะกลาง (ม. จากกึ่งกลางคลอง)
 const LAMPS = []; const lampAt = (p,x,y,z,R,low) => LAMPS.push({p, v:new THREE.Vector3(x,y,z), R, low});   // low = โคมใต้หลังคาเตี้ย (ไม่ส่องขึ้นบนหลังคา)
 // เสาไฟลานจอดแบบรูปถ่าย: ฐานปูนขาวหัวแดง โคนเสาคาดแดงขาว เสากัลวาไนซ์เรียว กิ่งโค้งเชิดขึ้น โคม LED แบน
 //  ry = ทิศที่กิ่งยื่น (0 = ตะวันตก, Math.PI = ตะวันออก, -Math.PI/2 = เหนือ, Math.PI/2 = ใต้), two = กิ่งคู่, h = ความสูงเสา, y0 = ระดับพื้น
@@ -4793,9 +4794,10 @@ function canal(p){
     for(const z of [a+.4,b-.4]) span(g, M.paint, -L,L, -.04,-.02, z-.08,z+.08);                    // เส้นขอบทาง
     for(const k of [1,2]){ const z=a+k*w/3; for(let x=-L;x<L;x+=12) span(g, M.paint, x,x+4, -.04,-.02, z-.07,z+.07); }   // เส้นแบ่งช่องจราจร
   }
-  for(let x=-L+10;x<L;x+=36){                                                                        // เสาไฟกิ่งคู่บนเกาะกลาง
+  // เสาไฟกิ่งคู่บนเกาะกลาง ทุก HWY_LP ม. ตลอดถนน: ดวงที่ |x| < HWY_LM อยู่ในแผนที่แสง (LMAP) ไกลกว่านั้น (far) คำนวณแสงบนพื้นใน shader แทน (แผนที่แสงไม่ครอบคลุม)
+  for(let x=-L+10;x<L;x+=HWY_LP){
     const zm=(r1+r2)/2; cyl(g, M.galv, .12,9.5, x,4.9,zm);
-    for(const s of [-1,1]){ bar(g, M.galv, V(x,9.4,zm), V(x,9.6,zm+s*2.2), .06); span(g, M.white, x-.35,x+.35, 9.35,9.5, zm+s*2.2-.18,zm+s*2.2+.18); if(Math.abs(x)<420) lampAt(g, x,9.33,zm+s*2.2, 19); }
+    for(const s of [-1,1]){ bar(g, M.galv, V(x,9.4,zm), V(x,9.6,zm+s*2.2), .06); span(g, M.white, x-.35,x+.35, 9.35,9.5, zm+s*2.2-.18,zm+s*2.2+.18); lampAt(g, x,9.33,zm+s*2.2, 19); if(Math.abs(x)>=HWY_LM) LAMPS[LAMPS.length-1].far=1; }
   }
   span(g, M.field, -L,L, -.5,-.06, r3,L);
   span(g, M.conc, -L,L, -.5,-.03, r3,r3+2.2);                                                        // ทางเท้าฝั่งเหนือ
@@ -6903,7 +6905,7 @@ const heli = (() => {
 const lampGlow = (() => {
   const P=[], Z=[]; for(const q of LAMPS){ q.p.updateWorldMatrix(true,false); q.w=q.v.clone().applyMatrix4(q.p.matrixWorld); if(q.low===2) continue; P.push(q.w.x,q.w.y,q.w.z); Z.push(q.low?1.1:3.4, q.low?.05:.5); }   // low = 2: แสงจากป้าย ไม่มีดวงไฟ
   lampU.lmT.value = new THREE.CanvasTexture(cv(2048,2048,(g,w,h)=>{ g.fillStyle='#000'; g.fillRect(0,0,w,h); g.globalCompositeOperation='lighter'; const k=w/LMAP.s;
-    for(const {w:o,R,low} of LAMPS){ const x=(o.x-LMAP.x)*k, y=(o.z-LMAP.z)*k, q=g.createRadialGradient(x,y,0,x,y,R*k);
+    for(const {w:o,R,low,far} of LAMPS){ if(far) continue; const x=(o.x-LMAP.x)*k, y=(o.z-LMAP.z)*k, q=g.createRadialGradient(x,y,0,x,y,R*k);
       for(const [t,a] of [[0,200],[.2,170],[.4,105],[.6,48],[.8,14],[1,0]]) q.addColorStop(t, low?`rgb(0,${a*.6|0},0)`:`rgb(${a},0,0)`);   // แดง = โคมสูง, เขียว = โคมใต้หลังคา
       g.fillStyle=q; g.fillRect(x-R*k,y-R*k,2*R*k,2*R*k); } }));
   const t=lampU.lmT.value; t.flipY=false; t.generateMipmaps=false; t.minFilter=THREE.LinearFilter;
@@ -6929,6 +6931,11 @@ const lampGlow = (() => {
       if(lmA>0.){ vec2 q=(vLm.xz-lmR.xy)/lmR.z; if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){ float up=(vec4(normal,0.)*viewMatrix).y;
         totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.80,.52)*lmA*(.3+.7*max(up,0.))*texture2D(lmT,q).r*(1.-smoothstep(4.,9.,vLm.y));
         totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.93,.80)*lmA*texture2D(lmT,q).g*(vLm.y<2.98?.3+.7*max(up,0.):vLm.y<3.6&&up<-.3?.35:0.); }
+      { vec2 c=vLm.xz-vec2(0.,${CN.z.toFixed(2)}); float u=c.x*${Math.cos(CN.a).toFixed(5)}-c.y*${Math.sin(CN.a).toFixed(5)}, v=c.x*${Math.sin(CN.a).toFixed(5)}+c.y*${Math.cos(CN.a).toFixed(5)};   // เสาไฟถนนสายหลักช่วงนอกแผนที่แสง
+        if(abs(u)>${(HWY_LM-40).toFixed(1)} && abs(u)<${(HWY_L+20).toFixed(1)} && abs(v-${HWY_ZM.toFixed(2)})<24. && vLm.y<9.){ float k=floor((u+${(HWY_L-10).toFixed(1)})/${HWY_LP.toFixed(1)}+.5), sL=0.;
+          for(int i=-1;i<=1;i++){ float lu=-${(HWY_L-10).toFixed(1)}+(k+float(i))*${HWY_LP.toFixed(1)}; if(abs(lu)<${HWY_LM.toFixed(1)} || lu>=${HWY_L.toFixed(1)} || lu<-${HWY_L.toFixed(1)}) continue;
+            for(int j=0;j<2;j++){ float d=length(vec2(u-lu, v-${HWY_ZM.toFixed(2)}+(j==0?2.2:-2.2))); sL+=.78*pow(max(0.,1.-d/19.),1.5); } }
+          float up=(vec4(normal,0.)*viewMatrix).y; totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.80,.52)*lmA*(.3+.7*max(up,0.))*min(sL,1.)*(1.-smoothstep(4.,9.,vLm.y)); } }
         if(vLm.y<16.7){ float rm=0.; for(int i=0;i<3;i++) rm=max(rm,step(lmB[i].x,vLm.x)*step(vLm.x,lmB[i].z)*step(lmB[i].y,vLm.z)*step(vLm.z,lmB[i].w));
           if(vLm.z>=lmB[3].y-.3 && distance(vLm.xz,lmB[3].xy)<lmB[3].z-lmB[3].x) rm=1.;
           if(vLm.y<${GENRM.y.toFixed(2)}) rm=max(rm,step(lmB[4].x,vLm.x)*step(vLm.x,lmB[4].z)*step(lmB[4].y,vLm.z)*step(vLm.z,lmB[4].w));   // ห้อง Generator
