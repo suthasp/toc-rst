@@ -6798,16 +6798,19 @@ const heliSnd = (() => { let ac=null, N=null; const lp=new THREE.Vector3(), rt=n
     document.addEventListener('visibilitychange',()=>{ if(document.hidden) ac.suspend(); else ac.resume(); }); };
   const kick=()=>{ init(); if(ac && ac.state==='suspended' && !document.hidden) ac.resume(); };
   for(const ev of ['pointerdown','keydown','touchstart']) window.addEventListener(ev, kick, {passive:true});
-  const step=(p,t)=>{ if(!N) return; const T=ac.currentTime, c=camera.position, d=Math.max(1,c.distanceTo(p));
+  const step=(p,t,rs=1)=>{ if(!N) return; const T=ac.currentTime, c=camera.position, d=Math.max(1,c.distanceTo(p));
     const dt=t-lt; let vr=0; if(dt>0 && dt<.5){ const v=p.clone().sub(lp).divideScalar(dt); vr=v.dot(c.clone().sub(p))/d; } lp.copy(p); lt=t;   // vr > 0 = บินเข้าหากล้อง
-    N.src.playbackRate.setTargetAtTime(343/(343-clamp(vr,-60,60)),T,.1);
-    N.g.gain.setTargetAtTime(HELI_VOL*Math.min(1,HELI_REF/d),T,.15);
+    N.src.playbackRate.setTargetAtTime((.35+.65*rs)*343/(343-clamp(vr,-60,60)),T,.1);   // ใบพัดหมุนช้าลง เสียงตุบ ๆ ช้าลง
+    N.g.gain.setTargetAtTime(HELI_VOL*Math.min(1,HELI_REF/d)*Math.min(1,rs*1.3),T,.15);
     N.f.frequency.setTargetAtTime(Math.max(500,2800-d*6),T,.2);
     if(N.pn){ rt.set(1,0,0).applyQuaternion(camera.quaternion); N.pn.pan.setTargetAtTime(clamp(rt.dot(p.clone().sub(c))/d,-1,1)*.7,T,.1); } };
   return {step}; })();
 const HELI_C={x:15,z:125}, HELI_RX=190, HELI_RZ=160, HELI_ALT=75, HELI_SPD=28, HELI_BANK=.32;
 // ไฟส่องพื้นตอนกลางคืน: HELI_SL = ความสว่าง, HELI_SA = ครึ่งมุมลำแสง (เรเดียน), HELI_AHEAD = ส่องไปข้างหน้า (ม.), HELI_SWEEP = ส่ายซ้าย-ขวา (ม.)
 const HELI_SL=1, HELI_SA=.15, HELI_AHEAD=28, HELI_SWEEP=14;
+// ลงจอดที่ลานจอดเฮลิคอปเตอร์ (สนามหญ้าหน้าโครงการ ระหว่างทางเดินโค้งกับรถแมคโค): บินวน HELI_LAPS รอบ → ร่อนลง → จอด HELI_WAIT วินาที (ใบพัดหยุดหมุน) → ขึ้นบินกลับเข้าวงบิน
+//  HELI_PAD = จุดกึ่งกลางลานจอด (y = ผิวลานจอด), HELI_HOV = ความสูงที่ลอยตัวก่อนแตะพื้น (ม.)
+const HELI_PAD={x:-14,y:.13,z:232}, HELI_HOV=14, HELI_WAIT=45, HELI_LAPS=2;
 const heli = (() => {
   const g=new THREE.Group(); g.rotation.order='YXZ'; scene.add(g);
   const od=std(0x4f5a3a,.55,.25), odD=std(0x3c4530,.6,.25), blk=std(0x1c1d1e,.6,.4), yel=std(0xe0b21e,.5,.1), wht=std(0xe8e8e2,.5,.1),
@@ -6851,19 +6854,50 @@ const heli = (() => {
   pool.visible=false; pool.renderOrder=6; scene.add(pool);                                       // แสงเป็นวงบนพื้น (ช่วยให้เห็นชัดบนวัสดุที่สะท้อนแสงน้อย)
   const lw=new THREE.Vector3(), tg=new THREE.Vector3(), dv=new THREE.Vector3(), DN=new THREE.Vector3(0,-1,0);
   const W=HELI_SPD/((HELI_RX+HELI_RZ)/2);                              // ความเร็วเชิงมุม (เรเดียน/วินาที)
-  const at=th=>V(HELI_C.x+HELI_RX*Math.cos(th), HELI_ALT+6*Math.sin(2*th), HELI_C.z-HELI_RZ*Math.sin(th));
-  const step=t=>{ const th=t*W, q=at(th), n=at(th+.01), tx=n.x-q.x, tz=n.z-q.z, h=Math.atan2(tx,tz);
-    g.position.copy(q); g.rotation.y=h; g.rotation.x=.09;                // ก้มหัวเล็กน้อยขณะบินไปข้างหน้า
+  const at=th=>V(HELI_C.x+HELI_RX*Math.cos(th), HELI_ALT+6*Math.sin(2*th), HELI_C.z-HELI_RZ*Math.sin(th)), tng=th=>V(-HELI_RX*Math.sin(th),0,-HELI_RZ*Math.cos(th)).normalize();
+  const PAD=V(HELI_PAD.x,HELI_PAD.y,HELI_PAD.z), HOV=V(PAD.x,PAD.y+HELI_HOV,PAD.z), hz=v=>V(v.x,0,v.z).normalize(), sm=u=>u*u*(3-2*u), c01=u=>Math.min(1,Math.max(0,u));
+  const best=f=>{ let b=0,sc=-9; for(let i=0;i<720;i++){ const th=i/720*2*Math.PI, o=at(th); if(Math.hypot(o.x-PAD.x,o.z-PAD.z)<150) continue; const v=f(th,o); if(v>sc){ sc=v; b=th; } } return b; };
+  const thD=best((th,o)=>tng(th).dot(hz(PAD.clone().sub(o)))), thR=best((th,o)=>tng(th).dot(hz(o.clone().sub(PAD))));   // จุดออกจากวงบิน (หันหัวเข้าหาลานจอดมากที่สุด) / จุดกลับเข้าวงบิน
+  const bz=(P,u)=>{ const a=1-u; return P[0].clone().multiplyScalar(a*a*a).addScaledVector(P[1],3*a*a*u).addScaledVector(P[2],3*a*u*u).addScaledVector(P[3],u*u*u); };
+  const bd=(P,u)=>{ const a=1-u; return P[1].clone().sub(P[0]).multiplyScalar(3*a*a).addScaledVector(P[2].clone().sub(P[1]),6*a*u).addScaledVector(P[3].clone().sub(P[2]),3*u*u); };
+  const A0=at(thD), LA=A0.distanceTo(HOV), A1=A0.clone().addScaledVector(tng(thD),LA/3), DA=hz(HOV.clone().sub(A1)), A2=HOV.clone().addScaledVector(DA,-LA/3); A2.y+=8;
+  const E3=at(thR), LE=E3.distanceTo(HOV), E2=E3.clone().addScaledVector(tng(thR),-LE/3), DE=hz(E2.clone().sub(HOV)), E1=HOV.clone().addScaledVector(DE,LE/3); E1.y+=8;
+  const AP=[A0,A1,A2,HOV], EP=[HOV,E1,E2,E3], TA=LA/14, TE=LE/14, TB=10, TC=HELI_WAIT, TD=10, hA=Math.atan2(DA.x,DA.z), hE=Math.atan2(DE.x,DE.z);   // ร่อนเข้า/ไต่ออก: เฉลี่ย 14 ม./วินาที
+  const TO=(((thD-thR)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)+2*Math.PI*(HELI_LAPS-1))/W, CYC=TO+TA+TB+TC+TD+TE, T0=Math.max(0,TO-30);   // เปิดหน้าเว็บแล้ว ~30 วินาทีเริ่มร่อนลง
+  const ang=(a,b,u)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*u;
+  { const pg=new THREE.Group(); pg.position.set(PAD.x,0,PAD.z); pg.rotation.y=hA; scene.add(pg);   // ลานจอด: พื้นคอนกรีต 20×20 ม. วงกลมขาว ตัว H ตามแนวร่อนลง ขอบเหลือง ไฟขอบลาน ถุงลม
+    span(pg, std(0x9a9a94,.9,0), -10,10, -.06,PAD.y-.005, -10,10);
+    mesh(pg, new THREE.PlaneGeometry(20,20).rotateX(-Math.PI/2), std(0xffffff,.85,0,tex(cv(512,512,(c,w,h)=>{ c.fillStyle='#8f8f89'; c.fillRect(0,0,w,h);
+      for(let i=0;i<900;i++){ c.fillStyle=`rgba(${Math.random()<.5?40:230},${Math.random()<.5?40:230},40,.05)`; c.fillRect(Math.random()*w,Math.random()*h,3,3); }
+      c.strokeStyle='#e3b81f'; c.lineWidth=14; c.strokeRect(14,14,w-28,h-28); c.strokeStyle='#f4f4f0'; c.lineWidth=16; c.beginPath(); c.arc(w/2,h/2,190,0,2*Math.PI); c.stroke();
+      c.fillStyle='#f4f4f0'; c.fillRect(w/2-80,h/2-100,32,200); c.fillRect(w/2+48,h/2-100,32,200); c.fillRect(w/2-48,h/2-16,96,32); }))), 0,PAD.y+.002,0);
+    const lm=new THREE.MeshBasicMaterial({color:0xffc83a,toneMapped:false}), lb=std(0x4a4a46,.6,.3), PL=[];
+    for(let k=0;k<12;k++){ const a=k/12*2*Math.PI, x=9.6*Math.sign(Math.cos(a))*Math.min(1,Math.abs(Math.cos(a))*1.42), z=9.6*Math.sign(Math.sin(a))*Math.min(1,Math.abs(Math.sin(a))*1.42);
+      cyl(pg, lb, .13,.14, x,PAD.y+.07,z); PL.push(cyl(pg, lm, .12,.1, x,PAD.y+.19,z)); }
+    cyl(pg, std(0xd8d8d4,.5,.5), .05,5, 13,2.5,13); const ws=cyl(pg, std(0xff6a1a,.7,0), .25,1.6, 13.85,4.85,13,'x',.12); ws.rotation.y=.3;   // ถุงลมบอกทิศ
+    window.__heliPadL=PL; }
+  let rA=0, rB=0, lt=0;
+  const step=t=>{ const dt=Math.min(.1,Math.max(0,t-lt)); lt=t; let c=((t+T0)%CYC+CYC)%CYC, q, h, px=0, bk=0, rs=1, lk=1, aim=0;   // rs = รอบใบพัด 0..1, lk = เปิดไฟส่อง, aim = 0 ส่องข้างหน้า .. 1 ส่องลานจอด
+    if(c<TO){ const th=thR+c*W, T=tng(th); q=at(th); h=Math.atan2(T.x,T.z); px=.09; bk=1; }                                        // บินวน
+    else if((c-=TO)<TA){ const s1=c/TA, u=1-(1-s1)*(1-s1), d=bd(AP,u); q=bz(AP,u); h=Math.atan2(d.x,d.z);                          // ร่อนเข้าหาลานจอด ชะลอ เชิดหัวก่อนหยุดลอยตัว
+      px=.09*(1-u)-.15*Math.sin(Math.PI*c01((u-.55)/.45)); bk=(1-u)*(1-u); aim=sm(c01(u*1.6)); }
+    else if((c-=TA)<TB){ q=HOV.clone().lerp(PAD,sm(c/TB)); h=hA; aim=1; }                                                          // ลดระดับลงแตะพื้น
+    else if((c-=TB)<TC){ q=PAD.clone(); h=hA; rs=c<8?1-sm(c/8):c>TC-10?sm((c-TC+10)/10):0; lk=0; }                                   // จอด: ใบพัดค่อย ๆ หยุด แล้วเร่งรอบก่อนขึ้น
+    else if((c-=TC)<TD){ const u=c/TD; q=PAD.clone().lerp(HOV,sm(u)); h=ang(hA,hE,sm(c01((u-.3)/.7))); aim=1; }                     // ลอยขึ้นตรง หมุนหัวไปทางที่จะบินออก
+    else { c-=TD; const s1=Math.min(1,c/TE), u=s1*s1, d=bd(EP,u); q=bz(EP,u); h=Math.atan2(d.x,d.z); px=.09*u+.08*Math.sin(Math.PI*u); bk=u*u; aim=1-sm(c01(u*1.6)); }   // ก้มหัวเร่งออก ไต่กลับเข้าวงบิน
+    g.position.copy(q); g.rotation.y=h; g.rotation.x=px;
     const cx=HELI_C.x-q.x, cz=HELI_C.z-q.z, side=cx*Math.cos(h)-cz*Math.sin(h);
-    g.rotation.z=-HELI_BANK*Math.sign(side);                           // เอียงเข้าหาศูนย์กลางวงเลี้ยว
-    rot.rotation.y=t*31; tr.rotation.x=t*95;
-    const k=Math.min(1,lampU.lmA.value/1.5); lamp.visible=beam.visible=pool.visible=k>0; sl.intensity=HELI_SL*k;   // ค่อย ๆ สว่างตอนพลบค่ำ
-    if(k>0){ g.updateMatrixWorld(); lw.set(0,.5,1.25).applyMatrix4(g.matrixWorld); const ch=Math.cos(h), shh=Math.sin(h), sw=HELI_SWEEP*Math.sin(t*.35);
-      tg.set(q.x+shh*HELI_AHEAD+ch*sw, 0, q.z+ch*HELI_AHEAD-shh*sw);                       // จุดบนพื้น: ข้างหน้าลำ ส่ายช้า ๆ ซ้าย-ขวา
+    g.rotation.z=-HELI_BANK*bk*Math.sign(side);                        // เอียงเข้าหาศูนย์กลางวงเลี้ยว
+    rA+=dt*31*rs; rB+=dt*95*rs; rot.rotation.y=rA; tr.rotation.x=rB; disc.visible=rs>.3; disc.material.opacity=.07*rs;
+    const nk=Math.min(1,lampU.lmA.value/1.5), k=nk*lk; for(const o of window.__heliPadL) o.visible=nk>0;   // ไฟขอบลานจอดติดตอนกลางคืน
+    lamp.visible=beam.visible=pool.visible=k>0; sl.intensity=HELI_SL*k;   // ไฟส่องค่อย ๆ สว่างตอนพลบค่ำ (ปิดเมื่อจอด)
+    if(k>0){ g.updateMatrixWorld(); lw.set(0,.5,1.25).applyMatrix4(g.matrixWorld); const ch=Math.cos(h), shh=Math.sin(h), sw=HELI_SWEEP*Math.sin(t*.35)*(1-aim);
+      tg.set(q.x+shh*HELI_AHEAD+ch*sw, 0, q.z+ch*HELI_AHEAD-shh*sw).lerp(V(PAD.x,0,PAD.z),aim);   // จุดบนพื้น: ข้างหน้าลำ ส่ายช้า ๆ ซ้าย-ขวา / ช่วงขึ้น-ลง ส่องลานจอด
+      if(lw.y-tg.y<1.5) tg.y=lw.y-1.5;
       sl.position.copy(lw); sl.target.position.copy(tg); sl.target.updateMatrixWorld();
       dv.subVectors(tg,lw); const L=dv.length(); beam.position.copy(lw); beam.quaternion.setFromUnitVectors(DN, dv.divideScalar(L)); beam.scale.setScalar(L); beam.material.uniforms.k.value=k;
-      const r=L*Math.tan(HELI_SA)*1.05; pool.position.set(tg.x,.06,tg.z); pool.scale.set(r*1.15,1,r*1.15*Math.max(1,L/lw.y)); pool.rotation.y=h; pool.material.opacity=k; }
-    const on=(t%1.2)<.12; B[0].visible=on; B[1].visible=((t+.6)%1.2)<.12; heliSnd.step(q,t); };
+      const r=L*Math.tan(HELI_SA)*1.05, onPad=Math.hypot(tg.x-PAD.x,tg.z-PAD.z)<10.5; pool.position.set(tg.x,onPad?PAD.y+.03:.06,tg.z); pool.scale.set(r*1.15,1,r*1.15*Math.max(1,L/Math.max(1,lw.y))); pool.rotation.y=h; pool.material.opacity=k; }
+    const on=(t%1.2)<.12; B[0].visible=on; B[1].visible=((t+.6)%1.2)<.12; heliSnd.step(q,t,rs); };
   step(0); return {g,step};
 })();
 const lampGlow = (() => {
