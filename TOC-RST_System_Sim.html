@@ -3303,6 +3303,7 @@ const f4z = X => ZN-(X-250.9)/12.441, f4x = Y => BLD.x0+(704.8-Y)/12.472;
 const F4_IN = [[f4x(700), 14.6, F4.fl, BLD.h-.3, 27.9, f4z(360)]];   // ห้อง Server ที่เจาะกล่องอาคารให้กลวง [x0,x1,y0,y1,z0,z1] (เลี่ยงผนังร่นปีกตะวันตก x>15 และบ่อ CDU z<27.6)
 //    แถวตู้ Rack 4 แถบ (D C B A จากทิศตะวันออก) แต่ละแถบ 6 กลุ่ม: ตู้หันหน้าเข้าหากันคร่อมทางเดินลมเย็น (Cold Aisle) กว้าง 2 แผ่น (1.2 ม.) ที่ปูแผ่นพื้นเจาะรู
 //    [ชื่อแถบ, ขอบ Y ของแถวตู้ (pt)]  ทางเดินลมเย็นกลุ่มที่ k อยู่ที่ X = F4_AX + k*F4_AP (pt)
+const F4_DOOR = 'B,4,-1,3';                                                                     // ตู้ที่ทีมงานยืนเช็คแล้วเปิดประตู (แถบ,กลุ่ม,ฝั่ง,ลำดับตู้) = Network Core SW
 const F4_BANDS = [['D',609.5,667.8],['C',512.3,570.5],['B',400,451],['A',302,361]], F4_AX=402, F4_AP=59.8, F4_NG=6;
 // เครื่องปรับอากาศ PAC (ลมเย็นเป่าลงใต้พื้นยก) / XDC / ตู้ไฟ PPC: [ชื่อ, X, Y, กว้างตาม z (ม.), ลึกตาม x (ม.)]
 const F4_UNITS = [
@@ -3388,8 +3389,9 @@ function f4Hall(p){
         for(let i=0;i<n;i++){ const rn=F4_RN[[bn,k,s,i].join()]; if(rr()<.07 && !rn) continue; const x=xa+i*w, mi=rr()<.72?0:rr()<.7?1:2, m=RK[mi], h=rk-(rr()<.15?.25:0);
           if(rn) rlab(rn, x+.01,x+w-.01, s>0?zf+.02:zr-.08,s>0?zr+.08:zf-.02, top+h+.005, mi===2);                                                        // ชื่อ Rack ตามแบบ
           span(G, m, x+.01,x+w-.01, top,top+h, zr-.45,zr+.45);
-          span(G, DR, x+.04,x+w-.04, top+.05,top+h-.05, s>0?zf-.012:zf, s>0?zf:zf+.012);                                   // ประตูหน้าตู้แบบตะแกรง
-          for(let q=0;q<2;q++){ const y=top+.4+rr()*(h-.7), a=x+.08+rr()*(w-.3); span(G, LED[Math.floor(rr()*3)], a,a+.14, y,y+.025, s>0?zf-.02:zf, s>0?zf:zf+.02); } }
+          const dk=[bn,k,s,i].join()===F4_DOOR; if(dk) F4.door={x,w,h,zf,s,DR};                                     // ตู้ที่ทีมงานยืนเช็ค: ประตูแยกออกไปเปิด-ปิดได้ (f4Crew)
+          else span(G, DR, x+.04,x+w-.04, top+.05,top+h-.05, s>0?zf-.012:zf, s>0?zf:zf+.012);                                   // ประตูหน้าตู้แบบตะแกรง
+          for(let q=0;q<2;q++){ const y=top+.4+rr()*(h-.7), a=x+.08+rr()*(w-.3), lm=LED[Math.floor(rr()*3)]; if(!dk) span(G, lm, a,a+.14, y,y+.025, s>0?zf-.02:zf, s>0?zf:zf+.02); } }
         const zt=zr+s*.28; span(G, GV, xa,xb, top+rk+.32,top+rk+.36, zt-.15,zt+.15); for(const e of [-.15,.13]) span(G, GV, xa,xb, top+rk+.36,top+rk+.44, zt+e,zt+e+.02);   // รางสายเหนือแถวตู้ ชิดด้านหลังตู้ (ไม่บังป้ายชื่อด้านหน้า)
         for(let x=xa+1.2;x<xb;x+=1.2) span(G, GV, x,x+.03, top+rk+.36,top+hy1-top, zt-.01,zt+.01);                                           // เหล็กแขวนรางจากเพดาน
         lab(nm, xa-.62,xa-.04, zr-.42,zr+.42, top+.006); }   // ชื่อแถวตู้บนพื้นหน้าปลายแถว (ด้านตะวันออก)
@@ -6052,6 +6054,7 @@ function ccStep(t){
 ccStep(0);
 // ── ทีมงานห้อง Server ชั้น 4 (ชุดเทคสีกรมท่าเข้ม เกราะเป็นแผ่น เส้นไฟสีฟ้าเรือง ผมดำชี้ฟู): เดินตรวจตามทางเดินลมเย็น/ทางเดินหลัง และยืนเช็คตู้ Rack
 //   เห็นเฉพาะตอนดูชั้น 4 (ปุ่ม "อาคาร MSC ชั้น 4") ใช้มุมมองคนยืนลากหุ่นไปวางในห้องเพื่อดูใกล้ ๆ
+const F4_DOOR_OPEN = 1.9, F4_DOOR_T = 1.6;                                                      // ประตูตู้ที่เช็ค: มุมเปิด (เรเดียน), เวลาเปิด (วินาที)
 const F4_CREW_V = 0.9, F4_CREW_WAIT = 4, F4_CREW_GAP = 1.0;   // ระยะห่างขั้นต่ำระหว่างคน (ม.)                                                          // ความเร็วเดิน (ม./วินาที), หยุดยืนดูตู้ที่ปลายทาง (วินาที)
 const f4Crew = (() => {
   const IN=m=>{ m.onBeforeCompile=INSH; return m; };                                               // แสงในอาคารเหมือนของในห้อง
@@ -6106,7 +6109,19 @@ const f4Crew = (() => {
   ].map(([h,c,f,pts,ph])=>{ const w=yPath({...mk(h,c,f), pts}); w.ph=ph; return w; });
   // ยืนเช็คตู้ Network แถบ B กลุ่ม 5 (คนหนึ่งถือแท็บเล็ต อีกคนยืนดู)
   const xm=(xa('B')+xb('B'))/2, S=[mk(0x14161c,0x2f9bff,0), mk(0x1b1a22,0x39c6ff,1)];
-  S[0].g.position.copy(L(xm-.25,zc(4)-.05)); S[0].g.rotation.y=Math.PI; S[1].g.position.copy(L(xm+.45,zc(4)+.15)); S[1].g.rotation.y=Math.PI*.82;
+  // ประตูตู้ Rack ที่กำลังเช็ค: บานพับด้านตะวันออก เปิดออกเข้าทางเดินลมเย็น (เห็นหน้า Server ข้างใน)
+  const DO=F4.door, dc=DO.x+DO.w/2, dz=DO.zf, ds=DO.s, door=new THREE.Group(); door.position.copy(L(DO.x+.04,dz-ds*.006)); door.position.y=top+.05; door.visible=false; scene.add(door);
+  { const m=DO.DR.clone(), f=Object.prototype.hasOwnProperty.call(DO.DR,'onBeforeCompile')?DO.DR.onBeforeCompile:null; m.onBeforeCompile=(sh,r)=>{ if(f) f(sh,r); INSH(sh); };
+    if(f) m.customProgramCacheKey=()=>DO.DR.customProgramCacheKey()+'|in';
+    span(door, m, 0,DO.w-.08, 0,DO.h-.1, -.006,.006); span(door, dark, DO.w-.13,DO.w-.11, DO.h/2-.2,DO.h/2+.05, -ds*.02,-ds*.006);   // บานตะแกรง + มือจับ
+    const sv=IN(std(0x9a9ea4,.5,.3, tex(cv(64,256,(g,w,h)=>{ g.fillStyle='#101214'; g.fillRect(0,0,w,h);         // หน้า Server / Switch ในตู้
+      for(let y=4;y<h-4;y+=9){ if((y*7)%5===0) continue; g.fillStyle=(y*3)%4?'#3a3e44':'#585d63'; g.fillRect(3,y,w-6,7); g.fillStyle='#16181b'; for(let x=7;x<w-14;x+=4) g.fillRect(x,y+2,2,3);
+        g.fillStyle=['#39ff7a','#45b8ff','#ffb52e'][(y>>3)%3]; g.fillRect(w-11,y+2,3,3); g.fillRect(w-7,y+2,3,3); } }))));
+    sv.emissive=new THREE.Color(0x2a2a2a); sv.emissiveMap=sv.map;
+    const pn=mesh(scene, new THREE.PlaneGeometry(DO.w-.1,DO.h-.12), sv, dc+DX, top+DO.h/2, dz-ds*.003+DZ); if(ds<0) pn.rotation.y=0; else pn.rotation.y=Math.PI;
+    pn.visible=false; door.userData.pn=pn; door.traverse(o=>{ if(o.isMesh) o.renderOrder=-1; }); pn.renderOrder=-1; }
+  door.userData.a=F4_DOOR_OPEN; door.rotation.y=ds<0?-F4_DOOR_OPEN:F4_DOOR_OPEN;
+  S[0].g.position.copy(L(dc+.1,zc(4)-.05)); S[0].g.rotation.y=Math.PI; S[1].g.position.copy(L(xm+.45,zc(4)+.15)); S[1].g.rotation.y=Math.PI*.82;
   for(const s of S) s.g.position.y=top;
   for(const a of S[0].arms) a.rotation.set(-1.05, 0, a.position.x>0?-.32:.32);                      // แขนยกถือแท็บเล็ต
   { const t=new THREE.Group(); t.position.set(0,1.18,.4); t.rotation.x=-.55; S[0].g.add(t); span(t, dark, -.13,.13, -.005,.005, -.09,.09);
@@ -6132,7 +6147,10 @@ const f4Crew = (() => {
       const ke=Math.min(1,dt*3); w.ox+=(tx-w.ox)*ke; w.oz+=(tz-w.oz)*ke;
       yPose(w, q.d, q.s, q.dir); w.g.position.x+=w.ox; w.g.position.z+=w.oz; w.g.position.y=top; }); };
   step(0);
-  return {all, step, on:false, show(v){ if(this.on===v) return; this.on=v; for(const s of all) s.g.visible=v; }};
+  const step0=step, doorStep=t=>{ if(door.userData.t0===undefined) door.userData.t0=t; const e=Math.min(1,Math.max(0,(t-door.userData.t0-.8)/F4_DOOR_T)), a=F4_DOOR_OPEN*(e*e*(3-2*e));   // ยืนครู่หนึ่งแล้วค่อยเปิดประตู
+    door.rotation.y=ds<0?-a:a; };
+  return {all, door, on:false, step(t){ step0(t); doorStep(t); }, show(v){ if(this.on===v) return; this.on=v; for(const s of all) s.g.visible=v; door.visible=door.userData.pn.visible=v;
+    door.userData.t0=undefined; if(still || !v){ door.rotation.y=ds<0?-F4_DOOR_OPEN:F4_DOOR_OPEN; } }};
 })();
 // คนขับ: เดินจากหน้าห้อง Gen ไปที่ประตูคนขับ (ขวา) ของกระบะงาน true แถวชิดตึก ขึ้นรถ แล้วขับออกทางวิ่งไปทางตะวันออก เลี้ยวขึ้นถนนข้างลาน วนซ้ำ
 const headU = {hlP:{value:[...Array(15)].map(()=>new THREE.Vector4())}, hlD:{value:[...Array(15)].map(()=>new THREE.Vector2(1,0))}, h:{value:720}}; let nightOn=false;   // ไฟหน้ารถ [กระบะงาน, รถกอล์ฟ, รถบนถนน 6 คัน, รถลูกค้า 7-Eleven 2 คัน, รถถนนสายหลักไปตะวันออก 3 คัน + ไปตะวันตก 2 คัน]: ตำแหน่ง (w = เปิด/ปิด) และทิศที่ส่อง
