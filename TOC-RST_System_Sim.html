@@ -6878,6 +6878,44 @@ setInterval(() => { if(!document.hidden) wxApply(); }, 60e3);   // ขยับ�
 document.addEventListener('visibilitychange', () => { if(!document.hidden && Date.now()-wxAt>WXC.every) wxLoad(); });
 // เดินเครื่อง Generator: ควันจากปากท่อไอเสีย (GENEX) พุ่งออกตามทิศปากท่อแล้วลอยขึ้น ขยายตัว จางหาย ตามลมเล็กน้อย
 //   ตอนสตาร์ทควันดำหนาราว 4 วินาที แล้วเหลือควันเทาจาง  จอตู้ควบคุมสว่างเขียว
+// เสียงเครื่องยนต์ดีเซล Generator (สังเคราะห์ด้วย Web Audio ไม่ใช้ไฟล์เสียง): มอเตอร์สตาร์ทหมุน ~1.3 วิ → เครื่องติด รอบขึ้นถึง ENG_RPM
+//   เสียงจุดระเบิด (ฟันเลื่อย 2 ตัว ผ่าน low-pass) + เสียงทุ้ม + เสียงลมพ่น/พัดลม (noise) + เสียงกลไกแหลมเบา ๆ  หยุดเครื่อง: รอบลดลงจนเงียบ
+//   ดังตามระยะกล้องถึง Generator ที่ใกล้สุด (ENG_VOL, ENG_REF ม.)  หยุดเสียงเมื่อสลับไปแท็บอื่น
+const ENG_RPM=1500, ENG_CYL=12, ENG_VOL=1.6, ENG_REF=30;
+const genSnd = (() => { let ac=null, E=null; const GP=[];
+  const ctx=()=>{ if(!ac){ const C=window.AudioContext||window.webkitAudioContext; if(!C) return null; ac=new C();
+      document.addEventListener('visibilitychange',()=>{ if(document.hidden) ac.suspend(); else if(E) ac.resume(); }); }
+    if(ac.state==='suspended' && !document.hidden) ac.resume(); return ac; };
+  const noise=a=>{ const b=a.createBuffer(1,a.sampleRate*2,a.sampleRate), d=b.getChannelData(0); let l=0; for(let i=0;i<d.length;i++){ const w=Math.random()*2-1; l=.97*l+.03*w; d[i]=.6*w+4*l; } const n=a.createBufferSource(); n.buffer=b; n.loop=true; return n; };
+  const flt=(a,type,f,q=.8)=>{ const o=a.createBiquadFilter(); o.type=type; o.frequency.value=f; o.Q.value=q; return o; };
+  const gn=(a,v)=>{ const o=a.createGain(); o.gain.value=v; return o; };
+  const vol=()=>{ if(!GP.length) for(const g of GENS){ g.q.updateWorldMatrix(true,false); GP.push(new THREE.Vector3().setFromMatrixPosition(g.q.matrixWorld)); }
+    let d=1e9; for(const p of GP) d=Math.min(d,camera.position.distanceTo(p)); return ENG_VOL*Math.min(1,ENG_REF/(d+ENG_REF*.25)); };
+  const start=()=>{ const a=ctx(); if(!a) return; if(E) stop(true); const T=a.currentTime+.05, fF=ENG_RPM/60*ENG_CYL/2, src=[];
+    const mst=gn(a,0), cmp=a.createDynamicsCompressor(); mst.connect(cmp); cmp.connect(a.destination); mst.gain.setValueAtTime(vol(),T);
+    const eng=gn(a,0); eng.connect(mst);
+    // รอบเครื่อง (ตัวคูณความถี่ 0..1): ระหว่างสตาร์ท 0.15 → ติดแล้วเร่งขึ้น เกินเล็กน้อยแล้วนิ่ง
+    const rpm=a.createConstantSource(); rpm.offset.setValueAtTime(.15,T); rpm.offset.setTargetAtTime(1.06,T+1.3,.45); rpm.offset.setTargetAtTime(1,T+3.2,.6); src.push(rpm);
+    const osc=(type,mul,det,dst,g)=>{ const o=a.createOscillator(); o.type=type; o.frequency.value=0; o.detune.value=det; const m=gn(a,mul); rpm.connect(m); m.connect(o.frequency); const v=gn(a,g); o.connect(v); v.connect(dst); src.push(o); return o; };
+    const lp=flt(a,'lowpass',520,1.2); lp.connect(eng); osc('sawtooth',fF,0,lp,.32); osc('sawtooth',fF,9,lp,.22);           // จุดระเบิด
+    osc('triangle',fF/2,0,eng,.30); osc('sine',fF/6,0,eng,.35);                                                              // ทุ้ม/สั่น
+    const n1=noise(a), am=gn(a,.25), lfo=a.createOscillator(); lfo.type='sine'; lfo.frequency.value=0; { const m=gn(a,fF/2); rpm.connect(m); m.connect(lfo.frequency); }
+    const ad=gn(a,.22); lfo.connect(ad); ad.connect(am.gain); n1.connect(flt(a,'lowpass',420,.7)).connect(am).connect(eng); src.push(n1,lfo);    // เสียงไอเสียตุบ ๆ ตามจังหวะจุดระเบิด
+    const n2=noise(a), fan=gn(a,0); n2.connect(flt(a,'bandpass',1100,.6)).connect(fan).connect(mst); fan.gain.setTargetAtTime(.05,T+1.5,1.5); src.push(n2);   // ลมพัดลมหม้อน้ำ
+    const n3=noise(a); n3.connect(flt(a,'highpass',3200,.7)).connect(gn(a,.012)).connect(eng); src.push(n3);                  // เสียงกลไก
+    // มอเตอร์สตาร์ท: เสียงหอนตามจังหวะกดสูบ
+    const st=a.createOscillator(), sg=gn(a,0), sl=a.createOscillator(), sd=gn(a,.12); st.type='square'; st.frequency.setValueAtTime(140,T); st.frequency.linearRampToValueAtTime(210,T+1.2); sl.frequency.value=7;
+    sl.connect(sd); sd.connect(sg.gain); st.connect(flt(a,'lowpass',900,1)).connect(sg).connect(mst); sg.gain.setValueAtTime(.14,T); sg.gain.setTargetAtTime(0,T+1.25,.12); src.push(st,sl);
+    eng.gain.setValueAtTime(.18,T); eng.gain.setTargetAtTime(1.25,T+1.2,.25); eng.gain.setTargetAtTime(.9,T+2.6,.8);
+    for(const o of src) o.start(T); st.stop(T+2); sl.stop(T+2);
+    E={a,mst,eng,rpm,fan,src}; };
+  const stop=now=>{ if(!E) return; const {a,mst,eng,rpm,fan,src}=E, T=a.currentTime; E=null;
+    if(now){ mst.gain.setTargetAtTime(0,T,.03); for(const o of src) try{ o.stop(T+.2); }catch(e){} return; }
+    rpm.offset.cancelScheduledValues(T); rpm.offset.setValueAtTime(rpm.offset.value,T); rpm.offset.setTargetAtTime(.05,T,1.6);   // รอบลดลง
+    eng.gain.cancelScheduledValues(T); eng.gain.setValueAtTime(eng.gain.value,T); eng.gain.setTargetAtTime(0,T+.3,1.3); fan.gain.setTargetAtTime(0,T,2.2);
+    for(const o of src) try{ o.stop(T+8); }catch(e){} };
+  const step=()=>{ if(E) E.mst.gain.setTargetAtTime(vol(),E.a.currentTime,.15); };
+  return {start,stop,step}; })();
 const genRun = (() => { const N=56, P=[], D=[], S=[];
   GENEX.forEach(([p,v,d]) => { p.updateWorldMatrix(true,false); const w=v.clone().applyMatrix4(p.matrixWorld);
     for(let i=0;i<N;i++){ P.push(w.x,w.y,w.z); D.push(d.x,d.y,d.z); S.push(i/N+Math.random()*.02, Math.random()*2-1, Math.random()*2-1, .8+Math.random()*.5); } });
@@ -6887,8 +6925,8 @@ const genRun = (() => { const N=56, P=[], D=[], S=[];
     vertexShader:'attribute vec3 dir; attribute vec4 sd; uniform float t,h,on,dk; varying float a; void main(){ float g=fract(t*.2+sd.x); vec3 q=position+dir*(1.6*sqrt(g)+.6*dk*g)+vec3(sd.y*1.1+1.6,6.*g,sd.z*1.1+.7)*g; vec4 p=viewMatrix*vec4(q,1.); float d=length(p.xyz); a=on*pow(1.-g,1.3)*smoothstep(0.,.05,g)*(.62+.3*dk); gl_Position=projectionMatrix*p; gl_PointSize=clamp((.45+(3.4+1.6*dk)*g)*sd.w*h*1.2/d,1.,h*.5); }',
     fragmentShader:'uniform float dk,lt; varying float a; void main(){ vec2 c=gl_PointCoord-.5; float r=length(c)*2.; float k=smoothstep(1.,.15,r)*(.85+.15*sin(c.x*19.+c.y*13.)); vec3 col=mix(vec3(.80,.80,.78),vec3(.16,.15,.14),dk)*lt; gl_FragColor=vec4(col,k*a); }'}));
   o.frustumCulled=false; o.visible=false; o.renderOrder=5; scene.add(o);
-  const r={on:false, t0:0, k:0, w:0, tl:0, set(v){ if(r.on===v) return; r.on=v; r.t0=performance.now(); if(v) o.visible=true; GENRM.scr.emissiveIntensity=v?1.4:0; genText(); dirty=true; },
-    step(now){ const dt=Math.min(.05,(now-(r.tl||now))/1000); r.tl=now;
+  const r={on:false, t0:0, k:0, w:0, tl:0, set(v){ if(r.on===v) return; r.on=v; r.t0=performance.now(); if(v) o.visible=true; GENRM.scr.emissiveIntensity=v?1.4:0; if(v) genSnd.start(); else genSnd.stop(); genText(); dirty=true; },
+    step(now){ const dt=Math.min(.05,(now-(r.tl||now))/1000); r.tl=now; if(r.on) genSnd.step();
       if(r.on || r.w>0){ r.w=clamp(r.w+(r.on?dt/2.5:-dt/7),0,1);                              // ความเร็วพัดลม 0..1: เร่งเต็ม 2.5 วิ หมุนค้างจนหยุด 7 วิ
         const t=now/1000, A=still||!r.on?0:(.007+.03*Math.exp(-(now-r.t0)/900))*Math.min(1,r.w*4);   // สั่นแรงช่วงสตาร์ท แล้วสั่นเบาๆ ต่อเนื่อง
         for(const m of genMov){ if(!still) m.fo.rotation.x-=r.w*r.w*24*dt; m.o.position.set(A*Math.sin(t*71+m.ph), A*.7*Math.sin(t*83+m.ph*2), A*Math.sin(t*97+m.ph*3)); }
