@@ -229,6 +229,7 @@ canvas.place{cursor:crosshair}
   <button id="bCC" type="button" data-en="Call Center window">มองจากตึก Call Center</button>
   <button id="bGen" type="button" aria-pressed="false" data-en="Generator room">ภายในห้อง Generator</button>
   <button id="bMsc" type="button" aria-pressed="false" data-en="MSC Building 1F">อาคาร MSC ชั้น 1</button>
+  <button id="bF4" type="button" aria-pressed="false" data-en="MSC Building 4F">อาคาร MSC ชั้น 4</button>
   <div class="trs" id="gns"></div>
   <button id="bRun" type="button" aria-pressed="false">เดินเครื่อง Generator</button>
   <button id="bSky" type="button" data-en="Sun / Moon">ดวงอาทิตย์/ดวงจันทร์</button>
@@ -3264,7 +3265,8 @@ function building(p){
   span(p, M.white, 9.6,10.6, 1.15,3.3, z0-.06,z0); span(p, M.glass, 10.2,10.34, 2.2,2.95, z0-.075,z0);
   const c = box(p, M.bldgD, 6.5,.05,2.4, 5.26,4.85,z0-1.1); c.rotation.x=-.2;
   for(const x of [2.26,4.26,6.26,8.26]){ tube(p, M.rust, [V(x,4.2,z0),V(x,4.53,z0-2.1)], .04, 1); tube(p, M.rust, [V(x,5.0,z0),V(x,4.57,z0-2.1)], .04, 1); }
-  mscHollow(p, n0); mscGround(p);   // อาคาร MSC ชั้น 1: เจาะกล่องอาคารให้กลวง แล้วสร้างห้องตามแบบ
+  mscHollow(p, n0); mscGround(p); mscHollow(p, n0, F4_IN); f4Hall(p); f4Caps(p);   // อาคาร MSC ชั้น 1 / ชั้น 4 (ห้อง Server)
+  // อาคาร MSC ชั้น 1: เจาะกล่องอาคารให้กลวง แล้วสร้างห้องตามแบบ
 }
 
 // ── MSC_GROUND: อาคาร MSC ชั้น 1 ภายใน สร้างตามแบบ RST-2-01 GROUND FLOOR (ภาพใน Floor Layout)
@@ -3275,8 +3277,8 @@ const MSC = {fl:.15, rf:.8, top:4.0, cut:3.4, gens:[], k:-1, R:null};
 const mz = ix => ZN-(ix-1486)/55.22, mx = iy => BLD.x0+(iy-547)/55.89;
 // พื้นที่ภายในชั้น 1 ที่ต้องเจาะกล่องอาคารทึบให้กลวง [x0,x1,z0,z1] (เว้นผนังนอก .3, ช่องเว้า/ห้อง รปภ., ช่องบันไดมุม TR8, ผนังร่น)
 const MSC_IN = [[BLD.x0+.3,14.7,27.7,58.3],[BLD.x0+.3,11.1,BLD.z0+.3,27.7],[BLD.x0+GR.w+.3,BLD.x1-.3,58.3,ZN-.3],[14.7,BLD.x1-.3,27.7,31.9],[14.7,BLD.x1-.3,39.8,58.3]];
-function mscHollow(p, n0){                                   // ตัดกล่อง span ที่สร้างใน building() ออกจากพื้นที่ภายในชั้น 1 (เหลือผนังรอบนอก)
-  const ya=-.05, yb=MSC.top, CUT=MSC_IN.map(r=>[r[0],r[1],ya,yb,r[2],r[3]]).concat([[FD.a,FD.b,FD.y0,FD.y1,BLD.z0-.2,BLD.z0+.5],[LIFT.a,LIFT.b,LIFT.y0,LIFT.y1,BLD.z0-.2,BLD.z0+.5],[LIFT.b-.01,2*LIFT.b-LIFT.a+.08,LIFT.y0,LIFT.y1+.03,BLD.z0+.02,BLD.z0+.28]]);   // + ช่องลิฟต์ และช่องเก็บบานเลื่อนในผนัง (ฝั่งตะวันตก)   // + ช่องประตูตะแกรงหน้าอาคาร (เจาะผนังนอกให้มองเห็นทางเดิน)
+function mscHollow(p, n0, CUT0){                                   // ตัดกล่อง span ที่สร้างใน building() ออกจากพื้นที่ภายในชั้น 1 (เหลือผนังรอบนอก)
+  const ya=-.05, yb=MSC.top, CUT=CUT0 || MSC_IN.map(r=>[r[0],r[1],ya,yb,r[2],r[3]]).concat([[FD.a,FD.b,FD.y0,FD.y1,BLD.z0-.2,BLD.z0+.5],[LIFT.a,LIFT.b,LIFT.y0,LIFT.y1,BLD.z0-.2,BLD.z0+.5],[LIFT.b-.01,2*LIFT.b-LIFT.a+.08,LIFT.y0,LIFT.y1+.03,BLD.z0+.02,BLD.z0+.28]]);   // + ช่องลิฟต์ และช่องเก็บบานเลื่อนในผนัง (ฝั่งตะวันตก)   // + ช่องประตูตะแกรงหน้าอาคาร (เจาะผนังนอกให้มองเห็นทางเดิน)
   for(const o of p.children.slice(n0)){
     if(!o.isMesh || o.geometry!==UNIT || o.rotation.x || o.rotation.y || o.rotation.z) continue;
     const s=o.scale, q=o.position; let parts=[[q.x-s.x/2,q.x+s.x/2,q.y-s.y/2,q.y+s.y/2,q.z-s.z/2,q.z+s.z/2]], hit=false;
@@ -3292,6 +3294,82 @@ function mscHollow(p, n0){                                   // ตัดกล�
     p.remove(o); for(const b of parts) span(p, o.material, ...b);
   }
 }
+// ── MSC_4F: อาคาร MSC ชั้น 4 ห้อง Server (Data Center) ตามแบบ RST-4th FL-AREA ASSIGN (09-04-2019)
+//    พิกัดในข้อมูล = จุด (pt) บนหน้า PDF ขนาด 1191×842 (Y นับจากขอบล่าง)  12.44 pt = 1 ม.
+//    เส้นกริด 1 (X 250.9) … 8 (X 798.3) = ผนังทิศเหนือ (ZN) … ทิศใต้ (BLD.z0) / เส้นกริด F (Y 704.8) … A (Y 255.8) = ผนังทิศตะวันออก (BLD.x0) … ทิศตะวันตก (BLD.x1)
+//    fl = ระดับพื้นชั้น 4, rf = พื้นยก (raised floor) สูง, rk = ความสูงตู้ Rack, cut = ระดับที่ตัดอาคารออกตอนดูภายใน
+const F4 = {fl:3*BLD.f+.05, rf:.6, rk:2.1, cut:15.9, R:null, G:null, caps:null, air:null};
+const f4z = X => ZN-(X-250.9)/12.441, f4x = Y => BLD.x0+(704.8-Y)/12.472;
+const F4_IN = [[f4x(700), 14.6, F4.fl, BLD.h-.3, 27.9, f4z(360)]];   // ห้อง Server ที่เจาะกล่องอาคารให้กลวง [x0,x1,y0,y1,z0,z1] (เลี่ยงผนังร่นปีกตะวันตก x>15 และบ่อ CDU z<27.6)
+//    แถวตู้ Rack 4 แถบ (D C B A จากทิศตะวันออก) แต่ละแถบ 6 กลุ่ม: ตู้หันหน้าเข้าหากันคร่อมทางเดินลมเย็น (Cold Aisle) กว้าง 2 แผ่น (1.2 ม.) ที่ปูแผ่นพื้นเจาะรู
+//    [ชื่อแถบ, ขอบ Y ของแถวตู้ (pt)]  ทางเดินลมเย็นกลุ่มที่ k อยู่ที่ X = F4_AX + k*F4_AP (pt)
+const F4_BANDS = [['D',609.5,667.8],['C',512.3,570.5],['B',400,451],['A',302,361]], F4_AX=402, F4_AP=59.8, F4_NG=6;
+// เครื่องปรับอากาศ PAC (ลมเย็นเป่าลงใต้พื้นยก) / XDC / ตู้ไฟ PPC: [ชื่อ, X, Y, กว้างตาม z (ม.), ลึกตาม x (ม.)]
+const F4_UNITS = [
+  ...[[419,382.5],[420,430],[421,462.5],[422,512.5],[423,545],[424,579],[425,624],[426,657.5],[427,707.5]].map(([n,X])=>['PAC '+n,X,689,1.6,.9]),
+  ...[[410,389],[411,429],[412,467.5],[413,501],[414,527.5],[415,570],[416,630],[417,665],[418,696]].map(([n,X])=>['PAC '+n,X,479,1.6,.9]),
+  ...[[401,371],[402,414],[403,490],[404,521],[405,555],[406,586],[407,627.5],[408,657.5],[409,699],[429,735]].map(([n,X])=>['PAC '+n,X,274,1.6,.9]), ['XDC 401',447.5,274,1.9,.9],
+  ...[['42B',462.5],['42A',483.5],['44B',514],['44A',535],['40B',565],['43A',585],['41B',614],['41A',635]].map(([n,X])=>['PPC'+n,X,581.5,1,.6]),
+  ...[['45B',400],['45A',425],['46B',581],['46A',627.5]].map(([n,X])=>['PPC'+n,X,381.5,1,.6])];
+function f4Hall(p){
+  const G=new THREE.Group(); p.add(G); F4.G=G;
+  const {fl,rf,rk}=F4, top=fl+rf, [hx0,hx1,,hy1,hz0,hz1]=F4_IN[0];
+  let sd=4242; const rr=()=>((sd=(sd*16807)%2147483647)/2147483647);                       // สุ่มแบบเดิมทุกครั้ง
+  const RF=std(0xdcdfdc,.6,.05, tex(cv(64,64,(g,w,h)=>{ g.fillStyle='#fff'; g.fillRect(0,0,w,h); g.strokeStyle='#8e9490'; g.lineWidth=3; g.strokeRect(0,0,w,h); }), true), .6);   // แผ่นพื้นยก 60×60 ซม.
+  const PF=std(0x9fbfd6,.5,.25, tex(cv(128,128,(g,w,h)=>{ g.fillStyle='#fff'; g.fillRect(0,0,w,h); g.fillStyle='#2a3238'; for(let y=12;y<h-6;y+=8) for(let x=12;x<w-6;x+=8){ g.beginPath(); g.arc(x,y,3.1,0,7); g.fill(); }
+    g.strokeStyle='#8e9490'; g.lineWidth=5; g.strokeRect(0,0,w,h); }), true), .6);                                            // แผ่นพื้นเจาะรู (ลมเย็นขึ้นจากใต้พื้น)
+  const WL=std(0xe9ebe6,.85,0), GV=M.galv, YL=std(0xf0c419,.5,.1),
+    RK=[std(0x1b1d20,.5,.35), std(0x2a2d31,.55,.3), std(0xd9d8d2,.5,.2)],
+    DR=std(0x31353a,.5,.45, tex(cv(64,128,(g,w,h)=>{ g.fillStyle='#777'; g.fillRect(0,0,w,h); g.fillStyle='#151719'; for(let y=6;y<h-4;y+=5) for(let x=(y%10?6:8);x<w-4;x+=5) g.fillRect(x,y,3,3); g.fillStyle='#bbb'; g.fillRect(w-9,h/2-10,3,20); })), 0),
+    LED=[glow(std(0x39ff7a,.4,0),1.4), glow(std(0x45b8ff,.4,0),1.4), glow(std(0xffb52e,.4,0),1.2)],
+    PK=std(0xe7e5dd,.55,.1), PG=std(0x9a9e9f,.6,.3), PP=std(0xb9bdbf,.55,.3);
+  // ป้ายชื่อ (รวมตัวอักษรในภาพเดียว): วางราบบนหลังตู้ อ่านตามทิศของแบบ (บน = ตะวันออก)
+  const LC=cv(2048,1024,()=>{}), lg=LC.getContext('2d'), LM=new THREE.MeshStandardMaterial({map:tex(LC), roughness:.7, transparent:true, polygonOffset:true, polygonOffsetFactor:-2}); LM.userData.uv=0; LM.userData.noCast=true; let nL=0;
+  const lab=(t, x0,x1,z0,z1, y, dark)=>{ if(nL>=128) return; const cx=(nL%8)*256, cy=Math.floor(nL/8)*64; nL++;
+    lg.fillStyle=dark?'rgba(24,28,32,.96)':'rgba(246,247,243,.96)'; lg.fillRect(cx+3,cy+3,250,58); lg.strokeStyle=dark?'#9fd0ff':'#1d2b3a'; lg.lineWidth=2; lg.strokeRect(cx+4,cy+4,248,56);
+    lg.fillStyle=dark?'#dff1ff':'#1d2b3a'; lg.textAlign='center'; lg.textBaseline='middle'; lg.font='900 40px Arial,sans-serif'; lg.fillText(t, cx+128, cy+35, 236);
+    const ez=z1-z0, ex=x1-x0, W=Math.min(ez*.94, ex*.94*4), H=W/4, g=new THREE.PlaneGeometry(W,H), u=g.attributes.uv;
+    for(let i=0;i<u.count;i++) u.setXY(i, (cx+u.getX(i)*256)/2048, 1-(cy+(1-u.getY(i))*64)/1024);
+    g.rotateX(-Math.PI/2); g.rotateY(Math.PI/2); mesh(G, g, LM, (x0+x1)/2, y, (z0+z1)/2); };
+  // พื้นยกทั้งห้อง และผนังด้านในสีขาว
+  span(G, RF, hx0,hx1, fl,top, hz0,hz1);
+  for(const [a,b,c,d] of [[hx0,hx0+.02,hz0,hz1],[hx1-.02,hx1,hz0,hz1],[hx0,hx1,hz0,hz0+.02],[hx0,hx1,hz1-.02,hz1]]) span(G, WL, a,b, top,hy1, c,d);
+  const air=[];                                                                                // จุดปล่อยลมเย็น (แผ่นพื้นเจาะรู)
+  F4_BANDS.forEach(([bn,ya,yb])=>{ const xa=f4x(yb), xb=f4x(ya), n=Math.round((xb-xa)/.6), w=(xb-xa)/n;
+    for(let k=0;k<F4_NG;k++){ const zc=f4z(F4_AX+k*F4_AP), chk=(bn==='B'||bn==='C')&&k>=3;     // แถบ B, C กลุ่ม 4–6 (Network): แผ่นเจาะรูสลับแผ่นทึบ
+      for(let i=0;i<n;i++) for(const j of [0,1]){ if(chk && (i+j)%2) continue; const x=xa+i*w, z=zc-.6+j*.6;
+        span(G, PF, x+.005,x+w-.005, top-.01,top+.004, z+.005,z+.595); for(let q=0;q<(chk?3:4);q++) air.push(x+rr()*w, z+rr()*.6, rr()); }
+      for(const s of [-1,1]){ const zf=zc+s*.6, zr=zf+s*.45, nm=bn+String.fromCharCode(65+2*k+(s>0?0:1))+'1';   // แถวตู้: หน้าตู้หันเข้าทางเดินลมเย็น (s>0 = ฝั่งเหนือ)
+        for(let i=0;i<n;i++){ if(rr()<.07) continue; const x=xa+i*w, m=RK[rr()<.72?0:rr()<.7?1:2], h=rk-(rr()<.15?.25:0);
+          span(G, m, x+.01,x+w-.01, top,top+h, zr-.45,zr+.45);
+          span(G, DR, x+.04,x+w-.04, top+.05,top+h-.05, s>0?zf-.012:zf, s>0?zf:zf+.012);                                   // ประตูหน้าตู้แบบตะแกรง
+          for(let q=0;q<2;q++){ const y=top+.4+rr()*(h-.7), a=x+.08+rr()*(w-.3); span(G, LED[Math.floor(rr()*3)], a,a+.14, y,y+.025, s>0?zf-.02:zf, s>0?zf:zf+.02); } }
+        span(G, GV, xa,xb, top+rk+.32,top+rk+.36, zr-.17,zr+.17); for(const e of [-.17,.15]) span(G, GV, xa,xb, top+rk+.36,top+rk+.44, zr+e,zr+e+.02);   // รางสายเหนือแถวตู้
+        for(let x=xa+1.2;x<xb;x+=1.2) span(G, GV, x,x+.03, top+rk+.36,top+hy1-top, zr-.01,zr+.01);                                           // เหล็กแขวนรางจากเพดาน
+        lab(nm, xa+.02,xa+.6, zr-.42,zr+.42, top+rk+.005); }
+      span(G, YL, xa,xb, top+rk+.5,top+rk+.6, zc-.12,zc+.12); } });                                   // รางสายไฟเบอร์สีเหลืองเหนือทางเดิน
+  for(const [n,X,Y,dz,dx] of F4_UNITS){ const z=f4z(X), x=f4x(Y), pac=n[0]==='P'&&n[1]==='A'||n[0]==='X', h=pac?1.95:1.9;
+    span(G, pac?PK:PP, x-dx/2,x+dx/2, top,top+h, z-dz/2,z+dz/2);
+    if(pac){ const f=x<0?1:-1; for(let y=top+.25;y<top+h-.3;y+=.12) span(G, PG, x+f*dx/2-.005,x+f*dx/2+.005, y,y+.05, z-dz/2+.12,z+dz/2-.12); }   // ตะแกรงหน้าเครื่องแอร์
+    lab(n, x-dx/2,x+dx/2, z-dz/2,z+dz/2, top+h+.005, !pac); }
+  // จุดลมเย็นลอยขึ้นจากแผ่นเจาะรู (แสดงเฉพาะตอนดูชั้น 4)
+  { const P=[], S=[]; for(let i=0;i<air.length;i+=3){ P.push(air[i]+DX, top+.02, air[i+1]+DZ); S.push(air[i+2], rr()*2-1, rr()*2-1); }
+    const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.setAttribute('sd',new THREE.Float32BufferAttribute(S,3));
+    const o=new THREE.Points(g, new THREE.ShaderMaterial({uniforms:{t:{value:0}, h:{value:720}}, transparent:true, depthWrite:false,
+      vertexShader:'attribute vec3 sd; uniform float t,h; varying float a; void main(){ float g=fract(t*.32+sd.x); vec3 q=position+vec3(sd.y*.12*g,'+F4_AIR_H.toFixed(2)+'*g,sd.z*.12*g); vec4 p=viewMatrix*vec4(q,1.); a=sin(3.1416*g)*.55; gl_Position=projectionMatrix*p; gl_PointSize=h*.11/max(.5,-p.z); }',
+      fragmentShader:'varying float a; void main(){ vec2 c=gl_PointCoord-.5; float r=length(c)*2.; gl_FragColor=vec4(.55,.82,1.,a*smoothstep(1.,0.,r)); }'}));
+    o.frustumCulled=false; o.visible=false; o.renderOrder=5; scene.add(o); F4.air=o; }
+  F4.R={p, x0:BLD.x0-.6, x1:BLD.x1+1.5, z0:BLD.z0-.6, z1:ZN+.05, y:F4.cut};
+}
+// ฝาปิดหน้าตัดอาคาร (ตอนดูชั้น 4): กล่องทึบของอาคารที่ถูกตัดที่ระดับ F4.cut ปิดด้วยแผ่นสีเทาเข้ม (ไม่ให้มองทะลุลงไปชั้นล่าง)
+function f4Caps(p){ const P=[], y=F4.cut-.01, [hx0,hx1,,,hz0,hz1]=F4_IN[0];
+  for(const o of p.children){ if(!o.isMesh || o.geometry!==UNIT || o.rotation.x || o.rotation.y || o.rotation.z) continue;
+    const s=o.scale, q=o.position; if(q.y-s.y/2>=F4.cut || q.y+s.y/2<=F4.cut) continue;
+    const a=q.x-s.x/2, b=q.x+s.x/2, c=q.z-s.z/2, d=q.z+s.z/2; if(a>=hx0-.01 && b<=hx1+.01 && c>=hz0-.01 && d<=hz1+.01) continue;
+    P.push(a,y,c, a,y,d, b,y,d, a,y,c, b,y,d, b,y,c); }
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.computeVertexNormals();
+  const o=new THREE.Mesh(g, std(0x5d6164,.9,0)); o.position.set(DX,0,DZ); o.visible=false; scene.add(o); F4.caps=o; }
+const F4_AIR_H = 2.3;                                                                           // ลมเย็นลอยสูงจากพื้นยก (ม.)
 function mscGround(p){
   const G=new THREE.Group(); p.add(G); MSC.G=G;
   const {fl,rf,top}=MSC, fr=fl+rf, R=(a0,b0,a1,b1)=>[mx(b0),mx(b1),mz(a1),mz(a0)];   // R(ix0,iy0,ix1,iy1) → [x0,x1,z0,z1]
@@ -5797,7 +5875,7 @@ const INSH = sh => { sh.uniforms.uIn=IN_U; sh.fragmentShader = 'uniform float uI
       if(f) c.customProgramCacheKey=()=>m.customProgramCacheKey()+'|in';
       if(c.isMeshStandardMaterial) c.onBeforeCompile=(sh,r)=>{ if(f) f(sh,r); INSH(sh); }; else if(f) c.onBeforeCompile=f;
       cp.set(m,c); INM.add(c); } o.material=c; };
-  if(MSC.G) MSC.G.traverse(sw);
+  if(MSC.G) MSC.G.traverse(sw); if(F4.G) F4.G.traverse(sw);
   if(GENRM.p){ const bb=new THREE.Box3(), a=V(0,0,0), b=V(0,0,0);
     bldSrc.traverse(o=>{ if(!o.isMesh || INM.has(o.material)) return; bb.setFromObject(o); a.copy(bb.min); b.copy(bb.max); GENRM.p.worldToLocal(a); GENRM.p.worldToLocal(b);
       const x0=Math.min(a.x,b.x), x1=Math.max(a.x,b.x), z0=Math.min(a.z,b.z), z1=Math.max(a.z,b.z), y1=Math.max(a.y,b.y);
@@ -5812,7 +5890,7 @@ const genCut = (() => { GENRM.c=GENRM.p.localToWorld(V(GENRM.cx,0,GENRM.cz));   
   const mats=new Set(), rcv=[]; for(const g of [bldG, ...genMov.map(m=>m.o)]) g.traverse(o => { if(o.isMesh && (g!==bldG || INM.has(o.material))){ mats.add(o.material); rcv.push([o, o.receiveShadow]); } });   // เฉพาะของภายใน
   const c = {on:false, R:null, set(v, R=GENRM){ if(v) fit(R); const ch=c.on!==v || (v && c.R!==R); c.on=v; c.R=v?R:null; renderer.localClippingEnabled=v;
     if(ch && c.ins!==v){ c.ins=v; IN_U.value=v?1:0; for(const [o,r] of rcv) o.receiveShadow=v?false:r; mats.forEach(m=>m.needsUpdate=true); }   // ทุกมุมมองภายใน (MSC ชั้น 1, ห้อง Generator): ของภายในห้องและเครื่อง GEN ไม่รับเงาแดด (อยู่ในอาคาร) ผนังนอกอาคารยังมีเงาตามปกติ
-    $('bGen').setAttribute('aria-pressed', v && R===GENRM); $('bMsc').setAttribute('aria-pressed', v && R===MSC.R);
+    $('bGen').setAttribute('aria-pressed', v && R===GENRM); $('bMsc').setAttribute('aria-pressed', v && R===MSC.R); $('bF4').setAttribute('aria-pressed', v && R===F4.R); F4.caps.visible=F4.air.visible=v && R===F4.R;
     if(typeof gcText==='function') gcText();
     if(ch){ renderer.shadowMap.needsUpdate=true; dirty=true; } }};
   return c; })();
@@ -6383,6 +6461,10 @@ function gcText(){ const g=GEN[GC], on=!!g && (GC===8 || genCut.on && genCut.R==
   $('gLoad').textContent=`${f(g.load)} kW (${Math.round(g.load/g.kw*100)}%)`; $('gEmdb').textContent=g.emdb; $('gTr').textContent=g.tr;
   $('gLoc').textContent = GC<5 ? L('MSC ชั้น 1','MSC 1F') : GC<8 ? L('ห้อง Generator','Generator room') : L('ตู้คอนเทนเนอร์','Container');
   $('gStat').textContent = genRun && genRun.on ? L('เดินเครื่อง','Running') : L('พร้อมใช้งาน (Standby)','Standby'); }
+// ดูห้อง Server ชั้น 4: ตัดอาคารเหนือ F4.cut ออก มองลงจากด้านบน
+const f4Go = () => { const c=F4.R.p.localToWorld(V((F4_IN[0][0]+F4_IN[0][1])/2,0,(F4_IN[0][4]+F4_IN[0][5])/2));
+  select(-1, false, {x:c.x+2, y:F4.fl+1, z:c.z, az:Math.PI/2, el:1.2, r:clamp(48*Math.max(1,1.5/camera.aspect),48,90)}); genCut.set(true, F4.R); touched = true; };
+$('bF4').onclick = () => { if(genCut.on && genCut.R===F4.R){ select(-1); return; } setMenu(false); f4Go(); };
 $('bMsc').onclick = () => { if(genCut.on && genCut.R===MSC.R && MSC.k<0){ select(-1); return; } setMenu(false); mscGo(-1); };
 MSC.gens.forEach((g,k) => { const b=document.createElement('button'); b.type='button'; b.className='gn'; b.textContent=GEN[g.no].n; b.dataset.no=g.no; b.setAttribute('aria-pressed','false');
   b.onclick=()=>{ if(genCut.on && genCut.R===MSC.R && MSC.k===k){ mscGo(-1); return; } setMenu(false); mscGo(k); }; $('gns').appendChild(b); });
@@ -7162,6 +7244,7 @@ function frame(now){
     dirty=true;
   }
   genRun.step(now);
+  if(F4.air && F4.air.visible){ F4.air.material.uniforms.t.value=still?.4:now/1000%1000; F4.air.material.uniforms.h.value=renderer.domElement.height; if(!still) dirty=true; }   // ลมเย็นลอยขึ้นจากพื้นยกชั้น 4
   if(!dirty) return; dirty=false;
   const c=Math.cos(cam.el);
   camera.position.set(cam.x+cam.r*c*Math.sin(cam.az), Math.max(.3,cam.y+cam.r*Math.sin(cam.el)), cam.z+cam.r*c*Math.cos(cam.az));
@@ -7172,7 +7255,7 @@ function frame(now){
   sight.origin.set(cam.x,cam.y,cam.z); sight.direction.subVectors(camera.position,sight.origin).normalize();
   const inOff = officeBox.containsPoint(camera.position);
   for(const [m,op] of officeGlass) m.opacity = inOff ? .04 : op;                         // มองจากในห้อง: กระจกใส
-  const mscIn = genCut.on && genCut.R===MSC.R && camera.position.y > MSC.cut+.3;   // ดูภายใน MSC ชั้น 1: กล้องอยู่เหนือระดับตัด ไม่ต้องซ่อนอาคาร
+  const mscIn = genCut.on && (genCut.R===MSC.R && camera.position.y > MSC.cut+.3 || genCut.R===F4.R && camera.position.y > F4.fl+F4.rf+.2);   // ดูภายใน MSC ชั้น 1: กล้องอยู่เหนือระดับตัด ไม่ต้องซ่อนอาคาร
   const camIn = bldBox.containsPoint(camera.position) && !recessBox.containsPoint(camera.position) && !inOff && !mscIn, onBld = bldBox.containsPoint(sight.origin) || cam.r > 40;
   const hit = !onBld && sight.intersectBox(bldBox, tmp), show = inOff || sv.on || (!camIn && !(hit && hit.distanceTo(sight.origin) < cam.r));
   if(show !== bldG.visible){ bldG.visible = show; genMov.forEach(m => m.o.visible = show); entDoors.forEach(d => d.g.visible = show); mdbDoors.forEach(d => d.g.visible = show); fdDoors.forEach(d => d.g.visible = show); liftDoors.forEach(d => { if(d.g) d.g.visible = show; }); renderer.shadowMap.needsUpdate = true; }
