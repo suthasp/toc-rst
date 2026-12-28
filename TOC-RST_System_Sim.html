@@ -485,6 +485,18 @@ const VCOR = [[20,-18,-1,-1,6],[-34,-18,1,-1,6],[20,-46,-1,1,6],[-34,-46,1,1,6],
 const inVRoad = (x,z,r) => Object.values(VROAD).some(([a,b,c,d]) => x>a-r && x<b+r && z>c-r && z<d+r)
   || VCOR.some(([cx,cz,sx,sz,R]) => R>0 && (x-cx)*sx>-r && (x-cx)*sx<R+r && (z-cz)*sz>-r && (z-cz)*sz<R+r && Math.hypot(x-cx-sx*R, z-cz-sz*R)>R-r);
 const HWY_LP=36, HWY_LM=420, HWY_L=800, HWY_ZM=28.5;   // เสาไฟถนนสายหลัก: ระยะห่าง, ขอบเขตที่อยู่ในแผนที่แสง, ครึ่งความยาวถนน, แนวเกาะกลาง (ม. จากกึ่งกลางคลอง)
+const CR_OFF=18, CR_VP=-13.25, CR_ARM=2.7;               // เสาไฟถนนเลียบคลองฝั่งโครงการ: เลื่อนจากแนวเสาถนนสายหลัก (ม.), แนวเสาบนขอบคลอง, กิ่งยื่นเข้าถนน (ม.)
+// แสงจากเสาไฟแถวยาวตามแนวคลองที่อยู่นอกแผนที่แสง (|u| ≥ HWY_LM): คำนวณใน shader จากตำแหน่งเสาที่ห่างเท่า ๆ กัน (ดูเสา 3 ต้นที่ใกล้ที่สุด)
+//   แต่ละแถว [ตำแหน่งต้นแรก u, แนวโคม v ของแต่ละดวง, รัศมีแสง]
+const farLampGL = () => { const ca=Math.cos(CN.a).toFixed(5), sa=Math.sin(CN.a).toFixed(5), f=x=>'('+x.toFixed(2)+')';   // ใส่วงเล็บกันเลขติดลบกลายเป็น -- ใน GLSL
+  const row=(u0,vs,R)=>{ const vc=vs.reduce((a,b)=>a+b)/vs.length;
+    return `if(abs(u)>${f(HWY_LM-40)} && abs(u)<${f(HWY_L+20)} && abs(v-${f(vc)})<${f(R+5)}){ float k=floor((u-${f(u0)})/${f(HWY_LP)}+.5);
+      for(int i=-1;i<=1;i++){ float lu=${f(u0)}+(k+float(i))*${f(HWY_LP)}; if(abs(lu)<${f(HWY_LM)} || lu>=${f(HWY_L)} || lu<-${f(HWY_L)}) continue;
+        ${vs.map(z=>`{ float d=length(vec2(u-lu, v-${f(z)})); sL+=.78*pow(max(0.,1.-d/${f(R)}),1.5); }`).join(' ')} } }`; };
+  return `if(vLm.y<9.){ vec2 c=vLm.xz-vec2(0.,${f(CN.z)}); float u=c.x*${ca}-c.y*${sa}, v=c.x*${sa}+c.y*${ca}, sL=0.;
+      ${row(-HWY_L+10,[HWY_ZM-2.2,HWY_ZM+2.2],19)}
+      ${row(-HWY_L+10+CR_OFF,[CR_VP-CR_ARM],16)}
+      float up=(vec4(normal,0.)*viewMatrix).y; totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.80,.52)*lmA*(.3+.7*max(up,0.))*min(sL,1.)*(1.-smoothstep(4.,9.,vLm.y)); }`; };
 const LAMPS = []; const lampAt = (p,x,y,z,R,low) => LAMPS.push({p, v:new THREE.Vector3(x,y,z), R, low});   // low = โคมใต้หลังคาเตี้ย (ไม่ส่องขึ้นบนหลังคา)
 // เสาไฟลานจอดแบบรูปถ่าย: ฐานปูนขาวหัวแดง โคนเสาคาดแดงขาว เสากัลวาไนซ์เรียว กิ่งโค้งเชิดขึ้น โคม LED แบน
 //  ry = ทิศที่กิ่งยื่น (0 = ตะวันตก, Math.PI = ตะวันออก, -Math.PI/2 = เหนือ, Math.PI/2 = ใต้), two = กิ่งคู่, h = ความสูงเสา, y0 = ระดับพื้น
@@ -4799,6 +4811,10 @@ function canal(p){
     const zm=(r1+r2)/2; cyl(g, M.galv, .12,9.5, x,4.9,zm);
     for(const s of [-1,1]){ bar(g, M.galv, V(x,9.4,zm), V(x,9.6,zm+s*2.2), .06); span(g, M.white, x-.35,x+.35, 9.35,9.5, zm+s*2.2-.18,zm+s*2.2+.18); lampAt(g, x,9.33,zm+s*2.2, 19); if(Math.abs(x)>=HWY_LM) LAMPS[LAMPS.length-1].far=1; }
   }
+  // เสาไฟกิ่งเดี่ยวบนขอบคลองฝั่งโครงการ ตลอดถนนเลียบคลอง กิ่งยื่นข้ามถนน (เว้นช่วงสะพานเข้าหมู่บ้าน)
+  for(let x=-L+10+CR_OFF;x<L;x+=HWY_LP){ if(Math.abs(x-WB.u)<10) continue;
+    cyl(g, M.galv, .09,8, x,4,CR_VP); bar(g, M.galv, V(x,7.9,CR_VP), V(x,8.2,CR_VP-CR_ARM), .05); span(g, M.white, x-.18,x+.18, 8.06,8.2, CR_VP-CR_ARM-.35,CR_VP-CR_ARM+.25);
+    lampAt(g, x,8.04,CR_VP-CR_ARM, 16); if(Math.abs(x)>=HWY_LM) LAMPS[LAMPS.length-1].far=1; }
   span(g, M.field, -L,L, -.5,-.06, r3,L);
   span(g, M.conc, -L,L, -.5,-.03, r3,r3+2.2);                                                        // ทางเท้าฝั่งเหนือ
   // ถนนเข้าหมู่บ้านต่อขึ้นไปบรรจบถนนเลียบคลอง และสะพานข้ามคลองไปถนนสายหลัก
@@ -6931,11 +6947,7 @@ const lampGlow = (() => {
       if(lmA>0.){ vec2 q=(vLm.xz-lmR.xy)/lmR.z; if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){ float up=(vec4(normal,0.)*viewMatrix).y;
         totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.80,.52)*lmA*(.3+.7*max(up,0.))*texture2D(lmT,q).r*(1.-smoothstep(4.,9.,vLm.y));
         totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.93,.80)*lmA*texture2D(lmT,q).g*(vLm.y<2.98?.3+.7*max(up,0.):vLm.y<3.6&&up<-.3?.35:0.); }
-      { vec2 c=vLm.xz-vec2(0.,${CN.z.toFixed(2)}); float u=c.x*${Math.cos(CN.a).toFixed(5)}-c.y*${Math.sin(CN.a).toFixed(5)}, v=c.x*${Math.sin(CN.a).toFixed(5)}+c.y*${Math.cos(CN.a).toFixed(5)};   // เสาไฟถนนสายหลักช่วงนอกแผนที่แสง
-        if(abs(u)>${(HWY_LM-40).toFixed(1)} && abs(u)<${(HWY_L+20).toFixed(1)} && abs(v-${HWY_ZM.toFixed(2)})<24. && vLm.y<9.){ float k=floor((u+${(HWY_L-10).toFixed(1)})/${HWY_LP.toFixed(1)}+.5), sL=0.;
-          for(int i=-1;i<=1;i++){ float lu=-${(HWY_L-10).toFixed(1)}+(k+float(i))*${HWY_LP.toFixed(1)}; if(abs(lu)<${HWY_LM.toFixed(1)} || lu>=${HWY_L.toFixed(1)} || lu<-${HWY_L.toFixed(1)}) continue;
-            for(int j=0;j<2;j++){ float d=length(vec2(u-lu, v-${HWY_ZM.toFixed(2)}+(j==0?2.2:-2.2))); sL+=.78*pow(max(0.,1.-d/19.),1.5); } }
-          float up=(vec4(normal,0.)*viewMatrix).y; totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.80,.52)*lmA*(.3+.7*max(up,0.))*min(sL,1.)*(1.-smoothstep(4.,9.,vLm.y)); } }
+      ${farLampGL()}
         if(vLm.y<16.7){ float rm=0.; for(int i=0;i<3;i++) rm=max(rm,step(lmB[i].x,vLm.x)*step(vLm.x,lmB[i].z)*step(lmB[i].y,vLm.z)*step(vLm.z,lmB[i].w));
           if(vLm.z>=lmB[3].y-.3 && distance(vLm.xz,lmB[3].xy)<lmB[3].z-lmB[3].x) rm=1.;
           if(vLm.y<${GENRM.y.toFixed(2)}) rm=max(rm,step(lmB[4].x,vLm.x)*step(vLm.x,lmB[4].z)*step(lmB[4].y,vLm.z)*step(vLm.z,lmB[4].w));   // ห้อง Generator
