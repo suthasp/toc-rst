@@ -6052,7 +6052,7 @@ function ccStep(t){
 ccStep(0);
 // ── ทีมงานห้อง Server ชั้น 4 (ชุดเทคสีกรมท่าเข้ม เกราะเป็นแผ่น เส้นไฟสีฟ้าเรือง ผมดำชี้ฟู): เดินตรวจตามทางเดินลมเย็น/ทางเดินหลัง และยืนเช็คตู้ Rack
 //   เห็นเฉพาะตอนดูชั้น 4 (ปุ่ม "อาคาร MSC ชั้น 4") ใช้มุมมองคนยืนลากหุ่นไปวางในห้องเพื่อดูใกล้ ๆ
-const F4_CREW_V = 0.9, F4_CREW_WAIT = 4;                                                          // ความเร็วเดิน (ม./วินาที), หยุดยืนดูตู้ที่ปลายทาง (วินาที)
+const F4_CREW_V = 0.9, F4_CREW_WAIT = 4, F4_CREW_GAP = 1.0;   // ระยะห่างขั้นต่ำระหว่างคน (ม.)                                                          // ความเร็วเดิน (ม./วินาที), หยุดยืนดูตู้ที่ปลายทาง (วินาที)
 const f4Crew = (() => {
   const IN=m=>{ m.onBeforeCompile=INSH; return m; };                                               // แสงในอาคารเหมือนของในห้อง
   const suit=IN(std(0x0c111c,.5,.2)), plate=IN(std(0x182235,.4,.3)), dark=IN(std(0x0d1017,.6,.3)), skn=IN(std(0xd8b098,.65,0)), eye=IN(std(0x243450,.3,0));
@@ -6102,7 +6102,7 @@ const f4Crew = (() => {
     [0x14161c,0x2f9bff,0, [L(xa('D')-.7,zc(1)), L(xb('D')+.7,zc(1))], 0],                             // ทางเดินลมเย็นแถบ D กลุ่ม 2
     [0x1b1a22,0x39c6ff,1, [L(xb('C')+1.1,29.8), L(xb('C')+1.1,57.6)], 9],                            // ทางเดินหลักระหว่างแถบ C กับแถว PAC
     [0x14161c,0x2f9bff,0, [L(xa('A')-.75,zc(2)), L(xb('A')+.6,zc(2))], 4],                            // ทางเดินลมเย็นแถบ A กลุ่ม 3
-    [0x231c18,0x2f9bff,0, [L(xa('C')-.7,(zc(1)+zc(2))/2), L(xb('C')+.6,(zc(1)+zc(2))/2)], 13],         // ทางเดินลมร้อน (หลังตู้) แถบ C
+    [0x231c18,0x2f9bff,0, [L(xa('C')-.7,(zc(1)+zc(2))/2), L(xb('C')+.3,(zc(1)+zc(2))/2)], 13],         // ทางเดินลมร้อน (หลังตู้) แถบ C
   ].map(([h,c,f,pts,ph])=>{ const w=yPath({...mk(h,c,f), pts}); w.ph=ph; return w; });
   // ยืนเช็คตู้ Network แถบ B กลุ่ม 5 (คนหนึ่งถือแท็บเล็ต อีกคนยืนดู)
   const xm=(xa('B')+xb('B'))/2, S=[mk(0x14161c,0x2f9bff,0), mk(0x1b1a22,0x39c6ff,1)];
@@ -6113,10 +6113,24 @@ const f4Crew = (() => {
     const sc=mesh(t, new THREE.PlaneGeometry(.23,.15), GL(0x7fd4ff), 0,.007,0); sc.rotation.x=-Math.PI/2; sc.renderOrder=-1; t.children[0].renderOrder=-1; }
   S[1].arms[1].rotation.set(-.35,0,.1); S[1].arms[0].rotation.set(-.6,0,-.25);                       // ชี้ไปที่ตู้
   const all=[...W, ...S];
-  const step=t=>{ for(const w of W){ const T=w.L/F4_CREW_V, C=2*(T+F4_CREW_WAIT), k=((t+w.ph)%C+C)%C;   // เดินไป → หยุดดูตู้ → เดินกลับ → หยุด
-      if(k<T) yPose(w, k*F4_CREW_V, k*F4_CREW_V); else if(k<T+F4_CREW_WAIT) yPose(w, w.L, 0);
-      else if(k<2*T+F4_CREW_WAIT){ const d=(k-T-F4_CREW_WAIT)*F4_CREW_V; yPose(w, w.L-d, d, -1); } else yPose(w, 0, 0, -1);
-      w.g.position.y=top; } };
+  // เดินหลบกัน: แต่ละคนมีนาฬิกาของตัวเอง (w.c) ถ้าก้าวต่อไปเข้าใกล้คนอื่นเกิน F4_CREW_GAP → หยุดรอ (ถ้าต่างคนต่างรอกัน คนลำดับก่อนได้ไปก่อน)
+  //   คนที่ยืนอยู่ในแนวทางเดินข้างหน้า → เบี่ยงหลบออกด้านข้าง (ไม่เกิน .45 ม.) แล้วค่อยกลับเข้าแนวเดิม
+  const pos=(w,k)=>{ const V=F4_CREW_V, T=w.L/V, Q=F4_CREW_WAIT, C=2*(T+Q); k=((k%C)+C)%C;
+    if(k<T) return {d:k*V, s:k*V, dir:1, mv:1}; if(k<T+Q) return {d:w.L, s:0, dir:1, mv:0};
+    if(k<2*T+Q){ const e=(k-T-Q)*V; return {d:w.L-e, s:e, dir:-1, mv:1}; } return {d:0, s:0, dir:-1, mv:0}; };
+  const at=(w,d)=>{ let i=0; while(i<w.seg.length-1 && d>w.seg[i]){ d-=w.seg[i]; i++; } const a=w.pts[i], b=w.pts[i+1], u=Math.min(1,Math.max(0,d/w.seg[i])); return [a.x+(b.x-a.x)*u, a.z+(b.z-a.z)*u, b.x-a.x, b.z-a.z]; };
+  W.forEach(w=>{ w.c=w.ph; w.ox=w.oz=0; });
+  let lt=null;
+  const step=t=>{ const dt=lt===null?0:Math.min(.1,Math.max(0,t-lt)); lt=t;
+    const P=all.map(o=>[o.g.position.x,o.g.position.z]);
+    const blk=W.map((w,i)=>{ const q=pos(w,w.c+dt); if(!q.mv || !dt) return -1; const [nx,nz]=at(w,q.d), x=nx+w.ox, z=nz+w.oz;
+      for(let j=0;j<all.length;j++){ if(j===i) continue; const [px,pz]=P[j], dn=Math.hypot(x-px,z-pz); if(dn<F4_CREW_GAP && dn<Math.hypot(P[i][0]-px,P[i][1]-pz)-1e-4) return j; } return -1; });
+    W.forEach((w,i)=>{ const j=blk[i]; if(j<0 || (j<W.length && blk[j]===i && i<j)) w.c+=dt;
+      const q=pos(w,w.c), [x,z,ex,ez]=at(w,q.d), l=Math.hypot(ex,ez)||1, fx=ex/l*q.dir, fz=ez/l*q.dir;
+      let tx=0, tz=0; if(q.mv) for(let k=0;k<all.length;k++){ if(k===i) continue; const rx=P[k][0]-x, rz=P[k][1]-z, f=rx*fx+rz*fz, lat=rz*fx-rx*fz;   // lat > 0 = อยู่ทางซ้าย
+        if(f>-.3 && f<1.8 && Math.abs(lat)<.75){ const sg=lat>=0?-1:1, m=Math.min(.45,.75-Math.abs(lat)); tx=-fz*sg*m; tz=fx*sg*m; } }
+      const ke=Math.min(1,dt*3); w.ox+=(tx-w.ox)*ke; w.oz+=(tz-w.oz)*ke;
+      yPose(w, q.d, q.s, q.dir); w.g.position.x+=w.ox; w.g.position.z+=w.oz; w.g.position.y=top; }); };
   step(0);
   return {all, step, on:false, show(v){ if(this.on===v) return; this.on=v; for(const s of all) s.g.visible=v; }};
 })();
