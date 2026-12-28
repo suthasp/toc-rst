@@ -6808,9 +6808,9 @@ const heliSnd = (() => { let ac=null, N=null; const lp=new THREE.Vector3(), rt=n
 const HELI_C={x:15,z:125}, HELI_RX=190, HELI_RZ=160, HELI_ALT=75, HELI_SPD=28, HELI_BANK=.32;
 // ไฟส่องพื้นตอนกลางคืน: HELI_SL = ความสว่าง, HELI_SA = ครึ่งมุมลำแสง (เรเดียน), HELI_AHEAD = ส่องไปข้างหน้า (ม.), HELI_SWEEP = ส่ายซ้าย-ขวา (ม.)
 const HELI_SL=1, HELI_SA=.15, HELI_AHEAD=28, HELI_SWEEP=14;
-// ลงจอดที่ลานจอดเฮลิคอปเตอร์ (สนามหญ้าหน้าโครงการ ระหว่างทางเดินโค้งกับรถแมคโค): บินวน HELI_LAPS รอบ → ร่อนลง → จอด HELI_WAIT วินาที (ใบพัดหยุดหมุน) → ขึ้นบินกลับเข้าวงบิน
+// ลงจอดที่ลานจอดเฮลิคอปเตอร์ (ทุ่งหญ้าฝั่งตรงข้ามคลอง เลยถนนสายหลักออกไป): บินวน HELI_LAPS รอบ → ร่อนลง → จอด HELI_WAIT วินาที (ใบพัดหยุดหมุน) → ขึ้นบินกลับเข้าวงบิน
 //  HELI_PAD = จุดกึ่งกลางลานจอด (y = ผิวลานจอด), HELI_HOV = ความสูงที่ลอยตัวก่อนแตะพื้น (ม.)
-const HELI_PAD={x:-14,y:.13,z:232}, HELI_HOV=14, HELI_WAIT=45, HELI_LAPS=2;
+const HELI_PAD={x:92.2,y:.13,z:301.2}, HELI_HOV=14, HELI_WAIT=45, HELI_LAPS=2;
 const heli = (() => {
   const g=new THREE.Group(); g.rotation.order='YXZ'; scene.add(g);
   const od=std(0x4f5a3a,.55,.25), odD=std(0x3c4530,.6,.25), blk=std(0x1c1d1e,.6,.4), yel=std(0xe0b21e,.5,.1), wht=std(0xe8e8e2,.5,.1),
