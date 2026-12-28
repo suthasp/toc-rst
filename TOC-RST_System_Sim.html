@@ -6779,6 +6779,32 @@ const hwyDrive = (() => {
 })();
 // เฮลิคอปเตอร์บินวนรอบโครงการ: ลำตัวเขียวขี้ม้า ใบพัดหลัก 2 ใบปลายเหลือง ไฟกะพริบสีแดงบนหลัง/ใต้ท้อง
 //  HELI_C = จุดศูนย์กลางวงบิน, HELI_RX/HELI_RZ = รัศมีวงรี (ม.), HELI_ALT = ความสูง (ม.), HELI_SPD = ความเร็ว (ม./วินาที), HELI_BANK = มุมเอียงตอนเลี้ยว (เรเดียน)
+// เสียงเฮลิคอปเตอร์ (สังเคราะห์ด้วย Web Audio): ใบพัดตีอากาศ "ตุบ ๆ" HELI_BPS ครั้ง/วินาที + เสียงลมทุ้ม + ใบพัดหางหึ่ง + เสียงเทอร์ไบน์แหลมเบา ๆ
+//   ดังตามระยะกล้อง (HELI_VOL, HELI_REF ม.) ไกลแล้วเสียงทึบลง  เสียงสูงขึ้นตอนบินเข้าหา/ต่ำลงตอนบินออก (Doppler)  ซ้าย/ขวาตามทิศที่มอง
+//   เบราว์เซอร์ให้เล่นเสียงได้หลังผู้ใช้คลิก/กดแป้นครั้งแรก  หยุดเสียงเมื่อสลับไปแท็บอื่น
+const HELI_VOL=.9, HELI_REF=60, HELI_BPS=13;
+const heliSnd = (() => { let ac=null, N=null; const lp=new THREE.Vector3(), rt=new THREE.Vector3(); let lt=0;
+  const build=a=>{ const sr=a.sampleRate, n=sr*2, b=a.createBuffer(1,n,sr), d=b.getChannelData(0); let l1=0,l2=0,mx=0;   // 2 วินาที วนซ้ำได้พอดี
+    for(let i=0;i<n;i++){ const t=i/sr, ph=(t*HELI_BPS)%1, e=Math.exp(-ph*16), w=Math.random()*2-1; l1+=.12*(w-l1); l2+=.02*(w-l2);
+      d[i]=e*(1.1*l1+.55*Math.sin(2*Math.PI*62*t)*(1-ph)) + 2.2*l2*(.75+.25*e) + .07*Math.sin(2*Math.PI*HELI_BPS*7*t) + .045*Math.sign(Math.sin(2*Math.PI*HELI_BPS*7*t))*.5 + .012*Math.sin(2*Math.PI*3900*t);
+      mx=Math.max(mx,Math.abs(d[i])); }
+    for(let i=0;i<n;i++) d[i]*=.9/mx; return b; };
+  const init=()=>{ if(N) return; const C=window.AudioContext||window.webkitAudioContext; if(!C) return; ac=new C();
+    const src=ac.createBufferSource(); src.buffer=build(ac); src.loop=true;
+    const f=ac.createBiquadFilter(); f.type='lowpass'; f.frequency.value=2500; f.Q.value=.5;
+    const g=ac.createGain(); g.gain.value=0; const pn=ac.createStereoPanner?ac.createStereoPanner():null;
+    src.connect(f); f.connect(g); if(pn){ g.connect(pn); pn.connect(ac.destination); } else g.connect(ac.destination);
+    src.start(); N={src,f,g,pn};
+    document.addEventListener('visibilitychange',()=>{ if(document.hidden) ac.suspend(); else ac.resume(); }); };
+  const kick=()=>{ init(); if(ac && ac.state==='suspended' && !document.hidden) ac.resume(); };
+  for(const ev of ['pointerdown','keydown','touchstart']) window.addEventListener(ev, kick, {passive:true});
+  const step=(p,t)=>{ if(!N) return; const T=ac.currentTime, c=camera.position, d=Math.max(1,c.distanceTo(p));
+    const dt=t-lt; let vr=0; if(dt>0 && dt<.5){ const v=p.clone().sub(lp).divideScalar(dt); vr=v.dot(c.clone().sub(p))/d; } lp.copy(p); lt=t;   // vr > 0 = บินเข้าหากล้อง
+    N.src.playbackRate.setTargetAtTime(343/(343-clamp(vr,-60,60)),T,.1);
+    N.g.gain.setTargetAtTime(HELI_VOL*Math.min(1,HELI_REF/d),T,.15);
+    N.f.frequency.setTargetAtTime(Math.max(500,2800-d*6),T,.2);
+    if(N.pn){ rt.set(1,0,0).applyQuaternion(camera.quaternion); N.pn.pan.setTargetAtTime(clamp(rt.dot(p.clone().sub(c))/d,-1,1)*.7,T,.1); } };
+  return {step}; })();
 const HELI_C={x:15,z:125}, HELI_RX=190, HELI_RZ=160, HELI_ALT=75, HELI_SPD=28, HELI_BANK=.32;
 const heli = (() => {
   const g=new THREE.Group(); g.rotation.order='YXZ'; scene.add(g);
@@ -6818,7 +6844,7 @@ const heli = (() => {
     const cx=HELI_C.x-q.x, cz=HELI_C.z-q.z, side=cx*Math.cos(h)-cz*Math.sin(h);
     g.rotation.z=-HELI_BANK*Math.sign(side);                           // เอียงเข้าหาศูนย์กลางวงเลี้ยว
     rot.rotation.y=t*31; tr.rotation.x=t*95;
-    const on=(t%1.2)<.12; B[0].visible=on; B[1].visible=((t+.6)%1.2)<.12; };
+    const on=(t%1.2)<.12; B[0].visible=on; B[1].visible=((t+.6)%1.2)<.12; heliSnd.step(q,t); };
   step(0); return {g,step};
 })();
 const lampGlow = (() => {
