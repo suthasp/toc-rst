@@ -6052,63 +6052,240 @@ function ccStep(t){
     q.g.visible=on; q.g.position.set(q.x+DX, q.y, q.z+q.s*(.5+.95*q.o)+DZ); }
 }
 ccStep(0);
-// ── ทีมงานห้อง Server ชั้น 4 (ชุดเทคสีกรมท่าเข้ม เกราะเป็นแผ่น เส้นไฟสีฟ้าเรือง ผมดำชี้ฟู): เดินตรวจตามทางเดินลมเย็น/ทางเดินหลัง และยืนเช็คตู้ Rack
+// ── โมเดลทีมงาน (ปั้นด้วยโค้ดตาม character sheet): ผิวโค้งต่อหน้าตัด + แผ่นเกราะขอบเอียงแนบผิว + ผมเป็นปอย + ใบหน้าวาดเป็น texture
+//   หันหน้าไปทาง +z, สูง ~1.75 ม., จุดหมุน: สะโพก เข่า ไหล่ ศอก   รูปทรงสร้างครั้งเดียว ทุกคนใช้ร่วมกัน   สีชุดอยู่ใน CREW_C
+const CREW_C = {suit:0x262832, suit2:0x343844, plate:0x4d586e, edge:0x8194b8, strap:0x1b1c21, metal:0x9aa3b0, hair:0x26252b, skin:0xf2d9cc, glow:0x5aa8ff};
+const crewKit = mats => {
+  const PI=Math.PI, C=h=>{ const c=new THREE.Color(h).convertSRGBToLinear(); return [c.r,c.g,c.b]; }, K={}; for(const k in CREW_C) K[k]=C(CREW_C[k]);
+  const mul=(c,f)=>c.map(v=>v*f); let sd=11; const rr=()=>((sd=(sd*16807)%2147483647)/2147483647);
+  // ตัวเก็บรูปทรงแยกตามวัสดุ: b = ชุด (สีตามจุด), f = ผิว/หน้า (texture), h = ผม, g = เส้นไฟ
+  let B=null, T=null; const bag=()=>({b:[[],[],[],[]],f:[[],[],[],[]],h:[[],[],[],[]],g:[[],[],[],[]]});
+  const vt=(m,p,c,u)=>{ if(T) p=T(p); const q=B[m]; q[0].push(...p); q[1].push(...(c||[1,1,1])); q[2].push(...(u||[.03,.03])); return q[0].length/3-1; };
+  const tri=(m,a,b,c)=>B[m][3].push(a,b,c), quad=(m,a,b,c,d)=>{ tri(m,a,b,c); tri(m,a,c,d); };
+  const geo=(q,mir)=>{ const g=new THREE.BufferGeometry(), p=q[0].slice(), ix=q[3].slice(); if(mir){ for(let i=0;i<p.length;i+=3) p[i]=-p[i]; for(let i=0;i<ix.length;i+=3){ const t=ix[i]; ix[i]=ix[i+1]; ix[i+1]=t; } }
+    g.setAttribute('position',new THREE.Float32BufferAttribute(p,3)); g.setAttribute('color',new THREE.Float32BufferAttribute(q[1],3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(q[2],2)); g.setIndex(ix); g.computeVertexNormals(); return g; };
+  // ผิวต่อหน้าตัด: แถว = [y, กว้างครึ่ง, ลึกหน้า, ลึกหลัง, cx, cz]  มุม a: 0 = หน้า, π/2 = +x
+  const loft=(S,n=2.3)=>{ const at=(y,k)=>{ let i=0; while(i<S.length-2 && y>S[i+1][0]) i++; const a=S[i], b=S[i+1], p=S[i-1]||a, q=S[i+2]||b, t=Math.min(1,Math.max(0,(y-a[0])/(b[0]-a[0]))), g=r=>r[k]||0, h=b[0]-a[0];
+      const d0=(g(b)-g(p))/((b[0]-p[0])||1)*h, d1=(g(q)-g(a))/((q[0]-a[0])||1)*h, t2=t*t, t3=t2*t; return (2*t3-3*t2+1)*g(a)+(t3-2*t2+t)*d0+(-2*t3+3*t2)*g(b)+(t3-t2)*d1; };
+    const pw=v=>Math.sign(v)*Math.pow(Math.abs(v),2/n);
+    const P=(a,y,h=0)=>{ const s=Math.sin(a), c=Math.cos(a), z=at(y,c>=0?2:3); return [at(y,4)+pw(s)*(Math.max(0,at(y,1))+h), y, at(y,5)+pw(c)*(Math.max(0,z)+h)]; };
+    const as=(x,y)=>Math.asin(Math.max(-1,Math.min(1,Math.sign(x)*Math.pow(Math.min(1,Math.abs(x)/at(y,1)),n/2))));
+    return {P, y0:S[0][0], y1:S[S.length-1][0], fr:(x,y,h)=>P(as(x,y),y,h), bk:(x,y,h)=>P(PI-as(x,y),y,h), wr:(r,a0=0)=>(u,y,h)=>P(a0+u/r,y,h)}; };
+  const skinOf=(L,m,ny,na,col,f,y0=L.y0,y1=L.y1)=>{ const r=[]; for(let j=0;j<=ny;j++){ const y=y0+(y1-y0)*j/ny, w=[]; for(let i=0;i<na;i++){ const a=-PI+2*PI*i/na; let p=L.P(a,y); if(f) p=f(p,a,y); w.push(vt(m,p,typeof col==='function'?col(a,y,p):col,m==='f'?UV(p):null)); } r.push(w); }
+    for(let j=0;j<ny;j++) for(let i=0;i<na;i++){ const k=(i+1)%na; quad(m,r[j][i],r[j][k],r[j+1][k],r[j+1][i]); }
+    for(const [w,e] of [[r[0],0],[r[ny],1]]){ const y=e?y1:y0, a=L.P(0,y), b=L.P(PI,y); let p=[(a[0]+b[0])/2,y,(a[2]+b[2])/2]; const c=vt(m,p,typeof col==='function'?col(0,y,p):col,m==='f'?UV(p):null); for(let i=0;i<na;i++){ const k=(i+1)%na; e?tri(m,c,w[i],w[k]):tri(m,c,w[k],w[i]); } } };
+  const UV=p=>p[2]>.0?[(p[0]+.08)/.16,(p[1]-1.46)/.16]:[.03,.03];
+  const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], len=a=>Math.hypot(...a), cro=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  // แผ่นเกราะ: รูปหลายเหลี่ยม (u,v) บนผิว M(u,v,h) หนา t ขอบเอียง b ขอบล่างสีเข้ม (ร่องระหว่างแผ่น) ขอบบนสีสว่าง
+  const plate=(M,poly,t=.01,o={})=>{ const m=o.m||'b', b=o.b||.0045, base=o.c||K.plate, c=m==='g'?[1,1,1]:mul(base,.92+rr()*.16), e=m==='g'?c:(o.e||(o.c?mul(base,1.5):K.edge)), dk=m==='g'?c:mul(base,.22), h0=o.h0??-.004;
+    let cu=0, cv=0; for(const q of poly){ cu+=q[0]/poly.length; cv+=q[1]/poly.length; }
+    const p0=M(cu,cv,0), out=sub(M(cu,cv,.01),p0), a1=sub(M(poly[0][0],poly[0][1],0),p0), a2=sub(M(poly[1][0],poly[1][1],0),p0); if(dot(cro(a1,a2),out)<0) poly=poly.slice().reverse();
+    const R=[]; poly.forEach((q,i)=>{ const w=poly[(i+1)%poly.length], n=Math.max(1,Math.ceil(len(sub(M(...q,0),M(...w,0)))/.028)); for(let k=0;k<n;k++) R.push([q[0]+(w[0]-q[0])*k/n,q[1]+(w[1]-q[1])*k/n]); });
+    const N=R.length, sc=(q,f)=>[cu+(q[0]-cu)*f,cv+(q[1]-cv)*f], ins=R.map(q=>sc(q,Math.max(.3,1-b/Math.max(.001,len(sub(M(...q,0),p0))))));
+    const ring=(L,h,cc)=>L.map(q=>vt(m,M(q[0],q[1],h),cc)), join=(x,y)=>{ for(let i=0;i<N;i++){ const k=(i+1)%N; quad(m,x[i],x[k],y[k],y[i]); } };
+    join(ring(R,h0,dk),ring(R,t*.55,dk)); join(ring(R,t*.55,e),ring(ins,t,mul(e,.9)));
+    const r2=ring(ins,t,mul(c,1.06)), r3=ring(ins.map(q=>sc(q,.5)),t+(o.dome||0),c), ce=vt(m,M(cu,cv,t+(o.dome||0)*1.3),c); join(r2,r3); for(let i=0;i<N;i++) tri(m,r3[i],r3[(i+1)%N],ce); };
+  // แถบ/สายรัด/แผ่นหุ้มตามแนวเส้น path [(u,v,กว้าง)] บนผิว M
+  const strip=(M,path,w,t=.006,o={})=>{ const m=o.m||'b', base=o.c||K.strap, c=m==='g'?[1,1,1]:mul(base,.94+rr()*.12), e=m==='g'?c:(o.e||mul(base,1.7)), dk=m==='g'?c:mul(base,.3), h0=o.h0??-.004, nv=o.nv||1, bb=o.b||.003;
+    const pts=[]; for(let i=0;i<path.length-1;i++){ const a=path[i], b=path[i+1], n=o.n||Math.max(1,Math.ceil(Math.max(Math.hypot(b[0]-a[0],b[1]-a[1]),len(sub(M(a[0],a[1],0),M(b[0],b[1],0))))/.016)); for(let k=0;k<n+(i===path.length-2?1:0);k++){ const f=k/n; pts.push([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,(a[2]||w)+((b[2]||w)-(a[2]||w))*f]); } }
+    const prof=[[-1,h0,dk,0],[-1,t*.55,dk,0],[-1,t*.55,e,0],[-1,t,e,1]]; for(let k=0;k<=nv;k++) prof.push([-1+2*k/nv,t+(o.dome||0)*Math.sin(PI*k/nv),c,1]); prof.push([1,t,e,1],[1,t*.55,e,0],[1,t*.55,dk,0],[1,h0,dk,0]); if(o.closed) prof.push([1,h0,dk,0],[-1,h0,dk,0]);
+    const N=pts.length, rows=pts.map((p,i)=>{ const a=pts[Math.max(0,i-1)], b=pts[Math.min(N-1,i+1)]; let dx=b[0]-a[0], dy=b[1]-a[1]; const l=Math.hypot(dx,dy)||1; dx/=l; dy/=l; return prof.map(([s,h,cc,i2])=>{ const hw=p[2]/2-(i2?bb:0); return vt(m,M(p[0]-dy*s*hw,p[1]+dx*s*hw,h),cc); }); });
+    const g=B[m][0], pt=i=>[g[i*3],g[i*3+1],g[i*3+2]], mid=pts[N>>1], om=sub(M(mid[0],mid[1],.01),M(mid[0],mid[1],0)), O=T?sub(T(M(mid[0],mid[1],.01)),T(M(mid[0],mid[1],0))):om, r=rows[Math.max(0,(N>>1)-1)], r1=rows[N>>1], fl=dot(cro(sub(pt(r1[4]),pt(r[4])),sub(pt(r[5]),pt(r[4]))),O)<0;
+    for(let i=0;i<N-1;i++) for(let k=0;k<prof.length-1;k++){ if(k===1||k===3||k===4+nv||k===6+nv||k===8+nv) continue; const a=rows[i][k], b=rows[i+1][k], c2=rows[i+1][k+1], d=rows[i][k+1]; fl?quad(m,d,c2,b,a):quad(m,a,b,c2,d); }
+    if(!o.open) for(const [r2,s] of [[rows[0],0],[rows[N-1],1]]){ const q=[0,3,5+nv,8+nv].map(k=>vt(m0(m),pt0(m,r2[k]),dk)); (s!==0)!==fl?quad(m,q[0],q[3],q[2],q[1]):quad(m,q[0],q[1],q[2],q[3]); } };
+  const m0=m=>m, pt0=(m,i)=>{ const g=B[m][0]; const p=[g[i*3],g[i*3+1],g[i*3+2]]; return Tinv?Tinv(p):p; }; let Tinv=null;
+  const flat=(o,x,y,n)=>(u,v,h)=>[0,1,2].map(i=>o[i]+x[i]*u+y[i]*v+n[i]*h), rect=(w,h,cx=0,cy=0,k=.006)=>[[cx-w/2+k,cy-h/2],[cx+w/2-k,cy-h/2],[cx+w/2,cy-h/2+k],[cx+w/2,cy+h/2-k],[cx+w/2-k,cy+h/2],[cx-w/2+k,cy+h/2],[cx-w/2,cy+h/2-k],[cx-w/2,cy-h/2+k]];
+  const bar=(M,x,y,l,w,a,h,M2)=>{ const c=Math.cos(a), s=Math.sin(a); plate(M,[[-l/2,-w/2],[l/2,-w/2],[l/2,w/2],[-l/2,w/2]].map(([u,v])=>[x+u*c-v*s,y+u*s+v*c]),h,{m:'g',b:.0008,h0:h-.004}); };
+  const buckle=(M,x,y,w,h,t)=>{ plate(M,rect(w,h,x,y,.003),t,{c:K.metal,b:.002}); plate(M,rect(w*.6,h*.6,x,y,.002),t+.001,{c:K.strap,b:.001}); };
+  const mir=p=>p.map(([x,y])=>[-x,y]), both=f=>{ f(q=>q,1); f(mir,-1); };
+  const made={}, part=(n,f)=>{ B=bag(); T=null; f(); const mk=mi=>{ const r={}; for(const k in B) if(B[k][3].length) r[k]=geo(B[k],mi); return r; }; made[n]=mk(false); if(n!=='body'&&n!=='head') made[n+'M']=mk(true); };
+
+  // ── ลำตัว ──
+  part('body',()=>{
+    const L=loft([[.795,.04,.05,.055],[.83,.105,.082,.095],[.88,.146,.096,.112],[.94,.146,.096,.106],[1.0,.13,.09,.09],[1.07,.122,.088,.082],[1.14,.132,.097,.09],[1.21,.149,.108,.1],[1.28,.161,.112,.107],[1.34,.163,.103,.106],[1.38,.142,.084,.094,0,-.006],[1.41,.092,.064,.074,0,-.012],[1.44,.058,.052,.056,0,-.014],[1.49,.05,.046,.05,0,-.012]]);
+    skinOf(L,'b',56,48,(a,y)=>y>1.40?mul(K.suit,.75):Math.abs(Math.sin(a))>.93&&y>1.0&&y<1.3?K.suit2:K.suit);
+    skinOf(loft([[1.45,.046,.044,.046,0,-.012],[1.55,.045,.042,.05,0,-.012]]),'f',4,24);                              // ลำคอ
+    const F=L.fr, R=L.bk, P=K.plate, D=K.strap, S2=mul(K.suit2,1.12);
+    // เกราะอก
+    plate(F,[[-.03,1.392],[.03,1.392],[.054,1.366],[.03,1.345],[-.03,1.345],[-.054,1.366]],.013);
+    plate(F,[[-.032,1.341],[.032,1.341],[.051,1.302],[.034,1.263],[-.034,1.263],[-.051,1.302]],.017);
+    plate(F,[[-.032,1.258],[.032,1.258],[.047,1.221],[.028,1.187],[-.028,1.187],[-.047,1.221]],.016);
+    plate(F,[[-.026,1.182],[.026,1.182],[.031,1.158],[.017,1.134],[-.017,1.134],[-.031,1.158]],.012);
+    bar(F,0,1.353,.022,.005,0,.0145); bar(F,0,1.196,.018,.004,0,.0172);
+    both((f,s)=>{
+      plate(F,f([[.036,1.343],[.058,1.364],[.098,1.357],[.112,1.316],[.056,1.302]]),.014); plate(F,f([[.055,1.297],[.112,1.311],[.118,1.264],[.089,1.244],[.040,1.262]]),.015);
+      plate(F,f([[.039,1.256],[.087,1.24],[.095,1.205],[.071,1.184],[.052,1.221]]),.013); plate(F,f([[.049,1.215],[.067,1.18],[.061,1.156],[.036,1.156],[.032,1.184]]),.011);
+      bar(F,s*.03,1.362,.02,.0045,s*.6,.0142); bar(F,s*.094,1.279,.018,.005,s*1.1,.0162); bar(F,s*.079,1.207,.02,.0065,s*.95,.0145);
+      // สายสะพาย + ห่วง
+      const st=[[.088,1.392],[.106,1.36],[.127,1.30],[.133,1.23],[.112,1.165]].map(([x,y])=>[s*x,y]); strip(F,st,.027,.0085);
+      for(let i=0;i<5;i++){ const y=1.355-i*.03, x=s*(.108+i*.0062); plate(F,rect(.03,.012,x,y,.002),.0125,{c:mul(D,1.5),b:.002}); }
+      strip(R,[[.09,1.385],[.095,1.34],[.088,1.30]].map(([x,y])=>[s*x,y]),.027,.0085);
+      // แผ่นข้างเอว
+      plate(F,f([[.05,1.128],[.092,1.152],[.108,1.108],[.064,1.08]]),.006,{c:S2}); plate(F,f([[.065,1.075],[.109,1.103],[.111,1.058],[.071,1.034]]),.006,{c:S2}); plate(F,f([[.072,1.029],[.112,1.053],[.118,1.01],[.08,.998]]),.006,{c:S2});
+      plate(R,f([[.05,1.13],[.10,1.15],[.108,1.07],[.075,1.0],[.045,1.0]]),.004,{c:mul(K.suit,1.15)});
+      strip(F,[[s*.024,1.125],[s*.034,1.07],[s*.03,1.0]],.0025,.0022,{c:mul(K.suit,.5)}); });
+    // แผงหลัง
+    plate(R,[[-.05,1.388],[.05,1.388],[.09,1.345],[.108,1.26],[.078,1.185],[.04,1.148],[-.04,1.148],[-.078,1.185],[-.108,1.26],[-.09,1.345]],.012,{c:mul(K.suit2,.9)});
+    plate(R,[[-.024,1.378],[.024,1.378],[.046,1.342],[.046,1.302],[.024,1.266],[-.024,1.266],[-.046,1.302],[-.046,1.342]],.026,{b:.007});
+    plate(R,[[-.011,1.352],[.011,1.352],[.02,1.335],[.02,1.309],[.011,1.292],[-.011,1.292],[-.02,1.309],[-.02,1.335]],.029,{c:mul(K.suit2,.8)});
+    plate(R,[[-.024,1.26],[.024,1.26],[.037,1.23],[.02,1.198],[-.02,1.198],[-.037,1.23]],.023,{b:.006}); plate(R,[[-.034,1.192],[.034,1.192],[.022,1.158],[-.022,1.158]],.02);
+    bar(R,0,1.322,.004,.042,0,.0305); bar(R,0,1.368,.02,.0045,0,.0272); bar(R,0,1.182,.026,.0055,0,.0212); bar(R,0,1.21,.004,.012,0,.0242);
+    both((f,s)=>{ plate(R,f([[.051,1.30],[.09,1.275],[.095,1.24],[.066,1.212],[.03,1.262]]),.022,{b:.006}); plate(R,f([[.05,1.345],[.082,1.335],[.09,1.285],[.053,1.308]]),.018); bar(R,s*.05,1.246,.024,.005,s*.95,.0232); });
+    // เข็มขัด หัวเข็มขัดรูป X กระเป๋า
+    const W=L.wr(.13); strip(W,[[-.13*PI,.972],[.13*PI,.972]],.034,.009,{open:1,c:mul(D,1.15)});
+    plate(F,[[-.026,.991],[-.011,.982],[.011,.982],[.026,.991],[.03,.981],[.018,.972],[.03,.963],[.026,.953],[.011,.962],[-.011,.962],[-.026,.953],[-.03,.963],[-.018,.972],[-.03,.981]],.016,{c:K.metal,b:.003,e:mul(K.metal,1.3)}); bar(F,0,.972,.012,.006,0,.0185);
+    plate(R,rect(.07,.028,0,.972),.014);
+    both((f,s)=>{ bar(F,s*.026,.972,.004,.01,0,.0125); buckle(F,s*.058,.972,.022,.032,.0125); buckle(R,s*.06,.972,.02,.03,.012);
+      for(const a of [1.02,1.62,2.2]){ const o=L.P(s*a,.958,.012), n=[Math.sin(s*a),0,Math.cos(s*a)], x=[n[2],0,-n[0]], M=flat(o,x,[0,1,0],n); plate(M,rect(.05,.062,0,-.004),.032,{c:mul(D,1.35),b:.005,h0:-.02}); plate(M,rect(.053,.022,0,.02,.004),.036,{c:mul(D,1.7),b:.003}); plate(M,rect(.01,.012,0,.008,.002),.039,{c:K.metal,b:.002}); }
+      plate(L.wr(.14,s*1.62),rect(.12,.04,0,1.015,.012),.007,{c:S2}); });
+    // ปกคอตั้ง
+    const Q=loft([[1.38,.078,.07,.08,0,-.008],[1.425,.074,.074,.076,0,-.006],[1.49,.088,.092,.086,0,-.008]],2.1), q=Q.wr(.08), vy=a=>1.434+.012*(1-Math.cos(a))/2;
+    for(const [a0,a1,w] of [[.3,1.12,.062],[1.16,2.1,.06],[-1.12,-.3,.062],[-2.1,-1.16,.06],[2.14,4.143,.058]]){ const p=[]; for(let i=0;i<=8;i++){ const a=a0+(a1-a0)*i/8; p.push([a*.08,vy(a),w-(Math.abs(a)<.4?.008:0)]); } strip(q,p,w,.008,{c:P,e:K.edge,h0:-.002,closed:1,n:2,b:.004}); }
+    both((f,s)=>{ bar(q,s*.046,1.442,.004,.012,-s*.35,.0095); bar(q,s*.082,1.455,.012,.004,0,.0095); bar(q,s*.13,1.44,.012,.004,0,.0095); bar(q,s*.2,1.452,.014,.004,0,.0095); });
+    strip(q,[[-.08*PI,1.402],[.08*PI,1.402]],.014,.005,{open:1,c:K.suit2}); });
+
+  // ── ต้นขา (จุดหมุนสะโพก) ──
+  part('thigh',()=>{
+    const L=loft([[-.425,.012,.014,.014],[-.41,.038,.04,.04],[-.37,.054,.056,.054],[-.31,.058,.06,.06],[-.22,.068,.069,.072],[-.12,.077,.079,.084],[-.03,.08,.085,.094],[.03,.066,.076,.09],[.06,.02,.03,.04]]);
+    skinOf(L,'b',28,32,(a,y)=>K.suit); const F=L.fr, W=L.wr(.075), D=mul(K.strap,1.1);
+    for(const y of [-.115,-.165]){ strip(W,[[-.075*PI,y],[.075*PI,y]],.02,.006,{open:1,c:D}); buckle(W,-.01,y,.02,.025,.0095); buckle(W,.2,y,.018,.024,.009); }
+    strip(F,[[.03,.035],[.034,-.02],[.038,-.07],[.045,-.115]],.018,.0065,{c:D}); buckle(F,.036,-.05,.024,.028,.0105);
+    // ซองข้างต้นขา
+    const o=L.P(1.62,-.125,.002), M=flat(o,[0,0,-1],[0,1,0],[1,0,0]); plate(M,rect(.088,.15,0,0,.012),.034,{c:mul(K.strap,1.35),b:.007,h0:-.012}); plate(M,rect(.055,.06,0,.03,.006),.037,{c:mul(K.suit2,.95),b:.003}); plate(M,rect(.07,.018,0,-.05,.004),.037,{c:mul(K.strap,1.7),b:.003});
+    plate(F,[[.012,-.10],[.05,-.095],[.058,-.15],[.04,-.185],[.014,-.17]],.011,{c:mul(K.suit2,1.15)}); bar(F,.035,-.108,.004,.012,0,.0125);
+    strip(F,[[-.03,-.2],[-.012,-.27],[-.02,-.34]],.0025,.0022,{c:mul(K.suit,.5)}); strip(F,[[.045,-.2],[.03,-.28],[.03,-.34]],.0025,.0022,{c:mul(K.suit,.5)}); });
+
+  // ── หน้าแข้ง + รองเท้าบูท (จุดหมุนเข่า, พื้นอยู่ที่ -.50) ──
+  part('shin',()=>{
+    const L=loft([[-.30,.04,.042,.044],[-.24,.043,.045,.049,0,-.003],[-.16,.051,.05,.064,0,-.005],[-.09,.054,.054,.065,0,-.004],[-.03,.054,.056,.058],[.02,.05,.052,.05],[.05,.03,.032,.03],[.062,.008,.008,.008]]);
+    skinOf(L,'b',24,30,K.suit); const W=L.wr(.052);
+    // สนับเข่า
+    const N=loft([[-.12,.054,.058,.058],[.08,.056,.062,.05]]), n=N.fr; plate(n,[[-.026,.056],[.026,.056],[.044,.02],[.04,-.05],[.024,-.082],[-.024,-.082],[-.04,-.05],[-.044,.02]],.012,{c:mul(K.plate,.62)});
+    plate(n,[[-.019,.05],[.019,.05],[.032,.022],[.029,-.045],[.016,-.074],[-.016,-.074],[-.029,-.045],[-.032,.022]],.026,{b:.011,c:mul(K.plate,1.08)}); bar(n,0,.043,.014,.0045,0,.0245); bar(n,.029,-.004,.005,.012,-.1,.0215); bar(n,-.029,-.004,.005,.012,.1,.0215); bar(n,.021,-.058,.005,.011,-.5,.022);
+    strip(W,[[.05,-.012],[.052*PI,-.02],[.052*(2*PI)-.05,-.012]],.016,.006); strip(W,[[.03,-.075],[.052*PI,-.05],[.052*2*PI-.03,-.075]],.018,.006,{c:mul(K.suit2,.9)});
+    plate(L.wr(.052,PI/2),[[-.02,-.10],[.02,-.105],[.022,-.17],[.0,-.205],[-.02,-.17]],.007,{c:mul(K.suit2,1.1)}); bar(L.wr(.052,PI/2),.0,-.165,.0045,.03,0,.0088);
+    plate(L.wr(.052,PI),[[-.026,-.085],[.026,-.085],[.03,-.13],[.0,-.17],[-.03,-.13]],.006,{c:mul(K.suit2,1.05)});
+    // บูท: ปลอก + เท้า + พื้นรองเท้า
+    const G=mul(K.suit2,1.0), Bt=loft([[-.455,.044,.05,.054,0,0],[-.40,.046,.058,.056,0,.002],[-.35,.049,.055,.056],[-.30,.053,.055,.058],[-.258,.057,.058,.061]]); skinOf(Bt,'b',12,28,mul(G,.8)); const b=Bt.wr(.053), bo=Bt.wr(.053,PI/2), bi=Bt.wr(.053,-PI/2);
+    T=([x,y,z])=>[-x,z-.462,y]; Tinv=([x,y,z])=>[-x,z,y+.462];
+    const Ft=loft([[-.082,.012,.02,.016],[-.07,.034,.045,.03],[-.03,.043,.066,.033],[.03,.045,.062,.033],[.075,.049,.043,.033],[.115,.051,.031,.033],[.15,.043,.023,.031],[.172,.025,.012,.024],[.18,.006,.004,.01]],2.5); skinOf(Ft,'b',26,28,mul(G,.85));
+    plate(Ft.wr(.045),[[-.046,.105],[.046,.105],[.052,.125],[.036,.15],[.014,.163],[-.014,.163],[-.036,.15],[-.052,.125]],.007,{b:.005}); strip(Ft.wr(.045),[[-.085,.055],[-.03,.078],[.03,.078],[.085,.055]],.022,.007,{c:K.plate,e:K.edge});
+    for(let i=0;i<3;i++){ strip(Ft.wr(.045),[[-.026,.035-i*.017],[.026,.043-i*.017]],.0045,.007,{c:mul(K.strap,.8)}); strip(Ft.wr(.045),[[-.026,.043-i*.017],[.026,.035-i*.017]],.0045,.006,{c:mul(K.strap,.8)}); }
+    T=Tinv=null;
+    const sole=[[-.03,-.08],[.03,-.08],[.044,-.055],[.043,.01],[.053,.09],[.05,.13],[.032,.17],[0,.183],[-.032,.17],[-.05,.13],[-.053,.09],[-.043,.01],[-.044,-.055]], So=flat([0,-.5,0],[1,0,0],[0,0,1],[0,1,0]); plate(So,sole.map(([x,z])=>[x*1.04,z*1.02]),.03,{c:mul(K.strap,1.1),b:.004,h0:.006});
+    for(let i=0;i<7;i++) if(i!==2) plate(So,rect(.088-(i===6?.02:0)-(i===0?.02:0),.022,0,-.066+i*.036,.003),.012,{c:mul(K.strap,.8),b:.002,h0:0});
+    strip(b,[[-.053*PI,-.272],[.053*PI,-.272]],.026,.009,{open:1,c:mul(K.plate,.85),e:K.edge}); strip(b,[[.035,-.405],[.053*PI,-.39],[.053*2*PI-.035,-.405]],.03,.009,{c:K.plate,e:K.edge});
+    for(const M of [bo,bi]){ plate(M,[[-.036,-.29],[.02,-.29],[.028,-.325],[-.005,-.345],[-.036,-.33]],.009); plate(M,[[.026,-.33],[.04,-.345],[.034,-.385],[-.01,-.385],[-.004,-.35]],.009,{c:mul(K.plate,.85)}); plate(M,[[-.012,-.351],[-.018,-.386],[-.044,-.386],[-.044,-.338]],.008,{c:mul(K.plate,.7)}); bar(M,-.012,-.27,.02,.005,0,.0105); bar(M,.012,-.366,.007,.007,.78,.0105); }
+    plate(b,rect(.04,.05,0,-.315,.008),.008,{c:mul(K.suit,.8)}); for(let i=0;i<4;i++) strip(b,[[-.02,-.297-i*.017],[.02,-.303-i*.017]],.004,.011,{c:mul(K.strap,.9)});
+    bar(b,.053*PI,-.41,.02,.005,0,.0105); });
+
+  // ── ต้นแขน (จุดหมุนไหล่) ──
+  part('arm',()=>{
+    const L=loft([[-.312,.008,.008,.008],[-.30,.026,.027,.027],[-.265,.039,.04,.04],[-.19,.042,.045,.044],[-.10,.048,.053,.051],[-.02,.053,.058,.058],[.03,.044,.05,.05],[.052,.012,.015,.015]]);
+    skinOf(L,'b',22,26,K.suit);
+    const S=loft([[-.10,.052,.06,.06],[-.05,.058,.066,.066,.001],[0,.059,.066,.066,.001],[.032,.048,.054,.056],[.055,.025,.03,.032,-.004]],2.2), s=S.wr(.068,PI/2), sh=(v0,v1,hw,t,c,k=5)=>{ const p=[]; for(let i=0;i<=10;i++){ const u=-hw+2*hw*i/10; p.push([u,(v0+v1)/2+(1-Math.abs(u/hw))*0,(v1-v0)*(1-.18*Math.pow(Math.abs(u/hw),3))]); } strip(s,p,v1-v0,t,{c:c||K.plate,e:K.edge,nv:k,n:2,b:.005,h0:-.024}); };
+    sh(-.058,.054,.112,.012); sh(-.082,-.06,.085,.010,mul(K.plate,.8),1);
+    const w=L.wr(.05,PI/2); strip(w,[[-.09,-.104],[0,-.116],[.09,-.104]],.03,.009,{c:K.plate,e:K.edge}); strip(w,[[-.07,-.14],[0,-.152],[.07,-.14]],.028,.007,{c:mul(K.suit2,1.1)}); strip(w,[[-.05*PI,-.128],[.05*PI,-.128]],.014,.005,{open:1});
+    // วงไฟที่ไหล่
+    const o=S.P(PI/2,-.012,.0125), M=flat(o,[0,0,-1],[0,1,0],[1,0,0]), cir=(r,n=24)=>Array.from({length:n},(_,i)=>[r*Math.cos(i*2*PI/n),r*Math.sin(i*2*PI/n)]);
+    plate(M,cir(.031),.004,{c:mul(K.plate,.8),b:.003,h0:-.014}); plate(M,cir(.0245),.0055,{m:'g',b:.001}); plate(M,cir(.0165),.007,{c:mul(K.plate,.55),b:.002}); bar(w,0,-.108,.018,.004,0,.0105); });
+
+  // ── ปลายแขน + มือ (จุดหมุนศอก) ──
+  part('fore',()=>{
+    const L=loft([[-.25,.022,.025,.025],[-.22,.026,.029,.028],[-.15,.034,.037,.036],[-.06,.041,.043,.043],[0,.039,.041,.041],[.03,.027,.028,.028],[.042,.007,.008,.008]]); skinOf(L,'b',18,24,K.suit);
+    const w=L.wr(.038,PI/2), bk=L.wr(.038,PI*.8); plate(bk,[[-.02,.025],[.02,.025],[.028,-.005],[.014,-.045],[-.014,-.045],[-.028,-.005]],.012); plate(bk,[[-.012,-.05],[.012,-.05],[.017,-.07],[.0,-.09],[-.017,-.07]],.009,{c:mul(K.plate,.85)}); bar(bk,0,-.03,.012,.004,0,.0135);
+    bar(w,.004,-.095,.005,.022,0,.002); bar(w,.0,-.125,.005,.022,0,.002); bar(w,-.004,-.155,.005,.016,0,.002); strip(w,[[-.018,-.05],[-.02,-.12],[-.012,-.2]],.0025,.0022,{c:mul(K.suit,.5)});
+    strip(L.wr(.028),[[-.028*PI,-.213],[.028*PI,-.213]],.03,.011,{open:1,c:K.plate,e:K.edge,b:.005}); bar(L.wr(.028,PI/2),0,-.213,.012,.004,0,.0125);
+    // ฝ่ามือสวมถุงมือครึ่งนิ้ว
+    const H=loft([[-.325,.011,.036,.034,0,.002],[-.305,.0145,.04,.036,0,.002],[-.27,.0165,.037,.034],[-.24,.019,.026,.026],[-.225,.018,.022,.022]]); skinOf(H,'b',10,22,mul(K.strap,1.15)); const hf=flat([.013,0,0],[0,0,-1],[0,1,0],[1,0,0]);
+    plate(hf,[[-.022,-.25],[.022,-.25],[.03,-.29],[.026,-.312],[-.028,-.312],[-.032,-.29]],.007,{c:mul(K.suit2,1.1)});
+    const fing=(o,l,r,ax,ay)=>{ const E=new THREE.Euler(ax,0,ay), F=loft([[-l-.004,r*.25,r*.25,r*.25],[-l+.003,r*.75,r*.7,r*.7],[-l*.55,r*.95,r,r],[0,r*1.05,r*1.05,r*1.05],[.008,r*.5,r*.5,r*.5]],2);
+      T=p=>{ const c=Math.min(0,p[1]+l*.45), v=new THREE.Vector3(p[0]+c*.45,p[1],p[2]).applyEuler(E); return [o[0]+v.x,o[1]+v.y,o[2]+v.z]; }; skinOf(F,'f',7,10,null,null,-l-.004,-l*.42); const G=loft([[-l*.5,r*1.15,r*1.15,r*1.15],[.006,r*1.2,r*1.2,r*1.2]],2); skinOf(G,'b',3,10,mul(K.strap,1.3)); T=null; };
+    [[.029,.066],[.011,.074],[-.008,.07],[-.025,.056]].forEach(([z,l],i)=>fing([0,-.318,z],l,.0086-(i===3?.001:0),(z)*-2.2,-.1)); fing([-.004,-.262,.034],.06,.0095,-.62,-.12); });
+
+  // ── ศีรษะ ใบหน้า ผม ──
+  part('head',()=>{
+    const L=loft([[1.474,.010,.009,.012,0,.066],[1.481,.024,.030,.036,0,.047],[1.493,.037,.058,.046,0,.022],[1.513,.0515,.080,.056,0,.002],[1.54,.0615,.0835,.078],[1.572,.0665,.081,.098],[1.605,.0695,.087,.102],[1.64,.069,.084,.102],[1.67,.06,.068,.09],[1.694,.04,.045,.062],[1.706,.012,.014,.02]],2.15);
+    const ga=(x,s)=>Math.exp(-x*x/(2*s*s)); skinOf(L,'f',52,76,null,(p,a,y)=>{ if(p[2]<.03) return p; const x=p[0]; let z=p[2];
+      z+=ga(x,.0055)*(y<1.537?.0125*ga(y-1.537,.0055):.0125*Math.exp(-(y-1.537)/.017)); z+=ga(x,.011)*(.0028*ga(y-1.517,.0035)+.0026*ga(y-1.508,.0035)); for(const s of [-1,1]) z-=.0045*ga(x-s*.034,.013)*ga(y-1.574,.009); return [x,y,z]; });
+    // หู
+    for(const s of [-1,1]){ const E=loft([[-.03,.003,.005,.005],[-.022,.006,.01,.009],[0,.0085,.0165,.014],[.016,.0085,.0175,.015],[.027,.005,.01,.01],[.031,.001,.002,.002]],2.1); T=([x,y,z])=>[s*(.0705+x*.8+(-z)*.35),1.562+y,z-.012-y*-.15]; const f=B.f[3].length; skinOf(E,'f',12,16); if(s<0) for(let i=f;i<B.f[3].length;i+=3){ const t=B.f[3][i]; B.f[3][i]=B.f[3][i+1]; B.f[3][i+1]=t; }
+      for(let i=B.f[2].length-2*(13*16+2);i<B.f[2].length;i++) B.f[2][i]=.03; } T=null;
+    // หนังศีรษะใต้ปอยผม
+    const cx=0, cy=1.604, cz=-.012, E=(a,ph,h)=>{ const s=Math.sin(ph), c=Math.cos(ph); return [Math.sin(a)*s*(.078+h), cy+c*(.109+h), cz+Math.cos(a)*s*((Math.cos(a)>0?.096:.101)+h)]; };
+    const lim=a=>{ const f=Math.cos(a); return f>.75?1.12:f>.1?1.12+(.75-f)*.95:f>-.1?1.74+(.1-f)*2.2:2.18+(-f-.1)*.12; };
+    { const r=[], na=40, ny=14; for(let j=0;j<=ny;j++){ const w=[]; for(let i=0;i<na;i++){ const a=-PI+2*PI*i/na; w.push(vt('h',E(a,Math.max(.001,lim(a)*j/ny),j===ny?-.012:0),mul(K.hair,.7))); } r.push(w); } for(let j=0;j<ny;j++) for(let i=0;i<na;i++){ const k=(i+1)%na; quad('h',r[j][k],r[j][i],r[j+1][i],r[j+1][k]); } }
+    // ปอยผม: เส้นโค้งไล่จากขวัญลงมาตามศีรษะ ปลายเรียวแหลม
+    const lock=(pts,w,t,br=1)=>{ w*=1.12; const cr=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p))), n=10, R=[], ce=new THREE.Vector3(0,1.59,-.01); for(let i=0;i<=n;i++){ const f=i/n, p=cr.getPoint(f), d=cr.getTangent(f), o=p.clone().sub(ce); o.addScaledVector(d,-o.dot(d)).normalize(); const s=new THREE.Vector3().crossVectors(d,o).normalize(), ww=w*Math.pow(Math.sin(PI*Math.min(1,.18+.82*Math.pow(f,.8))),.75)*(f>.55?1-Math.pow((f-.55)/.45,1.6)*.5:1)+(i===n?0:.0004), tt=t*(ww/w);
+        const sh=br*(.88+.32*ga(f-.36,.13)), v=(x,y,c)=>{ const q=p.clone().addScaledVector(s,x*ww).addScaledVector(o,y*tt); return vt('h',[q.x,q.y,q.z],mul(K.hair,c*sh)); }; R.push([v(-1,-.25,.65),v(-.45,.7,1.05),v(.05,1,1.3),v(.5,.65,1),v(1,-.25,.65),v(0,-.7,.5)]); }
+      for(let i=0;i<n;i++) for(let k=0;k<6;k++){ const m=(k+1)%6; quad('h',R[i][k],R[i+1][k],R[i+1][m],R[i][m]); } };
+    const J=(v,k)=>v+(rr()-.5)*k, crown=(a,h)=>[Math.sin(a)*.012+.004,1.722+h,-.018+Math.cos(a)*.012];
+    const fall=(a,p1,h,fl,w,t,br,tw=0)=>{ const e=a+tw, p=[crown(a,h*.4)]; for(const f of [.3,.6,.84]) p.push(E(a+tw*f,p1*f,h*(1+.25*Math.sin(f*3)))); const q=E(e,p1,h+fl); p.push(q); lock(p,w,t,br); };
+    for(let i=0;i<22;i++){ const a=-PI+2*PI*(i+.5)/22; fall(J(a,.12),lim(a)*J(1.02,.08),.007,J(.004,.006),.017,.008,.85,J(0,.3)); }                       // ชั้นใน
+    for(let i=0;i<34;i++){ const a=PI*.27+PI*1.46*(i+.5)/34; fall(J(a,.1),lim(a)*J(.93,.2),J(.017,.005),J(.012,.018),J(.0185,.005),.008,J(1,.25),J(0,.55)); }  // ด้านหลัง/ข้าง ชั้นนอก
+    for(let i=0;i<24;i++){ const a=-PI+2*PI*(i+.5)/24; fall(J(a,.2),J(Math.cos(a)>.5?.9:1.3,.35),J(.026,.006),J(.014,.018),J(.018,.005),.008,J(1.08,.2),J(0,.7)); }   // ด้านบนฟูๆ
+    // ผมหน้าม้า: [มุมปลาย, ความสูงปลาย, กว้าง]
+    for(const [x,y,w,z,dx] of [[-.071,1.548,.017,.044,.004],[-.056,1.564,.018,.072,.007],[-.041,1.587,.017,.087,-.004],[-.026,1.566,.019,.096,.009],[-.009,1.556,.018,.101,.006],[.009,1.578,.017,.101,-.008],[.024,1.567,.018,.097,-.010],[.04,1.588,.017,.088,.004],[.056,1.562,.018,.072,-.006],[.071,1.546,.017,.044,-.003]]) lock([[x*.12+.004,1.724,-.012],[x*.62,1.727,.034],[x*1.0,1.694,.076],[x*1.16,1.64,Math.max(z,.045)+.009],[x+dx,y,z+.003]],w,.008,J(1.02,.25));
+    for(const [x,y,w,d] of [[-.05,1.60,.015,-.02],[-.018,1.585,.015,-.014],[.012,1.60,.014,.016],[.036,1.59,.015,.02]]) lock([[.004,1.73,-.01],[x*.5+.004,1.738,.035],[x*.85,1.70,.084],[x+d*.3,1.648,.108],[x+d,y,.104-Math.abs(x)*.3]],w,.007,J(1.18,.2));
+    for(const s of [-1,1]){ lock([[s*.015,1.725,-.01],[s*.058,1.71,.02],[s*.08,1.66,.042],[s*.081,1.61,.05],[s*.076,1.566,.052]],.018,.008,1); lock([[s*.02,1.725,-.015],[s*.07,1.70,.004],[s*.09,1.645,.02],[s*.089,1.595,.028],[s*.083,1.545,.032]],.017,.008,1.05);
+      lock([[s*.02,1.71,-.01],[s*.066,1.68,.012],[s*.083,1.625,.024],[s*.078,1.57,.03],[s*.068,1.516,.034]],.011,.006,1); lock([[s*.02,1.71,-.02],[s*.074,1.68,0],[s*.09,1.62,.004],[s*.088,1.58,.012],[s*.096,1.545,.018]],.013,.007,1.1);   // จอน
+      lock([[s*.02,1.715,-.02],[s*.07,1.7,-.01],[s*.1,1.65,-.012],[s*.108,1.61,-.01],[s*.124,1.585,-.004]],.012,.006,1.1); lock([[s*.03,1.712,-.03],[s*.075,1.69,-.045],[s*.1,1.635,-.05],[s*.103,1.59,-.055],[s*.117,1.557,-.06]],.013,.007,1);  // ปลายชี้ด้านข้าง
+      lock([[s*.01,1.72,-.01],[s*.045,1.732,.012],[s*.078,1.71,.034],[s*.098,1.675,.044],[s*.118,1.668,.05]],.009,.005,1.15); }
+    for(let i=0;i<9;i++){ const x=-.056+i*.014; lock([[x*.8,1.60,-.115],[x*1.02,1.555,-.11],[x,1.51,-.088],[J(x*1.05,.01),J(1.478,.016),J(-.082,.012)]],.012,.007,.9); }                                              // ท้ายทอย
+    lock([[.004,1.715,-.018],[.0,1.738,-.014],[-.012,1.756,-.004],[-.034,1.764,.008],[-.05,1.758,.016]],.0055,.003,1.2); lock([[.004,1.715,-.018],[.012,1.736,-.02],[.026,1.744,-.018],[.042,1.742,-.012]],.0045,.003,1.2);   // ผมชี้บนหัว
+  });
+  // ประกอบ 1 คน
+  return ()=>{ const g=new THREE.Group(), add=(p,n,x,y,z)=>{ const q=new THREE.Group(); q.position.set(x,y,z); p.add(q); for(const k in made[n]){ const o=new THREE.Mesh(made[n][k],mats[k]); o.renderOrder=-1; q.add(o); } return q; };
+    add(g,'body',0,0,0); const head=add(g,'head',0,0,0), legs=[], knees=[], arms=[], elbows=[];
+    for(const s of [-1,1]){ const e=s<0?'M':''; const l=add(g,'thigh'+e,s*.083,.87,0); l.rotation.z=s*.025; legs.push(l); knees.push(add(l,'shin'+e,0,-.37,0));
+      const a=add(g,'arm'+e,s*.174,1.348,-.004); a.rotation.z=s*.13; arms.push(a); elbows.push(add(a,'fore'+e,0,-.265,0)); }
+    return {g,head,legs,knees,arms,elbows}; };
+};
+// ใบหน้า: ตา คิ้ว จมูก ปาก (พิกัดเป็นเมตรบนใบหน้า ภาพกว้าง .16 ม.)
+const crewFace = () => cv(1024,1024,(g,w,h)=>{ const S=w/.16, X=x=>(x+.08)*S, Y=y=>h-(y-1.46)*S; g.fillStyle='#f2d9cc'; g.fillRect(0,0,w,h);
+  const soft=(x,y,rx,ry,c)=>{ g.save(); g.translate(X(x),Y(y)); g.scale(rx*S,ry*S); const q=g.createRadialGradient(0,0,0,0,0,1); q.addColorStop(0,c); q.addColorStop(1,c.replace(/[\d.]+\)$/,'0)')); g.fillStyle=q; g.fillRect(-1,-1,2,2); g.restore(); };
+  soft(0,1.62,.085,.032,'rgba(150,105,105,.55)');                                                        // เงาผมบนหน้าผาก
+  for(const s of [-1,1]){ g.save(); g.translate(X(s*.0345),Y(1.5745)); g.scale(s*S/1000*1.1,S/1000*1.17);          // หน่วย = มม. หัวตาอยู่ด้านลบ
+    soft2(g,0,-6,20,11,'rgba(170,115,115,.40)'); soft2(g,2,17,20,9,'rgba(235,150,140,.20)');
+    const eye=()=>{ g.beginPath(); g.moveTo(-14.5,3.2); g.quadraticCurveTo(-8,-6.8,2,-7.6); g.quadraticCurveTo(12,-7.6,16,-2.2); g.quadraticCurveTo(13,5.6,4,7); g.quadraticCurveTo(-7,7.6,-14.5,3.2); g.closePath(); };
+    eye(); g.fillStyle='#f4f2f3'; g.fill(); g.save(); eye(); g.clip();
+    const q=g.createLinearGradient(0,-8,0,8); q.addColorStop(0,'#1e2638'); q.addColorStop(.45,'#4a5a7c'); q.addColorStop(1,'#93a8cc'); g.fillStyle=q; g.beginPath(); g.ellipse(.5,-.4,7.4,8.8,0,0,7); g.fill(); g.lineWidth=1.1; g.strokeStyle='#161b29'; g.stroke();
+    g.fillStyle='#0c0f18'; g.beginPath(); g.ellipse(.5,-.6,3.1,4,0,0,7); g.fill(); g.fillStyle='rgba(60,50,70,.45)'; g.fillRect(-16,-9,34,4.2); g.restore();
+    g.fillStyle='#fff'; g.beginPath(); g.ellipse(s*-2.6+.5,-3.4,1.9,2.2,0,0,7); g.fill(); g.beginPath(); g.arc(s*2.6+.5,3,.9,0,7); g.fill();
+    g.fillStyle='#17141b'; g.beginPath(); g.moveTo(-16,4.2); g.quadraticCurveTo(-9,-7.4,2,-9.2); g.quadraticCurveTo(12.5,-9.6,19.5,-4.6); g.lineTo(16.6,-1.2); g.quadraticCurveTo(11,-6.6,2,-6.8); g.quadraticCurveTo(-8,-5.8,-16,4.2); g.fill();   // ขนตาบน
+    g.lineWidth=.9; g.strokeStyle='rgba(60,35,40,.75)'; g.beginPath(); g.moveTo(15.8,-1.5); g.quadraticCurveTo(13,5.8,4,7.3); g.quadraticCurveTo(-3,7.7,-8,6); g.stroke();
+    g.lineWidth=.8; g.strokeStyle='rgba(120,70,70,.6)'; g.beginPath(); g.moveTo(-9,-9.2); g.quadraticCurveTo(2,-13,14,-10.4); g.stroke();                                     // ชั้นตา
+    g.fillStyle='#201c23'; g.beginPath(); g.moveTo(-17,-11.2); g.quadraticCurveTo(0,-19.6,21,-19.2); g.quadraticCurveTo(4,-16.4,-15.5,-7.4); g.closePath(); g.fill(); g.restore(); }   // คิ้ว
+  soft(.007,1.545,.008,.02,'rgba(190,130,120,.30)'); soft(0,1.5295,.012,.0045,'rgba(165,95,90,.60)'); for(const s of [-1,1]) soft(s*.0045,1.531,.0025,.0016,'rgba(110,55,55,.8)'); soft(0,1.537,.004,.004,'rgba(255,250,245,.55)');
+  g.strokeStyle='#8a4b4a'; g.lineCap='round'; g.lineWidth=.0011*S; g.beginPath(); g.moveTo(X(-.0145),Y(1.5118)); g.quadraticCurveTo(X(-.005),Y(1.5142),X(0),Y(1.513)); g.quadraticCurveTo(X(.005),Y(1.5142),X(.0145),Y(1.5118)); g.stroke();
+  soft(0,1.5065,.011,.0042,'rgba(205,125,120,.55)'); soft(0,1.4985,.012,.003,'rgba(170,110,105,.35)'); soft(0,1.468,.05,.012,'rgba(170,115,110,.5)');
+  function soft2(g,x,y,rx,ry,c){ g.save(); g.translate(x,y); g.scale(rx,ry); const q=g.createRadialGradient(0,0,0,0,0,1); q.addColorStop(0,c); q.addColorStop(1,c.replace(/[\d.]+\)$/,'0)')); g.fillStyle=q; g.fillRect(-1,-1,2,2); g.restore(); } });
+// ── ทีมงานห้อง Server ชั้น 4 (โมเดล crewKit): เดินตรวจตามทางเดินลมเย็น/ทางเดินหลัง และยืนเช็คตู้ Rack
 //   เห็นเฉพาะตอนดูชั้น 4 (ปุ่ม "อาคาร MSC ชั้น 4") ใช้มุมมองคนยืนลากหุ่นไปวางในห้องเพื่อดูใกล้ ๆ
 const F4_DOOR_OPEN = 1.9, F4_DOOR_T = 1.6;                                                      // ประตูตู้ที่เช็ค: มุมเปิด (เรเดียน), เวลาเปิด (วินาที)
 const F4_CREW_V = 0.9, F4_CREW_WAIT = 4, F4_CREW_GAP = 1.0;   // ระยะห่างขั้นต่ำระหว่างคน (ม.)                                                          // ความเร็วเดิน (ม./วินาที), หยุดยืนดูตู้ที่ปลายทาง (วินาที)
 const f4Crew = (() => {
   const IN=m=>{ m.onBeforeCompile=INSH; return m; };                                               // แสงในอาคารเหมือนของในห้อง
-  const suit=IN(std(0x0c111c,.5,.2)), plate=IN(std(0x182235,.4,.3)), dark=IN(std(0x0d1017,.6,.3)), skn=IN(std(0xd8b098,.65,0)), eye=IN(std(0x243450,.3,0));
-  const GL=c=>new THREE.MeshBasicMaterial({color:c, toneMapped:false});
-  const sph=(r,a=Math.PI)=>new THREE.SphereGeometry(r,12,8,0,Math.PI*2,0,a), cone=new THREE.ConeGeometry(.05,.15,5);
-  const mk=(hair, glw, fem)=>{ const g=new THREE.Group(), hr=IN(std(hair,.55,.1)), gl=GL(glw);
-    const legs=[-.1,.1].map(a=>{ const q=new THREE.Group(); q.position.set(a,.9,0); g.add(q);
-      span(q, suit, -.07,.07, -.82,0, -.07,.07);
-      span(q, plate, -.075,.075, -.5,-.38, .05,.095); span(q, plate, -.065,.065, -.76,-.54, .05,.085);   // สนับเข่า สนับแข้ง
-      span(q, dark, -.075,.075, -.9,-.76, -.09,.17);                                                  // รองเท้าบูท
-      span(q, gl, a>0?.07:-.078, a>0?.078:-.07, -.36,-.1, -.012,.012); return q; });                  // เส้นไฟด้านนอกต้นขา
-    span(g, suit, -.18,.18, .82,.98, -.1,.1); span(g, plate, -.19,.19, .9,.96, -.115,.115);            // เข็มขัด + กระเป๋าข้าง
-    for(const s of [-1,1]) span(g, dark, s*.13,s*.2, .78,.92, -.05,.08); span(g, gl, -.03,.03, .915,.945, .115,.12);
-    span(g, suit, -.16,.16, .95,1.3, -.1,.1); span(g, suit, -.2,.2, 1.3,1.47, -.115,.115);              // ลำตัว (อกกว้าง เอวคอด)
-    span(g, plate, -.15,.15, 1.2,1.43, .1,.19);                                                       // เกราะอก
-    for(let i=0;i<3;i++) span(g, plate, -.1,.1, 1.0+i*.065,1.05+i*.065, .12,.185);                   // แผ่นหน้าท้อง
-    for(const s of [-1,1]){ span(g, gl, s*.03,s*.13, 1.385,1.398, .19,.196); span(g, gl, s*.11-.006,s*.11+.006, 1.24,1.39, .19,.196); }   // เส้นไฟที่อก
-    mesh(g, new THREE.CircleGeometry(.022,14), gl, 0,1.3,.197);
-    span(g, plate, -.15,.15, 1.08,1.44, -.2,-.12);                                                    // เกราะหลัง: แผ่นหกเหลี่ยม + เส้นไฟ
-    for(const s of [-1,1]){ span(g, gl, s*.06-.006,s*.06+.006, 1.12,1.4, -.206,-.2); span(g, gl, s*.02,s*.1, 1.27,1.282, -.206,-.2); }
-    { const h=mesh(g, new THREE.CircleGeometry(.045,6), gl, 0,1.33,-.207); h.rotation.y=Math.PI; }
-    cyl(g, plate, .07,.09, 0,1.51,0,'',.085);                                                          // ปกคอตั้งสูง
-    const arms=[-1,1].map(a=>{ const q=new THREE.Group(); q.position.set(a*.25,1.42,0); g.add(q);
-      span(q, suit, -.055,.055, -.3,.02, -.055,.055); mesh(q, sph(.08,Math.PI/2), plate, 0,-.02,0).scale.set(1.05,.75,1.1);   // ไหล่
-      span(q, plate, -.062,.062, -.56,-.32, -.062,.062); span(q, dark, -.046,.046, -.67,-.56, -.042,.042);   // ปลอกแขน ถุงมือ
-      span(q, gl, -.064,.064, -.345,-.335, -.064,.064);
-      if(a<0){ const r=mesh(q, new THREE.TorusGeometry(.04,.011,8,22), gl, -.058,-.15,0); r.rotation.y=Math.PI/2;   // วงไฟที่ต้นแขนซ้าย
-        const d=mesh(q, new THREE.CircleGeometry(.03,16), dark, -.057,-.15,0); d.rotation.y=-Math.PI/2; }
-      return q; });
-    cyl(g, skn, .045,.08, 0,1.58,0); mesh(g, sph(.115), skn, 0,1.69,.005).scale.set(1,1.12,1.02);   // ศีรษะ
-    for(const s of [-1,1]){ span(g, eye, s*.042-.019,s*.042+.019, 1.665,1.697, .1,.122); span(g, M.white, s*.042-.012,s*.042-.004, 1.685,1.694, .121,.123); }   // ตาโต + จุดแสง
-    mesh(g, sph(.13,Math.PI*.5), hr, 0,1.7,-.008).scale.set(1.04,1.05,1.06); mesh(g, sph(.125), hr, 0,1.67,-.04);                                              // ผม: หมวกผม + ปอยผมชี้ฟู
-    let sd=fem?7:3; const rr=()=>((sd=(sd*16807)%2147483647)/2147483647);
-    const spike=(dx,dy,dz,len)=>{ const d=V(dx,dy,dz).normalize(), o=mesh(g, cone, hr, d.x*.105, 1.71+d.y*.105, -.015+d.z*.105);
-      o.quaternion.setFromUnitVectors(V(0,1,0), d); o.scale.set(1,len,1); };
-    for(let i=0;i<46;i++){ const th=rr()*Math.PI*2, ph=.1+rr()*1.35; if(Math.cos(th)>.55 && ph>.55) continue;   // ด้านบน/หลัง/ข้าง (เว้นหน้าผาก)
-      spike(Math.sin(ph)*Math.sin(th), Math.cos(ph)-.1, Math.sin(ph)*Math.cos(th)-.15, .7+rr()*.6); }
-    for(const x of [-.08,-.045,-.015,.015,.045,.08]){ const o=mesh(g, cone, hr, x, 1.765, .1); o.rotation.set(Math.PI*.78+rr()*.12, 0, x*3+(rr()-.5)*.4); o.scale.set(.75,.55+rr()*.3,.75); }                      // ผมหน้าม้าปรกหน้าผาก
-    for(const s of [-1,1]) spike(s, -1.2, .1, 1);                                                    // จอนข้างหู
-    if(fem){ span(g, hr, -.11,.11, 1.36,1.66, -.15,-.06); mesh(g, sph(.06), hr, 0,1.5,-.14).scale.set(1,1.6,1); }   // ผมยาวด้านหลัง
-    g.traverse(o=>{ if(o.isMesh) o.renderOrder=-1; });                                              // ไม่ให้มุมมองคนยืนเหยียบบนตัวคน
-    g.visible=false; scene.add(g); return {g, legs, arms}; };
+  // แสงบนตัวคน: ไฟหลักเยื้องบนตามมุมกล้อง (เห็นรูปทรงเกราะ/ใบหน้าชัด ไม่แบนเหมือนผิวห้อง)
+  const CIN=(m,o)=>{ Object.assign(m,o); m.onBeforeCompile=sh=>{ sh.fragmentShader=sh.fragmentShader.replace('#include <lights_fragment_begin>',
+    THREE.ShaderChunk.lights_fragment_begin.split('RE_Direct( directLight, geometry, material, reflectedLight );').join('directLight.direction=normalize(vec3(.45,.75,.6)); directLight.color*=.62; RE_Direct( directLight, geometry, material, reflectedLight );')); }; return m; };
+  const dark=IN(std(0x0d1017,.6,.3)), GL=c=>new THREE.MeshBasicMaterial({color:new THREE.Color(c).convertSRGBToLinear(), toneMapped:false});
+  const make=crewKit({b:CIN(std(0xffffff,.6,.08),{vertexColors:true,envMapIntensity:.5}), f:CIN(std(0xe4dad4,.8,0,tex(crewFace())),{envMapIntensity:.5}), h:CIN(std(0xffffff,.55,0),{vertexColors:true,envMapIntensity:.5}), g:GL(CREW_C.glow)});
+  const mk=()=>{ const c=make(); c.g.visible=false; scene.add(c.g); return c; };
+  // ท่าเดิน: งอเข่าขาที่ก้าวไปข้างหน้า งอศอก และลดตัวลงตามช่วงก้าว (s = ระยะสะสม, mv = กำลังเดิน)
+  const gait=(w,s,mv)=>{ const ph=s*Math.PI/.75, c=Math.cos(ph), k=mv?1:0; w.legs.forEach((l,i)=>{ l.rotation.x*=.93; w.knees[i].rotation.x=k*(.08+.85*Math.pow(Math.max(0,i?c:-c),1.4)); }); w.arms.forEach((a,i)=>{ a.rotation.x*=.85; w.elbows[i].rotation.x=-.15-.25*k; });
+    let lo=9; w.legs.forEach((l,i)=>{ const h=l.rotation.x, f=h+w.knees[i].rotation.x; for(const z of [-.082,.187]) lo=Math.min(lo, -.37*Math.cos(h)-.5*Math.cos(f)-z*Math.sin(f)); }); return -.87-lo; };   // จุดต่ำสุดของพื้นรองเท้า (ส้น/ปลายเท้า) แตะพื้นพอดี
   const {fl,rf}=F4, top=fl+rf, zc=k=>f4z(F4_AX+k*F4_AP), b=n=>F4_BANDS.find(q=>q[0]===n), xa=n=>f4x(b(n)[2]), xb=n=>f4x(b(n)[1]);
   const L=(x,z)=>V(x+DX, 0, z+DZ);
-  //   เดินไป-กลับ: [ผมสี, สีไฟ, หญิง, จุดเส้นทาง, เวลาเริ่ม (วินาที)]
+  //   เดินไป-กลับ: [จุดเส้นทาง, เวลาเริ่ม (วินาที)]
   const W=[
-    [0x14161c,0x2f9bff,0, [L(xa('D')-.7,zc(1)), L(xb('D')+.7,zc(1))], 0],                             // ทางเดินลมเย็นแถบ D กลุ่ม 2
-    [0x1b1a22,0x39c6ff,1, [L(xb('C')+1.1,29.8), L(xb('C')+1.1,57.6)], 9],                            // ทางเดินหลักระหว่างแถบ C กับแถว PAC
-    [0x14161c,0x2f9bff,0, [L(xa('A')-.75,zc(2)), L(xb('A')+.6,zc(2))], 4],                            // ทางเดินลมเย็นแถบ A กลุ่ม 3
-    [0x231c18,0x2f9bff,0, [L(xa('C')-.7,(zc(1)+zc(2))/2), L(xb('C')+.3,(zc(1)+zc(2))/2)], 13],         // ทางเดินลมร้อน (หลังตู้) แถบ C
-  ].map(([h,c,f,pts,ph])=>{ const w=yPath({...mk(h,c,f), pts}); w.ph=ph; return w; });
+    [[L(xa('D')-.7,zc(1)), L(xb('D')+.7,zc(1))], 0],                             // ทางเดินลมเย็นแถบ D กลุ่ม 2
+    [[L(xb('C')+1.1,29.8), L(xb('C')+1.1,57.6)], 9],                            // ทางเดินหลักระหว่างแถบ C กับแถว PAC
+    [[L(xa('A')-.75,zc(2)), L(xb('A')+.6,zc(2))], 4],                            // ทางเดินลมเย็นแถบ A กลุ่ม 3
+    [[L(xa('C')-.7,(zc(1)+zc(2))/2), L(xb('C')+.3,(zc(1)+zc(2))/2)], 13],         // ทางเดินลมร้อน (หลังตู้) แถบ C
+  ].map(([pts,ph])=>{ const w=yPath({...mk(), pts}); w.ph=ph; return w; });
   // ยืนเช็คตู้ Network แถบ B กลุ่ม 5 (คนหนึ่งถือแท็บเล็ต อีกคนยืนดู)
-  const xm=(xa('B')+xb('B'))/2, S=[mk(0x14161c,0x2f9bff,0), mk(0x1b1a22,0x39c6ff,1)];
+  const xm=(xa('B')+xb('B'))/2, S=[mk(), mk()];
   // ประตูตู้ Rack ที่กำลังเช็ค: บานพับด้านตะวันออก เปิดออกเข้าทางเดินลมเย็น (เห็นหน้า Server ข้างใน)
   const DO=F4.door, dc=DO.x+DO.w/2, dz=DO.zf, ds=DO.s, door=new THREE.Group(); door.position.copy(L(DO.x+.04,dz-ds*.006)); door.position.y=top+.05; door.visible=false; scene.add(door);
   { const m=DO.DR.clone(), f=Object.prototype.hasOwnProperty.call(DO.DR,'onBeforeCompile')?DO.DR.onBeforeCompile:null; m.onBeforeCompile=(sh,r)=>{ if(f) f(sh,r); INSH(sh); };
@@ -6123,10 +6300,10 @@ const f4Crew = (() => {
   door.userData.a=F4_DOOR_OPEN; door.rotation.y=ds<0?-F4_DOOR_OPEN:F4_DOOR_OPEN;
   S[0].g.position.copy(L(dc+.1,zc(4)-.05)); S[0].g.rotation.y=Math.PI; S[1].g.position.copy(L(xm+.45,zc(4)+.15)); S[1].g.rotation.y=Math.PI*.82;
   for(const s of S) s.g.position.y=top;
-  for(const a of S[0].arms) a.rotation.set(-1.05, 0, a.position.x>0?-.32:.32);                      // แขนยกถือแท็บเล็ต
-  { const t=new THREE.Group(); t.position.set(0,1.18,.4); t.rotation.x=-.55; S[0].g.add(t); span(t, dark, -.13,.13, -.005,.005, -.09,.09);
-    const sc=mesh(t, new THREE.PlaneGeometry(.23,.15), GL(0x7fd4ff), 0,.007,0); sc.rotation.x=-Math.PI/2; sc.renderOrder=-1; t.children[0].renderOrder=-1; }
-  S[1].arms[1].rotation.set(-.35,0,.1); S[1].arms[0].rotation.set(-.6,0,-.25);                       // ชี้ไปที่ตู้
+  S[0].arms.forEach((a,i)=>{ const q=i?1:-1; a.rotation.set(-.25,0,q*.1); S[0].elbows[i].rotation.set(-1.2,0,-q*.2); }); S[0].head.rotation.x=0;   // สองมือถือแท็บเล็ต
+  { const t=new THREE.Group(); t.position.set(0,1.16,.35); t.rotation.x=.5; S[0].g.add(t); span(t, dark, -.135,.135, -.006,.006, -.09,.09);
+    const sc=mesh(t, new THREE.PlaneGeometry(.245,.155), GL(0x7fd4ff), 0,.008,0); sc.rotation.x=-Math.PI/2; sc.renderOrder=-1; t.children[0].renderOrder=-1; }
+  S[1].arms[0].rotation.set(-1.15,0,-.05); S[1].elbows[0].rotation.set(-.25,0,0); S[1].arms[1].rotation.set(.05,0,.12); S[1].elbows[1].rotation.set(-.25,0,0);   // ชี้ไปที่ตู้
   const all=[...W, ...S];
   // เดินหลบกัน: แต่ละคนมีนาฬิกาของตัวเอง (w.c) ถ้าก้าวต่อไปเข้าใกล้คนอื่นเกิน F4_CREW_GAP → หยุดรอ (ถ้าต่างคนต่างรอกัน คนลำดับก่อนได้ไปก่อน)
   //   คนที่ยืนอยู่ในแนวทางเดินข้างหน้า → เบี่ยงหลบออกด้านข้าง (ไม่เกิน .45 ม.) แล้วค่อยกลับเข้าแนวเดิม
@@ -6145,7 +6322,7 @@ const f4Crew = (() => {
       let tx=0, tz=0; if(q.mv) for(let k=0;k<all.length;k++){ if(k===i) continue; const rx=P[k][0]-x, rz=P[k][1]-z, f=rx*fx+rz*fz, lat=rz*fx-rx*fz;   // lat > 0 = อยู่ทางซ้าย
         if(f>-.3 && f<1.8 && Math.abs(lat)<.75){ const sg=lat>=0?-1:1, m=Math.min(.45,.75-Math.abs(lat)); tx=-fz*sg*m; tz=fx*sg*m; } }
       const ke=Math.min(1,dt*3); w.ox+=(tx-w.ox)*ke; w.oz+=(tz-w.oz)*ke;
-      yPose(w, q.d, q.s, q.dir); w.g.position.x+=w.ox; w.g.position.z+=w.oz; w.g.position.y=top; }); };
+      yPose(w, q.d, q.s, q.dir); w.g.position.x+=w.ox; w.g.position.z+=w.oz; w.g.position.y=top+gait(w,q.s,q.mv); }); };
   step(0);
   const step0=step, doorStep=t=>{ if(door.userData.t0===undefined) door.userData.t0=t; const e=Math.min(1,Math.max(0,(t-door.userData.t0-.8)/F4_DOOR_T)), a=F4_DOOR_OPEN*(e*e*(3-2*e));   // ยืนครู่หนึ่งแล้วค่อยเปิดประตู
     door.rotation.y=ds<0?-a:a; };
